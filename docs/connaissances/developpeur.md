@@ -90,6 +90,13 @@ uls [{id, nom}] (toujours présent) et la phrase dividendes_nul_ajout (« Peugeo
 - Vérifier l'exe : `JeuClaude.exe --resolution 1280x720 --log-file <log> -- --capture=<png absolu> --etape=titre|sauver_fermer|reprise` (l'autoload Capture marche dans l'exe ; stdout invisible car exe GUI → `--log-file`). L'exe partage `user://` avec l'éditeur (`%APPDATA%\Godot\app_userdata\JeuClaude`) : ne pas effacer `partie_en_cours.sav`.
 - Vérifier l'APK : `build-tools\36.1.0\aapt.exe dump badging|xmltree|list`, `apksigner.bat verify --print-certs`.
 
+## 8. Trois règles de vérification (joueur, 2026-11-30)
+
+Tirées des ratés du lot 10d (liste des projets cassée par un correctif au test vert, erreur de script passée inaperçue).
+1. **Reproduire avant de corriger.** Écrire d'abord un test qui échoue sur le défaut, puis chercher la cause (pas seulement le symptôme), puis corriger. Chercher les autres endroits touchés par la même cause.
+2. **Vérifier ce que le joueur voit.** Un compteur juste ne suffit pas : contrôler aussi la liste, le texte ou l'écran qui l'accompagne (capture relue ou texte rendu comparé).
+3. **Lire le journal d'erreurs.** Après chaque partie ou capture lancée, chercher `SCRIPT ERROR`, `ERROR` et `Parse Error` dans la sortie d'erreur ; un seul suffit pour ne pas livrer.
+
 ## 9. Erreurs à ne pas refaire
 
 - Juger un écran sans le regarder : capturer et relire chaque PNG (bouton HISTORIQUE poussé hors de la barre haute, puis caché par le panneau « Mon argent », bouton FERMER invisible sur le papier du courrier : vus à l'image).

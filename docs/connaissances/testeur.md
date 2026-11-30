@@ -3,6 +3,12 @@
 > À lire au début de chaque mission (après `CLAUDE.md` et le socle `developpeur.md`), à mettre à jour à la fin. Concise.
 > Dernière mise à jour : 2026-11-14 (R-RUE lot/05-interface 1faa723 : KO, A1 historique tel, A2 SCRIPT ERROR compacte). Avant : 2026-11-12 (03-I : b9c1dc7 OK, rapport 295bc68). Avant : 2026-11-12 (03-foyer : 281b807 OK). Avant : 2026-11-12 (03-V passage 2 : de8fbf8 OK). Avant : 2026-11-12 (03-V : c75a150 KO, fusion avec 03-L propre). Avant : 2026-11-09 (02-I passage 2 : 41932b3 OK, fusion comprise). Avant : 2026-11-07 (02-I : `lot/02-interface` baf2664 KO + fusion simulée avec 02-V ; avant : PX2 passage 2 : 5d23c3b OK). Avant : 2026-11-03 (PX2 : `lot/px2-interface` c890d61 KO ; PX1 : `lot/px1-ville` 48ecd10 KO, A1 titre, puis 7733938 OK). Avant : 2026-10-30 (02-L : `lot/02-logique` 252f8b0 OK ; PX0 : `lot/px0-ville` 45f5120 OK, `lot/px0-interface` 0ad6db7 OK, fusion simulée sans conflit). Avant : lot 01 (logique KO puis OK sur 00c4821 ; interface OK sur 261d373).
 
+## 0. Trois règles de vérification (joueur, 2026-11-30)
+Tirées des ratés du lot 10 (erreur de script vue seulement au 2e passage, liste des projets en double sous un total juste).
+1. **Un défaut corrigé se vérifie par sa reproduction** : rejouer le scénario qui le montrait, et chercher les autres endroits touchés par la même cause.
+2. **Vérifier ce que le joueur voit**, pas seulement les compteurs : la liste, le texte et l'écran autour d'un chiffre juste.
+3. **Lire la sortie d'erreur (stderr) de chaque partie et capture** : un seul `SCRIPT ERROR` / `ERROR` / `Parse Error` = anomalie à classer, même si les tests sont verts.
+
 ## 1. Règles de travail
 - Je ne modifie jamais un fichier suivi par Git dans le worktree d'un développeur ; pour les mutations, worktree jetable :
   `& $git -C C:\Users\arthu\Documents\temp\JeuClaude worktree add --detach C:\Users\arthu\Documents\temp\JeuClaude_lots\recette-xx <branche>` puis `worktree remove --force` + `worktree prune`. Annuler chaque mutation (`git checkout -- <fichier>`) avant la suivante.
