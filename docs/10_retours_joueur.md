@@ -246,3 +246,10 @@ Verbatim du joueur :
 ## 2026-11-19 (idée pour plus tard : simulation annuelle des impôts, verbatim)
 
 > A noter comme idée pour plus tard, un simulation annuelle des impôts, avec explicatif des points fort / faibles du patrimoine en fonction de la situation actuelle au moment des impôts
+
+## 2026-12-07 (retours sur la 0.7 : carrière, objectif du joueur, rythme de développement, verbatim)
+> « Alors, petite mise à jour, on va rien développer pour le moment, mais c'est à noter pour quand on reprendra le travail.
+> Le système de gestion de la carrière professionnelle, ça va pas. Donc on va enlever toutes les actions, tous les choix utilisateurs. Par contre, on va conserver certains événements, genre licenciement pendant quelques temps, baisse des salaires dans la boîte, augmentation, prime, tout ça, voilà. Les événements comme ça, on garde. Par contre, plus de choix de l'utilisateur.
+> Idée de nouvelles fonctionnalités aussi, l'idéal ce serait qu'au début de la partie on demande l'objectif de l'utilisateur, Essaye de prévoir 2, idéalement 3 objectifs qu'on propose à l'utilisateur et tout le long de la partie, en fonction des décisions, déplacements, etc., positionne une espèce de curseur pour dire si l'utilisateur va dans la bonne direction ou à l'inverse s'il se plante.
+> Sinon, tout le reste est pas mal. J'aimerais bien qu'on développe plus rapidement la suite, donc les autres périodes. Si besoin, tu pourras définir des nouvelles équipes de développeurs, testeurs, chefs de projet pour accélérer tout ça, paralléliser chacun des développements et faire un merge à la fin. Si tu estimes que alléger un petit peu les tests sur ces phases de développement séparées, intermédiaires et pour compenser avec des tests peut-être plus importants lors des merges, je te laisse le faire. À toi de me dire si tu juges ça pertinent ou non.
+> Voilà, donc note tout ça, et à la reprise, on prendra tous ces nouveaux éléments en compte. »

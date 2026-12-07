@@ -4,6 +4,28 @@
 - Lot 10 terminé, fusionné dans `main` et poussé. 1 797 vérifications OK. Version **0.7 exportée** (exe et APK, 27/11).
 - En attente du verdict du joueur sur la 0.7. Aucun agent en cours.
 
+## À prendre en compte en premier à la reprise (joueur, 2026-12-07, verbatim dans `docs/10`)
+Rien à développer tant que le joueur n'a pas dit de reprendre. Ces points priment sur `feuille_de_route_v3.md` (à refaire par le chef de projet).
+
+1. **Carrière : plus aucun choix du joueur** (cartes K4 et K5 retirées). Conserver des **événements subis** : licenciement avec période sans emploi, baisse des salaires dans l'entreprise, augmentation, prime, etc.
+2. **Objectif choisi en début de partie** (2, idéalement 3) et **curseur permanent** disant si le joueur va dans la bonne direction. Pistes à travailler avec game designer, UX et banquier (non validées par le joueur) :
+   - « Dormir tranquille » : garder une réserve disponible et ne pas perdre face à l'inflation ;
+   - « Un grand projet » : réunir un apport à une date ;
+   - « Faire fructifier » : faire mieux que Tata Livret sur la durée.
+3. **Aller plus vite sur les autres périodes** : équipes parallèles autorisées (développeurs, testeurs, chefs de projet), fusion à la fin. Allègement des tests intermédiaires laissé au jugement du coordinateur.
+
+### Avis du coordinateur sur la parallélisation (donné au joueur le 2026-12-07)
+- Pertinent. Une équipe par chapitre (données, textes, décor) : les dossiers `data/chapitres/<id>/` sont séparés. Le moteur et l'interface commune restent à **une seule équipe**, et passent **avant** les chapitres.
+- Pas besoin de nouveaux types d'agents : plusieurs instances des mêmes, un worktree chacune.
+- Préalables : `user://` isolé par worktree (les Godot en parallèle se gênent), option `-Chapitre` dans `tests.ps1`, jeu d'essai minimal, contrat de données d'un chapitre figé.
+- Sur les branches : tests ciblés seulement. À la fusion : suite complète, parties jouées avec lecture des erreurs ; série de captures avant export.
+- Coût : la limite d'usage de 5 h sera atteinte plus vite ; 2 chapitres en parallèle au début.
+
+### Questions à poser au joueur à la reprise
+- Retirer les choix de carrière coupe le lien carrière → humeur → divorce qu'il avait validé : l'humeur ne dépend-elle plus que des autres cartes du foyer ?
+- Le curseur suit-il l'objectif seul, ou le record « écart face à Tata Livret » et les titres doivent-ils aussi changer ?
+- Point de conception : un krach ne doit pas faire virer le curseur au rouge comme une mauvaise décision.
+
 ## Pour le lot 11
 Défauts relevés à la dernière recette (`lot_10d_recette.md`, passage 2) :
 - **En premier** : carnet de la banque en 1989-93, « présentée en <mois courant> », la date avance avec le temps (`panneau_banque.gd` l. 247, `e.m` par défaut).
