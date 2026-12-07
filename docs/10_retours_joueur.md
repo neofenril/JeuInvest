@@ -253,3 +253,6 @@ Verbatim du joueur :
 > Idée de nouvelles fonctionnalités aussi, l'idéal ce serait qu'au début de la partie on demande l'objectif de l'utilisateur, Essaye de prévoir 2, idéalement 3 objectifs qu'on propose à l'utilisateur et tout le long de la partie, en fonction des décisions, déplacements, etc., positionne une espèce de curseur pour dire si l'utilisateur va dans la bonne direction ou à l'inverse s'il se plante.
 > Sinon, tout le reste est pas mal. J'aimerais bien qu'on développe plus rapidement la suite, donc les autres périodes. Si besoin, tu pourras définir des nouvelles équipes de développeurs, testeurs, chefs de projet pour accélérer tout ça, paralléliser chacun des développements et faire un merge à la fin. Si tu estimes que alléger un petit peu les tests sur ces phases de développement séparées, intermédiaires et pour compenser avec des tests peut-être plus importants lors des merges, je te laisse le faire. À toi de me dire si tu juges ça pertinent ou non.
 > Voilà, donc note tout ça, et à la reprise, on prendra tous ces nouveaux éléments en compte. »
+
+## 2026-12-08 (humeur du couple et curseur d'objectif, verbatim)
+> « Ouais, pour le moment, on garde le basique de chez basique pour l'humeur du couple. Et quant au curseur, uniquement l'objectif. »

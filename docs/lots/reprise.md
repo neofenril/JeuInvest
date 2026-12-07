@@ -21,10 +21,11 @@ Rien à développer tant que le joueur n'a pas dit de reprendre. Ces points prim
 - Sur les branches : tests ciblés seulement. À la fusion : suite complète, parties jouées avec lecture des erreurs ; série de captures avant export.
 - Coût : la limite d'usage de 5 h sera atteinte plus vite ; 2 chapitres en parallèle au début.
 
-### Questions à poser au joueur à la reprise
-- Retirer les choix de carrière coupe le lien carrière → humeur → divorce qu'il avait validé : l'humeur ne dépend-elle plus que des autres cartes du foyer ?
-- Le curseur suit-il l'objectif seul, ou le record « écart face à Tata Livret » et les titres doivent-ils aussi changer ?
-- Point de conception : un krach ne doit pas faire virer le curseur au rouge comme une mauvaise décision.
+### Réponses du joueur (2026-12-08)
+- Humeur du couple : **le plus basique possible** pour le moment (pas de nouveau mécanisme pour remplacer le lien avec la carrière).
+- Curseur : **uniquement l'objectif** choisi. Le record face à Tata Livret et les titres ne changent pas.
+
+Point de conception pour le game designer : un krach ne doit pas faire virer le curseur au rouge comme une mauvaise décision.
 
 ## Pour le lot 11
 Défauts relevés à la dernière recette (`lot_10d_recette.md`, passage 2) :
