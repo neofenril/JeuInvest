@@ -28,6 +28,22 @@ static func params() -> Dictionary:
 	return _params_cache
 
 
+## Nom d'un produit à la date a (lot 11 J4) : « nom » chaîne, ou liste datée [[AAAA-MM, nom], …] (le dernier nom dont la date est passée ;
+## avant la première date, le premier). Catalogue d'abord, sinon la fiche du produit dans la période de marché ; sinon l'id.
+static func nom(id: String, a: int) -> String:
+	var n: Variant = Donnees.produit(id).get("nom", null)
+	if n == null:
+		for pr: Dictionary in Donnees.charger("periode_p1").get("produits", []):
+			if str(pr.get("id", "")) == id:
+				n = pr.get("nom", null)
+	if n is Array and not (n as Array).is_empty():
+		var res := str((n as Array)[0][1])
+		for x in n:
+			if Dates.lire(str(x[0])) <= a:
+				res = str(x[1])
+		return res
+	return str(n) if n != null else id
+
 static func f(francs: float) -> float:
 	return francs / Format.TAUX_EURO
 

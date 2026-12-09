@@ -1473,7 +1473,7 @@ func maj_humeur(e: EtatPartie) -> int:
 	var avant := int(ph.get_meta("humeur", -1))
 	if h != avant:
 		var pt := ph.get_node("Picto") as TextureRect
-		pt.texture = CadresPixel.texture("humeur_" + ModaleCarte.nom_humeur(h))
+		pt.texture = Noms.texture_humeur(e, ModaleCarte.nom_humeur(h))
 		ph.set_meta("humeur", h)
 		if avant >= 0:
 			sauter_picto_humeur()
@@ -1707,10 +1707,11 @@ func notifier(n: Dictionary, a: int, depart := Vector2(-1, -1)) -> void:
 		lire.name = "Lire"
 		v.add_child(lire)
 	h.add_child(v)
-	if n.has("montant"):
+	# Recette lot 11 : un événement de revenu (augmentation, baisse) n'a pas de montant de rang (« 0,00 F ») : le texte dit l'écart mensuel
+	if n.has("montant") and not (n.has("revenu") and absf(float(n["montant"])) < 0.004):
 		var mt := float(n["montant"])
-		# D14 (lot 04) : le dividende s'écrit à l'unité, comme son texte et ses cartouches (« +176 F »)
-		var txt_mt := Format.ecart(mt, a) if n.get("type", "") == "dividende" else Format.montant(mt, a, false, true)
+		# D14 (lot 04) : le dividende s'écrit à l'unité, comme son texte et ses cartouches (« +176 F ») ; recette lot 11 (M2) : les événements de vie aussi
+		var txt_mt := Format.ecart(mt, a) if n.get("type", "") in ["dividende", "vie"] else Format.montant(mt, a, false, true)
 		var l := Style.label(txt_mt, 26, Style.chiffres(), Style.GAIN if mt >= 0.0 else Style.PERTE)
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(l)

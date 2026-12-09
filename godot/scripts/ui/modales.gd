@@ -478,7 +478,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if k.keycode == KEY_ESCAPE:
 			fermer("retour")
 			get_viewport().set_input_as_handled()
-		elif k.keycode >= KEY_1 and k.keycode <= KEY_3:
+		elif k.keycode >= KEY_1 and k.keycode <= KEY_4:   # lot 11 (I9) : jusqu'à 4 chapitres
 			_depart.choisir_rang(k.keycode - KEY_1)
 			get_viewport().set_input_as_handled()
 		return

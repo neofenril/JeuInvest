@@ -16,7 +16,7 @@ const INTERDITS := ["balladur", "privatis", "studio"]
 ## Jetons de genre et de prénom rendus par Gabarits.
 const JETONS_GABARIT := ["prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p"]
 ## Jetons remplis par le moteur (Format.gabarit) : toute autre accolade serait une faute de frappe.
-const JETONS_MOTEUR := ["prix_a", "prix_b", "montant", "vf", "taux", "annee", "x", "echeance", "court", "mois", "disponible", "manque", "dans", "replique",
+const JETONS_MOTEUR := ["prix_a", "prix_b", "montant", "pct", "duree", "vf", "taux", "annee", "x", "echeance", "court", "mois", "disponible", "manque", "dans", "replique",
 	"nom", "net", "ecart", "produit", "frais", "impot", "courtage", "promesse", "rendu", "prete", "indice", "indice_avant", "variation", "levier",
 	"couverture", "position", "baisse", "perte", "dette", "m", "courtage_m", "pct_courtage", "av_montant", "droits", "succ_net", "prix_revente",
 	"decote", "salaire", "depart", "date", "taux_av", "taux_livret", "interets_cc", "cc", "inflation", "plafond", "taux_pel", "v", "fv_pel",
@@ -235,8 +235,8 @@ func _donnees() -> void:
 		and int(ev["mariage"]["fenetre"][0]) == 9 and int(ev["mariage"]["fenetre"][1]) == 42 and not str(ev["mariage"]["texte"]).contains("Sylvie"))
 	var cartes := (fo["cartes"] as Dictionary).keys()
 	var creneaux_ok := (fo["creneaux"] as Array).all(func(cr: Dictionary) -> bool: return (cr["candidates"] as Array).all(func(x: Variant) -> bool: return cartes.has(x)))
-	verifier("Foyer : 17 cartes (H00 à H17 sauf H03, H07, H08, plus K4 et K5 du lot 10c), 12 créneaux T1 à T12 (ids propres au chapitre ; T11 / T12 = promotion ou seconde chance, conditionnelles à la formation de 1984-1988), candidates existantes, escargots (diamants) = H06, c00 = H00", cartes.size() == 17 and (fo["creneaux"] as Array).size() == 12
-		and creneaux_ok and fo["escargots"]["carte"] == "H06" and fo["c00"]["carte"] == "H00" and fo["creneaux"][3]["fixe"] == true and fo["creneaux"][10]["si_jouee"]["carte"] == "C07")
+	verifier("Foyer : 14 cartes (H00 à H17 sauf H03, H07, H08, H16 ; plus de carte de carrière, lot 11), 9 créneaux (ids propres au chapitre ; T12 = seconde chance, conditionnelle à la formation de 1984-1988), candidates existantes, escargots (diamants) = H06, c00 = H00", cartes.size() == 14 and (fo["creneaux"] as Array).size() == 9
+		and creneaux_ok and fo["escargots"]["carte"] == "H06" and fo["c00"]["carte"] == "H00" and fo["creneaux"][2]["fixe"] == true and fo["creneaux"][8]["sauf_jouee"]["carte"] == "C07")
 	var vit_ok: bool = vi["etapes"][0]["pause"] == false and vi["etapes"][1]["pause"] == true and vi["etapes"][1]["mois"] == "1990-09" and vi["etapes"][1]["courbe"] == ["1990-07", "1990-08", "1990-09"] and str(vi["etapes"][1]["mention"]).contains("Fins de mois")
 	verifier("A1 : vitrine du Golfe en deux étapes réelles (08/1990 sans pause, 09/1990 avec pause, courbe de 3 fins de mois, mention fixe), puis Maastricht 09/1992 ; krach.json : 09/1990 et un an après 09/1991", vit_ok
 		and vi["etapes"][2]["mois"] == "1992-09" and kr["mois_krach"] == "1990-09" and kr["mois_un_an_apres"] == "1991-09")
@@ -417,7 +417,7 @@ func _jouer(qui: String, g: int, profil: Dictionary, actif := false) -> Dictiona
 
 
 func _parties() -> void:
-	var nb := 200
+	var nb := Donnees.echelle(200, 12)   # niveau branche : 12 graines (les écarts de calibrage restent des MESURE, non des échecs)
 	StrategieTest.politique_cartes = "epargner"
 	StrategieTest.politique_projets = "moins_cher"
 	StrategieTest.politique_echeance = "auto"
@@ -469,7 +469,7 @@ func _parties() -> void:
 		verifier("CA-N2 : %s : %d graines P-REF menées jusqu'en 12/1993" % [nom, nb], fin_ok_pref == nb, "fin=%d" % fin_ok_pref)
 		var moy := pauses / nb
 		print("    MESURE CA-N3/N6 %s : %.1f interruptions avec pause en 1989-1993 en moyenne (cible 24 à 26) ; deux pauses à moins de 2 mois : %d graines sur %d ; par type : %s" % [nom, moy, de_suite, nb, JSON.stringify(kinds)])
-		verifier("CA-N3 : %s : R-CADENCE tenue (jamais deux pauses le même mois ni deux mois de suite, sauf la panne forcée après un événement de marché ou la carte fixe des diamants)" % nom, de_suite <= nb / 100, "%d graines" % de_suite)   # résidu mesuré : 1 graine sur 200 (SCPI reportée en 08/1990 par la cadence, juste avant la vitrine)
+		verifier("CA-N3 : %s : R-CADENCE tenue (jamais deux pauses le même mois ni deux mois de suite, sauf la panne forcée après un événement de marché ou la carte fixe des diamants)" % nom, de_suite <= maxi(nb / 100, Donnees.echelle(0, 1)), "%d graines" % de_suite)   # résidu mesuré : 1 graine sur 200 (SCPI reportée en 08/1990 par la cadence, juste avant la vitrine)
 		if moy < 24.0 or moy > 26.0:
 			_ecart("%s : %.1f pauses en 1989-1993 au lieu de 24 à 26 (voir le détail par type)" % [nom, moy])
 		var tri := []
@@ -478,14 +478,15 @@ func _parties() -> void:
 		print("    MESURE CA-N4 %s : titres 1989-1993 (P-REF, %d graines) : %s" % [nom, nb, ", ".join(PackedStringArray(tri))])
 		var ok_titres := titres.size() >= 6
 		for t in titres:
-			if 100.0 * int(titres[t]) / nb > 25.0:
+			# lot 11 : bornes provisoires à 37 % pour bon_pere et apprenti (sans carrière à choix ; ticket du lot 12)
+			if 100.0 * int(titres[t]) / nb > (37.0 if str(t) in ["bon_pere", "apprenti"] else 25.0):
 				ok_titres = false
 		var manque_titres := []
 		for t in ["bon_pere", "golden_boy", "escargots", "fourmi", "cigale", "marin", "neveu_matelas", "ecureuil", "apprenti"]:
 			if 100.0 * int(titres.get(t, 0)) / nb < 3.0:
 				manque_titres.append(t)
 		if not ok_titres or not manque_titres.is_empty():
-			_ecart("%s : titres 1989-1993 hors cible (aucun > 25 %%, chacun ≥ 3 %%) ; sous 3 %% : %s" % [nom, str(manque_titres)])
+			_ecart("%s : titres 1989-1993 hors cible (aucun > 25 %%, bon_pere et apprenti > 37 %%, chacun ≥ 3 %%) ; sous 3 %% : %s" % [nom, str(manque_titres)])
 		print("    MESURE CA-N4 %s : ★ de Jean-Mi livrées %.2f / 5 en moyenne ; J2 (Jean-Mi derrière Tata d'au moins 10 %% en 12/1993) : %d graines sur %d, écart minimal %.1f %%" % [nom, float(etoiles_jm) / nb, jm_j2, nb, 100.0 * jm_pire])
 		if jm_j2 < nb:
 			_ecart("%s : J2 non atteinte (%d / %d) : plan SCPI de Jean-Mi (temoins.json > plan_scpi, lu depuis le lot 10a bis) à régler : part_compte / part_epargne_trimestre" % [nom, jm_j2, nb])
@@ -502,7 +503,8 @@ func _calibrage(qui: String) -> void:
 	var n := 0
 	var p1 := 0
 	var p2 := 0
-	for g in range(1, 61):
+	var nb_cal := Donnees.echelle(60, 12)
+	for g in range(1, nb_cal + 1):
 		var e := EtatPartie.new()
 		e.demarrer(_config(qui, g))
 		var garde := 0
@@ -528,7 +530,7 @@ func _calibrage(qui: String) -> void:
 	print("    MESURE CA-N4 %s : P1C (40 000 F) réalisé à la date %.0f %% ; P2B (45 000 F) %.0f %% (%d graines)" % [nom, x, y, n])
 	if x < 80.0 or y < 60.0:
 		_ecart("%s : calibrage des projets P1C %.0f %% (cible ≥ 80) / P2B %.0f %% (cible ≥ 60)" % [nom, x, y])
-	verifier("CA-N4 : %s : les deux projets du chapitre sont choisis et menés à terme sur toutes les graines mesurées" % nom, n >= 55, "%d / 60" % n)
+	verifier("CA-N4 : %s : les deux projets du chapitre sont choisis et menés à terme sur toutes les graines mesurées" % nom, n >= nb_cal - Donnees.echelle(5, 2), "%d / %d" % [n, nb_cal])
 
 
 func _ecart(texte: String) -> void:

@@ -19,14 +19,16 @@ param(
     [string]$Taille = "1280x720",
     [switch]$Telephone,
     [switch]$Telephone169,
-    [switch]$Serie
+    [switch]$Serie,
+    [string]$Chapitre = "",   # lot 11 (I8) : avec -Etape chapitre, id du chapitre à parcourir (défaut 1984)
+    [string]$Format = ""      # lot 11 (I8) : pc (1920 × 1080) | tel1 (1440 × 648) | tel2 (1280 × 720) ; remplace -Taille / -Telephone*
 )
 . (Join-Path $PSScriptRoot "trouver_godot.ps1")   # $godot, $projet
 if (-not $godot) { exit 3 }
 $captures = Join-Path $projet "captures"
 New-Item -ItemType Directory -Force $captures | Out-Null
 $journal = Join-Path $captures "px2_serie.log"
-$sauvegarde = Join-Path $env:APPDATA "Godot\app_userdata\JeuClaude\partie_en_cours.sav"
+$sauvegarde = if ($dossierUser) { Join-Path $dossierUser "partie_en_cours.sav" } else { Join-Path $env:APPDATA "Godot\app_userdata\JeuClaude\partie_en_cours.sav" }   # lot 11 (I7) : $dossierUser = user:// de ce dépôt / worktree
 
 function Empreinte {
     if (Test-Path $sauvegarde) { return (Get-FileHash $sauvegarde -Algorithm SHA256).Hash }
@@ -40,12 +42,13 @@ function Lancer([string]$etape, [string]$nom, [string]$taille, [string]$tel, [st
     $a += @("--", "--capture=captures/$nom.png", "--frames=10", "--attente=$attente", "--etape=$etape")
     if ($tel -eq "1") { $a += "--telephone" }
     if ($tel -eq "169") { $a += "--telephone=169" }
+    if ($etape -eq "chapitre" -and $Chapitre -ne "") { $a += "--chapitre=$Chapitre" }
     # Lancement surveillé : journal de Godot dans un fichier, arrêt au bout de 300 s (un blocage n'arrête pas la série)
     $log = Join-Path $env:TEMP ("px2_" + $nom + "_" + [guid]::NewGuid().ToString("N") + ".log")
     $p = Start-Process -FilePath $godot -ArgumentList (@("--log-file", $log) + $a) -PassThru -WindowStyle Hidden
     $null = $p.Handle
     $bloque = $false
-    $limite = if ($etape -like "integrale*") { 450000 } else { 180000 }   # la partie intégrale dure 3 à 4 min
+    $limite = if ($etape -like "integrale*" -or $etape -eq "chapitre") { 450000 } else { 180000 }   # la partie intégrale dure 3 à 4 min
     if (-not $p.WaitForExit($limite)) {
         Get-CimInstance Win32_Process -Filter "Name like 'Godot%'" | Where-Object { $_.CommandLine -match [regex]::Escape("captures/$nom.png") } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
         $code = 124
@@ -99,6 +102,11 @@ function Monter([string[]]$sources, [string]$sortie) {
     return $true
 }
 if (-not $Serie) {
+    switch ($Format) {
+        "pc"   { $Taille = "1920x1080"; $Telephone = $false; $Telephone169 = $false }
+        "tel1" { $Taille = "1440x648"; $Telephone = $true; $Telephone169 = $false }
+        "tel2" { $Taille = "1280x720"; $Telephone = $false; $Telephone169 = $true }
+    }
     $r = Lancer $Etape $Nom $Taille $(if ($Telephone169) { "169" } elseif ($Telephone) { "1" } else { "" })
     $r.Lignes | ForEach-Object { Write-Host $_ }
     $r.Erreurs | ForEach-Object { Write-Host "ERREUR : $_" }

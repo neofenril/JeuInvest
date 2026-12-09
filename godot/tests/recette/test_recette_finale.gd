@@ -181,6 +181,9 @@ func _partie(ch: String, graine: int, actif: bool, reprise: bool) -> Dictionary:
 	var traite := ""
 	var repris := false
 	var interruptions := 0
+	var instants: Array = []   # Lot 11 : TESTEUR_INSTANTS="1991-06,1993-06" = photos du carnet et de Mon foyer a ces dates
+	for s_i in OS.get_environment("TESTEUR_INSTANTS").split(",", false):
+		instants.append(Dates.lire(s_i))
 	while Time.get_ticks_msec() - t0 < 1500000:
 		await get_tree().process_frame
 		e = Partie.etat
@@ -229,8 +232,7 @@ func _partie(ch: String, graine: int, actif: bool, reprise: bool) -> Dictionary:
 					res["residus"] += _scanner_modale(kind + str(e.modale.get("id", "")))
 					print("RECETTE modale %s %s %s" % [Dates.texte(e.ab_courant()), kind, str(e.modale.get("id", ""))])
 					print("RECETTE textes %s %s : %s" % [Dates.texte(e.ab_courant()), str(e.modale.get("id", "")), " || ".join(PackedStringArray(_textes_modale().map(func(x): return str(x))))])
-					if str(e.modale.get("id", "")).begins_with("carriere") or str(e.modale.get("id", "")).contains("carri"):
-						await _photo("carte_" + str(e.modale.get("id", "")))
+					# Lot 11 : la carriere a choix (K4/K5) n'existe plus : plus de photo speciale.
 				traite = cle
 				await _agir(e, kind, mm, actif)
 			elif traite != cle:
@@ -239,6 +241,9 @@ func _partie(ch: String, graine: int, actif: bool, reprise: bool) -> Dictionary:
 				await _images(20)
 				print("RECETTE modale %s %s %s" % [Dates.texte(e.ab_courant()), kind, str(e.modale.get("id", ""))])
 				res["residus"] += _scanner_modale(kind + str(e.modale.get("id", "")))
+				# Lot 11 : photo des courriers de revenu subi.
+				if kind == "vie" and str(e.contenu_modale().get("effet", "")) == "revenu":
+					await _photo("revenu_" + str(e.contenu_modale().get("titre", "x")).to_lower().replace(" ", "_").replace("ô", "o"))
 				if kind in ["gazette", "passage", "vie", "marche"]:
 					print("RECETTE textes %s %s : %s" % [Dates.texte(e.ab_courant()), str(e.modale.get("id", "")), " || ".join(PackedStringArray(_textes_modale().map(func(x): return str(x))))])
 				if kind == "passage":
@@ -261,6 +266,10 @@ func _partie(ch: String, graine: int, actif: bool, reprise: bool) -> Dictionary:
 			res["residus"] += _scanner_modale("banque")
 			if modales.ouverte() and modales.genre_courant == "banque":
 				modales.fermer("fermer")
+			continue
+		if not instants.is_empty() and not seq.occupe and not modales.ouverte() and not Partie.saut_actif and not Partie.bloquee and e.modale.is_empty() and e.fin == "" and e.ab_courant() >= int(instants[0]):
+			var ab_p: int = int(instants.pop_front())
+			await _photos_etat(e, ab_p)
 			continue
 		if seq.occupe or modales.ouverte() or Partie.saut_actif or Partie.bloquee:
 			continue
@@ -355,6 +364,30 @@ func _agir(e: EtatPartie, kind: String, mm: ModaleCarte, actif: bool) -> void:
 		mp.choisir(choix_id)
 	await _images(2)
 
+
+## Lot 11 : carnet de la banque (fiche SCPI) puis « Mon foyer » photographies a la date courante, avec les textes des tuiles et du foyer.
+func _photos_etat(e: EtatPartie, ab_p: int) -> void:
+	var d := Dates.texte(e.ab_courant())
+	Partie.bloquee = true
+	modales.ouvrir_banque(e, "scpi", -2.0)
+	await get_tree().create_timer(2.0).timeout
+	print("RECETTE carnet %s : %s" % [d, " || ".join(PackedStringArray(_textes_modale().map(func(x): return str(x))))])
+	var pres := {}
+	for pid in Banquier.ordre_carnet():
+		pres[pid] = PanneauBanque.mois_presentation(e, str(pid))
+	print("RECETTE presentations %s : %s" % [d, str(pres)])
+	await _photo("carnet_" + d.replace(" ", "_"))
+	if modales.ouverte():
+		modales.fermer("fermer")
+	await _images(10)
+	scene.call("toucher_batiment", "maison")
+	await get_tree().create_timer(1.5).timeout
+	print("RECETTE foyer %s : %s" % [d, " || ".join(PackedStringArray(_textes_modale().map(func(x): return str(x))))])
+	await _photo("foyer_" + d.replace(" ", "_"))
+	if modales.ouverte():
+		modales.fermer("fermer")
+	await _images(10)
+	Partie.bloquee = false
 
 func _photo(nom: String) -> void:
 	var dossier := OS.get_environment("TESTEUR_IMG")

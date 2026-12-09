@@ -15,6 +15,8 @@ var periode: Dictionary
 var n_cases := 181           # cases par série = 12 × nombre d'années + 1 (lu dans la période : champ « fin », sinon 15 ans)
 var ab_debut: int        # janvier de la première année
 var ab0: int             # décembre précédent (case 0)
+var _rng: Hasard              # flux de base de la période
+var _flux: Array = []         # [[case de départ, Hasard]] : prolongation (lot 10a) puis segments de chapitre, triés
 var indice := PackedFloat64Array()
 var prix: Dictionary = {}    # id -> PackedFloat64Array (NAN avant la disponibilité)
 var infos: Dictionary = {}   # id -> description du produit
@@ -38,12 +40,16 @@ func _init(p: Dictionary) -> void:
 	n_cases = 12 * annees + 1
 	ab_debut = Dates.ab(debut, 1)
 	ab0 = ab_debut - 1
-	var rng := Hasard.new(int(p["graine"]))
+	_rng = Hasard.new(int(p["graine"]))
 	# Prolongation (lot 10a) : les segments qui partent de décembre de extension.depuis - 1 (ou après) tirent dans un
 	# flux propre, pour que les cours déjà joués (jusqu'à 1988) ne changent pas quand on ajoute des années.
 	var ext: Dictionary = p.get("extension", {})
-	var rng_ext: Hasard = Hasard.new(int(ext["graine"])) if not ext.is_empty() else null
-	var coupe := Dates.ab(int(ext["depuis"]) - 1, 12) - ab0 if not ext.is_empty() else 1 << 30
+	if not ext.is_empty():
+		_flux.append([Dates.ab(int(ext["depuis"]) - 1, 12) - ab0, Hasard.new(int(ext["graine"]))])
+	# Segments de chapitre (lot 11, S4 ; marche.json) : chacun tire dans son propre flux, à partir de décembre qui précède.
+	for s: Dictionary in p.get("segments", []):
+		_flux.append([Dates.lire(str(s["depuis"])) - 1 - ab0, Hasard.new(int(s["graine"]))])
+	_flux.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
 	var annuel: Dictionary = Donnees.series()["annuel"]
 
 	# Indice : ancrages durs = clôtures annuelles, puis points mensuels de la période
@@ -61,7 +67,7 @@ func _init(p: Dictionary) -> void:
 	for d in p.get("moisCrise", []):
 		crise[Dates.lire(d) - ab0] = true
 	var sigma_indice := func(i: int) -> float: return SIGMA_CRISE if crise.has(i) else SIGMA_NORMAL
-	var log_i := _pont(_trier(anc), sigma_indice, rng, rng_ext, coupe)
+	var log_i := _pont(_trier(anc), sigma_indice)
 	indice.resize(n_cases)
 	for k in n_cases:
 		indice[k] = exp(float(log_i[k]))
@@ -79,24 +85,46 @@ func _init(p: Dictionary) -> void:
 				continue    # ancrage au-delà de la fenêtre (période tronquée)
 			pts[i] = log(Format.vers_euros(float(a[1]), pr.get("devise", "€"))) - beta * float(log_i[i])
 		var sig := float(pr["volSpe"]) / sqrt(12.0)
-		var resid := _pont(_trier(pts), func(_i: int) -> float: return sig, rng, rng_ext, coupe)
+		var resid := _pont(_trier(pts), func(_i: int) -> float: return sig)
 		var serie := PackedFloat64Array()
 		serie.resize(n_cases)
 		for k in n_cases:
 			serie[k] = NAN if resid[k] == null else exp(beta * float(log_i[k]) + float(resid[k]))
 		prix[pr["id"]] = serie
+		if p.has("segments") and not pts.is_empty():
+			_prolonger(serie, int(_trier(pts).back()[0]), sig)
 
 	# Fonds : VL(m) = VL(m-1) × I(m)/I(m-1) × (1 + d/12) × (1 − f/12)
 	for pr in p["produits"]:
 		if pr.has("taux_nets"):
 			prix[pr["id"]] = _monetaire(pr)   # lot 10a bis : SICAV monétaire (taux courts de l'année, sans aléa)
 		elif pr["type"] == "sicav":
-			var gestion := float(Donnees.regles()["sicav"]["gestion"])
-			prix[pr["id"]] = _fonds(0, Format.vers_euros(float(pr["vl0"]), pr.get("devise", "€")), gestion, annuel)
+			# gestion : le produit de la période, sinon le catalogue, sinon la règle commune (lot 11, S4)
+			var gestion := float(pr.get("gestion", Donnees.produit(str(pr["id"])).get("gestion", Donnees.regles()["sicav"]["gestion"])))
+			var i_debut := maxi(0, Dates.lire(str(pr["dispo"])) - 1 - ab0) if pr.has("dispo") else 0
+			prix[pr["id"]] = _fonds(i_debut, Format.vers_euros(float(pr["vl0"]), pr.get("devise", "€")), gestion, annuel)
 
 
 ## Pont brownien en log entre des points [[i, x], ...] triés ; cases hors des points = null.
-func _pont(points: Array, sigma: Callable, rng: Hasard, rng_ext: Hasard = null, coupe := 1 << 30) -> Array:
+## Hasard du flux qui couvre le pont commençant à la case i0 (flux de base, prolongation de 1993, segments de chapitre).
+func _tirage(i0: int) -> Hasard:
+	var h := _rng
+	for f: Array in _flux:
+		if i0 >= int(f[0]):
+			h = f[1]
+	return h
+
+
+## Après son dernier ancrage (période prolongée par des segments), un titre suit l'indice (bêta 1) avec son bruit
+## propre, tiré dans le flux du segment.
+func _prolonger(serie: PackedFloat64Array, derniere: int, sig: float) -> void:
+	if derniere >= n_cases - 1 or is_nan(serie[derniere]):
+		return
+	for k in range(derniere + 1, n_cases):
+		serie[k] = serie[k - 1] * indice[k] / indice[k - 1] * exp(sig * _tirage(k - 1).student4())
+
+
+func _pont(points: Array, sigma: Callable) -> Array:
 	var x := []
 	x.resize(n_cases)
 	for p in range(points.size() - 1):
@@ -105,7 +133,7 @@ func _pont(points: Array, sigma: Callable, rng: Hasard, rng_ext: Hasard = null, 
 		var i1: int = points[p + 1][0]
 		var x1: float = points[p + 1][1]
 		var n := i1 - i0
-		var tirage: Hasard = rng_ext if (rng_ext != null and i0 >= coupe) else rng
+		var tirage: Hasard = _tirage(i0)
 		var w: Array[float] = [0.0]
 		for j in range(1, n + 1):
 			w.append(w[j - 1] + float(sigma.call(i0 + j)) * tirage.student4())

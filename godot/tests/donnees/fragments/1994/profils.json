@@ -1,0 +1,5 @@
+{
+  "_note": "Utilisé par test_fragments.gd : un profil de depart propre au chapitre d'essai.",
+  "zz_profil": { "libelle": "Le profil d'essai", "court": "profil d'essai", "age": 30, "feminin": false, "metier": ["Essayeur", "Essayeuse"],
+    "prenoms": { "P1": "Essai", "P2": "Essai", "P3": "Essai" }, "accroche": "Essai." }
+}

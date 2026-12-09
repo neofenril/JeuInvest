@@ -103,3 +103,10 @@ Tirées des ratés du lot 10d (liste des projets cassée par un correctif au tes
 - Sauvegarder automatiquement dès la création de la partie (écran titre « Continuer » au premier lancement).
 - Comparer le joueur à un témoin sans tenir compte du décalage de paiement ; passer la même valeur (`ecart_livret`) aux deux affichages.
 - Un scénario de joueur peu clair (deux pots d'héritage) se lit comme un bug : une somme, une comparaison.
+
+## 10. Lot 11 : outils et contrat (socle, 2026-12-09)
+
+- **`user://` par worktree** : `trouver_godot.ps1` définit `$dossierUser` (dépôt principal : `%APPDATA%\Godot\app_userdata\JeuClaude` ; worktree : `%APPDATA%\JeuClaude_<dossier>`, imposé par `godot\override.cfg`, ignoré par Git et exclu des exports). Les scripts qui touchent `user://` (tests, captures) doivent lire `$dossierUser` (repli sur l'ancien chemin si la variable manque). Ne jamais commiter `override.cfg`.
+- **`tests.ps1`** : `-Niveau branche` (sans les tests « lourds » de `tests/niveaux.txt`, sauf pour les chapitres demandés), `-Chapitre <id>[,<id>]`, `Donnees.chapitres_de_test()`. Un test lourd s'inscrit dans `niveaux.txt` (`nom lourd 1989`). `test_reference_1984` et `test_contrat_chapitres` tournent toujours.
+- **Chapitres** : `ouvert` est dans `chapitre.json` ; les squelettes 1994 / 1999 sont fermés (`Donnees.ouvrir_pour_test(["1994","1999"])` dans un test, puis `fermer_pour_test()`). Fragments `catalogue.json`, `profils.json`, `marche.json` fusionnés par `Donnees` (voir `docs/lots/lot_11.md` §3.1 et §4). Le contrat v1 est vérifié par `tests/test_contrat_chapitres.gd` : un nouveau chapitre doit passer ce test avant tout autre.
+- **Niveaux de test (lot 11, correctifs)** : `tests.ps1 -Niveau branche` transmet `--niveau=branche` aux tests ; un test lourd lit `Donnees.echelle(complet, branche)` pour ses graines et ses seuils de volume, et `tests/niveaux.txt` donne un `delai=<s>` propre au test (defaut 120 s) ; mesure branche 1989 : ~275 s.

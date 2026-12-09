@@ -26,19 +26,18 @@ func _init(modales: Modales) -> void:
 	m = modales
 
 
-## Ligne « Métier » (lot 10c) : métier du moteur (+ « Souvent absent{e} » rendu par la logique si le statut est « prenant »).
+## Lot 11 (I5) : un texte déjà entre guillemets français (réplique après un projet réalisé) ne s'écrit pas deux fois entre « » :
+## les guillemets intérieurs deviennent des guillemets droits.
+static func guillemets_simples(t: String) -> String:
+	return t.replace("« ", "\"").replace(" »", "\"").replace("«", "\"").replace("»", "\"").replace(" »", "\"").replace("« ", "\"")
+
+
+## Ligne « Métier » (lot 10c) : métier lu dans le profil (lot 11 : plus de statut de carrière).
 ## Seulement dès le chapitre 1989 (la page de 1984-1988 reste inchangée).
 static func texte_metier(e: EtatPartie) -> String:
 	if e.chapitre == "" or e.chapitre == "1984" or not e.has_method("metier"):
 		return ""
 	return str(e.metier())
-
-
-## Mention du statut « prenant » (ligne « Statut » sous le métier), "" sinon.
-static func texte_statut(e: EtatPartie) -> String:
-	if texte_metier(e) != "" and e.has_method("statut_carriere") and str(e.statut_carriere()) == "prenant":
-		return str(e.rendre("Souvent absent{e}"))
-	return ""
 
 
 ## Lignes du bloc « Le foyer » : [libellé, valeur] (mêmes chiffres que l'ancien panneau d'information).
@@ -50,27 +49,25 @@ static func lignes_foyer(e: EtatPartie) -> Array:
 	var metier := texte_metier(e)
 	if metier != "":
 		l.append(["Métier", metier])
-		if texte_statut(e) != "":
-			l.append(["Statut", texte_statut(e)])
-	l.append(["Salaire du mois", Format.montant(e.salaire_base, a)])
-	l.append(["Loyer", Format.montant(float(dep["loyer"]), a)])
-	l.append(["Vie courante", Format.montant(float(dep["vie"]), a)])
+	l.append(["Salaire du mois", Format.entier(e.salaire_base, a)])
+	l.append(["Loyer", Format.entier(float(dep["loyer"]), a)])
+	l.append(["Vie courante", Format.entier(float(dep["vie"]), a)])
 	if e.enfants > 0:
-		l.append(["Enfants (%d)" % e.enfants, Format.montant(float(dep["enfants"]), a)])
+		l.append(["Enfants (%d)" % e.enfants, Format.entier(float(dep["enfants"]), a)])
 	var auto := Versements.total_mensuel(e) if e.banquier_actif() else 0.0
 	if auto > 0.005:
 		l.append(["Versements automatiques", Format.entier(auto, a)])
-	l.append(["Il reste chaque mois", Format.montant(e.epargne_du_mois(), a)])
+	l.append(["Il reste chaque mois", Format.entier(e.epargne_du_mois(), a)])
 	l.append(["Coussin de sécurité", "%s mois" % Format.nombre(coussin, 1)])
 	l.append(["Baguette", Format.montant(Marche.baguette(a), a, true)])
 	return l
 
 
 ## Texte d'une ligne de carte jouée : « Vacances 87 · L'île de Ré · − 7 000 F ».
-## Carte de carrière : « … · +222 F / mois » ; sans montant ni revenu : rien de monétaire (M6, Foyer.montant_joue_txt).
+## Sans montant : rien de monétaire (M6 ; lot 11 : plus de revenu par mois, les cartes de carrière n'existent plus).
 static func texte_carte(c: Dictionary, a: int) -> String:
 	var t := "%s · %s" % [str(c.get("titre", "")), str(c.get("libelle", ""))]
-	var montant := Foyer.montant_joue_txt(c, a)
+	var montant := ModaleCarte.texte_joue(float(c.get("montant", 0.0)), a)
 	return t if montant == "" else "%s · %s" % [t, montant]
 
 
@@ -197,7 +194,7 @@ func _bloc_humeur(e: EtatPartie, col: float, compact: bool) -> Control:
 	hv.add_child(l_phrase)
 	var cause := e.derniere_cause_humeur()
 	if cause != "":
-		l_cause = Style.label("« %s »" % cause, 22 if compact else 24, Style.ui(), Style.TEXTE_PAPIER_2)
+		l_cause = Style.label("« %s »" % guillemets_simples(cause), 22 if compact else 24, Style.ui(), Style.TEXTE_PAPIER_2)
 		l_cause.name = "Cause"
 		l_cause.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l_cause.custom_minimum_size.x = l_phrase.custom_minimum_size.x
@@ -380,7 +377,7 @@ func _bloc_cartes(e: EtatPartie, a: int, compact: bool, col: float) -> Control:
 		lc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lc.custom_minimum_size.x = maxf(60.0, col - 24.0 - 48.0 - 24.0)   # la colonne garde sa largeur : le texte ne se replie qu'à son bord
 		rang.add_child(lc)
-		rang.add_child(CadresPixel.icone("humeur_" + str(c.get("picto", "neutre"))))
+		rang.add_child(Noms.icone_humeur(e, str(c.get("picto", "neutre"))))
 		v.add_child(rang)
 		lignes_cartes.append(lc)
 	return v

@@ -1,0 +1,1 @@
+{ "titre": "champ inconnu", "_note": "Copie de 1989 avec un champ que ni 1984, ni 1989, ni le contrat ne connaissent (foyer.json). Utilise par test_contrat_chapitres.", "ajouter": { "foyer": { "champ_inconnu": 1 } } }

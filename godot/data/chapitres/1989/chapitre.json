@@ -1,5 +1,6 @@
 {
   "id": "1989",
+  "ouvert": true,
   "version_contenu": 1,
   "_note": "Chapitre 1989-1993 « Le franc fort » (lot 10a-contenu ; docs/37 marché, docs/38 + docs/46 banque, docs/39 + docs/47 foyer, rue, vitrine). Deux entrées : Gérard (et son conjoint) venus de 1984, ou une nouvelle partie en janvier 1989 avec Christine. Aucun prénom ni genre en dur dans les textes : gabarits de data/ (Gabarits.rendre). Certitude : C sauf mention.",
   "config": { "periode": "P1", "profil": "christine", "debut": "1989-01", "fin": "1993-12", "banquier": true, "naissances_aleatoires": false, "sexe": "f", "age": 34, "marie": true,
@@ -22,7 +23,7 @@
   "_continuite": "Données de continuité de Gérard (docs/39 §2, docs/47 §4 et §6), non lues par le moteur à ce jour : promotion CNAM (si la carte de formation de 1984-1988 a été choisie : salaire + 6 % entre 01/1990 et 10/1990, texte « Votre diplôme du CNAM est arrivé aux oreilles du directeur : vous passez agent de maîtrise. » ; sinon bulle de Mme Lopez « Le fils Moreau est passé chef d'atelier. Les cours du soir, paraît-il. »).",
   "continuite": {
     "promotion": { "si_carte": "C07", "fenetre": ["1990-01", "1990-10"], "salaire_pct": 6,
-      "texte": "Votre diplôme du CNAM est arrivé aux oreilles du directeur : vous passez agent de maîtrise.", "replique": "Tous ces samedis… ça valait le coup !",
+      "titre": "Une promotion", "texte": "Votre diplôme du CNAM est arrivé aux oreilles du directeur : vous passez agent de maîtrise.", "gain": "Votre salaire augmente de {pct}.", "replique": "Tous ces samedis… ça valait le coup !",
       "sinon_bulle": "Le fils Moreau est passé chef d'atelier. Les cours du soir, paraît-il." }
   },
   "titre": {

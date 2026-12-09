@@ -5,7 +5,7 @@ extends SceneTree
 ## - ids uniques, type connu, naissance valide, produits des présentations et du carnet présents au catalogue,
 ##   présentation datée jamais avant la naissance du produit, un produit au plus une fois par présentation.
 
-const TYPES := ["cc", "livret", "pel", "emprunt", "av", "sicav", "action", "pea", "scpi", "message"]
+const TYPES := ["cc", "livret", "pel", "emprunt", "av", "sicav", "action", "pea", "scpi", "message", "canal"]
 const MODES := ["jouable", "message", "silhouette"]
 
 var _ok := 0
@@ -18,7 +18,7 @@ func _initialize() -> void:
 	for id in cat:
 		if not str(id).begins_with("_"):
 			ids.append(id)
-	verifier("Catalogue : %d produits (cc, livret, pel, emprunt, av, sicav, 4 actions, BNP, SICAV monétaire, PEA, SCPI, PEP)" % ids.size(), ids.size() == 15)
+	verifier("Catalogue : %d produits (cc, livret, pel, emprunt, av, sicav, 4 actions, BNP, SICAV monétaire, PEA, SCPI, PEP, courtage en ligne)" % ids.size(), ids.size() == 16)
 	var champs_ok := true
 	var detail := ""
 	for id: String in ids:

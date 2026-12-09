@@ -85,3 +85,29 @@ $godotFenetre = $godot -replace '_console\.exe$', '.exe'
 if (-not (Test-Path -LiteralPath $godotFenetre -PathType Leaf)) {
     $godotFenetre = $godot
 }
+
+# ---------------------------------------------------------------------
+# user:// isolé par worktree (lot 11, S1)
+# ---------------------------------------------------------------------
+# Définit aussi :
+#   $dossierUser : chemin absolu du dossier user:// de ce dépôt ou de ce worktree.
+#     Dépôt principal : %APPDATA%\Godot\app_userdata\JeuClaude (celui du joueur, jamais touché par un worktree).
+#     Worktree Git : %APPDATA%\JeuClaude_<nom du dossier du worktree>, imposé par godot\override.cfg
+#     (écrit ici, non suivi par Git, exclu des exports ; Godot le lit au démarrage du projet).
+# Un script qui lit $dossierUser garde un repli sur l'ancien chemin si la variable est absente.
+$dossierUser = Join-Path $env:APPDATA "Godot\app_userdata\JeuClaude"
+$fichierOverride = Join-Path $projet "override.cfg"
+$marqueOverride = "; override.cfg ecrit par trouver_godot.ps1 (lot 11) : user:// isole pour ce worktree."
+if (Test-Path -LiteralPath (Join-Path $racine ".git") -PathType Leaf) {
+    $nomWorktree = (Split-Path -Leaf $racine) -replace '[^A-Za-z0-9_.-]', '_'
+    $nomUser = "JeuClaude_$nomWorktree"
+    $contenu = $marqueOverride + "`r`n[application]`r`nconfig/use_custom_user_dir=true`r`nconfig/custom_user_dir_name=`"$nomUser`"`r`n"
+    $actuel = if (Test-Path -LiteralPath $fichierOverride -PathType Leaf) { [System.IO.File]::ReadAllText($fichierOverride) } else { "" }
+    if ($actuel -ne $contenu) {
+        [System.IO.File]::WriteAllText($fichierOverride, $contenu, (New-Object System.Text.UTF8Encoding($false)))
+    }
+    $dossierUser = Join-Path $env:APPDATA $nomUser
+} elseif (Test-Path -LiteralPath $fichierOverride -PathType Leaf) {
+    # Dépôt principal : un override.cfg écrit par ce script (copie d'un worktree) y détournerait le user:// du joueur.
+    if (([System.IO.File]::ReadAllText($fichierOverride)).StartsWith($marqueOverride)) { Remove-Item -LiteralPath $fichierOverride -Force }
+}

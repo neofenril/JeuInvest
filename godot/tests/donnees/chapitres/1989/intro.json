@@ -1,1 +1,4 @@
-{ "_note": "Marqueur du jeu d'essai (cache par chapitre).", "marque": "deux" }
+{
+  "_note": "Jeu d'essai du lot 11 (S3) : copie allegee de data/chapitres/1989/intro.json (notes retirees), lue par test_interface, scenarios de capture (interface) : pop-up de debut de partie. A resynchroniser si la structure du fichier change.",
+  "marque": "deux"
+}

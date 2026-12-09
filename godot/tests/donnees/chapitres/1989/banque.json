@@ -1,18 +1,5 @@
 {
-  "_cadence": "Réglages de la cadence des interruptions : déplacés dans rythme.json > cadence (lot 02, R-CADENCE de docs/15 §0.1).",
-  "_declencheurs": "12 §2.2. Mois comptés depuis le premier mois joué (0 = janvier 1984). echeance : date limite (présentée même si le déclencheur n'est pas atteint).",
-  "_familles": "Couleur de famille (cartes du carnet, tuiles, répartition).",
-  "_frais_pedagogie": "Encart F01 (13 §3.3) : 3 piles sur 20 ans, V = C × (1 − e) × (1 + r − f)^20, r = 7 % (une hypothèse, pas une promesse). Pile 3 « plus chargé » : SICAV « maison » de 11 §5.3 C (4,5 % + 2,5 %/an) ; pour l'assurance-vie et les actions, 11 §5 ne donne pas de produit plus chargé : frais du produit + 1,5 point par an (arbitrage du coordinateur). Courtage des actions payé à l'achat et à la revente.",
-  "_garde_fou_coussin": "Phrase ajoutée quand une présentation de produit risqué arrive alors que le coussin fait moins de 3 mois de dépenses (11 §2.5).",
-  "_heritage": "Tante Odette, version « un seul pot » (11 §1.7.4, décision du coordinateur après le retour du joueur du 27/10/2026) : l'assurance-vie verse 60 000 F en avril 1988 (appel D08, pause), au joueur comme aux témoins ; plus aucun versement de succession. La carte compare, sur la même somme, ce qu'il serait resté par succession : abattement de 10 000 F pour un neveu (art. 788 CGI, A), puis 55 % (A) : 27 500 F de droits, 32 500 F nets. Frais de notaire ignorés (C).",
-  "_messages": "Notifications de la banque sans pause (13 §5.1). persistant : reste à l'écran jusqu'au toucher et se range dans le carnet (Messages).",
-  "_note": "Catalogue de la banque de la démo V2 (11 §1.7, §2.4, §4.0, §5 ; 12 §2.2 ; 13 §1-3). Textes de M. Lefranc : il informe, il ne conseille jamais (A33), 60 mots au plus par présentation (12 R3). Variables entre accolades, calculées par scripts/logique/banquier.gd avec l'argent du joueur. Montants en francs. Cert. : A vérifié, B probable, C reconstitué.",
-  "_ordre_carnet": "Les 9 lignes de la démo (12 §3.3) dans l'ordre de la grille 3 × 3 du carnet (13 §2.2).",
-  "_parametres": "Paramètres datés (11 §1.7.1-1.7.2). pel : [date d'ouverture, taux prime comprise, taux hors prime]. av : taux net crédité au 31/12 par année (C : réseau = AFER − 0,5 pt). Emprunt d'État : taux long de l'année d'achat (series.json, A13).",
-  "_presentations": "Une présentation = un appel de M. Lefranc (13 §1). declencheur et echeance : 12 §2.2 (mois comptés à partir de 0 = janvier 1984). compare : produits de référence, dans l'ordre (le premier détenu, sinon le premier déjà présenté). risque : true = phrase du coussin si le coussin fait moins de 3 mois (11 §2.5).",
-  "_produits": "type : livret | pel | emprunt | av | sicav | action. notes (11 §2.4, de 1 à 3) : rendement (3 = élevé), risque (3 = élevé), dispo (3 = immédiate), fisc (3 = sans impôt). mots : un mot par critère (variables possibles). indice : besoin affiché sur la silhouette (13 §2.2), jamais une date.",
-  "_references": "Repères hors démo (silhouettes possibles plus tard, jamais achetables) : SICAV monétaire nette corrigée par le boursier (docs/connaissances/boursier.md §2.7, A/B).",
-  "_versements": "Versements automatiques mensuels (11 §8) : règles VP1-VP11, textes VP-A à VP-C. Exécutés au début du mois, après le salaire et le versement du PEL, dans l'ordre de création ; tout ou rien, seulement si le compte reste positif ; 3 refus de suite = plan suspendu ; Livret A : versement réduit au plafond, suspendu à 0. Frais d'entrée prélevés sur chaque versement. Le PEL garde son versement obligatoire (300 F au moins, 3 600 F par an, B/C).",
+  "_note": "Jeu d'essai du lot 11 (S3) : copie allegee de data/chapitres/1989/banque.json (notes retirees), lue par test_chapitres, test_bascule, test_catalogue_ids, test_interface. A resynchroniser si la structure du fichier change.",
   "appel_client": "Gérard",
   "conjointe": "Sylvie",
   "familles": {
@@ -54,7 +41,6 @@
   },
   "heritage": {
     "D08": {
-      "_ticket": "Colonne de droite hypothétique (retour du coordinateur : ne pas laisser croire à un second versement) : titre conditionnel, montant atténué.",
       "resume": "Reçu par assurance-vie : {av_montant} ; par succession, il ne vous serait resté que {succ_net}",
       "texte": "{prenom}, toutes mes condoléances pour votre tante Odette. Elle vous avait désigné sur son assurance-vie : {av_montant}, versés ce mois-ci, sans un centime de droits. Si cette somme était passée par sa succession, l'État aurait pris {droits}, car un neveu est peu favorisé : il vous serait resté {succ_net}, six mois plus tard.",
       "ticket": [
@@ -72,7 +58,6 @@
       "montant_F": 60000.0
     },
     "comparaison_succession": {
-      "_cert": "A (règles de 1988), C (montant du scénario)",
       "abattement_F": 10000.0,
       "droits_pct": 55.0
     }
@@ -86,7 +71,6 @@
       "texte": "{prenom}, vous avez vu les journaux. Je ne sais pas plus que vous ce que fera la Bourse demain, et je me méfie de ceux qui prétendent le savoir. Votre coussin sur le Livret A, lui, n'a pas bougé d'un centime ; vos actions et SICAV ont perdu {x} %. Vendre aujourd'hui, c'est encaisser cette baisse ; garder, c'est accepter de ne pas savoir quand elle sera rattrapée : c'est à vous de décider.",
       "titre": "Un mot après le krach"
     },
-    "_dividendes": "Lot 03 (D4), textes du banquier (docs/21 K2) : {montant} net total, {detail} « Elf 840 F, L'Oréal 120 F et 1 autre » (2 titres nommés au plus), {taux} = impôt du compte-titres (regles.json), {mois} = mois du versement, {dividendes} = net de l'année. releve_avoir_fiscal : ajoutée au relevé la première année avec dividendes (docs/21 K1, 22 mots ; trop longue pour la notification du 1er dividende). dividendes_nul : année listée dans divNul d'un titre détenu (Peugeot 1984-1986, docs/20 B2), quand aucun autre titre ne verse ce mois-là ; sinon dividendes_nul_ajout ({noms} joints par « et ») termine la notification du dividende (03-R, D1 ; texte du chef de projet, à relire par le banquier). Relevé (03-R, D2, docs/22 §2) : releve_sans_interets (ni intérêt ni dividende), releve_dividendes_sans_interets (une seule phrase, sans intérêt mais avec dividendes), sinon releve_interets puis releve_dividendes. Fiche d'une action (03-R, D4, docs/22 §1) : fiche_dividende ({mois}) tant que rien n'a été reçu, puis fiche_dividendes_recus ({montant}) ; jamais « chaque année », « régulier », « toujours ».",
     "baisse_fixe": " Votre {produit_fixe}, lui, garde son taux de {taux_fixe} % : c'est tout l'intérêt d'un taux fixe.",
     "baisse_texte": "Depuis le {depuis}, le Livret A passe de {ancien} % à {nouveau} %, quand les prix montent d'environ {inflation} % par an. Sur {base}, c'est {perte} d'intérêts en moins par an.",
     "baisse_titre": "Le Livret A baisse",
@@ -147,8 +131,6 @@
   ],
   "parametres": {
     "av": {
-      "_cert": "C (taux réseau), A/B (fiscalité)",
-      "_rachat": "Prélèvement sur les gains d'un retrait selon l'âge du contrat (contrats 1983-1989, A42) : [mois d'ancienneté minimum, taux %].",
       "entree": 4.0,
       "rachat": [
         [
@@ -179,11 +161,9 @@
       }
     },
     "emprunt": {
-      "_note": "Coupon annuel à la date anniversaire, imposé à 16 % (A6). Revente au prix d'achat plus les intérêts courus (A13, simplifié).",
       "impot_coupons": 16.0
     },
     "pel": {
-      "_cert": "B (hors prime), C (prime comprise avant 1985)",
       "duree_mois": 48.0,
       "mensuel_min_F": 300.0,
       "mensuels_F": [
@@ -229,11 +209,11 @@
       "compare": [
         "cc"
       ],
-      "echeance": 2,
+      "echeance": 2.0,
       "id": "B1",
       "plus": "Le Livret A est garanti par l'État et plafonné à {plafond}. Les intérêts courent chaque quinzaine (le jeu simplifie : chaque mois) et sont versés au 31 décembre, sans impôt. Son taux est fixé par l'État, qui peut le baisser. Simplifié : en 1984, le Livret A s'ouvrait à la Caisse d'épargne ou à la Poste ; toutes les banques ne le proposent que depuis 2009.",
       "produit": "livret",
-      "quand": 0,
+      "quand": 0.0,
       "texte": "Bonjour {prenom}, Lefranc, de la banque ! Vos {cc} dorment à 0 % sur votre compte courant. Sur un Livret A, ils rapporteraient {taux_livret} % sans impôt, soit {interets_cc} par an, disponibles à tout moment. Seul bémol : les prix montent d'environ {inflation} % par an ; le Livret A protège votre argent plus qu'il ne l'enrichit.",
       "ticket": [
         "{cc}",
@@ -246,11 +226,11 @@
       "compare": [
         "livret"
       ],
-      "echeance": 8,
+      "echeance": 8.0,
       "id": "B2",
       "plus": "Le taux est fixé le jour de l'ouverture, pour toute la vie du plan, même si les taux baissent ensuite. Le PEL donne droit à un prêt immobilier, et la prime de l'État est versée même sans prêt. Simplifié : la prime est comprise dans le taux ; un retrait avant 4 ans clôt le plan au taux réduit de 2,75 %, sans prime ; le versement mensuel est prélevé automatiquement.",
       "produit": "pel",
-      "quand": 6,
+      "quand": 6.0,
       "texte": "Votre Livret A couvre maintenant trois mois de dépenses : votre roue de secours est prête. Pour un projet de logement, le PEL rapporte {taux_pel} % prime de l'État comprise, contre {taux_livret} % au Livret A, et ce taux est garanti jusqu'au bout. Avec {v} par mois pendant 4 ans : {fv_pel}. Mais un seul retrait ferme le plan.",
       "texte_sans_coussin": "Si vous pensez acheter un logement un jour, regardez le PEL : il rapporte {taux_pel} % prime de l'État comprise, contre {taux_livret} % au Livret A, et ce taux est garanti jusqu'au bout. Avec {v} par mois pendant 4 ans : {fv_pel}. Mais un seul retrait ferme le plan.",
       "ticket": [
@@ -265,11 +245,11 @@
         "livret",
         "pel"
       ],
-      "echeance": 15,
+      "echeance": 15.0,
       "id": "B3",
       "plus": "C'est un prêt à l'État, garanti à l'échéance. Le coupon est versé chaque année, à la date anniversaire, et imposé à 16 %. Revendu avant l'échéance, le titre vaut le prix du jour : plus bas si les taux ont monté, plus haut s'ils ont baissé. Simplifié : dans le jeu, la revente se fait au prix d'achat, plus les intérêts courus.",
       "produit": "emprunt",
-      "quand": 13,
+      "quand": 13.0,
       "texte": "L'État emprunte en ce moment à {taux_emprunt} % sur 10 ans. Prêtez-lui {m} : il vous verse {coupon} chaque année jusqu'en {annee10}, {coupon_net} après impôt, puis vous rend votre mise. Par rapport au Livret A : un taux plus élevé et fixe, mais imposé, et un argent prêté pour longtemps.",
       "ticket": [
         "{m} prêtés",
@@ -284,13 +264,13 @@
         "pel",
         "emprunt"
       ],
-      "echeance": 2,
+      "echeance": 2.0,
       "id": "B4",
       "ligne_enfant": "Pour {enfants} : pas d'écart sous 275 000 F.",
       "ligne_jumeaux": "Pour vos jumeaux : pas d'écart sous 275 000 F chacun.",
       "plus": "Le capital est garanti par l'assureur et les intérêts crédités chaque 31 décembre sont acquis. C'est un placement fait pour durer : un retrait n'est imposé que sur ses gains, à 45 % avant 2 ans, 25 % de 2 à 4 ans, 15 % de 4 à 6 ans, puis 0 %. Pour un enfant, l'écart vient au-delà de 275 000 F : 675 000 F transmis par succession, c'est 68 750 F de droits ; 0 F si 400 000 F passent par l'assurance-vie.",
       "produit": "av",
-      "quand": 0,
+      "quand": 0.0,
       "texte": "Félicitations pour {enfants} ! Une question délicate : si vous disparaissiez, {conjointe}, qui n'est pas votre épouse, n'hériterait de rien de vos {e}. L'assurance-vie verse son capital à qui vous désignez, hors succession et sans droits : {conjointe} recevrait {e}. Le fonds en francs a rapporté {taux_av_an_dernier} % l'an dernier ; 4 % de frais à l'entrée.",
       "ticket": [
         "Si vous disparaissiez, {conjointe} recevrait :",
@@ -309,11 +289,11 @@
         "pel",
         "livret"
       ],
-      "echeance": 27,
+      "echeance": 27.0,
       "id": "B5",
       "plus": "Personne, moi compris, ne sait ce que fera la Bourse l'an prochain. Un mot sur les frais : sur 10 000 F et 20 ans, avec 7 % de hausse par an (une hypothèse, pas une promesse), 0,5 % de frais par an laissent 35 236 F ; 2,5 % n'en laissent que 24 117 F. Un frais annuel se prend chaque année sur tout le capital, gains compris.",
       "produit": "sicav",
-      "quand": 25,
+      "quand": 25.0,
       "risque": true,
       "texte": "Votre {produit_fixe} vous rapporte {taux_fixe} %, garanti. La SICAV actions, elle, ne garantit rien : avec {m}, vous possédez un morceau de dizaines d'entreprises françaises. Une année peut faire +50 % comme −30 % (1974). Comptez {frais_m} de droits d'entrée et 1,5 % de frais par an, pour de l'argent qui peut attendre 8 à 10 ans.",
       "ticket": [
@@ -327,11 +307,11 @@
       "compare": [
         "sicav"
       ],
-      "echeance": 33,
+      "echeance": 33.0,
       "id": "B6",
       "plus": "Chaque ordre passe par l'agent de change. Avec le minimum de 50 F, un petit ordre coûte cher : pour 1 000 F, 50 F à l'achat et 50 F à la revente, l'action doit monter d'environ 10,5 % avant de vous rapporter un franc. Un ordre de 10 000 F ne coûte que 130 F. Mieux vaut des ordres moins nombreux et plus gros.",
       "produit": "elf",
-      "quand": 31,
+      "quand": 31.0,
       "risque": true,
       "texte": "Après la SICAV, les actions en direct : Elf, L'Oréal, Peugeot. Vous choisissez votre entreprise, sans frais de gestion annuels, et touchez ses dividendes. Mais une entreprise peut chuter seule, alors que la SICAV en mélange des dizaines. Chaque ordre coûte 1,3 %, au moins 50 F : sur {m}, {courtage_m}.",
       "ticket": [
@@ -348,12 +328,12 @@
         "peugeot",
         "sicav"
       ],
-      "echeance": 2,
+      "echeance": 2.0,
       "historique": "1986-11",
       "id": "B7",
       "plus": "On fait la queue au guichet jusque sur le trottoir ! C'est une privatisation : l'État vend au public une entreprise qu'il possédait. Ensuite, l'action est cotée et son prix bouge comme les autres. Simplifié : l'action gratuite pour 10 conservées 18 mois n'est pas dans la démo.",
       "produit": "saintgobain",
-      "quand": 0,
+      "quand": 0.0,
       "risque": true,
       "texte": "Grande première : l'État vend Saint-Gobain au public, 310 F l'action, prix fixe, au guichet jusqu'au début décembre. Par rapport aux achats en Bourse : pas de courtage, et le prix est connu d'avance. Mais c'est une action comme les autres : son cours pourra monter ou baisser. Avec {m}, vous pourriez en prendre {nb_sg}.",
       "ticket": [
@@ -586,9 +566,9 @@
     }
   },
   "rattrapage": {
-    "ecart": 2,
-    "echeance": 3,
-    "fenetre": 24,
+    "ecart": 2.0,
+    "echeance": 3.0,
+    "fenetre": 24.0,
     "ordre": [
       "scpi",
       "sicav_monetaire"

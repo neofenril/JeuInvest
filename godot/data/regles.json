@@ -18,6 +18,11 @@
     { "de": "2008-01", "taux": 0.5, "min": 5 },
     { "de": "2019-01", "taux": 0.1, "min": 1 }
   ],
+  "_frais_en_ligne": "Courtage en ligne (lot 11 J3, docs/49 §2.3, certitude C) : même formule max(minimum, taux × montant). Ouvert après la présentation du produit courtage_en_ligne (produits.json). 1998-03 : 0,70 % min 3,81 € ; 2000-01 : 0,50 % min 3 €. `frais` reste le canal réseau.",
+  "frais_en_ligne": [
+    { "de": "1998-03", "taux": 0.7, "min": 3.81 },
+    { "de": "2000-01", "taux": 0.5, "min": 3 }
+  ],
   "_decouvert": "Découvert toléré en mois de salaire ; faillite après N mois consécutifs au-delà (03 §7.6). Agios : taux annuel.",
   "decouvertTolereM": 1,
   "failliteMois": 3,

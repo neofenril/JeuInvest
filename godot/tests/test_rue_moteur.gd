@@ -98,7 +98,7 @@ func _tests_eteint() -> void:
 	var ok_calendrier := true
 	var ok_acc := true
 	var detail := ""
-	for g in range(1, 41):
+	for g in range(1, Donnees.echelle(40, 15) + 1):
 		for mode in ["passif", "actif"]:
 			var p := _partie(g, mode, false, Donnees.config_demo(g))
 			var e: EtatPartie = p["e"]
@@ -122,9 +122,9 @@ func _tests_eteint() -> void:
 		b2.demarrer(_config(g, true))
 		if var_to_str(a.calendrier) != var_to_str(b2.calendrier):
 			ok_calendrier = false
-	verifier("CA-R9 : rue éteinte (défaut) : aucune notification voisin / rang / kiosque, aucune modale gazette, pas de jours (40 graines × 2 stratégies)", ok_notifs and ok_modale, detail)
+	verifier("CA-R9 : rue éteinte (défaut) : aucune notification voisin / rang / kiosque, aucune modale gazette, pas de jours (40 graines, 15 au niveau branche, × 2 stratégies)", ok_notifs and ok_modale, detail)
 	verifier("CA-R9 : rue éteinte : classement_rue, rang_rue, jeanmi_resume, instantane_krach vides ; bilan sans rue ; Donnees rue.json > actif = false", ok_acc and Donnees.charger("rue")["actif"] == false)
-	verifier("CA-R9 : tirages existants (calendrier de vie) identiques rue allumée ou éteinte (40 graines)", ok_calendrier)
+	verifier("CA-R9 : tirages existants (calendrier de vie) identiques rue allumée ou éteinte (40 graines, 15 au niveau branche)", ok_calendrier)
 
 
 # ---------------------------------------------------------------------
@@ -157,7 +157,7 @@ func _tests_parties() -> void:
 	var par_mois := {}
 	var types_total := {}
 	for mode in MODES:
-		for g in range(1, 41):
+		for g in range(1, Donnees.echelle(40, 15) + 1):
 			var p := _partie(g, mode)
 			nb += 1
 			var e: EtatPartie = p["e"]
@@ -270,7 +270,7 @@ func _tests_parties() -> void:
 	print("    MESURE passages_abandonnes moyenne=%.2f par partie ; notifications rue ou kiosque par mois %s ; par type %s" % [float(abandons_total) / nb, str(par_mois), str(types_total)])
 	if detail != "":
 		print("    ", detail.left(1500))
-	verifier("CA-R2 : parties finies (40 graines × 3 stratégies : passive, active, tout sur Peugeot)", ok_fin)
+	verifier("CA-R2 : parties finies (40 graines, 15 au niveau branche, × 3 stratégies : passive, active, tout sur Peugeot)", ok_fin)
 	verifier("CA-R2 (J1) : Jean-Mi devant Tata Livret chaque mois de 03 à 09/1987", ok_j1)
 	verifier("CA-R2 (J2) : en 12/1988, Jean-Mi derrière Tata d'au moins 10 % et dernier de la rue ; Tonton Matelas derrière Tata", ok_j2 and ok_j2_dernier and ok_mat)
 	verifier("CA-R3 : jusqu'en 08/1986, patrimoine de Jean-Mi = celui de Tonton Matelas au franc près, chaque mois (120 parties)", ok_miroir)
@@ -291,7 +291,7 @@ func _tests_miroir_evenements() -> void:
 	var detail := ""
 	var nb_cartes := 0
 	var nb_projets := 0
-	for g in range(1, 41):
+	for g in range(1, Donnees.echelle(40, 15) + 1):
 		StrategieTest.strategie = ""
 		StrategieTest.politique_cartes = ["epargner", "depenser", "alterner"][g % 3]
 		StrategieTest.politique_projets = ["moins_cher", "milieu", "plus_cher"][g % 3]
@@ -354,7 +354,7 @@ func _tests_miroir_evenements() -> void:
 	for k in e2.temoins:
 		if absf(e2.temoins[k].cc - avant[k] - Produits.f(60000.0)) > 1e-9:
 			dh = false
-	verifier("CA-R3 : cartes de consommation, projets réalisés : même montant le même mois chez Jean-Mi et Tonton Matelas (40 graines ; %d cartes, %d jours J vérifiés)" % [nb_cartes, nb_projets], ok_commun and nb_cartes > 100 and nb_projets > 20, detail.left(300))
+	verifier("CA-R3 : cartes de consommation, projets réalisés : même montant le même mois chez Jean-Mi et Tonton Matelas (40 graines, 15 au niveau branche ; %d cartes, %d jours J vérifiés)" % [nb_cartes, nb_projets], ok_commun and nb_cartes > Donnees.echelle(100, 40) and nb_projets > Donnees.echelle(20, 8), detail.left(300))
 	verifier("CA-R3 : héritage versé à Jean-Mi comme aux autres (recevoir_tous) ; escargots non recopiés (Foyer : placement exclu)", dh and ok_heritage)
 	verifier("CA-R3 : chaque mois, l'état de Jean-Mi est celui de Quartier.pas_mensuel rejoué sur le cours de Peugeot, et son compte bouge du mouvement du plan (euros / francs)", ok_replay, detail.left(300))
 

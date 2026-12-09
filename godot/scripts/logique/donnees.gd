@@ -40,8 +40,181 @@ static func _charger_dans(id: String, nom: String) -> Dictionary:
 		chemin = "res://data/%s.json" % nom
 	var d := _lire(chemin)
 	if not d.is_empty():
+		d = _avec_fragments(nom, d)
 		_cache[cle] = d
 	return d
+
+
+# ---------- Fragments de chapitre (lot 11, S4) ----------
+# catalogue.json (produits nés dans le chapitre) -> « produits » ; profils.json -> « salaires > profils » ;
+# marche.json (segment de marché) -> « periode_<marche> ». Transparent pour les appelants de charger().
+
+## Chapitres dont l'ouverture est forcée par les tests (ouvrir_pour_test) ; vide dans le jeu.
+static var _ouverts_test: Array = []
+
+
+## Lit un fragment facultatif d'un chapitre (data/chapitres/<id>/<nom>.json) ; {} s'il n'existe pas.
+static func _fragment(id: String, nom: String) -> Dictionary:
+	var chemin := "%s/%s/%s.json" % [racine_chapitres, id, nom]
+	if not FileAccess.file_exists(chemin):
+		return {}
+	var cle := "%s|%s|fragment|%s" % [racine_chapitres, id, nom]
+	if _cache.has(cle):
+		return _cache[cle]
+	var d := _lire(chemin)
+	if not d.is_empty():
+		_cache[cle] = d
+	return d
+
+
+## Fusionne des fragments d'objets « clé -> entrée » dans base (les clés commençant par « _ » sont des notes).
+## fragments : [{ source, donnees }]. Renvoie { dict, doublons : [« clé (source) »] } ; un doublon n'est jamais écrasé.
+static func fusionner_ajouts(base: Dictionary, fragments: Array) -> Dictionary:
+	var out := base.duplicate(true)
+	var doublons: Array = []
+	for f: Dictionary in fragments:
+		for k: String in (f["donnees"] as Dictionary):
+			if k.begins_with("_"):
+				continue
+			if out.has(k):
+				doublons.append("%s (%s)" % [k, str(f.get("source", "?"))])
+			else:
+				out[k] = (f["donnees"] as Dictionary)[k]
+	return {"dict": out, "doublons": doublons}
+
+
+## Fusionne les segments de marché (marche.json des chapitres) dans la période p : voir marche.gd (« segments »).
+## Sans fragment, renvoie p tel quel.
+static func fusionner_periode(p: Dictionary, fragments: Array) -> Dictionary:
+	if fragments.is_empty():
+		return p
+	var out := p.duplicate(true)
+	var segments: Array = []
+	var produits: Array = out.get("produits", [])
+	for f: Dictionary in fragments:
+		var m: Dictionary = f["donnees"]
+		var seg: Dictionary = (m.get("segment", {}) as Dictionary).duplicate(true)
+		seg["source"] = str(f.get("source", ""))
+		segments.append(seg)
+		out["fin"] = maxi(int(out.get("fin", 0)), Dates.annee(Dates.lire(str(seg.get("jusqua", "1900-01")))))
+		for cle in ["ancragesIndice", "moisCrise", "nomsIndice", "evenements", "contexte"]:
+			if m.has(cle):
+				var liste: Array = out.get(cle, [])
+				liste.append_array((m[cle] as Array).duplicate(true))
+				out[cle] = liste
+		for pid: String in (m.get("produits", {}) as Dictionary):
+			if pid.begins_with("_"):
+				continue
+			var entree: Dictionary = (m["produits"] as Dictionary)[pid]
+			var present := -1
+			for i in produits.size():
+				if str((produits[i] as Dictionary)["id"]) == pid:
+					present = i
+			if present >= 0:
+				var anc: Array = (produits[present] as Dictionary).get("ancrages", [])
+				anc.append_array((entree.get("ancrages", []) as Array).duplicate(true))
+				(produits[present] as Dictionary)["ancrages"] = anc
+			else:
+				var neuf := entree.duplicate(true)
+				neuf["id"] = pid
+				produits.append(neuf)
+	out["produits"] = produits
+	out["segments"] = segments
+	return out
+
+
+## Applique les fragments des chapitres à un fichier du monde.
+static func _avec_fragments(nom: String, d: Dictionary) -> Dictionary:
+	if nom == "produits" or nom == "salaires" or nom.begins_with("periode_"):
+		var chapitres_index: Array = index().get("chapitres", [])
+		if nom == "produits" or nom == "salaires":
+			var frs: Array = []
+			var fichier := "catalogue" if nom == "produits" else "profils"
+			for c: Dictionary in chapitres_index:
+				var fr := _fragment(str(c["id"]), fichier)
+				if not fr.is_empty():
+					frs.append({"source": "%s/%s.json" % [str(c["id"]), fichier], "donnees": fr})
+			if frs.is_empty():
+				return d
+			if nom == "produits":
+				var r := fusionner_ajouts(d, frs)
+				for dbl: String in r["doublons"]:
+					push_error("Catalogue : id de produit en double : %s" % dbl)
+				return r["dict"]
+			var r2 := fusionner_ajouts(d.get("profils", {}), frs)
+			for dbl: String in r2["doublons"]:
+				push_error("Profils : id de profil en double : %s" % dbl)
+			var out := d.duplicate(true)
+			out["profils"] = r2["dict"]
+			return out
+		var frs_m: Array = []
+		for c: Dictionary in chapitres(true):
+			if not bool(c.get("ouvert", false)) or "periode_" + str(c.get("marche", "")).to_lower() != nom:
+				continue
+			var fr := _fragment(str(c["id"]), "marche")
+			if not fr.is_empty():
+				frs_m.append({"source": "%s/marche.json" % str(c["id"]), "donnees": fr})
+		return fusionner_periode(d, frs_m)
+	return d
+
+
+## Un chapitre est ouvert si chapitre.json le dit (sinon l'ancienne ligne « ouvert » de l'index) ; les tests peuvent
+## en ouvrir d'autres (ouvrir_pour_test).
+static func _est_ouvert(c: Dictionary) -> bool:
+	var id := str(c["id"])
+	if _ouverts_test.has(id):
+		return true
+	if FileAccess.file_exists("%s/%s/chapitre.json" % [racine_chapitres, id]):
+		var ch := _charger_dans(id, "chapitre")
+		if ch.has("ouvert"):
+			return bool(ch["ouvert"])
+	return bool(c.get("ouvert", false))
+
+
+## Ouvre des chapitres fermés POUR LES TESTS seulement (refusé si Reglages.raccourcis_test() est faux ; jamais appelé
+## par le jeu). Vide les caches des données et du marché.
+static func ouvrir_pour_test(ids: Array) -> void:
+	if not Reglages.raccourcis_test():
+		push_error("Donnees.ouvrir_pour_test refusé : version du joueur")
+		return
+	_ouverts_test = ids.duplicate()
+	vider_cache()
+	Marche.vider_cache()
+
+
+static func fermer_pour_test() -> void:
+	_ouverts_test = []
+	vider_cache()
+	Marche.vider_cache()
+
+
+## Chapitres à parcourir par un test lourd : « --chapitre=<id>[,<id>] » (tests.ps1 -Chapitre) ou tous les chapitres ouverts.
+## Niveau branche (« tests.ps1 -Niveau branche » passe « --niveau=branche ») : les tests lourds réduisent leurs échantillons
+## (graines, parties) et gardent la mesure complète au niveau complet.
+static func niveau_branche() -> bool:
+	return "--niveau=branche" in OS.get_cmdline_user_args()
+
+
+## Taille d'échantillon d'un test lourd : `complet` au niveau complet, `branche` au niveau branche.
+static func echelle(complet: int, branche: int) -> int:
+	return branche if niveau_branche() else complet
+
+
+static func echelle_reelle(complet: float, branche: float) -> float:
+	return branche if niveau_branche() else complet
+
+
+static func chapitres_de_test() -> Array:
+	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--chapitre="):
+			var ids: Array = []
+			for s in str(a).substr(11).split(",", false):
+				ids.append(s.strip_edges())
+			return ids
+	var out: Array = []
+	for c: Dictionary in chapitres():
+		out.append(str(c["id"]))
+	return out
 
 
 ## Le fichier data/<nom>.json existe-t-il pour le chapitre actif (sinon pour le monde) ? Sans message d'erreur.
@@ -90,11 +263,15 @@ static func index() -> Dictionary:
 
 
 ## Chapitres déclarés [{id, nom, debut, fin, marche, ouvert}] ; seuls les ouverts par défaut.
+## « ouvert » est lu dans chapitre.json de chaque chapitre (lot 11) ; la liste rendue porte la valeur lue.
 static func chapitres(tous := false) -> Array:
 	var out := []
 	for c: Dictionary in index().get("chapitres", []):
-		if tous or bool(c.get("ouvert", false)):
-			out.append(c)
+		var ouvert := _est_ouvert(c)
+		if tous or ouvert:
+			var x: Dictionary = c.duplicate()
+			x["ouvert"] = ouvert
+			out.append(x)
 	return out
 
 

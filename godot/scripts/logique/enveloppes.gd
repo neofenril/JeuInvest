@@ -70,16 +70,19 @@ static func eligible_pea(e: EtatPartie, id: String) -> bool:
 	var pr := e.produit(id)
 	var cat := Donnees.produit(id)
 	var types: Array = params_pea().get("eligibles", ["action", "sicav"])
+	var drapeau: Variant = pr.get("pea", cat.get("pea", null))   # lot 11 J4 : un fonds paramétré (ETF) dit lui-même s'il se loge en PEA
+	if drapeau is bool:
+		return types.has(str(pr.get("type", ""))) and drapeau
 	return types.has(str(pr.get("type", ""))) and bool(cat.get("pea_eligible", true))
 
 
 ## Achat dans l'enveloppe : le budget vient des espèces du PEA (versements en numéraire), jamais du compte courant.
-static func acheter_pea(e: EtatPartie, w: Portefeuille, id: String, budget: float) -> Dictionary:
+static func acheter_pea(e: EtatPartie, w: Portefeuille, id: String, budget: float, canal := "") -> Dictionary:
 	if not a_pea(w):
 		return {"ok": false, "msg": "Ouvrez d'abord un PEA."}
 	if not eligible_pea(e, id):
 		return {"ok": false, "msg": "Ce produit n'est pas éligible au PEA."}
-	var d := e.devis_achat(id, minf(maxf(0.0, budget), float(w.pea["cc"])))
+	var d := e.devis_achat(id, minf(maxf(0.0, budget), float(w.pea["cc"])), canal)
 	if not d["ok"]:
 		return d
 	w.pea["cc"] = float(w.pea["cc"]) - float(d["total"])
@@ -91,14 +94,14 @@ static func acheter_pea(e: EtatPartie, w: Portefeuille, id: String, budget: floa
 	w.frais += float(d["frais"])
 	if w == e.joueur:
 		e.stats["ordres"] += 1
-		e._noter_frais(w, float(d["frais"]))
+		e._noter_frais(w, float(d["frais"]), canal)
 		e._noter_utilise(id)
 		e._enregistrer_hist()
 	return d
 
 
 ## Vente d'une ligne du PEA : le produit reste dans l'enveloppe (espèces du PEA), sans impôt tant que le plan vit.
-static func vendre_pea(e: EtatPartie, w: Portefeuille, id: String, montant: float, tout := false) -> Dictionary:
+static func vendre_pea(e: EtatPartie, w: Portefeuille, id: String, montant: float, tout := false, canal := "") -> Dictionary:
 	if not a_pea(w) or not (w.pea["lignes"] as Dictionary).has(id):
 		return {"ok": false, "msg": "Vous ne détenez pas ce produit dans le PEA."}
 	var l: Dictionary = w.pea["lignes"][id]
@@ -110,7 +113,8 @@ static func vendre_pea(e: EtatPartie, w: Portefeuille, id: String, montant: floa
 		return {"ok": false, "msg": "Indiquez un montant."}
 	var frac := q / float(l["qte"])
 	var brut := q * p
-	var frais := Marche.frais_courtage(e.ab_courant(), brut) if str(e.produit(id).get("type", "")) == "action" else 0.0
+	var pr_type := str(e.produit(id).get("type", ""))
+	var frais := Frais.courtage(e.ab_courant(), brut, e._canal(canal)) if pr_type == "action" or (pr_type == "sicav" and bool(e.param_fonds(id, "courtage", false))) else 0.0
 	l["cout"] = float(l["cout"]) * (1.0 - frac)
 	l["qte"] = float(l["qte"]) - q
 	if float(l["qte"]) < 1e-9:
@@ -119,7 +123,7 @@ static func vendre_pea(e: EtatPartie, w: Portefeuille, id: String, montant: floa
 	w.frais += frais
 	if w == e.joueur:
 		e.stats["ordres"] += 1
-		e._noter_frais(w, frais)
+		e._noter_frais(w, frais, canal)
 		e._enregistrer_hist()
 	return {"ok": true, "brut": brut, "frais": frais, "recu": brut - frais}
 
