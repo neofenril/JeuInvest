@@ -1,7 +1,18 @@
 # Base de connaissances du chef de projet technique
 
 > À lire au début de chaque mission (après `CLAUDE.md`, avec le socle `developpeur.md`). À mettre à jour à la fin. Concise.
-> Dernière mise à jour : 2026-11-18 soir (plan d'extension v2 après décisions du joueur ; lots 08b et 09 écrits).
+> Dernière mise à jour : 2026-12-09 (feuille de route v4 « équipes parallèles », lot 11 écrit).
+
+## 00. Situation au 2026-12-09 (prime sur la suite du §0 pour l'ordre des lots)
+
+- 0.7 exportée (lot 10 complet, 1 797 vérif.). Joueur 07/12-08/12 : carrière **sans aucun choix** (K4/K5 retirées, événements subis gardés), humeur « basique », objectif choisi au début + curseur qui ne suit **que** l'objectif (docs/48, game designer), chapitres en **équipes parallèles** fusionnées à la fin, tests légers sur branche / complets à la fusion, **contrainte de quota** (5 h continues : 2 développeurs actifs, 3 au plus).
+- **`feuille_de_route_v4.md`** (remplace v3 pour l'ordre) : lot 11 socle (équipe unique) → vague 1 = **A 1994-1998 ∥ B 1999-2003 ∥ C commun** (objectif L puis I, canaux/ETF à l'écran, décor 1994-2003 par dev-ville) → intégration 12-F → export 0.8 ; vague 2 = 1977-1983 ∥ 2004-2008 ∥ vie complète + re-gel 1984. ≈ 50 dev-j et ≈ 29 lancements d'agents jusqu'à la 0.8 (≈ 6-8 fenêtres de 5 h, à mesurer au lot 11).
+- **`lot_11.md`** prêt : `lot/11-socle` (dev-logique : user:// isolé via override.cfg, `tests.ps1 -Niveau/-Chapitre` + `tests/niveaux.txt`, jeu d'essai minimal, fragments `catalogue.json`/`marche.json`/`profils.json`, `ouvert` dans `chapitre.json`, squelettes 1994/1999 = copies décalées de 1989, `test_contrat_chapitres`, `test_traversee`) ∥ `lot/11-jeu` (2e instance dev-logique : retrait K4/K5/T11/H16 → promotion subie, types d'événements `effet: revenu`, `Frais` + `frais_en_ligne` + produit `courtage_en_ligne`, ETF = produit `sicav` paramétré, `Produits.nom` daté, tickets option_choisie / bon_pere, recalibrage 1989) ∥ `lot/11-interface` (tickets 10d, retrait UI carrière, étape de capture « parcours de chapitre », départ à 4 chapitres, `hud`). Recette groupée logique + recette courte interface. Contrat de chapitre v1 = `lot_11.md` §4 (1989 = exemple normatif) → à recopier dans `contrat_chapitre.md` à la fusion.
+- Règles de parallélisation retenues : équipe de chapitre = **données + son test seulement** (demandes au moteur → équipe C) ; aucune ligne partagée (ouvert dans chapitre.json, entrées d'index posées au lot 11) ; `test_reference_1984` intouchable jusqu'au re-gel de la vague 2 ; recettes courtes au PC seul sur branche, série complète une fois par export.
+- Experts à commander : tout de suite docs/49 banquier (carrière subie chiffrée, canaux, ETF, monde 1994-2003) et docs/50 boursier (marché 1994-2003, vitrines, récessions) ; après docs/48-50 : docs/51 game designer (chapitres 1994/1999 au format du contrat), docs/52 UX (objectif, curseur, canal, départ 4 chapitres, décor 1994-2003). Pas de client.
+- Questions au joueur : Q-V1 vague 1 = 1994 ∥ 1999 (défaut) ou 1994 ∥ 1977 ; Q-V2 cartes de formation C07/H17 gardées (défaut) ; Q-V3 pas d'export intermédiaire 0.7.1 (défaut).
+- Faits vérifiés : `Format.devise(a)` bascule déjà F → € en 01/2002 (montants internes en euros) ; `series.json` couvre 1977-2025 ; `regles.json > frais` daté (réseau) ; `type == "sicav"` testé ≈ 30 fois dans l'UI (d'où ETF = sicav paramétré) ; `Marche.frais_courtage` dans `marche.gd` ; chargement du catalogue par `Donnees.charger("produits")` ; tous les scripts de capture incluent `trouver_godot.ps1`.
+- Leçon : découper deux branches logiques parallèles **par fichier** (donnees/marche vs etat_partie & co) et faire passer les nouveaux besoins par des fichiers neufs (`frais.gd`) ou des clés neuves (`frais_en_ligne`) plutôt que de restructurer une clé lue par l'autre branche.
 
 ## 0. Situation
 

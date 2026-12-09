@@ -1,7 +1,9 @@
 # Base de connaissances du game designer
 
 > À lire au début de chaque mission (après `CLAUDE.md` et `docs/10_retours_joueur.md`), à mettre à jour à la fin. Concise.
-> Dernière mise à jour : 2026-11-18 (docs/47, révision du lot 10).
+> Dernière mise à jour : 2026-12-09 (docs/48, objectif + curseur).
+> Joueur 07/12 : carrière sans aucun choix (événements subis seulement : licenciement, baisse, augmentation, prime) ; 08/12 : humeur du couple « basique de chez basique ».
+> Code utile : `Marche.taux_livret(a)`, `Marche.inflation(annee)` (annuelle), `salaire_base` = M, `Projets.disponible` = cc + Livret A, `w.cout(id)` = versé d'une ligne.
 
 ## 1. Faits vérifiés sur le jeu (démo V2, 2026-10-28)
 
@@ -43,6 +45,8 @@ Spectateur ; tunnels vides ; ≈ 8 décisions dont 1 forte ; résultat à ±4 % 
 - **Doc 47 (18/11, prime sur docs/39 §2.1, §5, §6.1, §13, §14)** : vitrine du Golfe en 2 étapes mensuelles réelles (08/1990 sans pause + bandeau −16 % ; 09/1990 pause, courbe de 3 fins de mois « fins de mois seulement », ordres au cours de fin septembre), jamais de jours fictifs ; « un an après » 09/1991 calculé (rebond / écart à juillet). Jean-Mi saison 2 = tout dans une seule SCPI comptant (8 passages, 5 ★, J1 supprimée, J2 gardée). SCPI jouable (part 1 000 F dont 100 F de frais, loyers 6,5 → 5,8 %, revente 900 → 780 F en 1993, **vente différée de 3 mois**, exclue de la vente automatique), B2 02-04/1990, alerte 03/1993 si parts. **PEP = simple message** (tranché). Mariage par âge (< 30 : 60 %, 30-39 : 70 %, 40-49 : 40 %, ≥ 50 : 20 %, fenêtre M9-M42). Jumeaux 1/6. K4 / K5 toujours présentées. Privatisations retirées (BNP action ordinaire 10/1993). 24-26 pauses. Tabac : devanture existante, ticket fictif « Le Trèfle » 10 F, 1/mois, une seule zone (pas de « presque gagné »), retour 65 %, pré-tiré (flux `tabac`), compteur net + Livret A, hors R-CADENCE, non recopié, ni titre ni étoile.
 
 - **G-K1 (25/11, docs/47 §6 bis)** : à + 15 % épargnés, K4 a donnait 35 / 55 % d'écart de patrimoine (≈ 2,3 / 3,7 points par point de revenu, Gérard / Christine) et l'humeur saturait. Réglage : brut + 15 % et frais −12,5 % (net + 2,5 %, deux effets `revenu`), humeur K4 a −2 ; K5 a + 9,5 % après le congé, humeur −2 ; avertissements pour a et b ; échelle de réglage ; dernier recours (code) : humeur plafonnée à +1 sous statut prenant.
+
+- **Doc 48 (09/12)** : objectif de partie + curseur (demande du joueur 07/12, « uniquement l'objectif » 08/12). 3 objectifs choisis après COMMENCER, définitifs : `dormir` (RES = (cc + Livret A) / M ≥ 3, TA ≥ inflation de l'année − 1, part risquée ≤ 25 %), `toit` (apport P2C du chapitre : PRÊT / ATT linéaire, risqué compté au versé × c = 1 / 0,75 / 0,5 selon ≥ 60 / 24-59 / < 24 mois, projet en cours non cible déduit ; P2 ≠ P2C = étape écartée), `fructifier` (E = TA − Livret A, actions = emprunt d'État + 3 pts, plafond orange si RES < 1). **Anti-injustice par construction : aucune formule ne lit un cours (versé seulement)** ; mois subi sans décision = grâce 6 mois « Coup dur encaissé ». Aiguille 0-100 (seuils → 33 / 67, hystérésis 3), notif sans pause ≤ 1 / 3 mois, rien les 3 premiers mois ; bilan atteint / en partie / manqué. Aucun effet sur argent, record, titres, humeur. Pas d'aperçu avant décision (= conseil). En attente : validation client / joueur, prime 3 pts (boursier), taux attendus (banquier).
 
 ## 3 bis. Faits vérifiés dans le code (13/11, lot/05-logique)
 - Calendrier de vie : `etat_partie._tirer_calendrier` (15 ans tirés au départ, indépendant des choix, sauvegardé dans `CHAMPS_ETAT`) ; flux décalés pour naissances (+1000003) et foyer ; `_espacer_repetitions` (24 mois) ; panne forcée = krach + 1 mois ; héritage daté dans `banque.json` > `heritage.av.d` (D08) ; `test_cadence` vérifie les dates exactes.
