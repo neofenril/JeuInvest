@@ -14,7 +14,8 @@ const ETAPES := ["planche_cadres", "cibles", "hud", "polices_jeu", "etiquettes_b
 	"projet_choix", "projet_conclusion", "projet_jour_j", "projet_confirmation", "projet_jour_j_conclusion", "etiquette_projet", "foyer_projet", "banque_guichet",
 	"rue_bloc", "rue_pastille", "rue_eteinte", "rue_notifs", "historique_rue", "krach_jours", "krach_sans_jours", "un_an_apres", "un_an_apres_vendu", "un_an_apres_renforce", "un_an_apres_exemple", "fin_rue", "fin_rue_negatif", "fin_sans_rue", "fin_titre", "fin_record", "fin_hors_record", "fin_sans_titre", "titre_record", "titre_sans_records", "titres_collection", "intro",
 	"frise_10ans", "mon_argent_10ans", "carnet_13", "depart_4", "chapitre",
-	"portraits_foyer", "fin_1988", "intro_christine", "titre_palmares_v2", "golfe_un_an_apres", "passage_1989", "vitrine_golfe", "fiche_scpi", "vente_differee", "fiche_pea", "pep_en_savoir_plus", "choix_depart", "fin_1993", "fin_1993_long", "collection_chapitres"]
+	"portraits_foyer", "fin_1988", "intro_christine", "titre_palmares_v2", "golfe_un_an_apres", "passage_1989", "vitrine_golfe", "fiche_scpi", "vente_differee", "fiche_pea", "pep_en_savoir_plus", "choix_depart", "fin_1993", "fin_1993_long", "collection_chapitres",
+	"courrier_licenciement", "courrier_augmentation"]
 const RACINE_ESSAI := "res://tests/donnees/chapitres"   # jeu d'essai à deux chapitres ouverts (en attendant les données de 1989)
 const MOIS_COURRIER := "1986-01"   # départ des étapes du bouton COURRIER (prochain arrêt : novembre 1986, D07)
 const ACCENTS := "ÉÈÊÀÇÔŒÙÎ àéèêçôœùî « » ‹ › · − ×"   # « → » : absent des polices, plus jamais affiché (F1-L)
@@ -60,6 +61,8 @@ func jouer(etape: String) -> void:
 			await sc.delai(0.8)
 		"fin_1988", "intro_christine", "titre_palmares_v2", "golfe_un_an_apres", "passage_1989", "vitrine_golfe", "fiche_scpi", "vente_differee", "fiche_pea", "pep_en_savoir_plus", "choix_depart", "fin_1993", "fin_1993_long", "collection_chapitres":
 			await _chapitres(etape, jeu)
+		"courrier_licenciement", "courrier_augmentation":
+			await _courrier_revenu(etape, jeu)
 		"etiquettes_bord", "etiquettes_aller", "etiquettes_banque", "etiquettes_gazette":
 			await _etiquettes(etape, jeu)
 		"etiquettes_balayage":
@@ -1932,6 +1935,31 @@ func _photo(id: String, nom: String, e: EtatPartie, ab := -1) -> void:
 	await sc.get_tree().process_frame
 	sc.get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://captures/" + fichier))
 	print("UI chapitre capture=%s date=%s" % [fichier, Dates.texte(ab if ab >= 0 else e.ab_courant())])
+
+
+## Lot 11 : courrier d'un événement de revenu subi (licenciement : − 30 % pendant 9 mois ; augmentation : + 4 %, définitive), vrais textes
+## de 1989 et vraie modale (la date de fin d'effet et le papier vert / rouge suivent le contenu « revenu »).
+func _courrier_revenu(etape: String, jeu: Node) -> void:
+	var modales: Modales = jeu.modales
+	sc.partir_de_la_rue(etape)
+	jeu.set("_ignorer_modales", true)
+	Partie.nouvelle_partie(Donnees.config_chapitre("1989", 5))
+	jeu.set("_ignorer_modales", false)
+	Donnees.regler_chapitre("1989")
+	modales.donnees_demo = Donnees.infos_chapitre()
+	var e := Partie.etat
+	var licenciement := etape == "courrier_licenciement"
+	(e.vie["types"]["augmentation"] as Dictionary)["courrier"] = true   # en mémoire : l'augmentation est une notification dans le jeu
+	e.calendrier.append({"m": e.m, "type": "licenciement" if licenciement else "augmentation", "M": 0.0,
+		"pct": -30.0 if licenciement else 4.0, "duree": 9 if licenciement else -1, "force": true})
+	e._declencher_vie(e.calendrier.size() - 1, [])
+	if e.modale.is_empty() and not e.file.is_empty():
+		e.modale = e.file.pop_front()
+	var c := e.contenu_modale()
+	print("UI courrier_revenu etape=%s effet=%s revenu=%s titre=%s" % [etape, str(c.get("effet", "")), str(c.get("revenu", {})), str(c.get("titre", ""))])
+	modales.courrier(c, Vector2(400, 300), e)
+	await sc.delai(1.6)
+	_mesurer(etape, modales.courant)
 
 
 ## Lot 11 (I8) : parcours d'un chapitre (--chapitre=<id>, défaut 1984), avec ses vraies données et sa graine_test. Une partie jouée de
