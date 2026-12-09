@@ -1,0 +1,1 @@
+{ "titre": "raccord du marche", "_note": "Segment de marche dont un ancrage de titre precede le debut du segment : il changerait des cours deja joues.", "marche": { "segment": { "depuis": "1989-01", "jusqua": "1993-12", "graine": 777001 }, "produits": { "elf": { "ancrages": [["1987-06", 200]] } } } }

@@ -1,0 +1,1 @@
+{ "titre": "date hors du chapitre", "_note": "Copie de 1989 dont la fenetre du premier creneau tombe en 1995.", "ajouter": { "foyer": { "creneaux.0.fenetre": ["1995-05", "1995-08"], "creneaux.0.prefere": "1995-07" } } }

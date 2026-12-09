@@ -1,0 +1,5 @@
+{
+  "_note": "SQUELETTE (lot 11, S6) : segment de marche du chapitre 1994 sans ancrage de titre : l'indice suit data/series.json (cloture de decembre de chaque annee), les titres de 1978-1993 prolongent l'indice (beta 1, bruit propre). L'equipe du chapitre ajoute ici ses ancrages (produits.<id>.ancrages), ses produits neufs, ses evenements et son contexte (docs/lots/lot_11.md §4).",
+  "segment": { "depuis": "1994-01", "jusqua": "1998-12", "graine": 19940101 },
+  "produits": {}
+}

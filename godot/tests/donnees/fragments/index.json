@@ -1,0 +1,9 @@
+{
+  "_note": "Jeu d'essai de test_fragments.gd (lot 11, S4) : un seul chapitre ouvert, 1994, qui porte les trois fragments (catalogue.json, profils.json, marche.json). Le monde (series, periode_p1, produits, salaires) vient de res://data.",
+  "premiere_annee": 1977,
+  "chapitre_defaut": "1994",
+  "chapitres": [
+    { "id": "1994", "nom": "Essai des fragments", "debut": "1994-01", "fin": "1994-12", "marche": "P1", "ouvert": true }
+  ],
+  "themes": [ { "de": "1977-01", "theme": "1980" } ]
+}

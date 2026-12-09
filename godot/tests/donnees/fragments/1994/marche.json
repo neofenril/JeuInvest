@@ -1,0 +1,12 @@
+{
+  "_note": "Utilisé par test_fragments.gd : segment 1994 avec un ancrage de plus pour Elf, une action neuve, un fonds à 0,3 % de gestion et un fonds sans gestion, et une ligne de contexte.",
+  "segment": { "depuis": "1994-01", "jusqua": "1994-12", "graine": 4242 },
+  "produits": {
+    "elf": { "ancrages": [["1994-12", 450]] },
+    "zz_action": { "type": "action", "nom": "Action d'essai", "court": "Essai", "secteur": "Essai", "beta": 1.0, "volSpe": 0.2, "ecartDiv": 0, "devise": "F", "dispo": "1994-03",
+      "ancrages": [["1994-03", 100], ["1994-12", 120]] },
+    "zz_fonds": { "type": "sicav", "nom": "Fonds d'essai", "court": "Fonds", "vl0": 1000, "devise": "F", "dispo": "1994-01", "gestion": 0.3 },
+    "zz_fonds0": { "type": "sicav", "nom": "Fonds sans gestion", "court": "Fonds 0", "vl0": 1000, "devise": "F", "dispo": "1994-01", "gestion": 0.0 }
+  },
+  "contexte": [ { "d": "1994-06", "source": "media", "titre": "Essai", "texte": "Ligne de contexte d'essai." } ]
+}
