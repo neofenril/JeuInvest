@@ -42,6 +42,16 @@ var _maj_en_cours := false
 var _largeur_droite := 780.0
 var message_enveloppe := ""        # résultat du dernier ordre PEA / SCPI refusé, affiché en tête de la fiche (PanneauEnveloppes)
 const CARNET_PLEIN := 9            # jusqu'à 9 produits : grille 3 × 3 complète (silhouettes comprises)
+# Lot 12 (I1) : canal de frais (EN AGENCE / EN LIGNE) de l'ordre en cours ; "" quand aucun sélecteur n'est affiché
+var _canal := ""
+var _ligne_canal: HBoxContainer
+var _boutons_canal: Dictionary = {}     # canal -> {"bouton": Button, "frais": Label, "ligne": Label ou null}
+static var _dernier_canal := ""         # canal du dernier ordre passé de la partie (défaut du sélecteur suivant)
+static var _dernier_pour := 0           # identité de la partie qui l'a posé (une autre partie repart du défaut)
+const NOM_CANAL := {"reseau": "EN AGENCE", "en_ligne": "EN LIGNE"}
+const SOUS_CANAL := {"reseau": "avec un conseiller", "en_ligne": "sans conseiller"}
+## Mention pédagogique de la fiche d'un fonds coté (docs/52 §4) ; la clé `mention` du catalogue la remplace si elle existe.
+const MENTION_TRACKER := "Il copie le CAC 40 au lieu de choisir des actions : frais minimes, et le résultat de l'indice, ni mieux ni moins bien."
 
 
 ## T15 : colonne de droite (fiche, ordre, CHAQUE MOIS) et bouton de validation de l'ordre (null hors
@@ -128,14 +138,15 @@ func construire(etat: EtatPartie, id: String, montant_initial: float) -> void:
 	gauche.add_child(bandeau)
 	# Au-delà de 9 produits (chapitre 1989 : jusqu'à 13) : grille de 4 colonnes au PC, défilement vertical au
 	# téléphone, produits vus seulement (lot 10b, D4) ; jusqu'à 9 : grille 3 × 3 avec silhouettes, comme avant.
-	var grand := Banquier.ordre_carnet().size() > CARNET_PLEIN
+	var ordre := ordre_courant()
+	var grand := ordre.size() > CARNET_PLEIN
 	var colonnes := 4 if grand and not compact else 3
 	var grille := GridContainer.new()
 	grille.name = "GrilleCarnet"
 	grille.columns = colonnes
 	grille.add_theme_constant_override("h_separation", 8 if compact else 12)
 	grille.add_theme_constant_override("v_separation", 8 if compact else 12)
-	for pid in Banquier.ordre_carnet():
+	for pid in ordre:
 		if grand and not Banquier.presente(e, pid):
 			continue
 		var c := CarteProduit.new()
@@ -178,11 +189,36 @@ func construire(etat: EtatPartie, id: String, montant_initial: float) -> void:
 	_reveler_nouveaux()
 
 
+## Produits du carnet à la date jouée (lot 12, I3) : l'ordre du chapitre, sans série cachée ; un titre dont la `fin` est passée n'y reste
+## que si le joueur le détient (tuile « détenu », VENDRE seul) ; un titre détenu qui n'est plus dans l'ordre du chapitre (1994 et
+## après) y est ajouté à la fin. Avant 1994 : exactement l'ordre du chapitre.
+func ordre_courant() -> Array:
+	var a := e.ab_courant()
+	var res: Array = []
+	for pid: String in Banquier.ordre_carnet():
+		if Produits.cache(pid):
+			continue
+		if not Produits.achetable(pid, a) and not _detient(pid):
+			continue
+		res.append(pid)
+	var lignes: Array = e.joueur.lignes.keys()
+	lignes.append_array((e.joueur.pea.get("lignes", {}) as Dictionary).keys())
+	for pid: String in lignes:
+		if not res.has(pid) and not Produits.cache(pid) and not Produits.achetable(pid, a) and str(Donnees.produit(pid).get("type", "")) == "action":
+			res.append(pid)
+	return res
+
+
+## Le joueur détient ce produit, en compte-titres ou dans son PEA.
+func _detient(pid: String) -> bool:
+	return Banquier.detenu(e, pid) or (e.joueur.pea.get("lignes", {}) as Dictionary).has(pid)
+
+
 func _premier_produit() -> String:
-	for pid in Banquier.ordre_carnet():
+	for pid in ordre_courant():
 		if Banquier.etat_carte(e, pid) == "nouveau":
 			return pid
-	for pid in Banquier.ordre_carnet():
+	for pid in ordre_courant():
 		if Banquier.presente(e, pid):
 			return pid
 	return "livret"
@@ -191,7 +227,7 @@ func _premier_produit() -> String:
 func _reveler_nouveaux() -> void:
 	var reveles: Array = e.banque.get("reveles", [])
 	var k := 0
-	for pid in Banquier.ordre_carnet():
+	for pid in ordre_courant():
 		if Banquier.presente(e, pid) and not reveles.has(pid):
 			reveles.append(pid)
 			_cartes[pid].call_deferred("reveler", 0.25 + 0.15 * k)
@@ -206,7 +242,7 @@ func _reveler_nouveaux() -> void:
 func _maj_carnet() -> void:
 	var a := e.ab_courant()
 	_l_titre.text = "LA BANQUE · " + Dates.texte(a).to_upper()
-	_l_decouverts.text = "Produits découverts : %d sur %d" % [Banquier.nb_decouverts(e), Banquier.ordre_carnet().size()]
+	_l_decouverts.text = "Produits découverts : %d sur %d" % [_nb_decouverts(), ordre_courant().size()]
 	_l_cc.text = Format.entier(e.joueur.cc, a) + " · 0 %"
 	_l_projet.text = ligne_projet()
 	_l_projet.visible = _l_projet.text != "" and not _ligne_cachee
@@ -218,9 +254,14 @@ func _maj_carnet() -> void:
 	for pid in _cartes:
 		var c: CarteProduit = _cartes[pid]
 		var info := Banquier.info_produit(pid)
+		# Lot 12 (I3) : un titre nommé retiré de la vente (fin passée) disparaît une fois vendu en entier
+		c.visible = Produits.achetable(pid, a) or _detient(pid)
+		if not c.visible:
+			continue
 		c.etat = Banquier.etat_carte(e, pid)
-		c.nom = str(info.get("court", pid))
-		c.couleur = Banquier.couleur(pid)
+		c.nom = Produits.court(pid, a)   # lot 12 (I5) : nom daté (Elf devient TotalFinaElf en 2000)
+		c.couleur = couleur_produit(pid)
+		c.picto = picto_produit(pid)
 		c.indice = str(info.get("indice", ""))
 		c.cadenas = false
 		c.calendrier = Versements.actif(e, pid)
@@ -249,6 +290,40 @@ func _maj_carnet() -> void:
 				c.ligne2 = Dates.texte_court(e.ab_de(p)) if p >= 0 else ""
 		c.choisie = pid == produit
 		c.queue_redraw()
+
+
+func _nb_decouverts() -> int:
+	var n := 0
+	for pid: String in ordre_courant():
+		if Banquier.presente(e, pid):
+			n += 1
+	return n
+
+
+## Couleur de famille du carnet ; la famille que le chapitre ne décrit pas (or, canal) prend celle de Style.CATEGORIES.
+static func couleur_produit(pid: String) -> Color:
+	var fam := str(Banquier.info_produit(pid).get("famille", "cc"))
+	if not (Banquier.donnees().get("familles", {}) as Dictionary).has(fam) and Style.CATEGORIES.has(fam):
+		return Style.CATEGORIES[fam]
+	return Banquier.couleur(pid)
+
+
+## Pictogramme de la tuile (icones.txt) : lingot (or), deux courbes (fonds coté), écran et souris (courtage en ligne) ; "" sinon.
+static func picto_produit(pid: String) -> String:
+	var info := Banquier.info_produit(pid)
+	if str(info.get("famille", "")) == "or":
+		return "lingot"
+	if str(info.get("type", "")) == "canal":
+		return "courtage_en_ligne"
+	if est_fonds_cote(pid):
+		return "tracker"
+	return ""
+
+
+## Fonds négocié en Bourse (type SICAV à courtage) : le tracker CAC 40.
+static func est_fonds_cote(pid: String) -> bool:
+	var info := Banquier.info_produit(pid)
+	return str(info.get("type", "")) == "sicav" and bool(info.get("courtage", false))
 
 
 ## Mois (indice de partie) où le produit a été présenté, -1 si inconnu. Lot 11 (I1) : la présentation est cherchée dans les
@@ -326,7 +401,7 @@ func _afficher_silhouette(pid: String) -> void:
 	_vider()
 	_droite.add_child(_texte("À DÉCOUVRIR", 20, Style.capitales(), Style.TEXTE_2))
 	_droite.add_child(_texte(str(Banquier.info_produit(pid).get("indice", "")), 30, Style.ui_gras()))
-	_droite.add_child(_texte(Noms.banquier() + " vous en parlera le moment venu.", 24, Style.ui(), Style.TEXTE_2))
+	_droite.add_child(_texte(Noms.banquier(e.ab_courant()) + " vous en parlera le moment venu.", 24, Style.ui(), Style.TEXTE_2))
 
 
 ## Relit la fiche du produit (après un ordre PEA / SCPI) et le carnet.
@@ -343,28 +418,42 @@ func _afficher_fiche(pid: String) -> void:
 	var tete := HBoxContainer.new()
 	tete.add_theme_constant_override("separation", 12)
 	var barre := ColorRect.new()
-	barre.color = Banquier.couleur(pid)
+	barre.color = couleur_produit(pid)
 	barre.custom_minimum_size = Vector2(8, 40)
 	tete.add_child(barre)
-	var nom := Style.label(str(info.get("nom", pid)), 26 if compact else 30, Style.ui_gras())
+	var nom := Style.label(Produits.nom(pid, a), 26 if compact else 30, Style.ui_gras())   # lot 12 (I5) : nom daté
+	nom.name = "NomProduit"
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tete.add_child(nom)
 	var id_pres := Banquier.presentation_de(pid)
 	var p := int(e.banque["presentes"].get(id_pres, e.m))
-	var relire_b := Button.new()
-	relire_b.text = "Relire la présentation"
-	relire_b.flat = true
-	relire_b.custom_minimum_size = Vector2(0, 56)
-	relire_b.add_theme_color_override("font_color", Style.ACCENT)
-	relire_b.add_theme_font_size_override("font_size", 20)
-	relire_b.pressed.connect(func() -> void: relire.emit(id_pres))
-	tete.add_child(relire_b)
+	# Lot 12 : « Relire » seulement si la présentation existe dans les données (un titre présenté en 1984 n'est plus dans la banque de 1994)
+	if (Banquier.donnees()["presentations"] as Dictionary).has(id_pres) or id_pres.begins_with("R_"):
+		var relire_b := Button.new()
+		relire_b.text = "Relire la présentation"
+		relire_b.flat = true
+		relire_b.custom_minimum_size = Vector2(0, 56)
+		relire_b.add_theme_color_override("font_color", Style.ACCENT)
+		relire_b.add_theme_font_size_override("font_size", 20)
+		relire_b.pressed.connect(func() -> void: relire.emit(id_pres))
+		tete.add_child(relire_b)
 	_droite.add_child(tete)
 	if compact and PanneauEnveloppes.gere(str(info.get("type", ""))):
 		# Téléphone (648 px) : PEA, SCPI et PEP vont droit à l'essentiel (la définition et les 4 critères restent au PC)
 		PanneauEnveloppes.completer(self, pid, str(info.get("type", "")))
 		return
-	_droite.add_child(_texte("Présenté par %s en %s. %s" % [Noms.banquier(), Dates.texte(e.ab_de(p)), Noms.definition(info)], 18 if compact else 20, Style.ui(), Style.TEXTE_2))
+	_droite.add_child(_texte("Présenté par %s en %s. %s" % [Noms.banquier(e.ab_de(p)), Dates.texte(e.ab_de(p)), Noms.definition(info)], 18 if compact else 20, Style.ui(), Style.TEXTE_2))
+	# Lot 12 (I3) : la famille « actions individuelles » donne des exemples en sous-texte, jamais un détail par valeur
+	var exemples: Array = info.get("exemples", [])
+	if not exemples.is_empty():
+		var lex := _texte("Par exemple : " + ", ".join(PackedStringArray(exemples)) + "…", 18 if compact else 20, Style.ui(), Style.TEXTE_2)
+		lex.name = "Exemples"
+		_droite.add_child(lex)
+	var vente_seule := not Produits.achetable(pid, a)
+	if vente_seule:
+		var lvs := _texte("N'est plus proposé à l'achat : vous pouvez seulement le vendre.", 18 if compact else 20, Style.ui_gras(), Style.ALERTE)
+		lvs.name = "VenteSeule"
+		_droite.add_child(lvs)
 	# Les 4 critères et les frais, en valeur absolue (pas de comparaison ici)
 	var g := GridContainer.new()
 	g.columns = 3
@@ -373,16 +462,20 @@ func _afficher_fiche(pid: String) -> void:
 	var v := Banquier.variables(e)
 	var notes := Banquier.notes(pid, Dates.annee(a))
 	var mots: Dictionary = info.get("mots", {})
+	var est_or := Produits.est_or(pid)
 	for c in Banquier.CRITERES:
+		if est_or and c[0] == "rendement":
+			continue   # lot 12 (I4) : l'or ne rapporte aucun revenu, la fiche n'a pas de critère « revenus »
 		g.add_child(Style.label(c[1], 20, Style.ui(), Style.TEXTE_2))
-		g.add_child(Pastilles.creer(int(notes.get(c[0], 0)), Banquier.couleur(pid)))
+		g.add_child(Pastilles.creer(int(notes.get(c[0], 0)), couleur_produit(pid)))
 		g.add_child(Style.label(Format.gabarit(str(mots.get(c[0], "")), v), 20, Style.ui(), Style.TEXTE))
 	g.add_child(Style.label("Frais", 20, Style.ui(), Style.TEXTE_2))
 	g.add_child(Control.new())
 	g.add_child(Style.label(str(info.get("frais", "")), 20, Style.ui_gras(), Style.CUIVRE))
 	_droite.add_child(g)
-	if int(notes.get("risque", 1)) >= 2:
+	if int(notes.get("risque", 1)) >= 2 and not est_or:
 		_droite.add_child(_texte("* espéré, jamais garanti ; le passé ne prédit rien.", 16, Style.ui(), Style.TEXTE_2))
+	_extras_fiche(pid, info, a)
 	# Lot 10b (I8) : PEA, SCPI (vente différée) et PEP (message) ont leur propre bas de fiche
 	if PanneauEnveloppes.gere(str(info.get("type", ""))):
 		PanneauEnveloppes.completer(self, pid, str(info.get("type", "")))
@@ -399,22 +492,57 @@ func _afficher_fiche(pid: String) -> void:
 	var boutons := HBoxContainer.new()
 	boutons.add_theme_constant_override("separation", 12)
 	var libelles := _libelles_modes(pid)
-	var ba := Style.bouton(libelles[0], true, 72 if compact else 80)
-	ba.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ba.pressed.connect(_afficher_ordre.bind(pid, "a", -1.0))
-	boutons.add_child(ba)
-	var bb := Style.bouton(libelles[1], false, 72 if compact else 80)
+	if not vente_seule:
+		var ba := Style.bouton(libelles[0], true, 72 if compact else 80)
+		ba.name = "BoutonAcheter"
+		ba.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ba.pressed.connect(_afficher_ordre.bind(pid, "a", -1.0))
+		boutons.add_child(ba)
+	var bb := Style.bouton(libelles[1], vente_seule, 72 if compact else 80)
+	bb.name = "BoutonVendre"
 	bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bb.disabled = not Banquier.detenu(e, pid)
 	bb.pressed.connect(_afficher_ordre.bind(pid, "b", -1.0))
 	boutons.add_child(bb)
-	# Versement automatique mensuel (11 §8, VP10) : sur chaque produit, même non éligible (la vue explique pourquoi)
-	var bc := Style.bouton("CHAQUE MOIS", false, 72 if compact else 80)
-	bc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bc.pressed.connect(_afficher_automatique.bind(pid))
-	bc.name = "BoutonChaqueMois"
-	boutons.add_child(bc)
+	# Versement automatique mensuel (11 §8, VP10) : sur chaque produit, même non éligible (la vue explique pourquoi) ; plus rien à programmer sur un titre retiré
+	if not vente_seule:
+		var bc := Style.bouton("CHAQUE MOIS", false, 72 if compact else 80)
+		bc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bc.pressed.connect(_afficher_automatique.bind(pid))
+		bc.name = "BoutonChaqueMois"
+		boutons.add_child(bc)
 	_droite.add_child(boutons)
+
+
+## Lot 12 : éléments propres à la fiche de l'or (taxe forfaitaire à la vente) et du fonds coté (« tracker » : éligibilité au PEA, mention
+## pédagogique sous les critères, cadre « hypothèse » si le catalogue en fournit un). Rien pour les autres produits.
+func _extras_fiche(pid: String, info: Dictionary, a: int) -> void:
+	if Produits.est_or(pid):
+		var tx := Marche.taxe_metaux(a)
+		var lt := _texte("Taxe forfaitaire à la vente : %s %% du prix de vente, même sans gain." % Format.nombre(tx, 0 if absf(tx - roundf(tx)) < 0.005 else 1), 18 if compact else 20, Style.ui_gras(), Style.CUIVRE)
+		lt.name = "TaxeOr"
+		_droite.add_child(lt)
+		return
+	if not est_fonds_cote(pid):
+		return
+	if bool(e.param_fonds(pid, "pea", false)):
+		var lp := _texte("Éligible au PEA", 18 if compact else 20, Style.ui(), Style.TEXTE_2)
+		lp.name = "EligiblePea"
+		_droite.add_child(lp)
+	var hb := HBoxContainer.new()
+	hb.name = "MentionPedagogique"
+	hb.add_theme_constant_override("separation", 8)
+	var q := CadresPixel.icone("point_interrogation", {}, 2)
+	q.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	hb.add_child(q)
+	var lm := Style.label(str(info.get("mention", MENTION_TRACKER)), 18 if compact else 20, Style.ui(), Style.TEXTE)
+	lm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lm.custom_minimum_size.x = _largeur_droite - 30.0
+	hb.add_child(lm)
+	_droite.add_child(hb)
+	var hyp: Variant = info.get("hypothese", null)
+	if hyp is Dictionary and not compact:   # téléphone (648 px) : la mention seule, le cadre reste dans la présentation
+		_droite.add_child(CadreHypothese.new().construire(hyp as Dictionary, compact, _largeur_droite))
 
 
 ## Lot 03 (I6) : ligne des dividendes de la fiche d'une action détenue ; "" pour les autres produits ou une
@@ -484,6 +612,8 @@ func _vous_avez(pid: String) -> String:
 	var q := w.qte(pid)
 	var pr := e.produit(pid)
 	var quantite := ("%d actions" % int(round(q))) if pr.get("type", "") == "action" else ("%s parts" % Format.nombre(q, 2))
+	if Produits.est_or(pid):   # lot 12 (I4) : la série de l'or est un prix par once
+		quantite = "%s once%s" % [Format.nombre(q, 2), "s" if q >= 2.0 else ""]
 	return "Vous avez : %s = %s (%s)." % [quantite, Format.montant(e.valeur_ligne(w, pid), a), Format.montant(e.plus_value_latente(w, pid), a, false, true)]
 
 
@@ -518,7 +648,7 @@ func _afficher_automatique(pid: String, textes: Array = []) -> void:
 	retour.add_theme_font_size_override("font_size", 20)
 	retour.pressed.connect(_afficher_fiche.bind(pid))
 	tete.add_child(retour)
-	var nom := Style.label(str(Banquier.info_produit(pid).get("nom", pid)), 24 if compact else 28, Style.ui_gras())
+	var nom := Style.label(Produits.nom(pid, a), 24 if compact else 28, Style.ui_gras())
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nom.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tete.add_child(nom)
@@ -619,10 +749,16 @@ func _type() -> String:
 
 func _afficher_ordre(pid: String, m: String, montant_initial := -1.0) -> void:
 	produit = pid
+	var a := e.ab_courant()
+	var vente_seule := not Produits.achetable(pid, a)   # lot 12 (I3) : titre retiré de la vente (fin passée) : on ne peut que le vendre
+	if vente_seule:
+		m = "b"
 	mode = m
 	_vider()
+	_ligne_canal = null
+	_boutons_canal = {}
+	_canal = ""
 	_ligne_projet_en_tete(false)   # le formulaire a sa propre ligne (PC) ; au téléphone il occupe les 648 px : la ligne reste dans la fiche et le carnet
-	var a := e.ab_courant()
 	var tete := HBoxContainer.new()
 	tete.add_theme_constant_override("separation", 12)
 	var retour := Button.new()
@@ -631,7 +767,7 @@ func _afficher_ordre(pid: String, m: String, montant_initial := -1.0) -> void:
 	retour.add_theme_font_size_override("font_size", 20)
 	retour.pressed.connect(_afficher_fiche.bind(pid))
 	tete.add_child(retour)
-	var nom := Style.label(str(Banquier.info_produit(pid).get("nom", pid)), 24 if compact else 28, Style.ui_gras())
+	var nom := Style.label(Produits.nom(pid, a), 24 if compact else 28, Style.ui_gras())
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nom.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tete.add_child(nom)
@@ -648,6 +784,7 @@ func _afficher_ordre(pid: String, m: String, montant_initial := -1.0) -> void:
 	_b_mode_a = _bouton_mode(gm, libelles[0], "a")
 	_b_mode_b = _bouton_mode(gm, libelles[1], "b")
 	_b_mode_b.disabled = not Banquier.detenu(e, pid)
+	_b_mode_a.visible = not vente_seule
 	modes.add_child(_b_mode_a)
 	modes.add_child(_b_mode_b)
 	if compact:
@@ -718,6 +855,11 @@ func _afficher_ordre(pid: String, m: String, montant_initial := -1.0) -> void:
 			b.pressed.connect(_choisir_mensuel.bind(Produits.f(float(mf))))
 			lp.add_child(b)
 		_droite.add_child(lp)
+	# Lot 12 (I1) : choix du canal de frais (EN AGENCE / EN LIGNE) quand le courtage en ligne est ouvert, pour une action ou un fonds coté
+	if _a_canal():
+		_canal = _canal_initial()
+		_construire_canal(a)
+		_droite.add_child(_ligne_canal)
 	_recap = GridContainer.new()
 	_recap.columns = 2
 	_recap.add_theme_constant_override("v_separation", 0)
@@ -736,6 +878,105 @@ func _afficher_ordre(pid: String, m: String, montant_initial := -1.0) -> void:
 	var v0 := montant_initial if montant_initial >= 0.0 else maxi * 0.25
 	_regler_montant(minf(v0, maxi))
 	_maj_carnet()
+
+
+# =====================================================================
+# Canal de frais (lot 12, I1, docs/52 §3)
+# =====================================================================
+
+## Le sélecteur existe si le courtage en ligne est ouvert (`canaux_ouverts()`) et si le produit paie un courtage : une action, un fonds coté.
+func _a_canal() -> bool:
+	if e.canaux_ouverts().size() <= 1:
+		return false
+	var pr := e.produit(produit)
+	return _type() == "action" or (_type() == "sicav" and bool(e.param_fonds(produit, "courtage", false)) and not pr.is_empty())
+
+
+## Canal choisi à passer au moteur : "" tant qu'aucun sélecteur n'est affiché (comportement d'avant 1998, identique).
+func _canal_arg() -> String:
+	return _canal if is_instance_valid(_ligne_canal) else ""
+
+
+## Défaut : celui du dernier ordre de la partie s'il est encore ouvert, sinon `canal_defaut()` (aucun canal n'est mis en avant).
+func _canal_initial() -> String:
+	if _dernier_pour != e.get_instance_id():
+		_dernier_canal = ""
+		_dernier_pour = e.get_instance_id()
+	if _dernier_canal != "" and e.canaux_ouverts().has(_dernier_canal):
+		return _dernier_canal
+	return e.canal_defaut()
+
+
+func _construire_canal(a: int) -> void:
+	_ligne_canal = HBoxContainer.new()
+	_ligne_canal.name = "CanalFrais"
+	_ligne_canal.add_theme_constant_override("separation", 10)
+	var groupe := ButtonGroup.new()
+	for c: String in [Frais.RESEAU, Frais.EN_LIGNE]:
+		var b := Button.new()
+		b.name = "Canal_" + c
+		b.toggle_mode = true
+		b.button_group = groupe
+		b.theme_type_variation = "BoutonBascule"
+		b.custom_minimum_size = Vector2(0, 60 if compact else 104)   # 88 dans la maquette : trois lignes Atkinson 20 / 24 / 20 + bordures ne tiennent qu'à 104
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.focus_mode = Control.FOCUS_NONE
+		b.set_meta("cible", true)
+		# Contenu : titre en petites capitales, « Frais : … » en cuivre, sous-ligne (téléphone : une seule ligne, sans sous-ligne)
+		var contenu: BoxContainer = HBoxContainer.new() if compact else VBoxContainer.new()
+		contenu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		contenu.alignment = BoxContainer.ALIGNMENT_CENTER
+		contenu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		contenu.add_theme_constant_override("separation", 10 if compact else 0)
+		var titre := Style.label(str(NOM_CANAL[c]), 20 if compact else 20, Style.ui_gras() if compact else Style.petites_capitales(), Style.TEXTE)
+		var frais := Style.label("", 22 if compact else 24, Style.ui_gras(), Style.CUIVRE)
+		for l: Label in [titre, frais]:
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			contenu.add_child(l)
+		var sous: Label = null
+		if not compact:
+			sous = Style.label(str(SOUS_CANAL[c]), 20, Style.ui(), Style.TEXTE_2)
+			sous.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			sous.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			contenu.add_child(sous)
+		b.add_child(contenu)
+		b.pressed.connect(_choisir_canal.bind(c))
+		_ligne_canal.add_child(b)
+		_boutons_canal[c] = {"bouton": b, "titre": titre, "frais": frais, "sous": sous}
+	_maj_canal(a)
+
+
+func _choisir_canal(c: String) -> void:
+	_canal = c
+	_rafraichir()
+
+
+## Frais du devis courant pour chaque canal (écart lisible d'un coup d'œil, sans « économisez ») ; le bouton choisi passe en nuit sur ambre.
+func _maj_canal(a: int) -> void:
+	if not is_instance_valid(_ligne_canal):
+		return
+	var achat := mode == "a"
+	var tout := montant >= _detenu() - 0.01
+	for c: String in _boutons_canal:
+		var d: Dictionary = _boutons_canal[c]
+		var f := -1.0
+		if achat:
+			var dq := e.devis_achat(produit, montant, c)
+			f = float(dq["frais"]) if dq["ok"] else e.devis_frais(produit, montant, c)
+		else:
+			var dv := e.devis_vente(e.joueur, produit, montant, tout, c)
+			f = float(dv["frais"]) if dv["ok"] else e.devis_frais(produit, montant, c)
+		var choisi := c == _canal
+		var b: Button = d["bouton"]
+		b.set_pressed_no_signal(choisi)
+		var somme := Format.montant(f, a, true) if f > 0.0 else "–"
+		(d["frais"] as Label).text = ("· " + somme) if compact else ("Frais : " + somme)   # téléphone : « EN AGENCE · 24 F » sur une ligne
+		var encre := Style.ENCRE_ACCENT
+		(d["titre"] as Label).add_theme_color_override("font_color", encre if choisi else Style.TEXTE)
+		(d["frais"] as Label).add_theme_color_override("font_color", encre if choisi else Style.CUIVRE)
+		if d["sous"] != null:
+			(d["sous"] as Label).add_theme_color_override("font_color", encre if choisi else Style.TEXTE_2)
 
 
 func _choisir_mensuel(v: float) -> void:
@@ -759,7 +1000,7 @@ func _info_prix(a: int) -> Label:
 			var p0 := e.cours(produit, e.m - 1)
 			# N2 : sans cours du jour (produit sans série de prix), aucun prix affiché ; un cours réel passe toujours
 			if not (is_nan(p) or is_inf(p)):
-				t = Format.montant(p, a, true) + (" l'action" if _type() == "action" else " la part")
+				t = Format.montant(p, a, true) + (" l'action" if _type() == "action" else (" l'once" if Produits.est_or(produit) else " la part"))
 				if e.en_offre(produit):
 					t += " · offre publique"
 				elif not is_nan(p0) and p0 > 0.0:
@@ -820,11 +1061,11 @@ func _regler_montant(v: float) -> void:
 	montant = minf(maxi, f / Format.TAUX_EURO)
 	if _type() == "action":
 		if mode == "a":
-			var d := e.devis_achat(produit, montant)
+			var d := e.devis_achat(produit, montant, _canal_arg())
 			if d["ok"]:
 				montant = minf(maxi, float(d["total"]))
 		else:
-			var dv := e.devis_vente(e.joueur, produit, montant, montant >= _detenu() - 0.01)
+			var dv := e.devis_vente(e.joueur, produit, montant, montant >= _detenu() - 0.01, _canal_arg())
 			if dv["ok"]:
 				montant = minf(maxi, float(dv["brut"]))
 	_maj_en_cours = true
@@ -921,15 +1162,24 @@ func _rafraichir() -> void:
 					texte_ok = "RETIRER POUR " + Format.montant(dr["recu"], a)
 		_:
 			if achat:
-				var d := e.devis_achat(produit, montant)
+				var d := e.devis_achat(produit, montant, _canal_arg())
 				if d["ok"]:
+					var avec_canal := is_instance_valid(_ligne_canal)   # lot 12 (I1) : les frais sont alors lus dans le bouton du canal choisi
 					if _type() == "action":
 						_ligne("%d actions × %s" % [int(d["qte"]), Format.montant(d["prix"], a, true)], Format.montant(d["brut"], a))
-						_ligne("Frais de courtage" if not d.get("offre", false) else "Sans courtage (offre publique)", Format.montant(d["frais"], a, true), Style.CUIVRE)
+						if not avec_canal:
+							_ligne("Frais de courtage" if not d.get("offre", false) else "Sans courtage (offre publique)", Format.montant(d["frais"], a, true), Style.CUIVRE)
 						_avertir_frais(float(d["frais"]), float(d["total"]), a)
+					elif Produits.est_or(produit):
+						_ligne("Placé en or", Format.montant(d["brut"], a))
+						_ligne("Frais d'entrée (%s %%)" % _pct_txt(float(e.param_fonds(produit, "entree", 0.0))), Format.montant(d["frais"], a, true), Style.CUIVRE)
+					elif est_fonds_cote(produit):
+						_ligne("Placé dans le fonds", Format.montant(d["brut"], a))
+						if not avec_canal:
+							_ligne("Frais de courtage", Format.montant(d["frais"], a, true), Style.CUIVRE)
 					else:
 						_ligne("Placé dans la SICAV", Format.montant(d["brut"], a))
-						_ligne("Frais d'entrée (2 %)", Format.montant(d["frais"], a, true), Style.CUIVRE)
+						_ligne("Frais d'entrée (%s %%)" % _pct_txt(float(e.param_fonds(produit, "entree", float(e.regles["sicav"]["entree"])))), Format.montant(d["frais"], a, true), Style.CUIVRE)
 					reste -= float(d["total"])
 					texte_ok = "ACHETER POUR " + Format.montant(d["total"], a)
 				else:
@@ -937,13 +1187,16 @@ func _rafraichir() -> void:
 					_ligne(str(d["msg"]) if montant > 0.005 else "Choisissez un montant.", "")
 					texte_ok = "ACHETER"
 			else:
-				var dv := e.devis_vente(e.joueur, produit, montant, montant >= _detenu() - 0.01)
+				var dv := e.devis_vente(e.joueur, produit, montant, montant >= _detenu() - 0.01, _canal_arg())
 				if dv["ok"]:
 					_ligne("Vous vendez", Format.montant(dv["brut"], a))
-					if float(dv["frais"]) > 0.0:
+					if float(dv["frais"]) > 0.0 and not is_instance_valid(_ligne_canal):
 						_ligne("Frais de courtage", Format.MOINS + Format.montant(dv["frais"], a, true), Style.CUIVRE)
 					_ligne("Plus-value", Format.montant(dv["pv"], a, false, true), Style.GAIN if float(dv["pv"]) >= 0.0 else Style.PERTE)
-					_ligne("Impôt sur la plus-value (%s %%)" % Format.nombre(dv["taux"], 0), Format.MOINS + Format.montant(dv["impot"], a))
+					if Produits.est_or(produit):   # lot 12 (I4) : taxe forfaitaire sur le prix de vente, due même sans gain
+						_ligne("Taxe forfaitaire sur le prix (%s %%)" % _pct_txt(float(dv["taux"])), Format.MOINS + Format.montant(dv["impot"], a))
+					else:
+						_ligne("Impôt sur la plus-value (%s %%)" % Format.nombre(dv["taux"], 0), Format.MOINS + Format.montant(dv["impot"], a))
 					texte_ok = "VENDRE POUR " + Format.montant(dv["recu"], a)
 					reste += float(dv["recu"])
 				else:
@@ -960,6 +1213,12 @@ func _rafraichir() -> void:
 		_l_alerte.text = "Attention : votre coussin de sécurité passerait à %s mois de dépenses." % Format.nombre(coussin, 1)
 	_b_ok.text = texte_ok
 	_b_ok.disabled = not ok
+	_maj_canal(a)
+
+
+## 7 ou 7,5 : un pourcentage sans décimale inutile.
+static func _pct_txt(x: float) -> String:
+	return Format.nombre(x, 0 if absf(x - roundf(x)) < 0.005 else 1)
 
 
 ## Avertissement F03 (13 §3.4) : un ordre d'actions dont les frais dépassent 2 % du montant.
@@ -1009,7 +1268,7 @@ func _confirmer() -> void:
 			if achat:
 				frais = float(r.get("frais", 0.0))
 		_:
-			r = Partie.acheter(produit, montant) if achat else Partie.vendre(produit, montant, tout)
+			r = Partie.acheter(produit, montant, "", _canal_arg()) if achat else Partie.vendre(produit, montant, tout, "", _canal_arg())
 			frais = float(r.get("frais", 0.0))
 	if not r.get("ok", false):
 		Juice.secouer(0.15)
@@ -1021,6 +1280,8 @@ func _confirmer() -> void:
 		_l_alerte.text = str(r.get("msg", "Ordre refusé."))
 		_l_alerte.add_theme_color_override("font_color", Style.PERTE)
 		return
+	if is_instance_valid(_ligne_canal):
+		_dernier_canal = _canal   # lot 12 (I1) : le prochain ordre propose d'abord ce canal
 	ordre_passe.emit(_b_ok.get_global_rect().get_center(), montant, achat, frais)
 	var texte_fait := "C'EST FAIT !"
 	if type in ["sicav", "action"]:
@@ -1034,7 +1295,7 @@ func _confirmer() -> void:
 	Juice.pop(_b_ok)
 	_maj_carnet()
 	# Première souscription d'un produit avec frais : la confirmation s'agrandit (F01)
-	if achat and frais > 0.0 and type in ["sicav", "action", "av"] and not bool(e.banque.get("f01_vu", false)):
+	if achat and frais > 0.0 and type in ["sicav", "action", "av"] and not Produits.est_or(produit) and not est_fonds_cote(produit) and not bool(e.banque.get("f01_vu", false)):   # lot 12 : l'encart compare des fonds à frais annuels, pas l'or ni un fonds coté
 		e.banque["f01_vu"] = true
 		var montant_total := float(r.get("total", r.get("montant", montant)))
 		var t2 := create_tween()
@@ -1053,7 +1314,7 @@ func _confirmer() -> void:
 func _afficher_f01(type: String, montant_total: float, frais: float) -> void:
 	_vider()
 	var a := e.ab_courant()
-	var nom := str(Banquier.info_produit(produit).get("nom", produit))
+	var nom := Produits.nom(produit, a)
 	var tete := HBoxContainer.new()
 	var l1 := Style.label("C'EST FAIT : %s · %s" % [Format.montant(montant_total, a), nom], 20 if compact else 22, Style.ui_gras(), Style.GAIN)
 	l1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1090,7 +1351,7 @@ func _afficher_f01(type: String, montant_total: float, frais: float) -> void:
 func _dessiner_jauge() -> void:
 	var r := Rect2(Vector2.ZERO, _jauge.size)
 	Dessin.arrondi(_jauge, r, Style.FILET, 7)
-	var k := float(Banquier.nb_decouverts(e)) / float(Banquier.ordre_carnet().size())
+	var k := float(_nb_decouverts()) / float(maxi(1, ordre_courant().size()))
 	if k > 0.0:
 		Dessin.arrondi(_jauge, Rect2(r.position, Vector2(maxf(14.0, r.size.x * k), r.size.y)), Style.ACCENT, 7)
 

@@ -40,7 +40,9 @@ func ouvrir(c: Dictionary, depart: Vector2, spectaculaire: bool, lecture_choix :
 	nom.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tete.add_child(nom)
-	var prix := Style.label(str(dj.get("prix", "")), 22, Style.journal(), Style.ENCRE)
+	# Lot 12 (D10) : prix daté (« 7 F » puis « 1,10 € » en 2002) à la date de l'édition ; sans date, celui du chapitre
+	var prix_txt := Donnees.prix_journal(int(c["ab"])) if int(c.get("ab", 0)) > 0 else ""
+	var prix := Style.label(prix_txt if prix_txt != "" else str(dj.get("prix", "")), 22, Style.journal(), Style.ENCRE)
 	prix.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tete.add_child(prix)
 	v.add_child(tete)
@@ -124,7 +126,8 @@ func ouvrir(c: Dictionary, depart: Vector2, spectaculaire: bool, lecture_choix :
 	m.boutons_actifs = false
 	zone_choix.modulate.a = 0.5
 	var tw := p.create_tween().set_parallel(true)
-	if Juice.animations_reduites:
+	var sobre := bool(c.get("sobre", false))   # lot 12 (D11) : événement grave traité avec retenue : simple fondu, aucune secousse
+	if Juice.animations_reduites or sobre:
 		p.modulate.a = 0.0
 		tw.tween_property(p, "modulate:a", 1.0, 0.15)
 	elif spectaculaire:
@@ -141,7 +144,7 @@ func ouvrir(c: Dictionary, depart: Vector2, spectaculaire: bool, lecture_choix :
 		tw.tween_property(p, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(p, "rotation", cible_rot, 0.45).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 		tw.tween_property(p, "modulate:a", 1.0, 0.15)
-	tw.chain().tween_callback(_impact_journal.bind(p, manchette, spectaculaire))
+	tw.chain().tween_callback(_impact_journal.bind(p, manchette, spectaculaire, sobre))
 	var t2 := p.create_tween()
 	t2.tween_interval(1.0)
 	t2.tween_callback(func() -> void: m.boutons_actifs = true)
@@ -354,9 +357,10 @@ func _impact(c: Dictionary, largeur_page: float) -> PanelContainer:
 	return past
 
 
-func _impact_journal(p: Control, manchette: Label, spectaculaire: bool) -> void:
-	Juice.secouer(0.5 if spectaculaire else 0.25)
-	if not Juice.animations_reduites:
+func _impact_journal(p: Control, manchette: Label, spectaculaire: bool, sobre := false) -> void:
+	if not sobre:
+		Juice.secouer(0.5 if spectaculaire else 0.25)
+	if not Juice.animations_reduites and not sobre:
 		var poussiere := CPUParticles2D.new()
 		poussiere.position = p.position + Vector2(p.size.x / 2.0, p.size.y)
 		poussiere.one_shot = true

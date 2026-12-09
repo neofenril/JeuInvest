@@ -37,6 +37,8 @@ static var CATEGORIES := {
 	"cc": PalettePixel.couleur("gris_pierre"), "livret": PalettePixel.couleur("ciel"), "pel": PalettePixel.couleur("bleu_vif"),
 	"emprunt": PalettePixel.couleur("or"), "av": PalettePixel.couleur("neon_rose"), "sicav": PalettePixel.couleur("vert_clair"),
 	"action": PalettePixel.couleur("orange"),
+	"or": PalettePixel.couleur("caramel"),          # lot 12 (I4) : l'or (famille matières premières), distinct de l'emprunt d'État
+	"bourse": PalettePixel.couleur("bleu_vif"),     # lot 12 (I1) : le courtage en ligne (canal)
 }
 
 # --- Frais (13 §3.1) : cuivre, jamais le rouge des pertes ---

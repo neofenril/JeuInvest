@@ -1534,13 +1534,16 @@ func maj(e: EtatPartie, anime := true, duree_roule := 0.6) -> void:
 	# Répartition
 	var actions := 0.0
 	var sicav := 0.0
+	var l_or := 0.0   # lot 12 (I4) : l'or a sa part (ni SICAV ni action)
 	for id in e.joueur.lignes:
-		if e.produit(id).get("type", "") == "action":
+		if Produits.est_or(str(id)):
+			l_or += e.valeur_ligne(e.joueur, id)
+		elif e.produit(id).get("type", "") == "action":
 			actions += e.valeur_ligne(e.joueur, id)
 		else:
 			sicav += e.valeur_ligne(e.joueur, id)
 	repart.regler({"cc": maxf(0.0, cc), "livret": e.joueur.livret, "pel": e.joueur.valeur_pel(), "emprunt": e.joueur.valeur_emprunts(),
-		"av": e.joueur.valeur_av(), "sicav": sicav, "action": actions}, anime)
+		"av": e.joueur.valeur_av(), "sicav": sicav, "action": actions, "or": l_or}, anime)
 	# Frais payés depuis le début
 	var frais := e.frais_payes()
 	Juice.rouler(l_frais, _frais_affiches, frais, func(x: float) -> String: return Format.entier(x, a), d, Style.CUIVRE)
@@ -1669,6 +1672,8 @@ func _dessiner_jauge() -> void:
 
 ## depart : position d'écran d'où la notification s'envole (bâtiment source), ou (-1, -1).
 func notifier(n: Dictionary, a: int, depart := Vector2(-1, -1)) -> void:
+	if bool(n.get("sobre", false)):   # lot 12 (D11) : pas d'envol depuis le bâtiment, simple glissement (aucune secousse nulle part)
+		depart = Vector2(-1, -1)
 	if n.get("pendant_saut", false):
 		_notifier_compacte(n)
 		return
@@ -1718,7 +1723,7 @@ func notifier(n: Dictionary, a: int, depart := Vector2(-1, -1)) -> void:
 	var persistant: bool = n.get("persistant", false)
 	if persistant:
 		# m1 : l'indication passe à la ligne et tient dans le cadre de la notification
-		var ind := Style.label("Message de " + Noms.banquier() + " · touchez pour le fermer (rangé dans l'historique)" if source != "rue" else "Touchez pour fermer (rangé dans l'historique)", 20, Style.ui(), Style.SOURCES["rue"] if source == "rue" else Style.SOURCES["banque"])
+		var ind := Style.label("Message de " + Noms.banquier(a) + " · touchez pour le fermer (rangé dans l'historique)" if source != "rue" else "Touchez pour fermer (rangé dans l'historique)", 20, Style.ui(), Style.SOURCES["rue"] if source == "rue" else Style.SOURCES["banque"])
 		ind.name = "IndicationPersistante"
 		ind.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ind.custom_minimum_size = Vector2(320, 0)
