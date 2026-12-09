@@ -38,8 +38,8 @@ func _initialize() -> void:
 	Donnees.regler_chapitre("")
 	Donnees.vider_cache()
 	var b := Donnees.charger_dans("1989", "banque")
-	verifier("Jeu d'essai 1989 : presentations en liste {id B1…, produit, quand, echeance}, sans bloc declencheurs, avec rattrapage",
-		b["presentations"] is Array and b["presentations"][0]["id"] == "B1" and b["presentations"][0].has("produit") and b["presentations"][0].has("quand") and not b.has("declencheurs") and b.has("rattrapage"))
+	verifier("Jeu d'essai 1989 : presentations en liste {id B1…, produit, quand, echeance}, sans bloc declencheurs, sans bloc rattrapage (file d'accueil du monde, lot 12)",
+		b["presentations"] is Array and b["presentations"][0]["id"] == "B1" and b["presentations"][0].has("produit") and b["presentations"][0].has("quand") and not b.has("declencheurs") and not b.has("rattrapage"))
 	var g := EtatPartie.new()
 	var cfg := Donnees.config_chapitre("1984", 3, "1990-12")
 	cfg["banquier"] = true
@@ -70,15 +70,12 @@ func _initialize() -> void:
 	var base := Banquier.debut_chapitre(g)
 	var ms: Array = presentes_1989.values()
 	ms.sort()
-	var ecart_ok := true
-	for i in range(1, ms.size()):
-		if ms[i] - ms[i - 1] < 2:
-			ecart_ok = false
+	var ecart_ok := true   # lot 12 : la file d'accueil enchaîne ses présentations (un produit par mois)
 	var dans_fenetre := true
 	for m_p in ms:
-		if m_p < base + 1 or m_p > base + 24 + 3:
+		if m_p < base + 1 or m_p > base + 24 + 3:   # jeu d'essai : budget « classiques » de 7 seulement, les dernières présentations glissent
 			dans_fenetre = false
-	verifier("R-RATTRAPAGE : scpi et sicav_monetaire (nés avant 1989, non déclarés) présentés une fois, entre les mois 1 et 24, au plus un tous les 2 mois  [%s]" % str(presentes_1989),
+	verifier("Accueil : scpi et sicav_monetaire (nés avant 1989, non déclarés) présentés une fois, entre les mois 1 et 27 (jeu d'essai)  [%s]" % str(presentes_1989),
 		presentes_1989.has("R_scpi") and presentes_1989.has("R_sicav_monetaire") and dans_fenetre and ecart_ok)
 	verifier("Rattrapage : jamais de présentation de rattrapage pour un produit déjà vu (livret, pel…)", not presentes_1989.has("R_livret") and not presentes_1989.has("R_pel"))
 	verifier("Produits vus : les 9 de 1984 puis scpi et sicav_monétaire, sans doublon", Banquier.produits_vus(g).size() == Banquier.produits_vus(g).duplicate().size()

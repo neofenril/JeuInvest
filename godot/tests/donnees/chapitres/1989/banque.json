@@ -565,15 +565,6 @@
       "type": "sicav"
     }
   },
-  "rattrapage": {
-    "ecart": 2.0,
-    "echeance": 3.0,
-    "fenetre": 24.0,
-    "ordre": [
-      "scpi",
-      "sicav_monetaire"
-    ]
-  },
   "references": {
     "sicav_monetaire_nette": {
       "1984": 11.0,

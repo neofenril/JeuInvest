@@ -38,8 +38,6 @@
       "plus": "C'est une action comme les autres : son cours peut monter comme baisser, et aucun dividende n'est attendu cette année." }
   ],
 
-  "_rattrapage": "R-RATTRAPAGE (docs/46 §2.1) : produit de base né avant le chapitre, non vu et non déclaré par le chapitre, présenté du mois 1 au mois « fenetre », au plus un tous les « ecart » mois, dans l'ordre pédagogique global ; texte et fiche viennent du catalogue. Ne concerne que le départ de Christine en 1989.",
-  "rattrapage": { "ordre": ["livret", "pel", "av", "emprunt", "sicav"], "fenetre": 24, "ecart": 2, "echeance": 3 },
   "_garde_fou_coussin": "Phrase ajoutée quand une présentation de produit risqué arrive alors que le coussin fait moins de 3 mois de dépenses (11 §2.5).",
   "phrase_coussin": "Avant cela, votre roue de secours n'est pas encore complète : ce placement ne concerne que l'argent au-delà.",
 

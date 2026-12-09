@@ -42,6 +42,11 @@ static func _pres(id: String) -> Dictionary:
 	if id.begins_with("R_"):
 		var pid := id.trim_prefix("R_")
 		var cat := Donnees.produit(pid)
+		var mon: Variant = cat.get("presentation", null)   # présentation du monde (lot 12) : {titre, texte, ticket, plus, compare, risque} ; une chaîne = ancien id « D0x »
+		if mon is Dictionary:
+			var q: Dictionary = (mon as Dictionary).duplicate(true)
+			q.merge({"id": id, "produit": pid, "produits": [pid], "titre": str(cat.get("nom", pid)).to_upper(), "bouton": "OUVRIR", "compare": ["livret"], "ticket": [], "plus": ""}, false)
+			return q
 		return {"id": id, "produit": pid, "produits": [pid], "titre": str(cat.get("nom", pid)).to_upper(), "bouton": "OUVRIR", "compare": ["livret"],
 			"texte": str(cat.get("fiche", cat.get("definition", ""))), "ticket": [], "plus": "", "rattrapage": true}
 	return {}
@@ -94,7 +99,8 @@ static func presentation_de(pid: String) -> String:
 	for id in d:
 		if str(d[id].get("produit", (d[id].get("produits", [""]) as Array)[0])) == pid:
 			return str(id)
-	return str(info_produit(pid).get("presentation", ""))
+	var mon: Variant = info_produit(pid).get("presentation", "")
+	return "R_" + pid if mon is Dictionary else str(mon)   # présentation du monde (lot 12) : id « R_<produit> »
 
 
 ## Le produit a été présenté par M. Lefranc (présentation vue au moins une fois : 12 R2).
@@ -177,7 +183,7 @@ static func marquer_vu(e: EtatPartie, pid: String) -> void:
 # Déclencheurs (12 §2.2), évalués chaque mois
 # =====================================================================
 
-static func _proposer(e: EtatPartie, id: String, echeance: int, historique := false) -> void:
+static func _proposer(e: EtatPartie, id: String, echeance: int, historique := false, accueil := false) -> void:
 	var b := e.banque
 	if b["presentes"].has(id) or b["en_file"].has(id):
 		return
@@ -187,7 +193,7 @@ static func _proposer(e: EtatPartie, id: String, echeance: int, historique := fa
 		return
 	b["en_file"][id] = true
 	e.file.append({"kind": "banquier", "id": id, "m": e.m, "prio": 1 if historique else 3, "source": "banque",
-		"echeance": echeance, "historique": historique})
+		"echeance": echeance, "historique": historique, "accueil": accueil})
 
 
 static func _vu(e: EtatPartie, id: String) -> bool:
@@ -217,6 +223,7 @@ static func verifier(e: EtatPartie) -> void:
 	var dd: Dictionary = donnees().get("declencheurs", {})
 	if dd.is_empty():
 		_verifier_generique(e)
+		_accueil(e)
 		return
 	var rel := e.m - e.m_depart
 	var w := e.joueur
@@ -251,37 +258,150 @@ static func verifier(e: EtatPartie) -> void:
 		if h != "" and Dates.lire(h) == e.ab_courant():
 			_proposer(e, id, e.m, true)
 	_verifier_generique(e)
+	_accueil(e)
 
 
 ## Présentations d'un chapitre au format 10a (`presentations: [{id, produit, quand, echeance, apres?}]`, sans bloc `declencheurs`) :
 ## proposée au mois `quand` (relatif au début du chapitre) si son produit n'est pas vu et que `apres` l'est, avec l'échéance
-## `echeance` ; puis R-RATTRAPAGE (`rattrapage: {ordre, fenetre, ecart}`) : produit de base né avant le chapitre, non vu et non
-## déclaré par le chapitre, présenté du mois 1 au mois `fenetre`, dans l'ordre global, au plus un tous les `ecart` mois.
+## `echeance`. Les présentations de produits nés AVANT le chapitre (`_par_accueil`) n'ont pas de date : la file d'accueil les place.
 static func _verifier_generique(e: EtatPartie) -> void:
 	var d := donnees()
+	if d.has("declencheurs"):
+		return
 	var base := debut_chapitre(e)
 	var rel := e.m - base
-	if not d.has("declencheurs"):
-		for id in d["presentations"]:
-			var p: Dictionary = d["presentations"][id]
-			if not p.has("quand") or _vu(e, str(id)) or str(p.get("mode", "")) == "message":   # message : voir messages_du_mois
-				continue
-			if rel >= int(p["quand"]) and (not p.has("apres") or _vu(e, str(p["apres"]))):
-				_proposer(e, str(id), base + int(p.get("echeance", p["quand"])))
-	var r: Dictionary = d.get("rattrapage", {})
-	if r.is_empty() or rel < 1 or rel > int(r["fenetre"]) or e.m - int(e.banque.get("rattrapage_m", -99)) < int(r["ecart"]):
-		return
-	var declares := []
 	for id in d["presentations"]:
-		declares.append_array(d["presentations"][id].get("produits", []))
-	for pid in r["ordre"]:
-		if declares.has(pid) or produits_vus(e).has(pid) or e.banque["en_file"].has("R_" + str(pid)):
+		var p: Dictionary = d["presentations"][id]
+		if not p.has("quand") or _vu(e, str(id)) or str(p.get("mode", "")) == "message" or _par_accueil(p, e.ab_de(base)):   # message : voir messages_du_mois
 			continue
-		if Dates.lire(str(Donnees.produit(str(pid)).get("naissance", "9999-12"))) >= e.ab_de(base):
-			continue
-		e.banque["rattrapage_m"] = e.m
-		_proposer(e, "R_" + str(pid), e.m + int(r.get("echeance", 3)))
+		if rel >= int(p["quand"]) and (not p.has("apres") or _vu(e, str(p["apres"]))):
+			_proposer(e, str(id), base + int(p.get("echeance", p["quand"])))
+
+
+# =====================================================================
+# File d'accueil du monde (lot 12, lot_12.md §0.6) : regles.json > accueil
+# =====================================================================
+
+static func accueil_params() -> Dictionary:
+	return Donnees.regles().get("accueil", {})
+
+
+## Produit disponible à la date ab : né, pas retiré (`fin`), pas une série cachée.
+static func _produit_dispo(pid: String, ab: int) -> bool:
+	var cat := Donnees.produit(pid)
+	if cat.is_empty() or bool(cat.get("cache", false)):
+		return false
+	return Dates.lire(str(cat.get("naissance", "1950-01"))) <= ab and Produits.achetable(pid, ab)
+
+
+## Cases de la file : regles.json > accueil > ordre, puis sans_pause (présentés par notification, ou en pause si le chapitre les déclare).
+static func _cases_accueil() -> Array:
+	var p := accueil_params()
+	var out: Array = (p.get("ordre", []) as Array).duplicate()
+	out.append_array(p.get("sans_pause", []))
+	return out
+
+
+## Produits écartés de la file pour le chapitre actif (banque.json > accueil > sauf).
+static func _sauf() -> Array:
+	return (donnees().get("accueil", {}) as Dictionary).get("sauf", [])
+
+
+## Présentation du chapitre qui couvre la case (« actions » : une présentation de titres nommés) ; "" si le chapitre n'en déclare pas.
+static func _declaree(case_id: String, ab: int) -> String:
+	var pres: Dictionary = donnees()["presentations"]
+	var trouvee := ""
+	for id in pres:
+		var pids: Array = pres[id].get("produits", [])
+		if case_id == "actions":
+			if str(pres[id].get("mode", "")) != "message" and pids.any(func(x: Variant) -> bool: return str(Donnees.produit(str(x)).get("type", "")) == "action" and _produit_dispo(str(x), ab)):
+				trouvee = str(id)
+		elif pids.has(case_id):
+			trouvee = str(id)
+	return trouvee
+
+
+## La présentation déclarée par le chapitre est-elle prise en charge par la file d'accueil (produit d'une case, né avant le début du
+## chapitre, donc sans date propre ; les présentations en mode message gardent leur `quand`) ? ab_debut : mois absolu du début du chapitre.
+static func _par_accueil(p: Dictionary, ab_debut: int) -> bool:
+	var cases := _cases_accueil()
+	if cases.is_empty() or str(p.get("mode", "")) == "message":
+		return false
+	for x in p.get("produits", []):
+		var cat := Donnees.produit(str(x))
+		var case_id := "actions" if str(cat.get("type", "")) == "action" else str(x)
+		if cases.has(case_id) and not _sauf().has(case_id):
+			return Dates.lire(str(cat.get("naissance", "1950-01"))) < ab_debut
+	return false
+
+
+## Entrée de la file pour une case : {id, pause, declaree} ou {} si rien à présenter (produit indisponible).
+static func _entree_accueil(case_id: String, ab: int) -> Dictionary:
+	var pres: Dictionary = donnees()["presentations"]
+	var decl := _declaree(case_id, ab)
+	if decl != "":
+		var pids: Array = pres[decl].get("produits", [])
+		if pids.any(func(x: Variant) -> bool: return _produit_dispo(str(x), ab)):
+			return {"id": decl, "pause": str(pres[decl].get("mode", "")) != "message", "declaree": true}
+		# aucun produit de la présentation n'est disponible (titres nommés après leur « fin ») : repli sur la présentation du monde
+	if not _produit_dispo(case_id, ab):
+		return {}
+	return {"id": "R_" + case_id, "pause": not (accueil_params().get("sans_pause", []) as Array).has(case_id), "declaree": false}
+
+
+## File d'accueil : au départ et à chaque passage de chapitre, chaque produit disponible et pas encore présenté est proposé, un par mois
+## (case de rang k : au mois k + 1 du chapitre, k comptant les produits encore non vus qui la précèdent), jusqu'au mois « fenetre ».
+## Une présentation du chapitre est utilisée si elle existe, sinon celle du monde, sinon la fiche. Chapitre à « declencheurs »
+## (1984) : ses présentations déclarées gardent leur suite propre ; « accueil.sauf » écarte des produits pour ce chapitre.
+static func _accueil(e: EtatPartie) -> void:
+	var p := accueil_params()
+	if p.is_empty():
 		return
+	var rel := e.m - debut_chapitre(e)
+	if rel < 1 or rel > int(p.get("fenetre", 12)):
+		return
+	var ab := e.ab_courant()
+	var avec_suite := donnees().has("declencheurs")
+	var k := 0
+	for case_id in _cases_accueil():
+		if _sauf().has(case_id):
+			continue
+		var en := _entree_accueil(str(case_id), ab)
+		if en.is_empty():
+			continue
+		var id := str(en["id"])
+		var pids: Array = _pres(id).get("produits", [])
+		if pids.all(func(x: Variant) -> bool: return produits_vus(e).has(x)):
+			continue
+		if avec_suite and bool(en["declaree"]):
+			k += 1   # la suite D01-D06 du chapitre la présente à son rythme ; elle occupe un rang
+			continue
+		if not bool(en["pause"]):
+			continue   # notification : voir accueil_messages
+		if rel >= k + 1:
+			_proposer(e, id, mini(e.m + int(p.get("echeance", 3)), maxi(e.m, debut_chapitre(e) + int(p.get("fenetre", 12)) - 2)), false, true)   # échéance au plus tard au mois « fenetre » - 2 (marge pour la cadence)
+		k += 1
+
+
+## Produits de la file d'accueil présentés SANS pause (notification, une fois) : « accueil.sans_pause » que le chapitre ne déclare pas.
+static func accueil_messages(e: EtatPartie, notifs: Array) -> void:
+	var p := accueil_params()
+	var rel := e.m - debut_chapitre(e)
+	if p.is_empty() or rel < 1 or rel > int(p.get("fenetre", 12)):
+		return
+	var ab := e.ab_courant()
+	for case_id in p.get("sans_pause", []):
+		if _sauf().has(case_id) or _declaree(str(case_id), ab) != "" or not _produit_dispo(str(case_id), ab):
+			continue
+		var vus := produits_vus(e)
+		if vus.has(case_id):
+			continue
+		var pr := _pres("R_" + str(case_id))
+		vus.append(case_id)
+		e.banque["nouveaux"].append(case_id)
+		e.banque["presentes"]["R_" + str(case_id)] = e.m
+		notifs.append({"type": "message", "source": "banque", "cls": "neutre", "titre": str(pr["titre"]), "texte": str(pr["texte"]), "persistant": false,
+			"produit": str(case_id), "long": str(pr.get("plus", "")), "texte_long": str(pr.get("plus", ""))})
 
 
 ## Mois (index m) des interruptions de la banque datées et déjà connues, pour l'anticipation de la cadence
@@ -313,7 +433,7 @@ static func dates_connues(e: EtatPartie) -> Dictionary:
 	if dd.is_empty():
 		for id in donnees()["presentations"]:
 			var p: Dictionary = donnees()["presentations"][id]
-			if p.has("quand") and not _vu(e, str(id)) and not out.has(id) and str(p.get("mode", "")) != "message":
+			if p.has("quand") and not _vu(e, str(id)) and not out.has(id) and str(p.get("mode", "")) != "message" and not _par_accueil(p, e.ab_de(debut_chapitre(e))):
 				out[id] = debut_chapitre(e) + int(p.get("echeance", p["quand"]))
 	if not _vu(e, "D08") and donnees().get("heritage", {}).has("av"):
 		out["D08"] = Dates.lire(str(donnees()["heritage"]["av"]["d"])) - e.mk.ab_debut
@@ -698,6 +818,7 @@ static func messages_du_mois(e: EtatPartie, notifs: Array) -> void:
 		_message(e, notifs, d["plafond"]["titre"], d["plafond"]["texte"], false)
 	_messages_dates(e, notifs, d, v)
 	_presentations_message(e, notifs)
+	accueil_messages(e, notifs)
 	var p04 := int(e.banque["presentes"].get("D04", -1))
 	if p04 >= 0 and e.m == p04 + 1:
 		_message(e, notifs, d["D04bis"]["titre"], d["D04bis"]["texte"], true)
