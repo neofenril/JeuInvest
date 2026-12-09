@@ -389,6 +389,8 @@ static func _accueil(e: EtatPartie) -> void:
 	var avec_suite := donnees().has("declencheurs")
 	var k := 0
 	var attente := false
+	# Passage de chapitre en cours de partie : la carte de passage occupe le mois 0, la file commence au mois 2 (R-CADENCE : 2 mois entre deux pauses) ; départ de partie : mois 1.
+	var premier := 1 if debut_chapitre(e) == e.m_depart else int(p.get("ecart_min", 2))
 	for case_id in _cases_accueil():
 		if _sauf().has(case_id):
 			continue
@@ -406,7 +408,7 @@ static func _accueil(e: EtatPartie) -> void:
 			continue   # notification : voir accueil_messages
 		if avec_suite and attente:
 			continue   # lot 12 (commit 3) : l'or n'est proposé qu'une fois vues les présentations déclarées qui le précèdent (D02 = PEL)
-		if rel >= k + 1:
+		if rel >= k + premier:
 			_proposer(e, id, mini(e.m + int(p.get("echeance", 3)), maxi(e.m, debut_chapitre(e) + int(p.get("fenetre", 12)) - 2)), false, true)   # échéance au plus tard au mois « fenetre » - 2 (marge pour la cadence)
 		k += 1
 

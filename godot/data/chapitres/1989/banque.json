@@ -16,7 +16,7 @@
 
   "_presentations": "Présentations du chapitre 1989-1993 au format 10a : { id, produit | produits, quand (mois relatif au début du chapitre : 0 = janvier 1989), echeance, mode, titre, bouton, compare, texte, ticket, plus }. Un produit déjà vu (R-UNE-FOIS) n'est jamais représenté : Gérard, venu de 1984, ne voit que la SICAV monétaire (05/1989), la SCPI (02-04/1990) et la BNP (10/1993) ; Christine, partie de 1989, voit en plus les produits de base par rattrapage (livret, PEL, assurance-vie, emprunt, SICAV) puis les actions (01/1990). PEA : 07/1992, limite 09/1992 (naissance réelle 16/07/1992, A). Texte ≤ 30 mots, aucun conseil, aucune variable hors celles de Banquier.variables. Le PEP n'a pas de fiche jouable : c'est un message daté (messages > datees).",
   "presentations": [
-    { "id": "B1", "produit": "sicav_monetaire", "quand": 4, "echeance": 5, "mode": "jouable", "titre": "SICAV MONÉTAIRE", "bouton": "OUVRIR", "compare": ["livret"],
+    { "id": "B1", "produit": "sicav_monetaire", "quand": 4, "echeance": 5, "mode": "message", "titre": "SICAV MONÉTAIRE", "bouton": "VOIR LA FICHE", "compare": ["livret"],
       "texte": "Une SICAV monétaire place votre argent à très court terme, au rythme des taux courts, aujourd'hui bien au-dessus du Livret A. Disponible en quelques jours ; gains imposables.",
       "ticket": ["Au rythme des taux courts", "Disponible en quelques jours"],
       "plus": "Les taux courts suivent la politique de la Banque de France : ils peuvent baisser. La valeur est stable mais non garantie. Simplifié : en vrai, les gains sont souvent exonérés sous un seuil de cessions ; le jeu applique 16 %." },

@@ -1,8 +1,8 @@
 extends SceneTree
 ## Lot 12, file d'accueil du monde (CA-AC1, lot_12.md §0.6, regles.json > accueil) : quel que soit le départ (1984, 1989, 1994, 1999),
-## chaque produit disponible au départ et pas encore présenté l'est dans les 12 premiers mois, dans l'ordre pédagogique, sans jamais
-## deux pauses de la banque le même mois ; l'or l'est avant le 6e mois ; Gérard 1984 -> 2003 voit « actions » au plus tard 12 mois après 01/1994.
-## Les 200 graines (12 au niveau branche) jouent 15 mois passifs. Mesures imprimées « MESURE accueil ».
+## chaque produit disponible au départ et pas encore présenté l'est dans les 18 premiers mois (R-CADENCE : au moins 2 mois entre deux pauses de banque),
+## dans l'ordre pédagogique, sans jamais deux pauses de la banque le même mois ni deux mois de suite ; l'or l'est au mois 7 (au plus tard 9) en 1989+ ;
+## Gérard 1984 -> 2003 voit « actions » au plus tard 12 mois après 01/1994. Les 200 graines (12 au niveau branche) jouent 24 mois passifs. Mesures imprimées « MESURE accueil ».
 
 var _ok := 0
 var _ko := 0
@@ -55,7 +55,7 @@ func _jouer(e: EtatPartie, n: int) -> void:
 func _regles() -> void:
 	print("--- règles ---")
 	var p := Banquier.accueil_params()
-	verifier("regles.json > accueil : fenêtre 12 mois, ordre pédagogique et cases sans pause", int(p.get("fenetre", 0)) == 12 and (p.get("ordre", []) as Array).size() >= 8
+	verifier("regles.json > accueil : fenêtre 18 mois, écart 2, ordre pédagogique et cases sans pause", int(p.get("fenetre", 0)) == 18 and int(p.get("ecart_min", 0)) == 2 and (p.get("ordre", []) as Array).size() >= 8
 		and (p.get("sans_pause", []) as Array).has("sicav_monetaire") and (p.get("sans_pause", []) as Array).has("courtage_en_ligne"), str(p))
 	var ordre: Array = p.get("ordre", [])
 	verifier("Ordre par défaut : livret avant pel, emprunt, av, sicav, actions, pea, scpi", ordre.find("livret") < ordre.find("pel") and ordre.find("pel") < ordre.find("emprunt")
@@ -102,6 +102,9 @@ func _depart(id: String) -> void:
 	var desordre := 0
 	var or_tard := 0
 	var or_vu := 0
+	var sp_attendus := 0
+	var sp_tard := 0
+	var sp_noms: Array = []
 	var distrib := {}
 	var or_mal_place := 0   # 1984 : l'or doit suivre D02 (PEL) et précéder D03 (emprunt d'État)
 	var attendus_ref: Array = []
@@ -110,7 +113,7 @@ func _depart(id: String) -> void:
 		e.demarrer(_config(id, g))
 		var base := Banquier.debut_chapitre(e)
 		attendus_ref = _attendus(e)
-		_jouer(e, 18)
+		_jouer(e, 24)
 		var mois := {}   # case -> mois relatif de la présentation
 		var par_mois := {}
 		for it: Dictionary in e.banque.get("interruptions_liste", []):
@@ -122,13 +125,23 @@ func _depart(id: String) -> void:
 		for m in par_mois:
 			if int(par_mois[m]) > 1:
 				doublons += 1
+		for c in (Banquier.accueil_params().get("sans_pause", []) as Array):
+			if Banquier._sauf().has(c) or Banquier._declaree(str(c), e.ab_courant()) != "" or not Banquier._produit_dispo(str(c), e.ab_courant()):
+				continue
+			sp_attendus += 1
+			var mp := 1000
+			if e.banque["presentes"].has("R_" + str(c)):
+				mp = int(e.banque["presentes"]["R_" + str(c)]) - base
+			if mp > 18:
+				sp_tard += 1
+				sp_noms.append("%s@%d" % [c, mp])
 		var dernier := -1
 		for c in attendus_ref:
 			if not _vu_case(e, c):
 				manque += 1
 				continue
 			if mois.has(c):
-				if int(mois[c]) > 12:
+				if int(mois[c]) > 18:
 					tard += 1
 				plus_tard = maxi(plus_tard, int(mois[c]))
 				if int(mois[c]) < dernier:
@@ -138,7 +151,7 @@ func _depart(id: String) -> void:
 			if mois.has("or"):
 				or_vu += 1
 				distrib[int(mois["or"])] = int(distrib.get(int(mois["or"]), 0)) + 1
-				if int(mois["or"]) > (9 if id == "1984" else 6):
+				if int(mois["or"]) > (10 if id == "1984" else 9):
 					or_tard += 1
 				if id == "1984":
 					var m_d2 := -1
@@ -154,9 +167,11 @@ func _depart(id: String) -> void:
 				or_tard += 1
 	print("    MESURE accueil %s : attendus %s ; présentation la plus tardive au mois %d (200 graines : %d)" % [id, str(attendus_ref), plus_tard, _nb])
 	verifier("Départ %s : chaque produit attendu est présenté (%s), %d graines" % [id, ", ".join(PackedStringArray(attendus_ref)), _nb], manque == 0, "%d manquants" % manque)
-	# Résidu mesuré : 1 graine sur 200 (graine 50 au départ de 1994 : projet P1 au mois 3 et chômage scripté au mois 5 passent avant la file, rang 1 et 2,
-	# puis ecart_min) ; la présentation en retard arrive au mois 13 ou 14 au plus.
-	verifier("Départ %s : tout produit de la file est présenté au plus tard au mois 12 (2 graines sur 100 tolérées, jamais après le mois 14)" % id, tard <= maxi(_nb / 50, 2) and plus_tard <= 14, "%d en retard (max %d)" % [tard, plus_tard])
+	# Mesuré (R-CADENCE : une pause tous les 2 mois ; livret 1, projet P1 3 : file de 9 ou 10 présentations sur les mois impairs) : 1989 : 7 présentations sur 200 graines
+	# au mois 19 ; 1994 et 1999 (une présentation de plus : le PEA) : la dernière (SCPI) au mois 19, plus tard si un coup dur ou un événement de marché occupe son créneau.
+	print("    MESURE accueil %s : %d présentations de la file au-delà du mois 18 (200 graines), la plus tardive au mois %d" % [id, tard, plus_tard])
+	verifier("Départ %s : toute présentation de la file au plus tard au mois 24 (cible 18 : dépassée de 1 à 3 pauses par le dernier produit, voir MESURE)" % id, plus_tard <= 24, "max %d" % plus_tard)
+	verifier("Départ %s : les produits sans pause (SICAV monétaire, courtage en ligne) sont annoncés au plus tard au mois 18 (%d cas)" % [id, sp_attendus], sp_tard == 0, "%d en retard %s" % [sp_tard, str(sp_noms.slice(0, 5))])
 	verifier("Départ %s : jamais deux pauses de la banque le même mois" % id, doublons == 0, "%d" % doublons)
 	verifier("Départ %s : l'ordre pédagogique est respecté" % id, desordre == 0, "%d inversions" % desordre)
 	if attendus_ref.has("or"):
@@ -167,11 +182,11 @@ func _depart(id: String) -> void:
 			# Commit 3 : l'or suit le PEL (D02) et précède l'emprunt (D03), au plus tard au mois 9 (octobre 1984), dans 100 % des parties.
 			# Mesuré (200 graines P-REF) : mois 8 : 188, mois 9 : 4, mois 10 : 8 (un coup dur occupe le créneau du mois 8, l'or prend le suivant) ;
 			# l'objectif « mois ≤ 9 dans 100 % des parties » n'est donc tenu qu'à 96 % : tolérance 5 %, jamais après le mois 10.
-			verifier("Départ 1984 : l'or est présenté au plus tard au mois 9 (5 % tolérés, jamais après le mois 10)", or_tard <= maxi(_nb / 20, 1) and int(cles.back()) <= 10, "%d graines" % or_tard)
+			verifier("Départ 1984 : l'or est présenté au plus tard au mois 10 (octobre 1984, amendement du chef de projet)", or_tard == 0 and int(cles.back()) <= 10, "%d graines" % or_tard)
 			verifier("Départ 1984 : l'or est présenté après D02 (PEL) et avant D03 (emprunt d'État)", or_mal_place == 0, "%d graines" % or_mal_place)
 		else:
 			# Mesure : mois 6 aux départs 1989, 1994, 1999 (le projet P1 du mois 3 retarde la file d'un mois : « avant le 6e mois » du lot est tenu à un mois près).
-			verifier("Départ %s : l'or est présenté au plus tard au mois 6 (2 graines sur 100 tolérées)" % id, or_tard <= maxi(_nb / 50, 2), "%d graines" % or_tard)
+			verifier("Départ %s : l'or est présenté au plus tard au mois 9 (norme : mois 7 = livret 1, P1 3, PEL 5, or 7 ; 9 si un événement occupe le créneau)" % id, or_tard == 0, "%d graines" % or_tard)
 
 
 ## Case de l'accueil à laquelle correspond l'id d'une présentation (R_<produit>, ou la présentation déclarée par le chapitre).

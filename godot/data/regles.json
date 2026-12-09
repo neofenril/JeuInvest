@@ -11,7 +11,7 @@
     { "de": 2018, "cto": 30, "pea5": 17.2 }
   ],
   "_accueil": "File d'accueil des produits (lot 12, lot_12.md §0.6) : au départ et à chaque passage de chapitre, tout produit disponible et pas encore présenté entre dans une file, dans l'ordre pédagogique ci-dessous ; un produit par mois à partir du mois 1, file vidée en « fenetre » mois au plus ; deux présentations de la file peuvent se suivre (ecart_min 1) mais jamais deux pauses de la banque le même mois. « sans_pause » : présentés par une simple notification, sauf si le chapitre déclare une présentation (pause). « actions » = les titres nommés (une présentation du chapitre) ou la famille « actions » dès 1994. Texte : présentation du chapitre, sinon produits.json > <id>.presentation, sinon la fiche. Un chapitre peut écarter des produits (banque.json > accueil > sauf).",
-  "accueil": { "fenetre": 12, "echeance": 3, "ecart_min": 1,
+  "accueil": { "fenetre": 18, "echeance": 3, "ecart_min": 2,
     "ordre": ["livret", "pel", "or", "emprunt", "av", "sicav", "actions", "pea", "scpi", "etf_cac40"],
     "sans_pause": ["sicav_monetaire", "courtage_en_ligne"] },
   "_metaux": "Or (lot 12 S3, docs/lots/lot_12.md §0.4, certitude C en attendant docs/54) : taxe forfaitaire sur les métaux précieux, assise sur le PRIX de vente (même à perte), à la place de l'impôt sur les plus-values. Table datée de docs/54 §4 (7 % jusqu'en 01/1996, 7,5 % avec la CRDS dès 02/1996).",
