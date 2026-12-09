@@ -22,7 +22,7 @@
   "_continuite": "Données de continuité de Gérard (docs/39 §2, docs/47 §4 et §6), non lues par le moteur à ce jour : promotion CNAM (si la carte de formation de 1984-1988 a été choisie : salaire + 6 % entre 01/1990 et 10/1990, texte « Votre diplôme du CNAM est arrivé aux oreilles du directeur : vous passez agent de maîtrise. » ; sinon bulle de Mme Lopez « Le fils Moreau est passé chef d'atelier. Les cours du soir, paraît-il. »).",
   "continuite": {
     "promotion": { "si_carte": "C07", "fenetre": ["1990-01", "1990-10"], "salaire_pct": 6,
-      "texte": "Votre diplôme du CNAM est arrivé aux oreilles du directeur : vous passez agent de maîtrise.", "replique": "Tous ces samedis… ça valait le coup !",
+      "titre": "Une promotion", "texte": "Votre diplôme du CNAM est arrivé aux oreilles du directeur : vous passez agent de maîtrise.", "gain": "Votre salaire augmente de {pct}.", "replique": "Tous ces samedis… ça valait le coup !",
       "sinon_bulle": "Le fils Moreau est passé chef d'atelier. Les cours du soir, paraît-il." }
   },
   "titre": {

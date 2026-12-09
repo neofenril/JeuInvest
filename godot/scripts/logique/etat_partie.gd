@@ -293,18 +293,15 @@ func cout_mensuel_enfant() -> float:
 	return salaire_base * float(vie.get("naissance", {}).get("cout_mensuel_par_enfant", 0.09))
 
 
-## Épargne possible du mois : salaire - dépenses + écart de revenu des cartes de carrière (lot 10c, D1 : il ne change pas le train de vie).
+## Épargne possible du mois : salaire - dépenses + écart de revenu subi (lot 11 : licenciement, chômage partiel, baisse, augmentation ;
+## il ne change pas le train de vie).
 func epargne_du_mois() -> float:
-	return salaire_base - float(depenses()["total"]) + Foyer.revenu_mois(self)
+	return salaire_base - float(depenses()["total"]) + Foyer.ecart_revenu(self)
 
 
-## Métier du joueur (profil, puis cartes de carrière acceptées) et statut de carrière ("normal" | "prenant"), lot 10c.
+## Métier du joueur (lu dans le profil).
 func metier() -> String:
 	return Foyer.metier(self)
-
-
-func statut_carriere() -> String:
-	return Foyer.statut_carriere(self)
 
 
 ## Part du salaire qu'il reste possible d'épargner (A21), avec nb enfants à l'année donnée.
@@ -1107,7 +1104,7 @@ func _tirer_calendrier() -> Array:
 		return cal
 	var rng := Hasard.new(graine_vie)
 	var types: Dictionary = vie["types"]
-	var ids := types.keys()
+	var ids := _ids_vie_alea(types)
 	for an in 15:
 		var liste := []
 		for id in ids:
@@ -1143,6 +1140,7 @@ func _tirer_calendrier() -> Array:
 		var bornes: Array = types["voiture"]["coutM"]
 		cal.append({"m": mini(mk.nb_mois() - 1, Dates.lire(ev["d"]) - mk.ab_debut + 1), "type": "voiture",
 			"M": lerpf(float(bornes[0]), float(bornes[1]), rng.u()), "force": true})
+	cal.append_array(_tirer_revenus(types, Hasard.new(graine_vie + 3000007), 0, mk.nb_mois() / 12 - 1, m_depart, m_fin))   # lot 11 : flux propre, aucun tirage existant ne bouge
 	cal = _espacer_repetitions(cal)
 	# Tranche de jeu : seuls les mois après le premier mois joué comptent
 	cal = cal.filter(func(e: Dictionary) -> bool: return e["m"] > m_depart and e["m"] <= m_fin)
@@ -1182,7 +1180,7 @@ func _relire_vie_chapitre() -> void:
 		else:
 			gardes.append(ev)
 	var rng := Hasard.new(graine_vie * 17 + 4001 * int(chapitre))
-	var ids := types.keys()
+	var ids := _ids_vie_alea(types)
 	var nouveaux: Array = []
 	var an0 := m / 12
 	var an1 := fin_chap / 12
@@ -1221,6 +1219,7 @@ func _relire_vie_chapitre() -> void:
 		var bornes: Array = types["voiture"]["coutM"]
 		nouveaux.append({"m": mini(fin_chap, Dates.lire(str(ev["d"])) - mk.ab_debut + 1), "type": "voiture",
 			"M": lerpf(float(bornes[0]), float(bornes[1]), rng.u()), "force": true})
+	nouveaux.append_array(_tirer_revenus(types, Hasard.new(graine_vie * 19 + 5003 * int(chapitre)), an0, an1, m, fin_chap))   # lot 11 : flux propre
 	# écart entre deux événements du même type (déjà arrivés compris), sauf les forcés
 	var ecart := int(vie.get("ecartRepetitionMois", 0))
 	var tries := nouveaux.duplicate()
@@ -1238,6 +1237,44 @@ func _relire_vie_chapitre() -> void:
 	var suite: Array = gardes + retenus
 	suite.sort_custom(func(x: Dictionary, z: Dictionary) -> bool: return x["m"] < z["m"])
 	calendrier = passes + suite
+
+## Types d'événements de vie tirés dans le flux principal : tous sauf ceux à effet « revenu » (flux propre, lot 11).
+func _ids_vie_alea(types: Dictionary) -> Array:
+	return types.keys().filter(func(k: Variant) -> bool: return str(types[k].get("effet", "")) != "revenu")
+
+
+## Événements de revenu subis (lot 11 J2 ; evenements_vie.json > types, effet « revenu ») pour les années an0 à an1 (indices depuis
+## le début de la période de marché), dans un flux aléatoire propre : 4 tirages par type et par année, toujours (séquence stable).
+## Fréquence par an (freq, ou freq_recession les années de series.json > recessions), salariés seulement. Le mois est dans ]m_min, m_max].
+## Chaque événement porte son écart (pct) et sa durée en mois (-1 = permanent).
+func _tirer_revenus(types: Dictionary, rng: Hasard, an0: int, an1: int, m_min: int, m_max: int) -> Array:
+	var out: Array = []
+	var recessions: Array = Donnees.series().get("recessions", [])
+	for an in range(an0, an1 + 1):
+		var annee := Dates.annee(ab_de(an * 12))
+		for id in types.keys():
+			var t: Dictionary = types[id]
+			if str(t.get("effet", "")) != "revenu":
+				continue
+			var u := rng.u()
+			var u_mois := rng.u()
+			var u_duree := rng.u()
+			var u_pct := rng.u()
+			if (t.get("conditions", []) as Array).has("salarie") and profil == "heritier":
+				continue
+			var freq := float(t["freq_recession"]) if recessions.has(annee) and t.has("freq_recession") else float(t["freq"])
+			var mg := an * 12 + int(u_mois * 12.0)
+			if u >= freq or mg <= m_min or mg > m_max:
+				continue
+			var r: Dictionary = (t["revenu"] as Array)[0]
+			var p: Variant = r["pct"]
+			var pct := lerpf(float((p as Array)[0]), float((p as Array)[1]), u_pct) if p is Array else float(p)
+			var duree := -1
+			if not bool(r.get("permanent", false)) and r.has("duree"):
+				var d: Array = r["duree"]
+				duree = int(d[0]) + int(u_duree * float(int(d[1]) - int(d[0]) + 1))
+			out.append({"m": mg, "type": str(id), "M": 0.0, "pct": snappedf(pct, 0.1), "duree": duree})
+	return out
 
 ## Pas deux fois le même événement aléatoire à moins de « ecartRepetitionMois » mois (evenements_vie.json) :
 ## les événements forcés (coïncidence après un krach) sont gardés, l'aléatoire trop proche est retiré.
@@ -1422,6 +1459,8 @@ func texte_vie(e: Dictionary) -> String:
 	var t := _type_vie(e["type"])
 	if e["type"] == "mariage":
 		return Gabarits.rendre(Format.gabarit(str(t["texte"]), {"annees": str(_annees_ensemble())}), Gabarits.contexte(self))
+	if str(t.get("effet", "")) == "revenu":
+		return Format.gabarit(str(t["texte"]), _vals_revenu(e))
 	if e["type"] == "naissance":
 		var prenoms: Array = e.get("prenoms", [])
 		var noms := " et ".join(PackedStringArray(prenoms))
@@ -1429,6 +1468,13 @@ func texte_vie(e: Dictionary) -> String:
 		return Format.gabarit(gabarit, {"prenoms": noms, "cout": Format.montant(float(e.get("montant", 0.0)), ab_courant())})
 	return Format.gabarit(t["texte"], {"montant": Format.montant(float(e.get("montant", 0.0)), ab_courant())})
 
+
+## Valeurs des gabarits d'un événement de revenu : {pct} (« 30 % »), {duree} (« 8 mois », vide si permanent), {montant} (écart mensuel, en valeur absolue).
+func _vals_revenu(e: Dictionary) -> Dictionary:
+	var pct := absf(float(e.get("pct", 0.0)))
+	var duree := int(e.get("duree", -1))
+	return {"pct": (str(int(pct)) if is_equal_approx(pct, floorf(pct)) else Format.nombre(pct, 1)) + Format.ESPACE + "%",
+		"duree": "%d mois" % duree if duree >= 0 else "", "montant": Format.montant(absf(float(e.get("impact", 0.0))), ab_courant())}
 
 func titre_vie(e: Dictionary) -> String:
 	var t := _type_vie(e["type"])
@@ -1467,6 +1513,9 @@ func _declencher_vie(idx: int, notifs: Array) -> void:
 		file.append({"kind": "vie", "idx": idx, "m": m, "prio": 1, "source": t.get("source", "maison"), "force": true})
 		Foyer.apres_naissance(self, notifs)
 		return
+	if str(t.get("effet", "")) == "revenu":
+		_declencher_revenu(idx, notifs)
+		return
 	var montant: float = float(e["M"]) * salaire_base
 	e["montant"] = montant
 	var seuil := float(regles["seuilCourrierM"]) * salaire_base
@@ -1491,10 +1540,51 @@ func _declencher_vie(idx: int, notifs: Array) -> void:
 		_vie_en_notification(idx, notifs)
 
 
+## Événement de revenu subi (lot 11 J2) : l'écart de revenu (Foyer.ecart_revenu) s'applique dès le mois suivant, à tous les portefeuilles
+## (R-MIROIR : l'écart est dans l'épargne du mois, commune). Au plus un effet négatif à durée à la fois : le suivant est ignoré en silence.
+## Pause : « courrier » vrai = toujours une modale ; faux = notification ; absent = modale si la perte d'un an dépasse seuilCourrierM mois
+## de salaire ou si le compte ne la couvre pas (sinon notification).
+func _declencher_revenu(idx: int, notifs: Array) -> void:
+	var e: Dictionary = calendrier[idx]
+	var t := _type_vie(e["type"])
+	var duree := int(e.get("duree", -1))
+	var pct := float(e["pct"])
+	e["montant"] = 0.0
+	e["declenche"] = true
+	if pct < 0.0 and duree >= 0 and Foyer.revenu_negatif_actif(self, m + 1):
+		e["resolu"] = true
+		e["ignore"] = true
+		return
+	e["impact"] = salaire_base * pct / 100.0
+	var eff := {"pct": pct, "des_rel": 1, "id": str(e["type"])}
+	if duree >= 0:
+		eff["jusqua_rel"] = duree
+		eff["texte_fin"] = str(t.get("texte_fin", ""))
+		eff["titre_fin"] = str(t.get("titre_fin", ""))
+	Foyer.ajouter_effet_revenu(self, eff)
+	e["m_fin_effet"] = m + duree if duree >= 0 else -1
+	_journaliser(t["titre"])
+	var perte_an := absf(float(e["impact"])) * 12.0
+	var courrier: bool
+	if t.has("courrier"):
+		courrier = bool(t["courrier"])
+	else:
+		courrier = perte_an > float(regles["seuilCourrierM"]) * salaire_base + EPS or (pct < 0.0 and joueur.cc < perte_an)
+	if courrier:
+		file.append({"kind": "vie", "idx": idx, "m": m, "prio": 1, "source": t.get("source", "maison"), "force": bool(t.get("courrier", false)), "decision": false})
+	else:
+		_vie_en_notification(idx, notifs)
+
 ## Un événement de vie réglé tout de suite, en simple notification (sans pause).
 func _vie_en_notification(idx: int, notifs: Array) -> void:
 	var e: Dictionary = calendrier[idx]
 	var t := _type_vie(e["type"])
+	if t["effet"] == "revenu":
+		e["resolu"] = true
+		_enregistrer_hist()
+		notifs.append({"type": "vie", "source": t.get("source", "maison"), "cls": "gain" if float(e["pct"]) > 0.0 else "perte", "picto": t.get("picto", ""),
+			"montant": 0.0, "evt_vie": idx, "titre": t["titre"], "texte": texte_vie(e), "revenu": {"pct": float(e["pct"]), "jusqua": int(e.get("m_fin_effet", -1))}})
+		return
 	var signe := -1.0 if t["effet"] == "cout" else 1.0
 	var montant := float(e["montant"])
 	joueur.cc += signe * montant
@@ -1672,6 +1762,10 @@ func _contenu_modale_brut() -> Dictionary:
 	if t.get("effet", "") == "mariage":
 		return {"kind": "vie", "effet": "mariage", "source": modale["source"], "date": Dates.texte(a, true), "titre": str(t["titre"]), "texte": texte_vie(e),
 			"montant": 0.0, "picto": t.get("picto", "mariage"), "choix": [{"id": "ok", "titre": str(t.get("bouton", "OK")), "sous": ""}]}
+	if t["effet"] == "revenu":
+		return {"kind": "vie", "effet": "revenu", "source": modale["source"], "date": Dates.texte(a, true), "titre": str(t["titre"]), "texte": texte_vie(e), "montant": 0.0,
+			"impact": float(e.get("impact", 0.0)), "picto": t.get("picto", ""), "revenu": {"pct": float(e["pct"]), "jusqua": int(e.get("m_fin_effet", -1))},
+			"choix": [{"id": "ok", "titre": "OK", "sous": ""}]}
 	var ch := []
 	if t["effet"] == "gain":
 		ch = [{"id": "encaisser", "titre": "Encaisser", "sous": Format.montant(montant, a, false, true)}]
@@ -1730,7 +1824,7 @@ func resoudre_modale(choix_id: String) -> Dictionary:
 		var montant: float = e["montant"]
 		e["resolu"] = true
 		e["choix"] = choix_id
-		if t["effet"] == "naissance" or t["effet"] == "mariage":
+		if t["effet"] == "naissance" or t["effet"] == "mariage" or t["effet"] == "revenu":
 			pass   # rien à payer : le coût de la naissance passe dans les dépenses de chaque mois ; le mariage est un état civil
 		elif t["effet"] == "gain":
 			joueur.cc += montant
@@ -1921,6 +2015,10 @@ func _historiser_modale(c: Dictionary, choix_id: String) -> void:
 		"vie":
 			if c.get("effet", "") == "naissance":
 				e["montant"] = -float(c.get("cout_mensuel", 0.0))
+				e["a_montant"] = true
+				e["suffixe"] = "par mois"
+			elif c.get("effet", "") == "revenu":
+				e["montant"] = float(c.get("impact", 0.0))
 				e["a_montant"] = true
 				e["suffixe"] = "par mois"
 			else:

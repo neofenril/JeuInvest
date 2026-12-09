@@ -204,37 +204,11 @@ func _n1_reporte() -> void:
 		d + " " + str(liste.map(func(x: Dictionary) -> String: return str(x["nom"]))))
 
 
-## M6 : l'historique d'une carte de carrière montre le revenu par mois ; une carte sans montant n'affiche jamais « 0 F ».
+## M6 : une carte sans montant n'affiche jamais « 0 F » (lot 11 : plus de carte de carrière, donc plus de « revenu par mois »).
 func _m6() -> void:
-	Donnees.regler_chapitre("1989")
-	var vus := {}
-	for choix in ["a", "b"]:
-		var e := EtatPartie.new()
-		e.demarrer(_config("1989", 7))
-		var garde := 0
-		while e.fin == "" and garde < 100 and not vus.has(choix):
-			garde += 1
-			var essais := 0
-			while not e.modale.is_empty() and essais < 6 and not vus.has(choix):
-				essais += 1
-				if str(e.modale.get("kind", "")) == "carte" and str(e.modale.get("id", "")) == "K4":
-					var attendu := float(e.contenu_modale()["choix"][0 if choix == "a" else 1]["revenu_mois"])
-					e.resoudre_modale(choix)
-					var h: Dictionary = e.historique.filter(func(x: Dictionary) -> bool: return str(x["genre"]) == "carte")[-1]
-					var j: Dictionary = e.cartes_jouees()[-1]
-					vus[choix] = {"attendu": attendu, "h": h, "txt": Foyer.montant_joue_txt(j, e.ab_courant())}
-				else:
-					e.resolution_auto()
-			e.avancer()
-	var a: Dictionary = vus.get("a", {})
-	var b: Dictionary = vus.get("b", {})
-	var ok_a: bool = not a.is_empty() and float(a["attendu"]) > 0.0 and bool(a["h"]["a_montant"]) and str(a["h"]["suffixe"]) == "par mois" \
-		and is_equal_approx(float(a["h"]["montant"]), float(a["attendu"])) and str(a["txt"]).begins_with("+") and str(a["txt"]).ends_with(" / mois")
-	verifier("M6 : K4 acceptée : historique « revenu par mois » et texte « %s »" % str(a.get("txt", "?")), ok_a, str(a.get("attendu", "")))
-	verifier("M6 : K4 refusée (aucun montant) : ni montant dans l'historique ni « 0 F »",
-		not b.is_empty() and not bool(b["h"]["a_montant"]) and str(b["txt"]) == "", str(b.get("txt", "?")))
-	Donnees.regler_chapitre("")
-
+	var ab := Dates.lire("1990-06")
+	verifier("M6 : carte sans montant : texte vide, jamais « 0 F »", Foyer.montant_joue_txt({"montant": 0.0}, ab) == "")
+	verifier("M6 : carte à montant : somme signée", Foyer.montant_joue_txt({"montant": -250.0}, ab) != "" and not Foyer.montant_joue_txt({"montant": -250.0}, ab).contains("/ mois"))
 
 func _lire(chemin: String) -> String:
 	return FileAccess.get_file_as_string(chemin)
@@ -248,8 +222,6 @@ func _textes() -> void:
 		verifier("M3 : intro %s ne parle plus de « Cinq ans de vie, de 1984 à 1988 »" % chap, not inf.contains("de 1984 à 1988"))
 	var ch := _lire("res://data/chapitres/1984/chapitre.json")
 	verifier("M3 : le sous-titre du départ n'est plus « Démonstration »", not ch.contains("Démonstration ·"))
-	var f89 := _lire("res://data/chapitres/1989/foyer.json")
-	verifier("K4 : avertissement « La garde du soir est déduite. »", f89.contains("La garde du soir est déduite.") and not f89.contains("Garde et frais de route"))
 	var b89 := _lire("res://data/chapitres/1989/banque.json")
 	verifier("SCPI : phrase « taux affiché » dans « En savoir plus »", b89.contains("Le taux affiché est calculé sur le prix payé, frais d'entrée compris ; vous revendez environ 10 % sous ce prix, même sans crise."))
 
