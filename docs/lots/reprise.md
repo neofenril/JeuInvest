@@ -27,6 +27,15 @@ Rien à développer tant que le joueur n'a pas dit de reprendre. Ces points prim
 
 Point de conception pour le game designer : un krach ne doit pas faire virer le curseur au rouge comme une mauvaise décision.
 
+## Suivi du lot 11 (2026-12-09)
+- Lot 11 lancé : `lot/11-socle`, `lot/11-jeu`, `lot/11-interface` (worktrees `JeuClaude_lots\lot11-*`, depuis main b83bfb0). Experts livrés : docs/48 (game designer), docs/49 (banquier), docs/50 (boursier). Chapitres 1994 et 1999 : après la fusion du lot 11 (voir `feuille_de_route_v4.md`).
+- **Consommation par lancement : à noter ici** (le chef de projet recale ses estimations dessus).
+- À faire passer à la fusion du lot 11 ou au lot 12 (pas pendant les branches en cours) :
+  - **Marché 1990-1993 à corriger** d'après docs/50 §6 (fins de mois recoupées sur deux sources, passées de C à B) : `periode_p1.json`, tableau docs/37 §3. Vitrine du Golfe : 1 965 → 1 690 → 1 472 (−25,1 %), 09/1991 = 1 880,6. Événement SME : déplacer de 1992-09 à 1992-08 (en fin de mois, septembre est en hausse de 3 %). Octobre-novembre 1990 : 1 645 et 1 605 ; juillet 1991 : 1 754,7. Effets sur les résultats de 1989 et 1984→1993, pas sur `test_reference_1984` (figé en 1988-12) ; à vérifier.
+  - **Docs/48 à corriger par le game designer** : assurance-vie (taux déjà net de frais), prime « OAT + 3 points » trop généreuse en 1989-93 (prime réalisée des actions : +9 pts en 1984-93, +1,8 pt en 1994-2003 ; utiliser le taux du mois, inclure les dividendes).
+  - **docs/49 (banquier)** : chômage partiel 1 % (3 % en récession) à −20 %, baisse de salaire 1,5 % (3 %), récessions [1993, 2002, 2003], courtage en ligne dès 1998-03 (présenté à partir de 1998-09), ETF Lyxor CAC 40 en 2001-01, `pea5` à 10 % de 1998 à 2004.
+  - Questions au joueur : indemnité de licenciement (1 à 3 mois) ? gel de salaire lié aux 35 h ?
+
 ## Pour le lot 11
 Défauts relevés à la dernière recette (`lot_10d_recette.md`, passage 2) :
 - **En premier** : carnet de la banque en 1989-93, « présentée en <mois courant> », la date avance avec le temps (`panneau_banque.gd` l. 247, `e.m` par défaut).

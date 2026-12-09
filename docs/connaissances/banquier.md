@@ -3,7 +3,7 @@
 > À lire au début de chaque mission et à mettre à jour à la fin. C'est une synthèse opérationnelle : pour le détail, voir `docs/01_enveloppes_france.md` (« 01 §x »).
 > Ordre de priorité des sources : `docs/sources/` (documents de l'utilisateur) > `03_cahier_des_charges.md` (référence produit) > 01 et 02 > recherche web.
 > Certitude : **A** vérifié (texte officiel ou plusieurs sources), **B** probable (une source fiable, ±1 an), **C** reconstitué (ordre de grandeur).
-> Dernière mise à jour : 2026-11-18 (docs/34 et docs/38 : extension des années ; voir « Faits ajoutés » en §5).
+> Dernière mise à jour : 2026-12-09 (docs/49 : carrière subie, canaux de frais, monde 1994-2003 ; voir « Faits ajoutés » en §5).
 
 ---
 
@@ -319,7 +319,17 @@ Priorité si le client demande une fiabilisation : d'abord les données **utilis
 - SCPI du jeu : frais d'entrée 10 % (plage 8-12 %, B/C), loyer 6,5 % (1989-91, C), 6,3 % (1992), 5,8 % (1993) (B), revente 900/820/780 F pour 1 000 F (C) : acceptable. Loyers réels = revenus fonciers au barème (16 % = simplification).
 - Introuvable en ligne : taux de distribution SCPI 1989-91, tarifs de garde d'enfants 1990.
 
+### Faits ajoutés le 2026-12-09 (docs/49, 1994-2003)
+- Chômage : AUD 08/1992 -> 06/2001 (dégressivité par paliers de 4 mois, A ; taux de palier C), PARE/ARE 01/07/2001 : 40,4 % + partie fixe, mini 57,4 %, maxi 75 % (A, Unédic) ; effet net jeu ≈ −30 % (validé), −25 % depuis 2001. Chômage partiel réel très rare (DARES : 67 000 salariés/mois en 1998, A) : recommandé 1 % / 3 % et −20 % (lot_11 : 3 % / 8 % trop haut). Baisse de salaire nominale illégale : 1,5 % / 3 %. Lois Aubry 13/06/1998 et 19/01/2000, loi Fabius 19/02/2001, loi Fillon 21/08/2003 (PERP, PERCO, fin PEP 25/09/2003).
+- Courtage en ligne : CPR Bourse = 1er site transactionnel 03/1998 (B), Bourse Direct 1996, Fimatex Minitel 1995 puis web 1999, 140 000 comptes-titres en ligne fin 1999 (B). `naissance` proposée 1998-03 ; `frais_en_ligne` 0,70 % min 3,81 € (1998), 0,50 % min 3 € (2000) = C. Barèmes réels des années 1990 introuvables.
+- ETF : Lyxor CAC 40 coté à Paris en 01/2001 (A) ; frais 0,25 % (B, valeur actuelle) ; non distribué par les réseaux.
+- Livret A : 01/03/1996 3,5 %, 16/06/1998 3 %, 01/08/1999 2,25 %, 01/07/2000 3 %, 01/08/2003 2,25 % (A) ; **aucun changement en 2001-2002**. PEL par ouverture : 3,84 % (07/02/1994), 3,10 % (23/01/1997), 2,90 % (09/06/1998), 2,61 % (26/07/1999), 3,27 % (01/07/2000), 2,50 % (01/08/2003) (A, hors prime) ; prime comprise ≈ ×1,35 (C). Fonds euros nets : 5,3 / 5,3 / 4,8 / 4,5 (2000-2003, B).
+- Prélèvements sociaux patrimoine : CRDS 0,5 % 02/1996 ; CSG 3,4 % (1997), 7,5 % (1998-2004) ; PS 2 % dès 1998 ; total 10 % (1998-2004), 11 % (2005) : le `pea5` du jeu (11 % dès 1998) est trop haut d'un point.
+- docs/48 : fonds euros = taux déjà net de gestion (ne pas soustraire 2 fois) ; prime +3 pts sur OAT à 8-9 % rend « fructifier » trop facile en 1989-93.
+- Client/joueur : pas de leçon d'OPV ; France Télécom = action cotée dès 10/1997 (OPV 20/10/1997, 182 F, A).
+
 ### Erreurs à ne pas refaire
+- Les pages Unédic en ligne donnent la version codifiée tardive (jours, euros) : ne pas y lire les valeurs de 2001 en francs. Le PDF AFER est illisible via WebFetch.
 - La recherche web ne donne pas de prix de détail français des années 1980 : ne pas prétendre à A pour ces prix.
 - Ne pas affirmer qu'un texte du banquier est « sous 60 mots » sans compter ; vérifier chaque calcul (une première version de 11 §5.3 mélangeait deux définitions de « part des gains mangée » : toujours préciser la référence, « par rapport à 0,5 % » ou « par rapport à sans frais »).
 - Avant 1986, un PEL « prime incluse » ne peut pas rapporter moins que le Livret A : une source qui donne 6,3 % en 1984 parle du taux **hors prime**.
