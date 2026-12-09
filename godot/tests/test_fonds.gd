@@ -106,11 +106,13 @@ func _valeur() -> void:
 	var ans := float(i1 - i0) / 12.0
 	var etf_an := (pow(vl1 / vl0, 1.0 / ans) - 1.0) * 100.0
 	var sic_an := (pow(s1 / s0, 1.0 / ans) - 1.0) * 100.0
-	var ecart_gestion := sic_an - etf_an   # attendu 1,2 point (1,5 - 0,3) une fois « gestion » lu par produit
-	print("MESURE fonds : sur 5 ans, ETF %.2f %%/an, SICAV %.2f %%/an, écart %.2f point (attendu 1,2 une fois S4 fusionné)" % [etf_an, sic_an, ecart_gestion])
+	# Les frais de gestion se composent avec le rendement : c'est le RAPPORT (1 + ETF) / (1 + SICAV) qui vaut 1,2 % par an
+	# (((1 - 0,3 %/12) / (1 - 1,5 %/12))^12 = 1,0121), pas la différence des rendements en points (1,39 point à 15 % de rendement).
+	var ecart_gestion := ((1.0 + etf_an / 100.0) / (1.0 + sic_an / 100.0) - 1.0) * 100.0
+	print("MESURE fonds : sur 5 ans, ETF %.2f %%/an, SICAV %.2f %%/an, rapport des VL %.3f %% par an (attendu 1,21 %%)" % [etf_an, sic_an, ecart_gestion])
 	var lit := FileAccess.get_file_as_string("res://scripts/logique/marche.gd").contains("\"gestion\"") and FileAccess.get_file_as_string("res://scripts/logique/marche.gd").contains("pr.get(\"gestion\"")
 	if lit:
-		verifier("CA-J4 : la valeur de l'ETF suit l'indice moins 0,3 %/an (écart ETF / SICAV de 1,2 point à 0,05 près)", absf(ecart_gestion - 1.2) <= 0.05, "%.3f" % ecart_gestion)
+		verifier("CA-J4 : la valeur de l'ETF suit l'indice moins 0,3 %/an (rapport ETF / SICAV de 1,2 %/an à 0,05 près : 1,5 - 0,3)", absf(ecart_gestion - 1.2) <= 0.05, "%.3f" % ecart_gestion)
 	else:
 		print("NON VÉRIFIÉ  CA-J4 valeur : marche.gd (socle, S4) ne lit pas encore « gestion » sur le produit ; à vérifier sur la fusion groupée")
 

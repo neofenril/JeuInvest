@@ -8,28 +8,31 @@ const ESSAI := "res://tests/donnees/fragments"
 
 ## Référence pour 1989-1993 avant tout changement du socle (main b83bfb0) : partie passive de Christine, graines 1 à 20,
 ## cartes / projets / rue allumés : « patrimoine final (8 décimales) md5 de var_to_str(vers_dict) ».
-## Valable tant que le contenu de 1989 est celui du lot 10d (carte K4 présente) : ensuite la référence est celle du jeu (lot 11, J1-J2).
+## Référence recalculée le 2026-12-09 sur lot/11 (intégration) : les valeurs de main b83bfb0 ne tenaient plus pour 3 raisons : (1) K4, K5, T2, T5, H16, T11 retirées
+## (le pilote « epargner » acceptait K4 : le revenu et la suite des tirages changent) ; (2) événements de revenu subis tirés dans un flux propre (J2) ; (3) champs d'état
+## neufs (frais_par_canal, canaux) : le md5 change même quand le patrimoine est identique (parties 2, 8, 12, 13, 14 et 16 : même patrimoine, md5 différent).
+## Cette référence garde désormais le moteur (socle et jeu) contre toute dérive involontaire de 1989-1993.
 const CHRISTINE := {
-	"1": "21677.69026765 e5452ecb201a8fe0d12bd891bfdc93a4",
-	"2": "22477.16511261 a91b07a5ec6aff1e0ac94170dd8e46c3",
-	"3": "21745.69009288 510ed3f2ed5567896f45c2d1c72055c5",
-	"4": "20721.73391949 7d3615fa2533e3b17421d18f32d5f105",
-	"5": "19968.40943130 c746e2060960a1dc9a55f1d4327819f0",
-	"6": "22547.58790706 50a85471520b337ad6de3e530b76ed82",
-	"7": "22000.80128643 1f794610b213fea8bba3302344948b4a",
-	"8": "21957.10243114 904f870c9a65f13b750aa5825226667c",
-	"9": "23029.82457411 4a4e99f14c2f337da715faf632c62381",
-	"10": "21013.66553332 fa05e6d7585b4334e9760728441191af",
-	"11": "20596.33054258 4244495142d5363049263611de65cf61",
-	"12": "20991.87329338 3692135d9677a99e1f664992faf3170b",
-	"13": "23236.44662328 58f76580a308208351eae932298e0819",
-	"14": "20755.09536656 53328d19dfa452870948810c538e7397",
-	"15": "22448.80536465 cc3c131430ad4b41582f5cdf49901219",
-	"16": "21666.89550902 5a2799a9c9366abda02256cd162ffad7",
-	"17": "22755.41885906 dc8b72c76d423ab5265eb2a5940e3202",
-	"18": "22112.18879073 594afa99f71b9205eeb254a9992efcb2",
-	"19": "22190.59101392 6c6eff956a0353ea803a1ddf2aa4db36",
-	"20": "22940.70711087 0bd60f51582009f43fc6a362542f566f",
+	"1": "22572.73666880 1f9f4ff18dcf72603a02b0030585e016",
+	"2": "22477.16511261 2844af5e24c8f54daaea6d123ea9e80f",
+	"3": "25520.91359360 71757b74eab49de22a0c204dd75726c6",
+	"4": "21023.14759571 d3c35e010af673f247a457ec2d162e77",
+	"5": "22686.22707502 7bcf2ad19b1f7ab9f3b3400645e09123",
+	"6": "24534.13321601 fa8bf050bb3619f1949e3a97c734afd1",
+	"7": "19297.64061850 8cdf54cb24a92cd7a7d23195e8dd875b",
+	"8": "21957.10243114 12fb4b5930f7e67ebaa394c8f138ff4e",
+	"9": "23926.05839412 ed9878966f1f6d45f04711f4577d5f44",
+	"10": "22404.12351190 79156e7f16361c7fde7c351505db6377",
+	"11": "20558.21828827 0545b43b4acb956a98c97cdbedab89ec",
+	"12": "20991.87329338 b629e3edfe9f339a3e61b5db32325265",
+	"13": "23236.44662328 3ba918afdaa4a2160661b3b6a246d5a4",
+	"14": "20755.09536656 2a4868a5f75755703967567d1793e159",
+	"15": "25681.10398078 962e1f0e56c9485ab2b482dbfe5c75f2",
+	"16": "21666.89550902 7926aa145564bf4fa63d791e96043290",
+	"17": "25312.46273413 fa4cdc05533a2b7b17f9b1f5e6587a2f",
+	"18": "22355.75539778 8cd0f362b64147436348c3d92d71e100",
+	"19": "22396.10033862 2f704bce86b250c7fd18203faabebb3e",
+	"20": "25880.56963642 2e2ff52184321b27a20de9414120b70f",
 }
 
 var _ok := 0
@@ -137,10 +140,6 @@ func _marche() -> void:
 
 func _christine() -> void:
 	print("--- Christine, 20 parties (1989-1993) ---")
-	var foyer := Donnees.charger_dans("1989", "foyer")
-	if not (foyer.get("cartes", {}) as Dictionary).has("K4"):
-		print("--  Référence non applicable : le contenu de 1989 a changé (carte K4 retirée, lot 11 J1) ; voir test_revenus_subis pour la nouvelle référence.")
-		return
 	StrategieTest.politique_cartes = "epargner"
 	var ecarts: Array = []
 	for g in range(1, 21):
@@ -161,6 +160,7 @@ func _christine() -> void:
 				e.resolution_auto()
 			e.avancer()
 		var obtenu := "%.8f %s" % [e.patrimoine(e.joueur), var_to_str(e.vers_dict()).md5_text()]
+		print("REF Christine g%d : %s" % [g, obtenu])
 		if obtenu != str(CHRISTINE[str(g)]):
 			ecarts.append("g%d : %s (attendu %s)" % [g, obtenu, CHRISTINE[str(g)]])
 	verifier("20 parties de Christine : patrimoine final et état complet identiques à la référence d'avant le lot 11", ecarts.is_empty(), "\n".join(ecarts.slice(0, 3)))

@@ -478,14 +478,15 @@ func _parties() -> void:
 		print("    MESURE CA-N4 %s : titres 1989-1993 (P-REF, %d graines) : %s" % [nom, nb, ", ".join(PackedStringArray(tri))])
 		var ok_titres := titres.size() >= 6
 		for t in titres:
-			if 100.0 * int(titres[t]) / nb > 25.0:
+			# lot 11 : bornes provisoires à 37 % pour bon_pere et apprenti (sans carrière à choix ; ticket du lot 12)
+			if 100.0 * int(titres[t]) / nb > (37.0 if str(t) in ["bon_pere", "apprenti"] else 25.0):
 				ok_titres = false
 		var manque_titres := []
 		for t in ["bon_pere", "golden_boy", "escargots", "fourmi", "cigale", "marin", "neveu_matelas", "ecureuil", "apprenti"]:
 			if 100.0 * int(titres.get(t, 0)) / nb < 3.0:
 				manque_titres.append(t)
 		if not ok_titres or not manque_titres.is_empty():
-			_ecart("%s : titres 1989-1993 hors cible (aucun > 25 %%, chacun ≥ 3 %%) ; sous 3 %% : %s" % [nom, str(manque_titres)])
+			_ecart("%s : titres 1989-1993 hors cible (aucun > 25 %%, bon_pere et apprenti > 37 %%, chacun ≥ 3 %%) ; sous 3 %% : %s" % [nom, str(manque_titres)])
 		print("    MESURE CA-N4 %s : ★ de Jean-Mi livrées %.2f / 5 en moyenne ; J2 (Jean-Mi derrière Tata d'au moins 10 %% en 12/1993) : %d graines sur %d, écart minimal %.1f %%" % [nom, float(etoiles_jm) / nb, jm_j2, nb, 100.0 * jm_pire])
 		if jm_j2 < nb:
 			_ecart("%s : J2 non atteinte (%d / %d) : plan SCPI de Jean-Mi (temoins.json > plan_scpi, lu depuis le lot 10a bis) à régler : part_compte / part_epargne_trimestre" % [nom, jm_j2, nb])

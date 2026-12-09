@@ -1,5 +1,5 @@
 {
-  "_note": "Les dilemmes du foyer 1989-1993 (docs/39 §4 avec le calendrier de docs/47 §7 ; moteur scripts/logique/foyer.gd, même structure que 1984). Prix en francs : multiples de M de docs/39 convertis sur un salaire d'environ 8 800 F, arrondis aux 50 F (certitude C). Ids propres au chapitre : cartes H00 à H15 et créneaux T1 à T10 (ceux de 1984, C et S, sont déjà tirés ou joués dans une partie venue de 1984). Aucun prénom ni genre en dur : {Proche}, {proche}, {e_p}, {prenoms} (Gabarits.rendre). Les créneaux T2 et T5 portent le pilote carrière du lot 10c (K4 « Le poste itinérant », K5 « Le congé formation », toujours présentées : fixe) ; H03, H07 et H08 ont été retirées. Cartes « carriere » (CA-C4 : K4 : +15 % brut et −12,5 % de frais (garde, repas, route) = net +2,5 %, réglage G-K1 de docs/47 §6 bis ; K5 : +9,5 %) : montant mensuel (revenu : pct du salaire, des_rel / jusqua_rel), statut, metier par profil ; creneau « carriere » = moment de carrière (4 mois d'écart minimum, Foyer.ECART_CARRIERE). La promotion CNAM conditionnelle (docs/47 §6) est une donnée de chapitre.json > continuite.",
+  "_note": "Les dilemmes du foyer 1989-1993 (docs/39 §4 avec le calendrier de docs/47 §7 ; moteur scripts/logique/foyer.gd, même structure que 1984). Prix en francs : multiples de M de docs/39 convertis sur un salaire d'environ 8 800 F, arrondis aux 50 F (certitude C). Ids propres au chapitre : cartes H00 à H15 et créneaux T1 à T10 (ceux de 1984, C et S, sont déjà tirés ou joués dans une partie venue de 1984). Aucun prénom ni genre en dur : {Proche}, {proche}, {e_p}, {prenoms} (Gabarits.rendre). Lot 11 : plus aucun choix de carrière (retour du joueur du 07/12) : les cartes K4, K5 et H16 et les créneaux T2, T5 et T11 sont supprimés ; H03, H07 et H08 l'étaient déjà. La promotion CNAM conditionnelle (docs/47 §6) est un événement subi (chapitre.json > continuite.promotion) ; les écarts de revenu subis sont dans evenements_vie.json (effet « revenu »). Les cartes de formation (H17, et C07 de 1984) restent : c'est une dépense de formation, pas de la gestion de carrière.",
   "actif": false,
   "_humeur": "Valeur cachée entière de min à max, départ 0 ; contente si ≥ contente, fâchée si ≤ fachee. Usure du 1er janvier sur le positif seulement (D15 du lot 03). Humeur continue à travers la bascule de chapitre.",
   "humeur": {
@@ -150,11 +150,14 @@
       "candidates": [
         "H17"
       ],
-      "fixe": true
+      "fixe": true,
+      "sauf_jouee": {
+        "carte": "C07",
+        "choix": "a"
+      }
     }
   ],
   "_sauf_jouee": "T12 (« Le fils Moreau », seconde chance de formation) n'existe que si la formation de 1984-1988 n'a PAS été prise (sauf_jouee).",
-  "_si_jouee": "T11 (la promotion, docs/47 §6) n'existe que si la carte de formation de 1984-1988 (C07) a été jouée avec le choix a : une décision d'il y a cinq ans qui paie. Sinon, une bulle de Mme Lopez (chapitre.json > continuite).",
   "_cartes": "Même structure qu'en 1984 : choix a / b (libelle, prix_F, nature, sens, humeur, replique), salaire facultatif { pct, des }, requiert_enfant, texte_jumeaux, gabarits, pourquoi. Textes ≤ 30 mots, titres ≤ 5 mots, aucun chiffre écrit en dur dans les textes de décision ({prix_a}). Repères d'époque : Bicentenaire 14/07/1989, victoire de Noah 1983, Euro Disney 12/04/1992, JO d'Albertville 02/1992 (A) ; prix du lecteur CD, de la console, du caméscope : C (banquier à confirmer).",
   "cartes": {
     "H00": {
