@@ -1,14 +1,42 @@
 {
+  "_note": "Jeu d'essai du lot 11 (S3) : copie allegee de data/chapitres/1989/chapitre.json (notes retirees), lue par test_chapitres, test_bascule, test_catalogue_ids, test_interface, scenarios de capture (interface). A resynchroniser si la structure du fichier change.",
   "id": "1989",
-  "_note": "Jeu d'essai (lot 09-L) : chapitre « 1989 » factice. Les autres fichiers sont des copies de data/chapitres/1984/.",
-  "config": { "periode": "P1", "profil": "technicien", "debut": "1989-01", "fin": "1993-12", "banquier": false, "naissances_aleatoires": false },
-  "graine_test": 11,
-  "depart_F": { "cc": 11000, "livret": 0 },
-  "vitesse_depart": 1,
-  "naissance": { "d": "1985-04", "jumeaux_proba": 0.25 },
-  "banquier": { "nom": "M. ESSAI-1989" },
-  "cadence": { "budgets": { "classiques": 7 } },
-  "passage": { "texte_attente": "{prenom}, la suite : {conjoint} et vous." },
-  "journal": { "nom": "LA GAZETTE", "prix": "4,50 F", "bandeau": "SPECIAL" },
-  "titre": { "accroche": "Essai 1989", "sous_titre": "Chapitre d'essai" }
+  "config": {
+    "periode": "P1",
+    "profil": "technicien",
+    "debut": "1989-01",
+    "fin": "1993-12",
+    "banquier": false,
+    "naissances_aleatoires": false
+  },
+  "graine_test": 11.0,
+  "depart_F": {
+    "cc": 11000.0,
+    "livret": 0.0
+  },
+  "vitesse_depart": 1.0,
+  "naissance": {
+    "d": "1985-04",
+    "jumeaux_proba": 0.25
+  },
+  "banquier": {
+    "nom": "M. ESSAI-1989"
+  },
+  "cadence": {
+    "budgets": {
+      "classiques": 7.0
+    }
+  },
+  "passage": {
+    "texte_attente": "{prenom}, la suite : {conjoint} et vous."
+  },
+  "journal": {
+    "nom": "LA GAZETTE",
+    "prix": "4,50 F",
+    "bandeau": "SPECIAL"
+  },
+  "titre": {
+    "accroche": "Essai 1989",
+    "sous_titre": "Chapitre d'essai"
+  }
 }
