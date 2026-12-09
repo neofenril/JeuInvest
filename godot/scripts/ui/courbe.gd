@@ -204,7 +204,14 @@ func _ecart_tete(tete: Vector2, tete_ref: Vector2, zone: Rect2, police: Font, et
 	var y := clampf((tete.y + tete_ref.y) / 2.0 + 7.0, zone.position.y + 14.0, zone.end.y - 4.0)
 	var x := tete.x + 16.0
 	if x + largeur > zone.end.x + 12.0:
-		x = tete.x - 16.0 - largeur
+		# Lot 11 (I5) : pas de place à droite : l'étiquette ne se pose plus SUR les deux courbes (qui arrivent de la gauche)
+		# mais au-dessus de la plus haute tête, alignée à droite sur la tête (sinon dessous)
+		x = minf(tete.x + 6.0, zone.end.x + 12.0) - largeur
+		var haut := minf(tete.y, tete_ref.y) - 22.0
+		if haut - taille >= zone.position.y:
+			y = haut
+		else:
+			y = minf(zone.end.y - 4.0, maxf(tete.y, tete_ref.y) + 22.0 + taille)
 	# Jamais sur une valeur de graduation (B1 : « = 0 F » en début de partie) : on passe sous elle
 	for e: Array in etiquettes:
 		var p: Vector2 = e[0]

@@ -40,7 +40,7 @@ func _ready() -> void:
 	await _test_scene_principale(empreinte_avant)
 	await _test_courrier()
 	await _test_dix_ans()
-	await _test_carriere()
+	await _test_lot11()
 	await _test_chapitre_2()
 	await _test_enveloppes()
 	await _test_demo_complete(true)
@@ -265,10 +265,11 @@ func _vider_modale(e: EtatPartie, md: Modales, scene: Node) -> void:
 # ---------------------------------------------------------------------
 
 # ---------------------------------------------------------------------
-# a quater) Lot 10c : cartes de carrière K4 / K5 (montant par mois, épargne avant › après, avertissement), « Mon foyer » (Métier)
+# a quater) Lot 11 : plus de carrière à choix (I6), carnet (I1), pictos d'humeur (I2), phrase de fin (I3), relecture de projet (I4),
+# guillemets (I5)
 # ---------------------------------------------------------------------
 
-func _test_carriere() -> void:
+func _test_lot11() -> void:
 	var cfg := Donnees.config_chapitre("1989", GRAINE)
 	cfg["cartes"] = true
 	var scene: Node = load("res://scenes/principal.tscn").instantiate()
@@ -282,64 +283,59 @@ func _test_carriere() -> void:
 	scene.call("demarrer_direct", 0)
 	await _images(3)
 	var a1 := e.ab_courant()
+	_verifier("départ du chapitre 1989 (mois de départ)", Dates.annee(a1) == 1989)
+	# I1 : « présentée en <mois> » = mois de la présentation, pas le mois courant, identique plus tard
 	StrategieTest.politique_cartes = "epargner"
-	for id in ["K4", "K5"]:
-		var garde := 0
-		while e.fin == "" and garde < 200 and not (e.modale.get("kind", "") == "carte" and str(e.modale.get("id", "")) == id):
-			garde += 1
-			StrategieTest.jouer_mois(e, true)
-			while not e.modale.is_empty() and not (e.modale.get("kind", "") == "carte" and str(e.modale.get("id", "")) == id):
-				e.resolution_auto()
-			if e.modale.is_empty():
-				e.avancer()
-		_verifier("%s est présentée (chapitre 1989)" % id, str(e.modale.get("id", "")) == id)
-		if str(e.modale.get("id", "")) != id:
-			break
-		var c := e.contenu_modale()
-		var a := e.ab_courant()
-		_verifier("%s : contenu de carrière (carriere, revenu_mois, epargne avant / après)" % id, bool(c.get("carriere", false)) and (c["choix"] as Array).all(
-			func(ch: Dictionary) -> bool: return ch.has("revenu_mois") and absf(float(ch["epargne_apres"]) - float(ch["epargne_avant"]) - float(ch["revenu_mois"])) < 0.005))
-		md.carte(c, Vector2(-1, -1))
-		for i in 30:
-			await get_tree().process_frame
-		var mc := md.etat_carte()
-		var tout_ok := mc.boutons.size() == 2
-		for ch: Dictionary in c["choix"]:
-			var b: Button = mc.boutons.get(ch["id"])
-			var lm := b.find_child("Montant", true, false) as Label if b != null else null
-			var le := b.find_child("Epargne", true, false) as Label if b != null else null
-			var lv := b.find_child("Avertissement", true, false) as Label if b != null else null
-			tout_ok = tout_ok and lm != null and lm.text == ModaleCarte.texte_mensuel(float(ch["revenu_mois"]), a) and le != null and le.text == ModaleCarte.texte_epargne(ch, a) \
-				and (str(ch["avertissement"]) == "" or (lv != null and lv.text == str(ch["avertissement"])))
-			if float(ch["revenu_mois"]) == 0.0:
-				tout_ok = tout_ok and lm != null and lm.text == "Pas de changement"
-		_verifier("%s : montant par mois, ligne d'épargne et avertissement == contenu dans chaque bouton" % id, tout_ok)
-		mc.choisir("a" if id == "K4" else "b")   # le choix « a » de K4 rend le statut « prenant »
-		var r := Partie.resoudre_modale("a" if id == "K4" else "b")
-		md.conclure_carte(r, Vector2(-1, -1))
-		await get_tree().create_timer(1.6).timeout
-		while not e.modale.is_empty():
-			e.resolution_auto()
-		if id == "K4":
-			md.foyer(e)
-			for i in 30:
-				await get_tree().process_frame
-			var lmet := md.courant.find_child("Val_Métier", true, false) as Label if is_instance_valid(md.courant) else null
-			var lst := md.courant.find_child("Val_Statut", true, false) as Label if is_instance_valid(md.courant) else null
-			_verifier("Mon foyer : ligne Métier == metier() et mention du statut « prenant » (K4 acceptée)",
-				lmet != null and lmet.text == e.metier() and e.statut_carriere() == "prenant" and lst != null and lst.text != "", "" if lmet == null else lmet.text)
-			var lk4 := md.courant.find_child("Carte_0", true, false) as Label if is_instance_valid(md.courant) else null
-			var jouee: Dictionary = e.cartes_jouees()[-1]
-			var par_mois := Format.ecart(float(jouee.get("revenu_mois", 0.0)), e.ab_de(int(jouee["m"]))) + " / mois"
-			_verifier("Mon foyer : la carte de carrière jouée montre son revenu par mois (« %s »), jamais « 0 F » (M6)" % par_mois,
-				lk4 != null and float(jouee.get("revenu_mois", 0.0)) > 0.0 and lk4.text.contains("Accepter") and lk4.text.ends_with(par_mois), "" if lk4 == null else lk4.text)
-			md.fermer("fermer")
-			await get_tree().create_timer(0.5).timeout
-			var hk: Dictionary = e.historique.filter(func(x: Dictionary) -> bool: return str(x["genre"]) == "carte")[-1]
-			var relue := await _choix_relu(md, hk, e.ab_de(int(hk["m"])))
-			_verifier("Relecture de K4 acceptée : « Votre choix » porte le revenu par mois", relue.ends_with("  ·  " + par_mois), relue)
-	var sans := await _choix_relu(md, {"contenu": {"titre": "T", "choix_fait": "Refuser", "montant_choisi": 0.0, "revenu_mois_choisi": 0.0}}, a1)
-	_verifier("Relecture d'une carte sans montant ni revenu : ni « 0 F » ni séparateur", sans == "Votre choix : Refuser", sans)
+	StrategieTest.aller_a(e, Dates.lire("1991-06"), true)
+	while not e.modale.is_empty():
+		e.resolution_auto()
+	var avant := {}
+	for pid in Banquier.produits_vus(e):
+		avant[pid] = PanneauBanque.mois_presentation(e, str(pid))
+	var m_1991 := e.m
+	StrategieTest.aller_a(e, Dates.lire("1993-06"), true)
+	while not e.modale.is_empty():
+		e.resolution_auto()
+	var identiques := true
+	var connus := 0
+	var detail := ""
+	for pid in avant:
+		var p2 := PanneauBanque.mois_presentation(e, str(pid))
+		if int(avant[pid]) >= 0:
+			connus += 1
+			identiques = identiques and p2 == int(avant[pid]) and int(avant[pid]) <= m_1991
+		if int(avant[pid]) != p2:
+			detail += "%s:%d>%d " % [pid, int(avant[pid]), p2]
+	_verifier("Carnet : le mois de présentation de chaque produit est le même en 06/1991 et en 06/1993 (%d produits datés)" % connus, identiques and connus >= 5, detail)
+	# I2 : pictos d'humeur au visage du proche
+	var h := CadresPixel.texture_homme("humeur_neutre").get_image()
+	var f := CadresPixel.texture("humeur_neutre").get_image()
+	_verifier("Picto d'humeur masculin : différent du féminin, plus de mèches longues sous la tête (pixel de la rangée 8, colonne 0)",
+		h.get_data() != f.get_data() and h.get_pixel(0, 8 * CadresPixel.ECHELLE).a == 0.0 and f.get_pixel(0, 8 * CadresPixel.ECHELLE).a > 0.0)
+	var sexe := str(e.foyer_visuel().get("proche", {}).get("sexe", "f"))
+	_verifier("Pictos d'humeur : visage du proche (%s)" % sexe, Noms.texture_humeur(e, "contente").get_image().get_data() == (CadresPixel.texture_homme("humeur_contente") if sexe == "h" else CadresPixel.texture("humeur_contente")).get_image().get_data())
+	# I3 : phrase de fin selon les causes réelles
+	var x := Format.ecart(5000.0, a1).trim_prefix("+")
+	var sans_rien := ModaleReleveFin.texte_perte(x, 0.0, false)
+	var frais_seuls := ModaleReleveFin.texte_perte(x, 12.0, false)
+	var krach_seul := ModaleReleveFin.texte_perte(x, 0.0, true)
+	var les_deux := ModaleReleveFin.texte_perte(x, 12.0, true)
+	_verifier("Fin : 0 F de frais et pas de krach : ni « frais » ni « krach » dans la phrase", not sans_rien.contains("frais") and not sans_rien.contains("krach") and sans_rien.contains(x), sans_rien)
+	_verifier("Fin : frais payés sans krach : « frais » seulement", frais_seuls.contains("frais") and not frais_seuls.contains("krach"), frais_seuls)
+	_verifier("Fin : krach traversé sans frais : « krach » seulement", krach_seul.contains("krach") and not krach_seul.contains("frais"), krach_seul)
+	_verifier("Fin : frais et krach : les deux", les_deux.contains("frais") and les_deux.contains("krach"), les_deux)
+	_verifier("Christine (départ 1989) n'a pas traversé le krach de 1987", Noms.annee_krach_traverse(e) != 1987)
+	# I4 : le choix d'un projet n'est pas un gain
+	var projet_relu := await _choix_relu(md, {"contenu": {"titre": "T", "etape": "choix", "choix_fait": "La Super 5 neuve", "montant_choisi": 30000.0}}, a1)
+	_verifier("Relecture d'un choix de projet : « projet de … », jamais « + … »", projet_relu.contains("projet de") and not projet_relu.contains("+"), projet_relu)
+	var paye_relu := await _choix_relu(md, {"contenu": {"titre": "T", "etape": "echeance", "choix_fait": "Réaliser", "montant_choisi": -30000.0}}, a1)
+	_verifier("Relecture d'un projet réalisé : montant payé signé −", paye_relu.contains("−") and not paye_relu.contains("+"), paye_relu)
+	# I5 : pas de guillemets français dans des guillemets français
+	var imbrique := ModaleFoyer.guillemets_simples("C'est fait : la 405 break ! « Enfin de la place pour tout le monde ! »")
+	_verifier("Mon foyer : guillemets intérieurs remplacés", not imbrique.contains("«") and not imbrique.contains("»") and imbrique.contains("Enfin"), imbrique)
+	# Cartes jouées : relecture et Mon foyer sans montant
+	var sans := await _choix_relu(md, {"contenu": {"titre": "T", "choix_fait": "Refuser", "montant_choisi": 0.0}}, a1)
+	_verifier("Relecture d'une carte sans montant : ni « 0 F » ni séparateur", sans == "Votre choix : Refuser", sans)
 	md.lecture_notification({"source": "maison", "contenu": {"titre": "T", "texte": "x"}, "a_montant": true, "montant": -100.0, "suffixe": "par mois"}, a1)
 	await _images(4)
 	var lmn := md.courant.find_child("MontantLecture", true, false) as Label if is_instance_valid(md.courant) else null
@@ -348,12 +344,11 @@ func _test_carriere() -> void:
 	md.fermer("fermer")
 	await get_tree().create_timer(0.5).timeout
 	_verifier("Mon foyer : une carte avec montant le garde", ModaleFoyer.texte_carte({"titre": "T", "libelle": "L", "montant": -1000.0}, a1).ends_with(Format.ESPACE + "F"))
-	_verifier("Mon foyer : ni montant ni revenu : titre et choix seuls", ModaleFoyer.texte_carte({"titre": "T", "libelle": "L", "montant": 0.0}, a1) == "T · L")
+	_verifier("Mon foyer : sans montant : titre et choix seuls", ModaleFoyer.texte_carte({"titre": "T", "libelle": "L", "montant": 0.0}, a1) == "T · L")
 	_verifier("Page « Mon foyer » de 1984-1988 : pas de ligne Métier", ModaleFoyer.texte_metier(_etat_1984()) == "")
 	Partie.sauvegarde_auto = false
 	scene.queue_free()
 	await _images(2)
-	_verifier("départ de la carrière en 1989 (mois de départ)", Dates.annee(a1) == 1989)
 
 
 ## Ouvre la relecture d'une carte, rend la ligne « Votre choix » puis la ferme.

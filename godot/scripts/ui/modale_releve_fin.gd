@@ -747,13 +747,27 @@ func _phrase_synthese(e: EtatPartie, a: int) -> String:
 	var ecart := e.ecart_livret()
 	var x := Format.ecart(absf(ecart), a).trim_prefix("+")
 	if Format.en_devise(ecart, Format.devise(a)) >= 0.5:
-		var an_krach := Noms.annee_krach()
+		var an_krach := Noms.annee_krach_traverse(e)
 		if an_krach > 0:
 			return "« Vos placements ont fait mieux que le Livret A de %s, krach de %d compris. »" % [x, an_krach]
 		return "« Vos placements ont fait mieux que le Livret A de %s. »" % x
 	if Format.en_devise(ecart, Format.devise(a)) <= -0.5:
-		return "« Cette fois, le Livret A a fait mieux de %s. Les frais et le krach sont passés par là : rejouez pour voir ce qui change. »" % x
+		return texte_perte(x, e.frais_payes(), Noms.krach_traverse(e))
 	return "« Vous avez fait comme Tata Livret : sûr et sans frais. Et si vous essayiez autre chose ? »"
+
+
+## Lot 11 (I3) : la cause n'est citée que si elle a existé (frais payés > 0, krach traversé), sinon une phrase de repli.
+static func texte_perte(x: String, frais: float, krach: bool) -> String:
+	var cause := ""
+	if frais > 0.004 and krach:
+		cause = " Les frais et le krach sont passés par là"
+	elif frais > 0.004:
+		cause = " Les frais sont passés par là"
+	elif krach:
+		cause = " Le krach est passé par là"
+	if cause == "":
+		return "« Cette fois, le Livret A a fait mieux de %s : rejouez pour voir ce qui change. »" % x
+	return "« Cette fois, le Livret A a fait mieux de %s.%s : rejouez pour voir ce qui change. »" % [x, cause]
 
 
 ## Fin de démo (12 §3.5) : une seule comparaison, avec « tout au Livret A » (Tata Livret).

@@ -244,11 +244,36 @@ func _maj_carnet() -> void:
 				c.ligne2 = _sous_titre(pid)
 				c.cadenas = pid == "pel" or (pid == "av" and e.m - int(e.joueur.av["ouvert_m"]) < 72)
 			"presente", "nouveau":
-				var p := int(e.banque["presentes"].get(Banquier.presentation_de(pid), e.m))
-				c.ligne1 = "présentée en"
-				c.ligne2 = Dates.texte_court(e.ab_de(p))
+				var p := mois_presentation(e, pid)
+				c.ligne1 = "présentée en" if p >= 0 else "présentée"
+				c.ligne2 = Dates.texte_court(e.ab_de(p)) if p >= 0 else ""
 		c.choisie = pid == produit
 		c.queue_redraw()
+
+
+## Mois (indice de partie) où le produit a été présenté, -1 si inconnu. Lot 11 (I1) : la présentation est cherchée dans les
+## données de TOUS les chapitres (un produit présenté en 1984 n'est plus dans la banque de 1989) et par la liste `produits`
+## (une présentation peut en porter plusieurs) ; jamais le mois courant.
+static func mois_presentation(e: EtatPartie, pid: String) -> int:
+	var presentes: Dictionary = e.banque.get("presentes", {})
+	if presentes.has("R_" + pid):
+		return int(presentes["R_" + pid])
+	var ids: Array = [Banquier.presentation_de(pid)]
+	for c: Dictionary in Donnees.chapitres(true):
+		var liste: Variant = Donnees.charger_dans(str(c["id"]), "banque").get("presentations", [])
+		if liste is Dictionary:
+			for id in liste:
+				var q: Dictionary = liste[id]
+				if (q.get("produits", [q.get("produit", "")]) as Array).has(pid):
+					ids.append(str(id))
+		elif liste is Array:
+			for q: Dictionary in liste:
+				if (q.get("produits", [q.get("produit", "")]) as Array).has(pid):
+					ids.append(str(q.get("id", "")))
+	for id in ids:
+		if presentes.has(str(id)):
+			return int(presentes[str(id)])
+	return -1
 
 
 func _sous_titre(pid: String) -> String:
