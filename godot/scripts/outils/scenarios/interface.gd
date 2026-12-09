@@ -1739,14 +1739,14 @@ func _pire_cas_fin(b: Dictionary) -> void:
 	b["projets"] = {"total": 4, "realises": 0, "liste": liste}
 
 
-## Lot 10b (I3) : le vrai carnet de 1992 (chapitre 1989 : jusqu'à 13 produits) : 4 colonnes au PC, défilement au téléphone.
+## Lot 10b (I3) : le vrai carnet de 1993 (chapitre 1989 : jusqu'à 13 produits) : 4 colonnes au PC, défilement au téléphone.
 func _carnet_13(jeu: Node) -> void:
 	var e := Partie.etat
 	sc.partir_de_la_rue("carnet_13")
-	await _aller_loin(Dates.lire("1992-12"))
-	for pid in Banquier.ordre_carnet():
-		if not Banquier.produits_vus(e).has(pid):
-			Banquier.produits_vus(e).append(pid)
+	# Recette lot 11 (M8) : plus de produits marqués « vus » sans être présentés (la tuile BNP affichait « présentée » sans mois) :
+	# la vraie partie est jouée jusqu'en août 1993, quand le PEA (07/1992) et tout le carnet ont été réellement présentés au joueur actif.
+	await _aller_loin(Dates.lire("1993-08"))
+	print("UI carnet_13 produits_vus=%d ordre_carnet=%d" % [Banquier.produits_vus(e).size(), Banquier.ordre_carnet().size()])
 	Partie.bloquee = true
 	jeu.modales.ouvrir_banque(e, "sicav", -2.0)
 	await sc.delai(3.0)
@@ -1937,8 +1937,8 @@ func _photo(id: String, nom: String, e: EtatPartie, ab := -1) -> void:
 	print("UI chapitre capture=%s date=%s" % [fichier, Dates.texte(ab if ab >= 0 else e.ab_courant())])
 
 
-## Lot 11 : courrier d'un événement de revenu subi (licenciement : − 30 % pendant 9 mois ; augmentation : + 4 %, définitive), vrais textes
-## de 1989 et vraie modale (la date de fin d'effet et le papier vert / rouge suivent le contenu « revenu »).
+## Lot 11 : événement de revenu subi : licenciement (− 30 % pendant 9 mois) = vrai courrier ; augmentation (+ 4 %, définitive) = vraie NOTIFICATION
+## (sans pause, comme dans le jeu) ; vrais textes de 1989 (la date de fin d'effet et le papier vert / rouge suivent le contenu « revenu »).
 func _courrier_revenu(etape: String, jeu: Node) -> void:
 	var modales: Modales = jeu.modales
 	sc.partir_de_la_rue(etape)
@@ -1949,10 +1949,19 @@ func _courrier_revenu(etape: String, jeu: Node) -> void:
 	modales.donnees_demo = Donnees.infos_chapitre()
 	var e := Partie.etat
 	var licenciement := etape == "courrier_licenciement"
-	(e.vie["types"]["augmentation"] as Dictionary)["courrier"] = true   # en mémoire : l'augmentation est une notification dans le jeu
 	e.calendrier.append({"m": e.m, "type": "licenciement" if licenciement else "augmentation", "M": 0.0,
 		"pct": -30.0 if licenciement else 4.0, "duree": 9 if licenciement else -1, "force": true})
-	e._declencher_vie(e.calendrier.size() - 1, [])
+	var notifs: Array = []
+	e._declencher_vie(e.calendrier.size() - 1, notifs)
+	if not licenciement:
+		# Recette lot 11 (M7) : dans le jeu, l'augmentation est une NOTIFICATION (sans pause) : on montre la vraie notification, pas un courrier.
+		Partie.changer_vitesse(0)
+		for n: Dictionary in notifs:
+			jeu.hud.notifier(n, e.ab_courant())
+		print("UI courrier_revenu etape=%s notifications=%d modale=%s titre=%s" % [etape, notifs.size(), str(e.modale.get("kind", "aucune")), str(notifs[0].get("titre", "")) if not notifs.is_empty() else ""])
+		await sc.delai(1.2)
+		_mesurer(etape, jeu.hud)
+		return
 	if e.modale.is_empty() and not e.file.is_empty():
 		e.modale = e.file.pop_front()
 	var c := e.contenu_modale()
