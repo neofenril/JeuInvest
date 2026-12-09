@@ -27,8 +27,10 @@
     "regle_apres": "Tout sur une seule action, en ligne, comptant.",
     "devant": "Même avec ma France Télécom, je suis devant ? Il s'est passé quoi chez vous ?",
     "derriere": "Un seul panier, deux fois. Cette fois, j'ai compris.",
-    "_saison4": "Saison 4 de Jean-Mi (docs/51 §3.8, docs/55 §3.5) : courtier en ligne, tout sur UNE action en 03/2000 (comptant, aucun crédit), vendue en 06/2003 pour les études de son enfant ; moteur de 1987 (Quartier.pas_mensuel). PHASE 1 : le titre suivi est celui par défaut du moteur (Peugeot) ; à la phase 2, plan.titre = « france_telecom » (série cachée de marche.json, demande D1 du socle). J2 : derrière Tata d'au moins 10 % en 12/2003, mesurée par test_chapitre_1999.",
+    "_saison4": "Saison 4 de Jean-Mi (docs/51 §3.8, docs/55 §3.5) : courtier en ligne, tout sur UNE action en 03/2000 (comptant, aucun crédit), vendue en 06/2003 pour les études de son enfant ; moteur de 1987 (Quartier.pas_mensuel). plan.titre = « france_telecom » : série cachée de marche.json (docs/53 §4), jamais au carnet ; « rearmer » : le plan de 2000 s'ouvre même si Jean-Mi a déjà liquidé un plan de 1984-1993 (Gérard). J2 : derrière Tata d'au moins 10 % en 12/2003, mesurée par test_chapitre_1999.",
+    "rearmer": true,
     "plan": {
+      "titre": "france_telecom",
       "ouverture": "2000-03",
       "couverture_part": 0.9,
       "couverture_min": 0,

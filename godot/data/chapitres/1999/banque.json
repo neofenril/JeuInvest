@@ -45,10 +45,9 @@
   ],  "_garde_fou_coussin": "Phrase ajoutée quand une présentation de produit risqué arrive alors que le coussin fait moins de 3 mois de dépenses (11 §2.5).",
   "phrase_coussin": "Avant cela, votre roue de secours n'est pas encore complète : ce placement ne concerne que l'argent au-delà.",
   "_cadence": "Réglages de la cadence des interruptions : déplacés dans rythme.json > cadence (lot 02, R-CADENCE de docs/15 §0.1).",
-  "_heritage": "Donation des parents (docs/51 §3.6) : bloc « heritage » = mécanisme de l'héritage à un seul pot du moteur (versement au joueur et aux témoins, carte D08). d 2000-04, 60 000 F (≈ 9 150 €, ≈ 5 mois de salaire, C). En ligne directe, 300 000 F par parent et par enfant sans droit, abattement renouvelé tous les dix ans (A pour l'abattement de 1992, B pour le délai de dix ans). Pas de comparaison avec une succession (même abattement : rien à montrer). PHASE 1 : le bloc « comparaison_succession » est gardé tant que le moteur l'exige (banquier.gd l. 420-432, 700) ; il est retiré à la phase 2 (demandes D5 et D6 du socle) et le texte de la carte ne l'utilise pas.",
+  "_heritage": "Donation des parents (docs/51 §3.6) : bloc « heritage » = mécanisme de l'héritage à un seul pot du moteur (versement au joueur et aux témoins, carte D08). d 2000-04, 60 000 F (≈ 9 150 €, ≈ 5 mois de salaire, C). En ligne directe, 300 000 F par parent et par enfant sans droit, abattement renouvelé tous les dix ans (A pour l'abattement de 1992, B pour le délai de dix ans). Pas de comparaison avec une succession (même abattement : rien à montrer). Aucun bloc « comparaison_succession » (socle D5 : facultatif), le texte de la carte ne l'utilise pas.",
   "heritage": {
     "av": { "d": "2000-04", "montant_F": 60000 },
-    "comparaison_succession": { "abattement_F": 300000, "droits_pct": 0, "_cert": "A (abattement), C (montant du scénario) ; inerte : aucun droit à comparer" },
     "D08": {
       "titre": "LA DONATION DE VOS PARENTS",
       "texte": "{prenom}, vos parents vous font une donation de {av_montant}, de leur vivant. En ligne directe, jusqu'à 300 000 F par parent et par enfant, elle ne coûte aucun droit, et l'abattement se renouvelle tous les dix ans.",

@@ -21,3 +21,11 @@
 - Un fragment `marche.json` d'un chapitre ouvert est fusionné dans le marché de tous les chapitres : un produit à `dispo` après 1993 fait échouer `test_traversee._periode_sans_segments` (index hors tableau) et le compte « 17 produits » de `test_catalogue`. Ces deux tests ne sont pas à moi : demande au moteur.
 - Un créneau fixe en 2000-06 (AT4) empêche `test_traversee` de sauvegarder « en 06/2000 sans modale » : le test doit prendre le premier mois sans modale à partir de 06/2000.
 - Raccord C3 : le squelette de 1994 laisse L'Oréal à 1 018 F et Saint-Gobain à 1 208 F en 12/1998 ; les ancrages de 1999 (4 300 F, 940 F en 12/1999) supposent L'Oréal ≈ 2 700 F et Saint-Gobain ≈ 800 F en 12/1998 (docs/50 §4.3). Cette ancre appartient au chapitre 1994 (équipe A) ; tant qu'elle manque, C3 échoue et le titre fait +320 % en 1999 sur la branche B seule.
+
+## Phase 2 (2026-12-09, après fusion du socle)
+- Clés v2 posées : anquier.relais (Mme Morel 2002-03), journal.prix_dates, itrine > sobre (11/09), evenements_vie : gel_35h (periode 1999-2002), licenciement.indemnite_mois [1, 3] + {indemnite}, donation sans comparaison_succession, 	emoins > jeanmi > rearmer et plan.titre = france_telecom, penalites.av à 8 ans.
+- France Télécom : série cachée dans marche.json (devise F, cache, beta 1,5, volSpe 0,35, ecartDiv -1,0, divNul [2003]). Un ancrage ne peut PAS précéder le début du segment (C3) : le point 12/1998 est omis, la série commence en 12/1999 (754 F).
+- Calibrages mesurés : Livret de départ 60 000 → 75 000 F (Tata atteint le plafond de 100 357 F avant la fin : R-MIROIR de 0,46 à 0,06 point ; sous 70 000 F l'écart dépasse 0,25) ; apport du projet logement 22 000 → 30 000 € (196 787 F) : atteint dans 93 % des parties sans le Scénic, 10 % avec (cibles ≥ 60 / ≤ 30). Recaler le Livret de départ oblige à refaire la mesure du projet.
+- Un fichier hors de ma propriété (1994/marche.json) ne se touche pas, même temporairement : la modification a été refusée.
+- Le type gel_35h n'est pas dans EXTRAS_V2 de 	est_contrat_chapitres (clé d'identifiant refusée en C1) : demande au socle.
+- Profil de test P-REF : ses dates de Bourse sont celles de 1984 ; pour 1999 le test les remplace (actions génériques, tracker). Tant que l'accueil n'a pas présenté ctions à Christine, elle n'achète rien : ecureuil ~ 54 %.

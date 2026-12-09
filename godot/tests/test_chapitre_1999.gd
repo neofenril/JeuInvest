@@ -14,7 +14,7 @@ const FICHIERS := ["chapitre", "banque", "foyer", "projets", "rue", "krach", "vi
 const NOMS := ["Sylvie", "Gérard", "Patrick", "Christine", "Aurélie", "Julien"]
 const INTERDITS := ["balladur", "privatis", "studio"]
 const JETONS_GABARIT := ["prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p"]
-const JETONS_MOTEUR := ["prix_a", "prix_b", "montant", "pct", "duree", "vf", "taux", "annee", "x", "echeance", "court", "mois", "disponible", "manque", "dans", "replique",
+const JETONS_MOTEUR := ["prix_a", "prix_b", "indemnite", "montant", "pct", "duree", "vf", "taux", "annee", "x", "echeance", "court", "mois", "disponible", "manque", "dans", "replique",
 	"nom", "net", "ecart", "produit", "frais", "impot", "courtage", "promesse", "rendu", "prete", "indice", "indice_avant", "variation", "levier",
 	"couverture", "position", "baisse", "perte", "dette", "m", "courtage_m", "pct_courtage", "av_montant", "droits", "succ_net", "prix_revente",
 	"decote", "salaire", "depart", "date", "taux_av", "taux_livret", "interets_cc", "cc", "inflation", "plafond", "taux_pel", "v", "fv_pel",
@@ -23,7 +23,7 @@ const JETONS_MOTEUR := ["prix_a", "prix_b", "montant", "pct", "duree", "vf", "ta
 	"pct_a", "pct_brut", "pct_conge", "poste", "formation", "mise", "m_action", "m_sicav", "frais_m", "nb_sg", "m_sg", "taux_pel_detail", "m_emprunt", "annee_d04", "v12"]
 ## Prix de 2002-2003 (en F) et le montant rond en euros qu'ils doivent donner (docs/51 §5.7).
 const EUROS_RONDS := {"A05.a": [7216.0, 1100.0], "A05.b": [4920.0, 750.0], "A08.a": [32798.0, 5000.0], "A08.b": [2624.0, 400.0], "A09.a": [3280.0, 500.0],
-	"A11.a": [2624.0, 400.0], "A13.a": [2361.0, 360.0], "P2A": [19679.0, 3000.0], "P2B": [52477.0, 8000.0], "P2C": [144311.0, 22000.0]}
+	"A11.a": [2624.0, 400.0], "A13.a": [2361.0, 360.0], "P2A": [19679.0, 3000.0], "P2B": [52477.0, 8000.0], "P2C": [196787.0, 30000.0]}
 
 var _ok := 0
 var _ko := 0
@@ -112,8 +112,8 @@ func _donnees() -> void:
 		and int(inf["config"]["enfants_initiaux"][1]["age"]) == 15 and str(inf["journal"]["prix"]) == "7 F"
 		and inf["moments"] == ["1999-12", "2000-04", "2001-01", "2001-09", "2002-09", "2003-09", "2003-12"])
 	var cfg := Donnees.config_chapitre("1999", 3)
-	verifier("config_chapitre(« 1999 ») : début 1999-01, fin 2003-12, départ de Christine (12 000 F de compte, 60 000 F de Livret A)",
-		str(cfg["debut"]) == DEBUT and str(cfg["fin"]) == FIN and is_equal_approx(float(cfg["cc_depart"]) * Format.TAUX_EURO, 12000.0) and is_equal_approx(float(cfg["livret_depart"]) * Format.TAUX_EURO, 60000.0))
+	verifier("config_chapitre(« 1999 ») : début 1999-01, fin 2003-12, départ de Christine (12 000 F de compte, 75 000 F de Livret A)",
+		str(cfg["debut"]) == DEBUT and str(cfg["fin"]) == FIN and is_equal_approx(float(cfg["cc_depart"]) * Format.TAUX_EURO, 12000.0) and is_equal_approx(float(cfg["livret_depart"]) * Format.TAUX_EURO, 75000.0))
 	# Dates dans la tranche
 	var b := Banquier.donnees()
 	var hors := []
@@ -331,14 +331,14 @@ func _donnees() -> void:
 		if absf(e_ - float(EUROS_RONDS[cle][1])) > 0.1 or absf(f - float(EUROS_RONDS[cle][0])) > 0.5:
 			euros_ok = false
 			euros_detail += "%s=%.2f € " % [c, e_]
-	verifier("CA-B5 : montants 2002-2003 ronds en euros (1 100 €, 750 €, 5 000 €, 400 €, 500 €, 360 €, projets 3 000 €, 8 000 €, 22 000 €)", euros_ok, euros_detail)
+	verifier("CA-B5 : montants 2002-2003 ronds en euros (1 100 €, 750 €, 5 000 €, 400 €, 500 €, 360 €, projets 3 000 €, 8 000 €, 30 000 €)", euros_ok, euros_detail)
 	# Projets
 	var toit := 0
 	for p: Dictionary in pr["projets"]:
 		for o: Dictionary in p["options"]:
 			if str(o.get("objectif", "")) == "toit":
 				toit += 1
-	verifier("Projets : P1 (cuisine 20 000, Rome 28 000, Scénic 52 000 F, 04/2001) ; P2 (Québec 07/2002, salle de bains 02/2003, apport 22 000 € 12/2003) ; une seule option « toit » (P2C, non reportable, dans le patrimoine)",
+	verifier("Projets : P1 (cuisine 20 000, Rome 28 000, Scénic 52 000 F, 04/2001) ; P2 (Québec 07/2002, salle de bains 02/2003, apport 30 000 € 12/2003) ; une seule option « toit » (P2C, non reportable, dans le patrimoine)",
 		pr["projets"][0]["options"][2]["montant_F"] == 52000 and str(pr["projets"][1]["options"][2]["id"]) == "P2C" and toit == 1 and not bool(pr["projets"][1]["options"][2]["reportable"])
 		and bool(pr["projets"][1]["options"][2]["dans_patrimoine"]) and str(pr["projets"][1]["options"][1]["echeance"]) == "2003-02" and str(pr["projets"][1]["options"][2]["echeance"]) == "2003-12")
 	# Vitrine et krach (structure)
@@ -491,7 +491,7 @@ func _series_saines(e: EtatPartie) -> bool:
 		var serie: PackedFloat64Array = mk.prix[id]
 		for k in range(Dates.lire("1999-01") - mk.ab_debut, Dates.lire("2003-12") - mk.ab_debut + 1):
 			if is_nan(serie[k]) or serie[k] <= 0.0:
-				if id != "etf_cac40" and id != "sicav_monetaire":
+				if id != "etf_cac40" and id != "sicav_monetaire" and id != "france_telecom":
 					return false
 	return true
 
@@ -511,7 +511,7 @@ func _config(qui: String, g: int) -> Dictionary:
 
 ## P-REF de 1984 (StrategieTest.profil_reference) complété pour 1999 : mêmes décisions, produits désignés par leur id ; 30 % des investisseurs
 ## en Bourse choisissent le tracker CAC 40 (« une_action » = un seul produit de bourse).
-func _profil(g: int) -> Dictionary:
+func _profil(g: int, qui := "gerard") -> Dictionary:
 	var p := StrategieTest.profil_reference(g)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = g * 104729 + 7
@@ -523,6 +523,17 @@ func _profil(g: int) -> Dictionary:
 		if rng.randf() < 0.5:
 			ouvrir.append(d)
 	p["ouvrir"] = ouvrir
+	if qui == "christine" and p.has("bourse"):   # partie qui commence en 1999 : la bourse commence en 1999-2001 et passe par les actions génériques ou le tracker
+		var dep := Dates.lire("1999-06") + rng.randi_range(0, 24)
+		if str(p["bourse"]["produit"]) != "sicav" and rng.randf() < 0.4:
+			dep = maxi(dep, Dates.lire("2001-02"))
+			p["bourse"]["action"] = "etf_cac40"
+		else:
+			p["bourse"]["action"] = "actions"
+		p["bourse"]["depuis"] = "%d-%02d" % [Dates.annee(dep), Dates.mois(dep)]
+		for d in ["actions", "sicav", "etf_cac40"]:
+			if not ouvrir.has(d):
+				ouvrir.append(d)
 	if p.has("bourse") and rng.randf() < 0.3 and ouvrir.has("etf_cac40"):
 		p["bourse"]["produit"] = "une_action"
 		p["bourse"]["action"] = "etf_cac40"
@@ -583,6 +594,7 @@ func _parties() -> void:
 		var jm_j2 := 0
 		var jm_pire := 999.0
 		var etoiles_jm := 0
+		var etoiles_manquees := {}
 		var anachro := []
 		var cartes_total := 0
 		var cartes_min := 99
@@ -610,7 +622,7 @@ func _parties() -> void:
 			cartes_total += nc
 			cartes_min = mini(cartes_min, nc)
 			cartes_max = maxi(cartes_max, nc)
-			var rp := _jouer(qui, g, _profil(g))
+			var rp := _jouer(qui, g, _profil(g, qui))
 			var ep: EtatPartie = rp["e"]
 			if ep.fin == "fin" and ep.chapitre == "1999":
 				fin_ok_pref += 1
@@ -628,6 +640,8 @@ func _parties() -> void:
 			for id in ["AP04", "AP07", "AP09", "AP10", "AP12"]:
 				if (ep.quartier["passages_vus"] as Array).has(id):
 					etoiles_jm += 1
+				else:
+					etoiles_manquees[id] = int(etoiles_manquees.get(id, 0)) + 1
 		var nom := "Gérard 1984 -> 2003" if qui == "gerard" else "Christine 1999 -> 2003"
 		verifier("CA-B2 : %s : %d graines passives menées jusqu'en 12/2003 dans le chapitre 1999 sans erreur, 0 faillite" % [nom, nb], fin_ok == nb and faillites == 0, "fin=%d faillites=%d" % [fin_ok, faillites])
 		verifier("CA-B2 : %s : %d graines P-REF menées jusqu'en 12/2003" % [nom, nb], fin_ok_pref == nb, "fin=%d" % fin_ok_pref)
@@ -656,7 +670,7 @@ func _parties() -> void:
 				trop.append(t)
 		if not manque_titres.is_empty() or not trop.is_empty():
 			_ecart("%s : titres hors de 3 à 25 pour cent : sous 3 : %s ; au-dessus de 25 : %s" % [nom, str(manque_titres), str(trop)])
-		print("    MESURE CA-B2 %s : ★ de Jean-Mi livrées %.2f / 5 en moyenne ; J2 (Jean-Mi derrière Tata d'au moins 10 %% en 12/2003) : %d graines sur %d, écart minimal %.1f %%" % [nom, float(etoiles_jm) / nb, jm_j2, nb, 100.0 * jm_pire])
+		print("    MESURE CA-B2 %s : ★ de Jean-Mi livrées %.2f / 5 en moyenne ; manquantes %s ; J2 (Jean-Mi derrière Tata d'au moins 10 %% en 12/2003) : %d graines sur %d, écart minimal %.1f %%" % [nom, float(etoiles_jm) / nb, JSON.stringify(etoiles_manquees), jm_j2, nb, 100.0 * jm_pire])
 		if jm_j2 < nb:
 			_ecart("%s : J2 non atteinte (%d / %d) : en phase 1 Jean-Mi suit Peugeot (plan.titre = france_telecom à la phase 2)" % [nom, jm_j2, nb])
 		if etoiles_jm < nb * 5:
@@ -667,7 +681,7 @@ func _parties() -> void:
 	StrategieTest.politique_projets = "moins_cher"
 
 
-## CA-B4 (toit) : Christine passive. Sans P1C (cuisine), l'apport de 22 000 € (P2C) est atteint sur ≥ 60 % des graines ; avec P1C (Scénic), sur ≤ 30 %.
+## CA-B4 (toit) : Christine passive. Sans P1C (cuisine), l'apport de 30 000 € (P2C) est atteint sur ≥ 60 % des graines ; avec P1C (Scénic), sur ≤ 30 %.
 func _calibrage() -> void:
 	StrategieTest.politique_cartes = "epargner"
 	var nb_cal := Donnees.echelle(60, 12)
@@ -697,7 +711,7 @@ func _calibrage() -> void:
 			if str(e.projets["projets"]["P2"]["etat"]) == "realise":
 				p2c += 1
 		resultats[p1] = [n, p1ok, p2c]
-		print("    MESURE CA-B4 Christine, P1 = %s : P1 réalisé %.0f %% ; apport P2C (22 000 €) réalisé %.0f %% (%d graines)" % [p1, 100.0 * p1ok / maxf(n, 1.0), 100.0 * p2c / maxf(n, 1.0), n])
+		print("    MESURE CA-B4 Christine, P1 = %s : P1 réalisé %.0f %% ; apport P2C (30 000 €) réalisé %.0f %% (%d graines)" % [p1, 100.0 * p1ok / maxf(n, 1.0), 100.0 * p2c / maxf(n, 1.0), n])
 	var sans := 100.0 * float(resultats["P1A"][2]) / maxf(float(resultats["P1A"][0]), 1.0)
 	var avec := 100.0 * float(resultats["P1C"][2]) / maxf(float(resultats["P1C"][0]), 1.0)
 	if sans < 60.0 or avec > 30.0:
