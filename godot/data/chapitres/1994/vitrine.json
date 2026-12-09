@@ -1,40 +1,30 @@
 {
-  "_note": "Vitrine du chapitre 1989-1993 : la guerre du Golfe en deux étapes mensuelles réelles (docs/47 §1, arbitrage A1 du lot 10a), puis le second événement à pause, Maastricht et le SME (docs/37 §7.1, 09/1992). AUCUNE donnée journalière : seulement des fins de mois de series.json / periode_p1.json (08/1990 : 1 640, C ; 09/1990 : 1 472, A). Les chiffres des textes sont CALCULÉS sur la série du jeu ({indice} fin de mois, {indice_avant} fin du mois précédent, {variation} = écart en % avec le mois précédent) : si le boursier corrige un ancrage, les textes suivent. pause : false = notification sans pause (étape 1) ; true = modale « marche » avec choix ; type (facultatif) : « +opportunite » pour un événement positif à pause (01/1991, docs/37 §7.1). courbe : mois dont la fin de mois est tracée ; mention : sous la courbe. lecon : rappel à 12 mois.",
+  "_note": "Vitrine du chapitre 1994-1998 (docs/51 §2.7, docs/50 §3.1 et §2). AUCUNE donnée journalière : seulement des fins de mois de la série du jeu (ancrages de marche.json, A/B). Les chiffres des textes sont CALCULÉS sur la série ({indice} fin de mois, {indice_avant} fin du mois précédent, {variation} = écart absolu en % avec le mois précédent). pause : false = notification sans pause ; true = modale « marche » avec choix. Quatre étapes : krach des obligations (09/1994, le « krach » du chapitre : krach.json), crise asiatique (10/1997), Russie (08/1998, notification) puis LTCM (09/1998, vitrine à courbe). Contrôles de test : 1994-09 −9,2 %, 1997-10 −8,9 %, 1998-08 −12,6 %, 1998-09 −12,4 % (A).",
   "etapes": [
     {
-      "mois": "1995-08",
-      "pause": false,
-      "source": "media",
-      "date_journal": "août 1990",
-      "gravite": "baisse",
-      "titre": "L'Irak envahit le Koweït",
-      "texte": "Fin août : la Bourse de Paris recule de {variation} % depuis fin juillet. Le pétrole flambe, les marchés s'inquiètent."
+      "mois": "1994-09", "pause": true, "source": "media", "date_journal": "septembre 1994", "gravite": "baisse", "_certitude": "A",
+      "titre": "Le krach des obligations",
+      "texte": "Depuis février, les taux d'intérêt remontent dans le monde : les obligations chutent, les actions suivent. La Bourse de Paris perd encore {variation} % en septembre.",
+      "lecon": "Quand les taux montent, obligations et actions peuvent baisser ensemble : diversifier réduit le risque, sans le supprimer."
     },
     {
-      "mois": "1995-09",
-      "pause": true,
-      "source": "media",
-      "date_journal": "septembre 1990",
-      "gravite": "baisse",
-      "titre": "Le Golfe : la baisse dure",
-      "texte": "Deux mois que la Bourse glisse : encore {variation} % en septembre. En 1987, la chute avait pris une journée. Cette fois, elle dure.",
-      "courbe": [
-        "1995-07",
-        "1995-08",
-        "1995-09"
-      ],
+      "mois": "1997-10", "pause": true, "source": "media", "date_journal": "octobre 1997", "gravite": "baisse", "_certitude": "A",
+      "titre": "La crise asiatique",
+      "texte": "Les Bourses d'Asie s'effondrent ; le 27 octobre, Wall Street perd 7 % en une séance. Paris recule de {variation} % en octobre.",
+      "lecon": "Une crise lointaine peut toucher votre épargne : les marchés du monde sont liés."
+    },
+    {
+      "mois": "1998-08", "pause": false, "source": "media", "date_journal": "août 1998", "gravite": "baisse", "_certitude": "A",
+      "titre": "La Russie ne paie plus",
+      "texte": "La Russie dévalue le rouble et cesse de payer ses dettes. Fin août, la Bourse de Paris recule de {variation} %."
+    },
+    {
+      "mois": "1998-09", "pause": true, "source": "media", "date_journal": "septembre 1998", "gravite": "baisse", "_certitude": "A",
+      "titre": "Crise russe : la baisse continue",
+      "texte": "Un grand fonds américain, LTCM, est sauvé de justesse. Septembre : encore {variation} %. En deux mois, la Bourse a perdu près d'un quart.",
+      "courbe": ["1998-07", "1998-08", "1998-09"],
       "mention": "Fins de mois seulement : entre deux, la Bourse a fait des allers-retours.",
-      "lecon": "Une baisse peut durer des mois : on ne place en actions que l'argent dont on n'a pas besoin bientôt."
-    },
-    {
-      "mois": "1997-09",
-      "pause": true,
-      "source": "media",
-      "date_journal": "septembre 1992",
-      "gravite": "baisse",
-      "titre": "Maastricht et le franc sous pression",
-      "texte": "Référendum sur Maastricht : oui à 51 %. La livre et la lire quittent le système monétaire européen ; les taux s'envolent pour défendre le franc.",
-      "lecon": "Un référendum et une crise de change font peur : vendre au plus bas, c'est transformer la baisse en perte."
+      "lecon": "Deux mois ont effacé presque tous les gains de l'année : on ne place en actions que l'argent qui peut attendre."
     }
   ]
 }

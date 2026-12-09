@@ -1,79 +1,40 @@
 {
-  "_note": "Chapitre 1989-1993 (lot 10a-contenu, docs/47 §13) : mêmes id, ordre et conditions que 1984 ; nom_f = forme féminine ; fenetre_vente_krach = vitrine du Golfe (09/1990 à 03/1991, A1) ; pep absent de produits_surs (le PEP n'est qu'un message). Lot 07-L : titre d'époque de fin de partie (docs/28 §1 à §3, lot_07.md D1 à D3). Lu par scripts/logique/titres.gd. Les titres sont évalués une fois, à la fin (partie menée à son terme), DANS L'ORDRE de la liste « titres » : le premier dont la condition est vraie l'emporte ; « apprenti » est le titre par défaut. Les conditions sont écrites dans titres.gd (Titres.evaluer), leurs seuils ici. Noms sans chiffre ; « pourquoi » de 15 mots au plus, au vous, sans « achetez », « vendez », « c'est le moment », « auriez dû » (contrôlé par test_titres). Marques et termes d'époque (Club Med, Caisse d'épargne, golden boy) : certitude A, à valider par le client ; remplaçables ici sans toucher au code.",
-  "_parametres": "ecart_min : écart nominal minimal avec Tata Livret pour « bon père » (7,5 % depuis le lot 08b, strictement supérieur ; 2 % avant : bon père obtenu par plus de la moitié des joueurs actifs). part_risquee : part du patrimoine en actions et SICAV au krach (golden boy, marin). cartes_min / cartes_ecart : nombre minimal de choix de la nature voulue et avance sur l'autre nature (fourmi, cigale ; abaissé à 4 par la mesure NATURES si la politique « depenser » donne moins de 5 dépenses sur plus de 10 % des graines, docs/28 §2). cc_moyen_min : part moyenne du compte courant dans le patrimoine (neveu de Tonton Matelas ; 0,60 depuis le lot 08b : un joueur qui investit une grande part de son argent n'est plus « neveu »). Paramètres facultatifs du lot 08b (absents = comportement antérieur) : marin_ligne_max : « marin » exige que la plus grosse ligne d'action au krach pèse au plus cette part des lignes risquées (une SICAV ne compte pas) ; cigale_min / cigale_ecart : seuils propres à la cigale (défaut cartes_min / cartes_ecart) ; bon_pere_humeur : « pas_fachee » (défaut) ou « contente ». produits_surs : si tous les produits détenus sont dans cette liste, « écureuil ». vente_apres_krach : part de la valeur des actions et SICAV au krach vendue par ordre du joueur entre fenetre_vente_krach (inclus) pour compter comme « a vendu au krach » ; 0 = éteint.",
+  "_note": "Chapitre 1994-1998 (lot 12, équipe A ; docs/51 §2.10) : mêmes id, ordre et conditions que les chapitres précédents ; nom_f = forme féminine ; fenetre_vente_krach = krach des obligations (09/1994 à 03/1995, même événement que krach.json) ; pep absent de produits_surs (le PEP n'est qu'un message). Lu par scripts/logique/titres.gd. Les titres sont évalués une fois, à la fin, DANS L'ORDRE de la liste « titres » : le premier dont la condition est vraie l'emporte ; « apprenti » est le titre par défaut. Conditions écrites dans titres.gd (Titres.evaluer), seuils ici. « pourquoi » de 15 mots au plus, au vous, sans « achetez », « vendez », « c'est le moment », « auriez dû ». Le « pourquoi » de marin devient neutre en genre (« vous n'avez pas quitté le navire »).",
+
+  "_parametres": "ecart_min : écart nominal minimal avec Tata Livret pour « bon père » (0,06 : la hausse de 1995-1998 ferait sinon dépasser 25 % de bon père). part_risquee : part du patrimoine en actions et SICAV au krach (golden boy, marin). cartes_min / cartes_ecart : nombre minimal de choix de la nature voulue et avance sur l'autre nature (fourmi, cigale). cc_moyen_min : part moyenne du compte courant dans le patrimoine (neveu de Tonton Matelas). marin_ligne_max : « marin » exige que la plus grosse ligne d'action au krach pèse au plus cette part des lignes risquées. produits_surs : si tous les produits détenus sont dans cette liste, « écureuil ». vente_apres_krach : part de la valeur des actions et SICAV au krach vendue par ordre du joueur entre fenetre_vente_krach (inclus) pour compter comme « a vendu au krach » ; 0 = éteint.",
   "parametres": {
-    "ecart_min": 0.035,
-    "part_risquee": 0.3,
-    "cartes_min": 4.0,
-    "cartes_ecart": 2.0,
-    "cc_moyen_min": 0.6,
-    "produits_surs": [
-      "livret",
-      "pel"
-    ],
-    "vente_apres_krach": 0.5,
-    "fenetre_vente_krach": [
-      "1995-09",
-      "1996-03"
-    ],
-    "marin_ligne_max": 0.6
+    "ecart_min": 0.06,
+    "part_risquee": 0.30,
+    "cartes_min": 4,
+    "cartes_ecart": 2,
+    "cc_moyen_min": 0.60,
+    "produits_surs": ["livret", "pel"],
+    "vente_apres_krach": 0.50,
+    "fenetre_vente_krach": ["1994-09", "1995-03"],
+    "marin_ligne_max": 0.60
   },
+
   "titres": [
-    {
-      "id": "bon_pere",
-      "nom": "Le chef de famille tranquille",
-      "nom_f": "La cheffe de famille tranquille",
-      "pourquoi": "Le foyer a bien vécu, l'argent a travaillé, sans coup de tête."
-    },
-    {
-      "id": "golden_boy",
-      "nom": "Le déserteur de l'automne 1990",
-      "nom_f": "La déserteuse de l'automne 1990",
-      "pourquoi": "Vendu pendant la baisse du Golfe : la baisse est devenue une perte."
-    },
-    {
-      "id": "escargots",
-      "nom": "Le collectionneur de diamants",
-      "nom_f": "La collectionneuse de diamants",
-      "pourquoi": "Revendables à tout moment, disait la brochure : personne n'a voulu les racheter."
-    },
-    {
-      "id": "fourmi",
-      "nom": "Le spartiate du Minitel",
-      "nom_f": "La spartiate du Minitel",
-      "pourquoi": "Bien épargner, c'est aussi savoir dépenser pour les siens."
-    },
-    {
-      "id": "cigale",
-      "nom": "La cigale d'Euro Disney",
-      "nom_f": "La cigale d'Euro Disney",
-      "pourquoi": "Vous avez profité de chaque saison ; votre épargne, elle, a moins grossi."
-    },
-    {
-      "id": "marin",
-      "nom": "Le flegmatique du Golfe",
-      "nom_f": "La flegmatique du Golfe",
-      "pourquoi": "La Bourse baissait mois après mois : vous êtes resté à bord."
-    },
-    {
-      "id": "neveu_matelas",
-      "nom": "Le cousin du bas de laine",
-      "nom_f": "La cousine du bas de laine",
-      "pourquoi": "Sur votre compte courant, vos billets ont encore rétréci."
-    },
-    {
-      "id": "ecureuil",
-      "nom": "Le fidèle de Tata Livret",
-      "nom_f": "La fidèle de Tata Livret",
-      "pourquoi": "Sûr et sans frais : sans risque, mais sans surprise."
-    },
-    {
-      "id": "apprenti",
-      "nom": "L'investisseur en rodage",
-      "nom_f": "L'investisseuse en rodage",
-      "pourquoi": "Aucun style marqué cette fois : rejouez pour tenter une autre voie."
-    }
+    { "id": "bon_pere", "nom": "Le chef de famille serein", "nom_f": "La cheffe de famille sereine",
+      "pourquoi": "Les enfants ont grandi, l'argent a travaillé, sans coup de tête." },
+    { "id": "golden_boy", "nom": "Le déserteur de 1994", "nom_f": "La déserteuse de 1994",
+      "pourquoi": "Vendu dans le krach des obligations : fin 1998, la Bourse valait le double." },
+    { "id": "escargots", "nom": "Le collectionneur de télécartes", "nom_f": "La collectionneuse de télécartes",
+      "pourquoi": "Une cote n'est pas un prix : personne n'a voulu racheter." },
+    { "id": "fourmi", "nom": "Le spartiate du Tatoo", "nom_f": "La spartiate du Tatoo",
+      "pourquoi": "Bien épargner, c'est aussi savoir dépenser pour les siens." },
+    { "id": "cigale", "nom": "La cigale de la Coupe du monde", "nom_f": "La cigale de la Coupe du monde",
+      "pourquoi": "Vous avez profité de chaque saison ; votre épargne, elle, a moins grossi." },
+    { "id": "marin", "nom": "Le flegmatique de 1994", "nom_f": "La flegmatique de 1994",
+      "pourquoi": "La Bourse a reculé de février à septembre : vous n'avez pas quitté le navire." },
+    { "id": "neveu_matelas", "nom": "Le neveu de Tonton Matelas", "nom_f": "La nièce de Tonton Matelas",
+      "pourquoi": "Sur votre compte courant, votre argent n'a rien rapporté en cinq ans." },
+    { "id": "ecureuil", "nom": "Le fidèle de Tata Livret", "nom_f": "La fidèle de Tata Livret",
+      "pourquoi": "Sûr et sans frais : sans risque, mais sans surprise." },
+    { "id": "apprenti", "nom": "L'investisseur en rodage", "nom_f": "L'investisseuse en rodage",
+      "pourquoi": "Aucun style marqué cette fois : rejouez pour tenter une autre voie." }
   ],
+
   "_objectif": "Phrase factuelle sur l'inflation de l'écran de fin (docs/28 §5), sans étoile : bilan[\"objectif\"][\"phrase\"]. Deux cas : objectif atteint ou non.",
   "objectif": {
     "atteint": "Votre patrimoine vaut plus de baguettes que vous n'en avez mis de côté : vous avez fait mieux que l'inflation.",
