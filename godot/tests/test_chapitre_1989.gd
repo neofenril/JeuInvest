@@ -417,7 +417,7 @@ func _jouer(qui: String, g: int, profil: Dictionary, actif := false) -> Dictiona
 
 
 func _parties() -> void:
-	var nb := 200
+	var nb := Donnees.echelle(200, 12)   # niveau branche : 12 graines (les écarts de calibrage restent des MESURE, non des échecs)
 	StrategieTest.politique_cartes = "epargner"
 	StrategieTest.politique_projets = "moins_cher"
 	StrategieTest.politique_echeance = "auto"
@@ -469,7 +469,7 @@ func _parties() -> void:
 		verifier("CA-N2 : %s : %d graines P-REF menées jusqu'en 12/1993" % [nom, nb], fin_ok_pref == nb, "fin=%d" % fin_ok_pref)
 		var moy := pauses / nb
 		print("    MESURE CA-N3/N6 %s : %.1f interruptions avec pause en 1989-1993 en moyenne (cible 24 à 26) ; deux pauses à moins de 2 mois : %d graines sur %d ; par type : %s" % [nom, moy, de_suite, nb, JSON.stringify(kinds)])
-		verifier("CA-N3 : %s : R-CADENCE tenue (jamais deux pauses le même mois ni deux mois de suite, sauf la panne forcée après un événement de marché ou la carte fixe des diamants)" % nom, de_suite <= nb / 100, "%d graines" % de_suite)   # résidu mesuré : 1 graine sur 200 (SCPI reportée en 08/1990 par la cadence, juste avant la vitrine)
+		verifier("CA-N3 : %s : R-CADENCE tenue (jamais deux pauses le même mois ni deux mois de suite, sauf la panne forcée après un événement de marché ou la carte fixe des diamants)" % nom, de_suite <= maxi(nb / 100, Donnees.echelle(0, 1)), "%d graines" % de_suite)   # résidu mesuré : 1 graine sur 200 (SCPI reportée en 08/1990 par la cadence, juste avant la vitrine)
 		if moy < 24.0 or moy > 26.0:
 			_ecart("%s : %.1f pauses en 1989-1993 au lieu de 24 à 26 (voir le détail par type)" % [nom, moy])
 		var tri := []
@@ -503,7 +503,8 @@ func _calibrage(qui: String) -> void:
 	var n := 0
 	var p1 := 0
 	var p2 := 0
-	for g in range(1, 61):
+	var nb_cal := Donnees.echelle(60, 12)
+	for g in range(1, nb_cal + 1):
 		var e := EtatPartie.new()
 		e.demarrer(_config(qui, g))
 		var garde := 0
@@ -529,7 +530,7 @@ func _calibrage(qui: String) -> void:
 	print("    MESURE CA-N4 %s : P1C (40 000 F) réalisé à la date %.0f %% ; P2B (45 000 F) %.0f %% (%d graines)" % [nom, x, y, n])
 	if x < 80.0 or y < 60.0:
 		_ecart("%s : calibrage des projets P1C %.0f %% (cible ≥ 80) / P2B %.0f %% (cible ≥ 60)" % [nom, x, y])
-	verifier("CA-N4 : %s : les deux projets du chapitre sont choisis et menés à terme sur toutes les graines mesurées" % nom, n >= 55, "%d / 60" % n)
+	verifier("CA-N4 : %s : les deux projets du chapitre sont choisis et menés à terme sur toutes les graines mesurées" % nom, n >= nb_cal - Donnees.echelle(5, 2), "%d / %d" % [n, nb_cal])
 
 
 func _ecart(texte: String) -> void:

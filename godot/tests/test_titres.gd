@@ -400,7 +400,7 @@ func _tests_rang() -> void:
 	var pire := 0
 	var lignes_ko := 0
 	var realises_ok := true
-	for g in range(1, 41):
+	for g in range(1, Donnees.echelle(40, 15) + 1):
 		var a := _jouer(g, base)
 		var ra := a.rang_rue()
 		if int(Bilan.calculer(a)["projets"]["realises"]) != 2:
@@ -415,8 +415,8 @@ func _tests_rang() -> void:
 				lignes_ko += 1
 				pire = maxi(pire, ra - r)
 		print(ligne)
-	verifier("CA-T3 (CA-5.2) : sur 40 graines, réaliser les projets n'abaisse jamais le rang dans la rue par rapport à y renoncer (1 ou 2 projets)", lignes_ko == 0, "%d cas pires, écart max %d" % [lignes_ko, pire])
-	verifier("CA-T3 : la stratégie « réaliser » réalise bien les 2 projets sur les 40 graines", realises_ok)
+	verifier("CA-T3 (CA-5.2) : sur 40 graines (15 au niveau branche), réaliser les projets n'abaisse jamais le rang dans la rue par rapport à y renoncer (1 ou 2 projets)", lignes_ko == 0, "%d cas pires, écart max %d" % [lignes_ko, pire])
+	verifier("CA-T3 : la stratégie « réaliser » réalise bien les 2 projets sur les 40 graines (15 au niveau branche)", realises_ok)
 
 
 # ---------------------------------------------------------------------

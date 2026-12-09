@@ -5,22 +5,28 @@ extends SceneTree
 var _ok := 0
 var _ko := 0
 const TYPES := ["licenciement", "chomage_partiel", "baisse_salaires", "augmentation"]
-const NB_FREQ := 3000   # événements rares (1 % à 4 % par an) : 1 000 graines donnent ± 25 % de bruit statistique
-const NB_PARTIES := 200
+var NB_FREQ := Donnees.echelle(3000, 1000)   # événements rares (1 % à 4 % par an) : 1 000 graines donnent ± 25 % de bruit statistique (niveau branche : tolérance élargie)
+var NB_PARTIES := Donnees.echelle(200, 12)   # niveau branche (tests.ps1 -Niveau branche) : 12 parties ; les vérifications sont exactes, pas statistiques
 
 
 func _initialize() -> void:
 	Donnees.regler_chapitre("")
 	_donnees()
-	_promotion()
-	_sauvegarde_07()
-	_frequences()
-	_effet()
-	_parties()
-	_miroir()
+	_phase("promotion", _promotion)
+	_phase("sauvegarde", _sauvegarde_07)
+	_phase("frequences", _frequences)
+	_phase("effet", _effet)
+	_phase("parties", _parties)
+	_phase("miroir", _miroir)
 	print("")
 	print("=== test_revenus_subis : %d OK, %d KO ===" % [_ok, _ko])
 	quit(1 if _ko > 0 else 0)
+
+
+func _phase(nom: String, f: Callable) -> void:
+	var t0 := Time.get_ticks_msec()
+	f.call()
+	print("MESURE duree %s : %.1f s" % [nom, (Time.get_ticks_msec() - t0) / 1000.0])
 
 
 func _config(qui: String, g: int) -> Dictionary:
@@ -190,10 +196,10 @@ func _frequences() -> void:
 			s += f * (11.0 / 12.0 if annee == 1989 else 1.0)
 		attendu[id] = s * NB_FREQ
 		var ecart: float = absf(float(compte[id]) - float(attendu[id])) / float(attendu[id])
-		total = total and ecart <= 0.20
+		total = total and ecart <= Donnees.echelle_reelle(0.20, 0.50)
 		ligne += "%s %d (attendu %.0f, écart %.0f %%)  " % [id, compte[id], attendu[id], 100.0 * ecart]
 	print("MESURE fréquences sur %d parties de Christine 1989-1993 : %s" % [NB_FREQ, ligne])
-	verifier("CA-J2 : fréquences mesurées à ± 20 % de la donnée (récession 1993 comprise)", total, ligne)
+	verifier("CA-J2 : fréquences mesurées à ± 20 % de la donnée (± 50 % au niveau branche ; récession 1993 comprise)", total, ligne)
 	verifier("CA-J2 : aucun de ces types au départ d'une partie de Gérard en 1984 (calendrier 1984-1988 inchangé)", avant_1989 == 0, str(avant_1989))
 
 

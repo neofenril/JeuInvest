@@ -1,16 +1,18 @@
-# Niveaux des tests (lot 11, S2). Lu par outils/tests.ps1 -Niveau branche.
-# Format : nom_du_test lourd [chapitres]   (# = commentaire)
+# Niveaux des tests (lot 11, S2). Lu par outils/tests.ps1.
+# Format : nom_du_test lourd [chapitres] [delai=<s>]   (# = commentaire)
 # En niveau branche, un test lourd ne tourne que si l'un de ses chapitres est demande (-Chapitre 1989) ;
 # un test lourd sans chapitre ne tourne qu'en niveau complet. Un test absent de ce fichier est leger : il tourne toujours.
+# delai=<s> : delai maximal propre au test (en plus du -Delai general de 120 s, jamais en dessous) ; a regler a ~2 fois la duree mesuree
+# (en niveau complet, plus long qu'en niveau branche).
 # test_reference_1984 et test_contrat_chapitres tournent toujours (codes dans tests.ps1).
-# Durees mesurees le 2026-12-09 (suite complete, machine chargee par d'autres Godot) : carriere 936 s, 10a_bis 399 s,
-# chapitre_1989 272 s, titres_mesures 83 s, projets 61 s, interface 50 s, rue_mesures 38 s, titres 30 s, rue_moteur 29 s,
-# traversee 23 s ; tous les autres moins de 15 s. Mettre a jour ce fichier quand un test change de poids.
-test_chapitre_1989 lourd 1989
+# En niveau branche, les tests lourds d'un chapitre reduisent leurs echantillons (Donnees.echelle(complet, branche), argument
+# --niveau=branche passe par tests.ps1) : la mesure complete reste au niveau complet.
+# Durees mesurees le 2026-12-09 au niveau complet : 10a_bis 399 s, chapitre_1989 257 s, revenus_subis 245 s, titres_mesures 83 s,
+# projets 61 s, rue_mesures 38 s ; (test_carriere a ete supprime avec les cartes de carriere). Mettre a jour quand un test change de poids.
+test_chapitre_1989 lourd 1989 delai=600
 test_traversee lourd 1994 1999
-test_revenus_subis lourd 1989
-test_10a_bis lourd
-test_carriere lourd
-test_projets lourd
-test_titres_mesures lourd
-test_rue_mesures lourd
+test_revenus_subis lourd 1989 delai=600
+test_10a_bis lourd delai=900
+test_projets lourd delai=240
+test_titres_mesures lourd delai=240
+test_rue_mesures lourd delai=240

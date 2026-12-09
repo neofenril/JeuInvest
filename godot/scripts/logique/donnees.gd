@@ -189,6 +189,21 @@ static func fermer_pour_test() -> void:
 
 
 ## Chapitres à parcourir par un test lourd : « --chapitre=<id>[,<id>] » (tests.ps1 -Chapitre) ou tous les chapitres ouverts.
+## Niveau branche (« tests.ps1 -Niveau branche » passe « --niveau=branche ») : les tests lourds réduisent leurs échantillons
+## (graines, parties) et gardent la mesure complète au niveau complet.
+static func niveau_branche() -> bool:
+	return "--niveau=branche" in OS.get_cmdline_user_args()
+
+
+## Taille d'échantillon d'un test lourd : `complet` au niveau complet, `branche` au niveau branche.
+static func echelle(complet: int, branche: int) -> int:
+	return branche if niveau_branche() else complet
+
+
+static func echelle_reelle(complet: float, branche: float) -> float:
+	return branche if niveau_branche() else complet
+
+
 static func chapitres_de_test() -> Array:
 	for a in OS.get_cmdline_user_args():
 		if str(a).begins_with("--chapitre="):

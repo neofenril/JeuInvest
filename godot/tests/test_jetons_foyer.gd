@@ -3,7 +3,7 @@ extends Node
 ## était enregistré non rendu dans foyer.jouees. Balayage de jetons « {x} » sur les cartes jouées (données et lignes de « Mon foyer »),
 ## les projets et les historiques, pour Gérard, Christine et une joueuse d'essai, avec plusieurs politiques de cartes.
 
-const GRAINES := 25
+var GRAINES := Donnees.echelle(25, 12)   # niveau branche : 12 graines (H00 reste jouee au moins une fois)
 const POLITIQUES := ["depenser", "epargner", "alterner"]
 
 var _ok := 0

@@ -11,7 +11,8 @@
 #   -Autocontrole    lance seulement tests\autocontrole\erreur_volontaire.gd (erreur de script volontaire)
 #                    et erreur_moteur.gd (ligne « ERROR: » du moteur), tous deux de code 0 : renvoie 0
 #                    seulement si les deux erreurs sont détectées et signalées
-#   -Delai <s>       durée maximale d'un test (120 s par défaut) ; au-delà il est arrêté et compté en échec
+#   -Delai <s>       durée maximale d'un test (120 s par défaut) ; au-delà il est arrêté et compté en échec ;
+#                    un test lourd peut avoir un délai propre dans tests\niveaux.txt (« délai=<s> »), jamais inférieur à -Delai
 #   -Niveau <n>      complet (défaut : tous les tests, comportement historique) ou branche (lot 11, S2) : les tests
 #                    marqués « lourd » dans tests\niveaux.txt ne tournent que si l'un de leurs chapitres est demandé
 #                    par -Chapitre ; test_reference_1984 et test_contrat_chapitres tournent toujours
@@ -61,7 +62,7 @@ function Format-Argument([string]$a) {
 }
 
 # Lance Godot avec les arguments donnés, attend (au plus $Delai s), analyse stdout + stderr.
-function Invoke-Godot([string]$nom, [string[]]$arguments) {
+function Invoke-Godot([string]$nom, [string[]]$arguments, [int]$delaiMax = 0) {
     $fo = Join-Path $temp "$nom.out.txt"
     $fe = Join-Path $temp "$nom.err.txt"
     $ligneArgs = ($arguments | ForEach-Object { Format-Argument $_ }) -join ' '
@@ -70,7 +71,8 @@ function Invoke-Godot([string]$nom, [string[]]$arguments) {
         -RedirectStandardOutput $fo -RedirectStandardError $fe
     $null = $p.Handle   # sinon ExitCode reste vide sous Windows PowerShell 5.1
     $delaiDepasse = $false
-    if (-not $p.WaitForExit($Delai * 1000)) {
+    if ($delaiMax -le 0) { $delaiMax = $Delai }
+    if (-not $p.WaitForExit($delaiMax * 1000)) {
         $delaiDepasse = $true
         try { $p.Kill() } catch {}
     }
@@ -107,7 +109,7 @@ function Show-Resultat($r, [bool]$sortieComplete) {
         foreach ($l in $r.Sortie) { Write-Host $l }
         foreach ($l in $r.ErreurStd) { if ($l.Trim() -ne "") { Write-Host "[stderr] $l" } }
     }
-    if ($r.DelaiDepasse) { Write-Host "ÉCHEC : délai de $Delai s dépassé, processus arrêté (un test bloqué par une erreur ne quitte jamais)." }
+    if ($r.DelaiDepasse) { Write-Host "ÉCHEC : délai dépassé, processus arrêté (un test bloqué par une erreur ne quitte jamais)." }
     if ($r.NbErreurs -gt 0) {
         Write-Host "ÉCHEC : $($r.NbErreurs) erreur(s) de script détectée(s) dans la sortie de $($r.Nom) :"
         # Lignes distinctes seulement (une erreur dans une boucle se répète des centaines de fois), 20 au plus
@@ -120,6 +122,21 @@ function Show-Resultat($r, [bool]$sortieComplete) {
 # ---------------------------------------------------------------------
 # Liste des tests
 # ---------------------------------------------------------------------
+# tests\niveaux.txt : tests lourds (chapitres) et délais propres (« delai=<s> »)
+$lourds = @{}
+$delais = @{}
+$fichierNiveaux = Join-Path $projet "tests\niveaux.txt"
+if (Test-Path -LiteralPath $fichierNiveaux) {
+    foreach ($ligne in (Get-Content -LiteralPath $fichierNiveaux -Encoding UTF8)) {
+        $l = $ligne.Trim()
+        if ($l -eq "" -or $l.StartsWith("#")) { continue }
+        $mots = @($l -split "\s+")
+        if ($mots.Count -ge 2 -and $mots[1] -eq "lourd") {
+            $lourds[$mots[0]] = @($mots | Select-Object -Skip 2 | Where-Object { $_ -notmatch "^delai=" })
+            foreach ($m in $mots) { if ($m -match "^delai=(\d+)$") { $delais[$mots[0]] = [int]$Matches[1] } }
+        }
+    }
+}
 $tests = @()
 function Add-Tests([string]$dossier, [string]$prefixeRes, [string[]]$argsUtilisateur = @()) {
     if (-not (Test-Path -LiteralPath $dossier)) { return }
@@ -143,6 +160,7 @@ if ($Autocontrole) {
     if ($Joueur -and -not $Recette) { Write-Host "Remarque : -Joueur ne concerne que les tests de recette (ajouter -Recette)." }
     $argsChapitre = @()
     if ($Chapitre.Count -gt 0) { $argsChapitre = @("--chapitre=" + ($Chapitre -join ",")) }
+    if ($Niveau -eq "branche") { $argsChapitre += "--niveau=branche" }   # les tests lourds réduisent leurs échantillons (Donnees.echelle)
     foreach ($x in @(Add-Tests (Join-Path $projet "tests") "res://tests" $argsChapitre)) { if ($null -ne $x) { $tests += $x } }
     if ($Recette) {
         $argsRecette = @()
@@ -161,16 +179,6 @@ if ($Autocontrole) {
     }
     # Niveau branche (S2) : les tests lourds de tests\niveaux.txt ne tournent que pour les chapitres demandés
     if ($Niveau -eq "branche") {
-        $lourds = @{}
-        $fichierNiveaux = Join-Path $projet "tests\niveaux.txt"
-        if (Test-Path -LiteralPath $fichierNiveaux) {
-            foreach ($ligne in (Get-Content -LiteralPath $fichierNiveaux -Encoding UTF8)) {
-                $l = $ligne.Trim()
-                if ($l -eq "" -or $l.StartsWith("#")) { continue }
-                $mots = @($l -split "\s+")
-                if ($mots.Count -ge 2 -and $mots[1] -eq "lourd") { $lourds[$mots[0]] = @($mots | Select-Object -Skip 2) }
-            }
-        }
         $toujours = @("test_reference_1984", "test_contrat_chapitres")
         $gardes = @()
         $ecartes = @()
@@ -212,7 +220,9 @@ if (-not $SansImport) {
 }
 
 foreach ($t in $tests) {
-    $r = Invoke-Godot $t.Nom (@("--headless", "--path", $projet) + $t.Args)
+    $baseT = $t.Nom -replace "_joueur$", ""
+    $delaiT = if ($delais.ContainsKey($baseT)) { [Math]::Max($Delai, [int]$delais[$baseT]) } else { $Delai }
+    $r = Invoke-Godot $t.Nom (@("--headless", "--path", $projet) + $t.Args) $delaiT
     if ($t.Args -contains "--joueur") { Write-Host ""; Write-Host "(lancé avec : -- --joueur)" }
     Show-Resultat $r $true
     $resultats += $r
