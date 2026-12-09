@@ -65,6 +65,15 @@ static func entier(eur: float, a: int) -> String:
 	return nombre(v, 0) + ESPACE + devise(a)
 
 
+## « Il manque X » : différence des deux montants TELS QU'AFFICHÉS (arrondis à l'unité), pour que le texte soit cohérent avec les chiffres
+## voisins (facture 9 738 F, compte 9 731 F -> « 7 F », jamais « 6,33 F »). Recette lot 11 (M3).
+static func manque(besoin: float, dispo: float, a: int) -> String:
+	var dev := devise(a)
+	var b := float("%.0f" % absf(en_devise(besoin, dev))) * (-1.0 if besoin < 0.0 else 1.0)
+	var d := float("%.0f" % absf(en_devise(dispo, dev))) * (-1.0 if dispo < 0.0 else 1.0)
+	return nombre(maxf(0.0, b - d), 0) + ESPACE + dev
+
+
 ## Écart signé arrondi à l'unité (« +1 234 F », « −102 F », « 0 F ») : indicateurs de comparaison.
 static func ecart(eur: float, a: int) -> String:
 	var v := en_devise(eur, devise(a))

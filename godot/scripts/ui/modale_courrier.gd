@@ -78,7 +78,7 @@ func ouvrir(c: Dictionary, depart: Vector2, e: EtatPartie, lecture_choix := "", 
 	for ch in c["choix"]:
 		var titre_b := str(ch["titre"]).to_upper()
 		if ch["id"] == "payer":
-			titre_b = "PAYER " + Format.montant(-montant, a)
+			titre_b = "PAYER " + Format.entier(-montant, a)
 		var texte_b := titre_b + ("\n" + str(ch.get("sous", "")) if ch["id"] != "payer" and ch.get("sous", "") != "" else "")
 		var b: Button = Style.bouton(texte_b, true) if ch == c["choix"][0] else ModaleOutils.bouton_papier(texte_b, "", false)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -103,12 +103,12 @@ func _situation(c: Dictionary, e: EtatPartie, a: int, lecture: bool, lecture_cho
 	if lecture:
 		var t_lec := "Votre choix : " + lecture_choix
 		if not naissance and absf(montant) > 0.004:
-			t_lec += "  ·  " + Format.montant(montant, a, false, true)
+			t_lec += "  ·  " + Format.ecart(montant, a)
 		return Style.label(t_lec, 24, Style.ui_gras(), PalettePixel.couleur("bois_sombre"))
 	if naissance:
 		var reste := float(c.get("reste_apres", 0.0))
 		var t_info := "Dépenses du mois : de %s à %s.  Il vous restera %s par mois." % [
-			Format.montant(float(c.get("depenses_avant", 0.0)), a), Format.montant(float(c.get("depenses_apres", 0.0)), a), Format.montant(reste, a)]
+			Format.entier(float(c.get("depenses_avant", 0.0)), a), Format.entier(float(c.get("depenses_apres", 0.0)), a), Format.entier(reste, a)]
 		if reste < 0.0:
 			t_info += " Le budget du mois devient négatif : il faudra puiser dans l'épargne."
 		return Style.label(t_info, 24, Style.ui_gras() if reste < 0.0 else Style.ui(), Style.ENCRE_ROUGE if reste < 0.0 else PalettePixel.couleur("bois_sombre"))
@@ -118,8 +118,8 @@ func _situation(c: Dictionary, e: EtatPartie, a: int, lecture: bool, lecture_cho
 		var dep := float(e.depenses()["total"])
 		var c0 := (maxf(0.0, cc) + e.joueur.livret) / dep
 		var c1 := (maxf(0.0, cc + montant) + e.joueur.livret) / dep
-		return Style.label("Compte courant : %s.  Votre coussin passe de %s à %s mois." % [Format.montant(cc, a), Format.nombre(c0, 1), Format.nombre(c1, 1)], 24, Style.ui(), PalettePixel.couleur("bois_sombre"))
-	return Style.label("Compte courant : %s.  Il manque %s." % [Format.montant(cc, a), Format.montant(-montant - cc, a)], 24, Style.ui_gras(), Style.ENCRE_ROUGE)
+		return Style.label("Compte courant : %s.  Votre coussin passe de %s à %s mois." % [Format.entier(cc, a), Format.nombre(c0, 1), Format.nombre(c1, 1)], 24, Style.ui(), PalettePixel.couleur("bois_sombre"))
+	return Style.label("Compte courant : %s.  Il manque %s." % [Format.entier(cc, a), Format.manque(-montant, cc, a)], 24, Style.ui_gras(), Style.ENCRE_ROUGE)
 
 
 ## Entrée : l'enveloppe vole de la maison vers le centre, puis la lettre glisse du bas.

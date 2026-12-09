@@ -11,28 +11,29 @@ const ESSAI := "res://tests/donnees/fragments"
 ## Référence recalculée le 2026-12-09 sur lot/11 (intégration) : les valeurs de main b83bfb0 ne tenaient plus pour 3 raisons : (1) K4, K5, T2, T5, H16, T11 retirées
 ## (le pilote « epargner » acceptait K4 : le revenu et la suite des tirages changent) ; (2) événements de revenu subis tirés dans un flux propre (J2) ; (3) champs d'état
 ## neufs (frais_par_canal, canaux) : le md5 change même quand le patrimoine est identique (parties 2, 8, 12, 13, 14 et 16 : même patrimoine, md5 différent).
+## Recette lot 11 (A1, M2) : md5 recalcules le 2026-12-09, patrimoines identiques (titres des cartes du foyer rendus, centimes retires des textes).
 ## Cette référence garde désormais le moteur (socle et jeu) contre toute dérive involontaire de 1989-1993.
 const CHRISTINE := {
-	"1": "22572.73666880 1f9f4ff18dcf72603a02b0030585e016",
+	"1": "22572.73666880 cab9d8498d321719383d234ccea37fe4",
 	"2": "22477.16511261 2844af5e24c8f54daaea6d123ea9e80f",
-	"3": "25520.91359360 71757b74eab49de22a0c204dd75726c6",
-	"4": "21023.14759571 d3c35e010af673f247a457ec2d162e77",
-	"5": "22686.22707502 7bcf2ad19b1f7ab9f3b3400645e09123",
-	"6": "24534.13321601 fa8bf050bb3619f1949e3a97c734afd1",
-	"7": "19297.64061850 8cdf54cb24a92cd7a7d23195e8dd875b",
+	"3": "25520.91359360 2e8bfe31ef7018158de512099bce3d11",
+	"4": "21023.14759571 c4aca88a26a9b93187c717dbd33c6533",
+	"5": "22686.22707502 aa271ceed2cfd0bb34541fa925f3a8d2",
+	"6": "24534.13321601 e257ed163ecdb1ba35f344e3516300b5",
+	"7": "19297.64061850 e66442409c8012b63a507c645216b013",
 	"8": "21957.10243114 12fb4b5930f7e67ebaa394c8f138ff4e",
-	"9": "23926.05839412 ed9878966f1f6d45f04711f4577d5f44",
-	"10": "22404.12351190 79156e7f16361c7fde7c351505db6377",
+	"9": "23926.05839412 c5339f95bc9222938a78a16525225975",
+	"10": "22404.12351190 e72864e0cbf3e66b03d85335fe5bb7ee",
 	"11": "20558.21828827 0545b43b4acb956a98c97cdbedab89ec",
 	"12": "20991.87329338 b629e3edfe9f339a3e61b5db32325265",
 	"13": "23236.44662328 3ba918afdaa4a2160661b3b6a246d5a4",
 	"14": "20755.09536656 2a4868a5f75755703967567d1793e159",
-	"15": "25681.10398078 962e1f0e56c9485ab2b482dbfe5c75f2",
+	"15": "25681.10398078 713c08533fbbb48f5f8d711f72e3948e",
 	"16": "21666.89550902 7926aa145564bf4fa63d791e96043290",
-	"17": "25312.46273413 fa4cdc05533a2b7b17f9b1f5e6587a2f",
-	"18": "22355.75539778 8cd0f362b64147436348c3d92d71e100",
-	"19": "22396.10033862 2f704bce86b250c7fd18203faabebb3e",
-	"20": "25880.56963642 2e2ff52184321b27a20de9414120b70f",
+	"17": "25312.46273413 1aca21e58888dbaba4d2f3668fefd511",
+	"18": "22355.75539778 2edf083109207d8ff456724e6b2de00f",
+	"19": "22396.10033862 06a5ba7f59873a3afb917a4d61f3d5d6",
+	"20": "25880.56963642 445351f21d5c18447eb225957d867237",
 }
 
 var _ok := 0

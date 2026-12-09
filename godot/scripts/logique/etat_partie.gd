@@ -1552,8 +1552,8 @@ func texte_vie(e: Dictionary) -> String:
 		var prenoms: Array = e.get("prenoms", [])
 		var noms := " et ".join(PackedStringArray(prenoms))
 		var gabarit: String = t["texte_jumeaux"] if int(e.get("n", 1)) >= 2 else t["texte"]
-		return Format.gabarit(gabarit, {"prenoms": noms, "cout": Format.montant(float(e.get("montant", 0.0)), ab_courant())})
-	return Format.gabarit(t["texte"], {"montant": Format.montant(float(e.get("montant", 0.0)), ab_courant())})
+		return Format.gabarit(gabarit, {"prenoms": noms, "cout": Format.entier(float(e.get("montant", 0.0)), ab_courant())})
+	return Format.gabarit(t["texte"], {"montant": Format.entier(float(e.get("montant", 0.0)), ab_courant())})
 
 
 ## Valeurs des gabarits d'un événement de revenu : {pct} (« 30 % »), {duree} (« 8 mois », vide si permanent), {montant} (écart mensuel, en valeur absolue).
@@ -1561,7 +1561,7 @@ func _vals_revenu(e: Dictionary) -> Dictionary:
 	var pct := absf(float(e.get("pct", 0.0)))
 	var duree := int(e.get("duree", -1))
 	return {"pct": (str(int(pct)) if is_equal_approx(pct, floorf(pct)) else Format.nombre(pct, 1)) + Format.ESPACE + "%",
-		"duree": "%d mois" % duree if duree >= 0 else "", "montant": Format.montant(absf(float(e.get("impact", 0.0))), ab_courant())}
+		"duree": "%d mois" % duree if duree >= 0 else "", "montant": Format.entier(absf(float(e.get("impact", 0.0))), ab_courant())}
 
 func titre_vie(e: Dictionary) -> String:
 	var t := _type_vie(e["type"])

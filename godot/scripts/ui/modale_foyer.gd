@@ -49,15 +49,15 @@ static func lignes_foyer(e: EtatPartie) -> Array:
 	var metier := texte_metier(e)
 	if metier != "":
 		l.append(["Métier", metier])
-	l.append(["Salaire du mois", Format.montant(e.salaire_base, a)])
-	l.append(["Loyer", Format.montant(float(dep["loyer"]), a)])
-	l.append(["Vie courante", Format.montant(float(dep["vie"]), a)])
+	l.append(["Salaire du mois", Format.entier(e.salaire_base, a)])
+	l.append(["Loyer", Format.entier(float(dep["loyer"]), a)])
+	l.append(["Vie courante", Format.entier(float(dep["vie"]), a)])
 	if e.enfants > 0:
-		l.append(["Enfants (%d)" % e.enfants, Format.montant(float(dep["enfants"]), a)])
+		l.append(["Enfants (%d)" % e.enfants, Format.entier(float(dep["enfants"]), a)])
 	var auto := Versements.total_mensuel(e) if e.banquier_actif() else 0.0
 	if auto > 0.005:
 		l.append(["Versements automatiques", Format.entier(auto, a)])
-	l.append(["Il reste chaque mois", Format.montant(e.epargne_du_mois(), a)])
+	l.append(["Il reste chaque mois", Format.entier(e.epargne_du_mois(), a)])
 	l.append(["Coussin de sécurité", "%s mois" % Format.nombre(coussin, 1)])
 	l.append(["Baguette", Format.montant(Marche.baguette(a), a, true)])
 	return l
