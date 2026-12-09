@@ -331,6 +331,17 @@ func valeur_risquee(w: Portefeuille, mois: int = -999) -> float:
 	return s
 
 
+## Valeur de la bourse du joueur pour le krach et le Sang-froid (lot 12, M3/M4) : valeur_risquee SANS l'or (qui n'est ni une action ni une SICAV
+## pour la modale du krach, la vente « tout vendre » et les ventes de panique ; l'or reste dans valeur_risquee et le patrimoine).
+func valeur_bourse(w: Portefeuille, mois: int = -999) -> float:
+	var s := 0.0
+	for id in w.lignes:
+		if produit(id).get("monetaire", false) or Produits.est_or(str(id)):
+			continue
+		s += valeur_ligne(w, id, mois)
+	return s
+
+
 func patrimoine(w: Portefeuille, mois: int = -999) -> float:
 	var enveloppes := 0.0
 	if not w.pea.is_empty() or not w.scpi.is_empty():   # lot 10a : PEA (espèces et titres) et parts de SCPI à leur valeur de revente
@@ -1034,7 +1045,7 @@ func _entrer_mois_brut(initial: bool) -> Dictionary:
 			notifs.append(ns)
 			continue
 		if ev["type"] == "-":
-			panique.append({"id": ev["id"], "m0": m, "fin": m + 2, "v0": valeur_risquee(joueur), "vendu": 0.0, "panique": false})
+			panique.append({"id": ev["id"], "m0": m, "fin": m + 2, "v0": valeur_bourse(joueur), "vendu": 0.0, "panique": false})
 		file.append({"kind": "marche", "id": ev["id"], "m": m, "prio": 0, "source": source})
 	for c in per.get("contexte", []):
 		if Dates.lire(c["d"]) == a:
@@ -1782,7 +1793,7 @@ func impact_marche(ev: Dictionary) -> Dictionary:
 
 ## Choix proposés (03 §6.1) : [{ id, titre, sous, desactive? }].
 func choix_marche(ev: Dictionary) -> Array:
-	var detient := valeur_risquee(joueur) > EPS
+	var detient := valeur_bourse(joueur) > EPS
 	if ev["type"] == "-":
 		if not detient:
 			return [{"id": "ecart", "titre": "Rester à l'écart", "sous": "Garder mon argent"},
@@ -1858,7 +1869,7 @@ func _contenu_modale_brut() -> Dictionary:
 		var c_marche := {"kind": "marche", "source": modale["source"], "date": Dates.texte(a, true), "ab": a,
 			"date_journal": ev.get("date_journal", Dates.texte(a)), "produit": ev.get("produit", ""),
 			"titre": ev["titre"], "texte": ev["texte"], "gravite": ev.get("gravite", ""), "type": ev["type"],
-			"impact": impact_marche(ev), "detient": valeur_risquee(joueur) > EPS, "choix": choix_marche(ev),
+			"impact": impact_marche(ev), "detient": valeur_bourse(joueur) > EPS, "choix": choix_marche(ev),
 			"ecart_livret": ecart_livret(), "ecart_livret_avant": ecart_livret(m_avant), "ab_avant": ab_de(m_avant)}
 		if bool(ev.get("sobre", false)):
 			c_marche["sobre"] = true

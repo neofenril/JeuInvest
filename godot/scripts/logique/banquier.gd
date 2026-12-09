@@ -824,13 +824,15 @@ static func messages_du_mois(e: EtatPartie, notifs: Array) -> void:
 		_message(e, notifs, d["D04bis"]["titre"], d["D04bis"]["texte"], true)
 	# Après le krach (mois suivant un événement « - » majeur), si le joueur a des placements en bourse
 	for ev in e.evenements():
-		if ev["type"] == "-" and Dates.lire(ev["d"]) + 1 == a and e.valeur_risquee(w) > Produits.EPS:
+		if ev["type"] == "-" and Dates.lire(ev["d"]) + 1 == a and e.valeur_bourse(w) > Produits.EPS:
 			var m0 := e.m - 2
 			var v0 := 0.0
 			for id in w.lignes:
+				if Produits.est_or(str(id)):
+					continue   # l'or reste hors du message de l'après-krach (lot 12, M3/M4)
 				var p0 := e.cours(id, m0)
 				v0 += w.qte(id) * (e.cours(id) if is_nan(p0) else p0)
-			var x := (e.valeur_risquee(w) / v0 - 1.0) * 100.0 if v0 > 0.0 else 0.0
+			var x := (e.valeur_bourse(w) / v0 - 1.0) * 100.0 if v0 > 0.0 else 0.0
 			var vals2 := v.duplicate()
 			vals2["x"] = Format.nombre(absf(x), 0)
 			_message(e, notifs, d["L17"]["titre"], Format.gabarit(d["L17"]["texte"], vals2), true)

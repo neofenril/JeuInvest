@@ -15,6 +15,8 @@ func _initialize() -> void:
 	_or()
 	_actions()
 	_g5()
+	_moteur_d()
+	_krach_sans_or()
 	_or_1984_et_monetaire()
 	_prix_inchanges(true)
 	Donnees.fermer_pour_test()
@@ -160,3 +162,90 @@ func _or_1984_et_monetaire() -> void:
 	verifier("Or : cours de 12/1983 et 12/1992 définis (series.json > or : 469 et 269 €/once)", mk.cours("or", Dates.ab(1983, 12)) > 0.0 and mk.cours("or", Dates.ab(1992, 12)) > 0.0)
 	var taux: Dictionary = Donnees.charger("periode_p1")["produits"].filter(func(p: Dictionary) -> bool: return str(p["id"]) == "sicav_monetaire")[0]["taux_nets"]
 	verifier("Monétaire : taux nets 1994-2003 présents (5,1 / 5,9 / 3,2 / 2,8 / 2,8 / 2,3 / 3,7 / 3,6 / 2,6 / 1,6)", taux.size() == 20 and float(taux["1994"]) == 5.1 and float(taux["2003"]) == 1.6, str(taux))
+
+## Remplace en mémoire un fichier d'un chapitre (cache de Donnees) par une version modifiée ; renvoie la clé pour la retirer.
+func _injecter(id: String, nom: String, modif: Callable) -> String:
+	var d: Dictionary = Donnees.charger_dans(id, nom).duplicate(true)
+	modif.call(d)
+	var cle := "%s|%s|%s" % [Donnees.racine_chapitres, id, nom]
+	Donnees._cache[cle] = d
+	return cle
+
+
+## M2 (recette du socle) : D1, D4, D5/D6, D8 (relais), D10 (prix_journal), D11 (sobre), indemnité.
+func _moteur_d() -> void:
+	print("--- D1, D4, D5/D6, D8, D10, D11, indemnité ---")
+	Donnees.regler_chapitre("1989")
+	# D1 : titre suivi par Jean-Mi
+	verifier("D1 : titre de Jean-Mi = peugeot par défaut", Quartier.titre_jeanmi() == "peugeot")
+	var c1 := _injecter("1989", "temoins", func(d: Dictionary) -> void: ((d["jeanmi"] as Dictionary)["plan"] as Dictionary)["titre"] = "elf")
+	verifier("D1 : plan.titre « elf » lu par titre_jeanmi", Quartier.titre_jeanmi() == "elf")
+	Donnees._cache.erase(c1)
+	# D4 : période d'un type de vie
+	var e := _depart("1994")
+	var t := {"periode": ["1999-01", "2002-12"]}
+	verifier("D4 : un type à periode est refusé hors de la période, accepté dedans", e._hors_periode(t, Dates.lire("1998-12") - e.mk.ab_debut) and not e._hors_periode(t, Dates.lire("1999-01") - e.mk.ab_debut)
+		and not e._hors_periode(t, Dates.lire("2002-12") - e.mk.ab_debut) and e._hors_periode(t, Dates.lire("2003-01") - e.mk.ab_debut) and not e._hors_periode({}, 0))
+	# D5 / D6 : héritage facultatif
+	Donnees.regler_chapitre("1989")
+	var c2 := _injecter("1989", "banque", func(d: Dictionary) -> void: d.erase("heritage"))
+	var h := Banquier.heritage_chiffres()
+	verifier("D6 : un chapitre sans bloc heritage n'a pas d'héritage (0, sans erreur)", float(h["av"]) == 0.0 and not bool(h["comparaison"]))
+	Donnees._cache.erase(c2)
+	var c3 := _injecter("1989", "banque", func(d: Dictionary) -> void: ((d["heritage"] as Dictionary)).erase("comparaison_succession"))
+	var h3 := Banquier.heritage_chiffres()
+	verifier("D5 : sans comparaison_succession, net = montant, droits 0, drapeau comparaison faux", float(h3["av"]) > 0.0 and float(h3["droits"]) == 0.0 and is_equal_approx(float(h3["net"]), float(h3["av"])) and not bool(h3["comparaison"]))
+	Donnees._cache.erase(c3)
+	# D8 : relais du banquier
+	var c4 := _injecter("1989", "chapitre", func(d: Dictionary) -> void: (d["banquier"] as Dictionary)["relais"] = {"d": "1991-03", "nom": "MME MOREL", "portrait": "morel"})
+	var avant := Banquier.identite(Dates.lire("1991-02"))
+	var apres := Banquier.identite(Dates.lire("1991-03"))
+	verifier("D8 : identite(a) = le banquier du chapitre avant le relais, Mme Morel dès 1991-03", str(avant["portrait"]) != "morel" and str(apres["nom"]) == "MME MOREL" and str(apres["portrait"]) == "morel", str(avant) + " " + str(apres))
+	Donnees._cache.erase(c4)
+	# D10 : prix du journal daté
+	var c5 := _injecter("1989", "chapitre", func(d: Dictionary) -> void: (d["journal"] as Dictionary)["prix_dates"] = [["1991-01", "4,50 F"], ["1992-06", "5 F"]])
+	verifier("D10 : prix_journal suit la dernière ligne datée passée", Donnees.prix_journal(Dates.lire("1990-12")) == str(Donnees.infos_chapitre("1989")["journal"].get("prix", Donnees.prix_journal(Dates.lire("1990-12"))))
+		and Donnees.prix_journal(Dates.lire("1991-06")) == "4,50 F" and Donnees.prix_journal(Dates.lire("1993-01")) == "5 F")
+	Donnees._cache.erase(c5)
+	# D11 : sobre coupe les bulles de voisins
+	var ctx := {"pause": false, "sobre": true, "declencheurs": [], "projet_id": ""}
+	var q := Quartier.notifications_du_mois(Dates.lire("2001-09"), Quartier.quartier_initial(), ctx)
+	verifier("D11 : un mois « sobre » ne produit aucune bulle de voisin", (q.get("notifs", []) as Array).is_empty(), str(q.get("notifs", [])))
+	# Indemnité : versée une fois au joueur et aux témoins, sans tirage supplémentaire
+	var res := []
+	for avec in [false, true]:
+		var p := _depart("1989", 5)
+		p.calendrier = p.calendrier.filter(func(ev: Dictionary) -> bool: return str(ev["type"]) != "licenciement")
+		var ev := {"m": p.m + 4, "type": "licenciement", "M": 0.0, "pct": -30.0, "duree": 6}
+		if avec:
+			ev["indemnite_mois"] = 2.0
+		p.calendrier.append(ev)
+		var garde := 0
+		while p.fin == "" and garde < 8:
+			garde += 1
+			StrategieTest.jouer_mois(p, false)
+			var essais := 0
+			while not p.modale.is_empty() and essais < 6:
+				essais += 1
+				p.resolution_auto()
+			p.avancer()
+		res.append({"cc": p.joueur.cc, "mat": (p.temoins["matelas"] as Portefeuille).cc, "sal": p.salaire_base})
+	var dj := float(res[1]["cc"]) - float(res[0]["cc"])
+	var dm := float(res[1]["mat"]) - float(res[0]["mat"])
+	verifier("Indemnité : 2 mois de salaire versés au joueur et à Tonton Matelas (même montant)", absf(dj - 2.0 * float(res[1]["sal"])) < 0.01 and absf(dj - dm) < 0.01, "%.2f %.2f (salaire %.2f)" % [dj, dm, float(res[1]["sal"])])
+	Donnees.regler_chapitre("")
+
+
+## M3/M4 : l'or reste dans la valeur risquée (patrimoine) mais pas dans la bourse du krach ni du Sang-froid.
+func _krach_sans_or() -> void:
+	print("--- krach sans l'or ---")
+	var e := _depart("1994")
+	e.joueur.cc = 50000.0
+	e.acheter(e.joueur, "or", 10000.0)
+	verifier("Or détenu seul : valeur_risquee > 0 (patrimoine), valeur_bourse = 0", e.valeur_risquee(e.joueur) > 0.0 and e.valeur_bourse(e.joueur) == 0.0)
+	var ev := {"id": "x", "type": "-", "titre": "t", "texte": "t", "d": "1994-02"}
+	var ch := e.choix_marche(ev)
+	verifier("Krach avec l'or seul : proposé comme à un joueur sans bourse (écart / soldes), pas « tout vendre »", ch.any(func(c: Dictionary) -> bool: return str(c["id"]) == "ecart") and not ch.any(func(c: Dictionary) -> bool: return str(c["id"]) == "vendre"), str(ch))
+	e.acheter(e.joueur, "actions", 5000.0)
+	var ch2 := e.choix_marche(ev)
+	verifier("Avec des actions en plus : « tout vendre » proposé", ch2.any(func(c: Dictionary) -> bool: return str(c["id"]) == "vendre"))

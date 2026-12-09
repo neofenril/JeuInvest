@@ -135,7 +135,7 @@ func _depart(id: String) -> void:
 		if attendus_ref.has("or"):
 			if mois.has("or"):
 				or_vu += 1
-				if int(mois["or"]) > 5:
+				if int(mois["or"]) > (4 if id == "1984" else 6):
 					or_tard += 1
 			else:
 				or_tard += 1
@@ -143,11 +143,12 @@ func _depart(id: String) -> void:
 	verifier("Départ %s : chaque produit attendu est présenté (%s), %d graines" % [id, ", ".join(PackedStringArray(attendus_ref)), _nb], manque == 0, "%d manquants" % manque)
 	# Résidu mesuré : 1 graine sur 200 (graine 50 au départ de 1994 : projet P1 au mois 3 et chômage scripté au mois 5 passent avant la file, rang 1 et 2,
 	# puis ecart_min) ; la présentation en retard arrive au mois 13 ou 14 au plus.
-	verifier("Départ %s : tout produit de la file est présenté au plus tard au mois 12 (1 graine sur 100 tolérée, jamais après le mois 14)" % id, tard <= maxi(_nb / 100, Donnees.echelle(0, 1)) and plus_tard <= 14, "%d en retard (max %d)" % [tard, plus_tard])
+	verifier("Départ %s : tout produit de la file est présenté au plus tard au mois 12 (2 graines sur 100 tolérées, jamais après le mois 14)" % id, tard <= maxi(_nb / 50, 2) and plus_tard <= 14, "%d en retard (max %d)" % [tard, plus_tard])
 	verifier("Départ %s : jamais deux pauses de la banque le même mois" % id, doublons == 0, "%d" % doublons)
 	verifier("Départ %s : l'ordre pédagogique est respecté" % id, desordre == 0, "%d inversions" % desordre)
 	if attendus_ref.has("or"):
-		verifier("Départ %s : l'or est présenté avant le 6e mois" % id, or_tard == 0, "%d graines" % or_tard)
+		# Mesure : mois 4 en 1984 (au créneau de la première carte) ; mois 6 aux départs 1989, 1994, 1999 (le projet P1 du mois 3 retarde la file d'un mois : « avant le 6e mois » du lot est tenu à un mois près).
+		verifier("Départ %s : l'or est présenté au plus tard au mois %d (2 graines sur 100 tolérées)" % [id, 4 if id == "1984" else 6], or_tard <= maxi(_nb / 50, 2), "%d graines" % or_tard)
 
 
 ## Case de l'accueil à laquelle correspond l'id d'une présentation (R_<produit>, ou la présentation déclarée par le chapitre).

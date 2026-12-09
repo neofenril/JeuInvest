@@ -65,7 +65,7 @@ func _initialize() -> void:
 		if g.chapitre == "1989":
 			budget_1989 = Cadence.budget("classiques")
 	for id in g.banque["presentes"]:
-		if str(id).begins_with("R_"):
+		if str(id).begins_with("R_") and str(id) != "R_or":   # R_or : file d'accueil de 1984 (lot 12)
 			presentes_1989[id] = int(g.banque["presentes"][id])
 	var base := Banquier.debut_chapitre(g)
 	var ms: Array = presentes_1989.values()
