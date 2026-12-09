@@ -1,7 +1,7 @@
 # Base de connaissances du game designer
 
 > À lire au début de chaque mission (après `CLAUDE.md` et `docs/10_retours_joueur.md`), à mettre à jour à la fin. Concise.
-> Dernière mise à jour : 2026-12-09 (docs/48, objectif + curseur).
+> Dernière mise à jour : 2026-12-09 (docs/48 révisé, docs/51 chapitres 1994 et 1999).
 > Joueur 07/12 : carrière sans aucun choix (événements subis seulement : licenciement, baisse, augmentation, prime) ; 08/12 : humeur du couple « basique de chez basique ».
 > Code utile : `Marche.taux_livret(a)`, `Marche.inflation(annee)` (annuelle), `salaire_base` = M, `Projets.disponible` = cc + Livret A, `w.cout(id)` = versé d'une ligne.
 
@@ -48,6 +48,9 @@ Spectateur ; tunnels vides ; ≈ 8 décisions dont 1 forte ; résultat à ±4 % 
 
 - **Doc 48 (09/12)** : objectif de partie + curseur (demande du joueur 07/12, « uniquement l'objectif » 08/12). 3 objectifs choisis après COMMENCER, définitifs : `dormir` (RES = (cc + Livret A) / M ≥ 3, TA ≥ inflation de l'année − 1, part risquée ≤ 25 %), `toit` (apport P2C du chapitre : PRÊT / ATT linéaire, risqué compté au versé × c = 1 / 0,75 / 0,5 selon ≥ 60 / 24-59 / < 24 mois, projet en cours non cible déduit ; P2 ≠ P2C = étape écartée), `fructifier` (E = TA − Livret A, actions = emprunt d'État + 3 pts, plafond orange si RES < 1). **Anti-injustice par construction : aucune formule ne lit un cours (versé seulement)** ; mois subi sans décision = grâce 6 mois « Coup dur encaissé ». Aiguille 0-100 (seuils → 33 / 67, hystérésis 3), notif sans pause ≤ 1 / 3 mois, rien les 3 premiers mois ; bilan atteint / en partie / manqué. Aucun effet sur argent, record, titres, humeur. Pas d'aperçu avant décision (= conseil). En attente : validation client / joueur, prime 3 pts (boursier), taux attendus (banquier).
 
+- **Docs/48 révisé (09/12, d'après docs/49 §5 et docs/50 §8)** : AV = taux servi (déjà net de gestion) − entrée/8 ; actions = **INF + 5 pts réels** (dividendes compris, 3,5 si une action > 50 % du risqué) au lieu de OAT + 3 (12 % en 1990, vert gagné d'avance) ; ETF = INF + 5 − 0,25 ; SICAV monétaire = son taux ; phrase de fin si E > 0 et écart réel < 0 ; repères : SICAV seule 1995 orange, deux actions vert, ETF 2001 vert.
+- **Doc 51 (09/12)** : chapitres 1994 « La Bourse pour tous » et 1999 « L'euro et la bulle » au format du contrat. Ids N/NT/NB/NP/NR/NK (1994) et A/AT/AB/AP/AR/AK (1999). Christine 39 / 44 ans (enfants 13-10 / 18-15), Gérard 36 ans en 1994 (pas 41). « Un an après » : 1994-09 → 1995-09 (−4,8 %) et 2001-09 → 2002-09 (−31,9 %) ; vitrines Russie 1998-09 et 11 septembre (sobre). Jean-Mi : BNP 06 → 09/1998 (envie puis peur), France Télécom 03/2000 → 06/2003 en ligne (moteur de 1987 avec `plan.titre`, demande D1). Courtage en ligne 11/1998 (message), ETF 01/2001, donation des parents 04/2000 (60 000 F), euro 6 messages. Titre `golden_boy` éteint en 1999 (vendre après le 11 septembre a évité la baisse). Demandes au moteur D1-D12.
+
 ## 3 bis. Faits vérifiés dans le code (13/11, lot/05-logique)
 - Calendrier de vie : `etat_partie._tirer_calendrier` (15 ans tirés au départ, indépendant des choix, sauvegardé dans `CHAMPS_ETAT`) ; flux décalés pour naissances (+1000003) et foyer ; `_espacer_repetitions` (24 mois) ; panne forcée = krach + 1 mois ; héritage daté dans `banque.json` > `heritage.av.d` (D08) ; `test_cadence` vérifie les dates exactes.
 - `Foyer.humeur_visible` : **0 = contente, 1 = neutre, 2 = fâchée** (piège : lot_07 D2 l'avait inversé).
@@ -80,4 +83,6 @@ Spectateur ; tunnels vides ; ≈ 8 décisions dont 1 forte ; résultat à ±4 % 
 - Ne pas faire vivre au rival une mécanique interdite au joueur (studio à crédit) : le joueur l'a rejetée.
 - Un malus d'humeur ponctuel s'efface : l'humeur plafonne à +3 et l'usure « prenant » (codée en dur à −1, `foyer.gd` `debut_mois`) n'agit que sous 0. Un revenu entièrement épargné écrase tout dilemme de carrière (le train de vie ne suit pas : `revenu_mois` va à l'épargne).
 - Recompter les mots des gabarits (un texte « un an après » faisait 35 mots).
+- Pas de verbe accordé avec `{prenoms}` (jumeaux) ni de participe au genre du joueur hors `{e}` (le « pourquoi » de `marin` 1989 dit « resté ») ; une « un an après » ne peut pas sortir de son chapitre (C2) ; un titre qui blâme une vente doit rester vrai sur la série (sinon `vente_apres_krach` 0).
+- Les fichiers du monde (`produits.json`, `index.json`, `series.json`) sont hors du périmètre d'une équipe de chapitre : tout besoin = demande au moteur.
 - Un projet coûteux réalisé en fin de démo fait chuter le patrimoine affiché : l'apport immobilier reste un actif (ligne « Apport du T3 »), pas une dépense.

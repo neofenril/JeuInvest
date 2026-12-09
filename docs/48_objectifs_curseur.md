@@ -1,7 +1,7 @@
 # 48. Objectif de partie et curseur (game designer, 2026-12-09)
 
 > Demande du joueur (docs/10, 07/12 et 08/12) : au début, choisir un objectif parmi 2-3 ; un curseur dit tout au long de la partie si l'on va dans la bonne direction ou si l'on se plante. **Le curseur ne suit que l'objectif** : record face à Tata Livret, titres, étoiles et humeur (basique) **inchangés**. Aucun conseil : le curseur décrit une trajectoire, il ne nomme jamais un produit à acheter.
-> Statut : proposition à valider par le client et le joueur. Hypothèses chiffrées à faire valider par le boursier (prime des actions) et le banquier (taux attendus), certitude C.
+> Statut : proposition à valider par le client et le joueur. **Révisé le 09/12 d'après docs/49 §5 (banquier) et docs/50 §8 (boursier)** : assurance-vie sans double déduction des frais, actions en **taux réel** (inflation + 5 pts) au lieu de « emprunt d'État + 3 pts », SICAV monétaire et ETF ajoutés, phrase de fin quand le marché fait moins que l'hypothèse. Certitude des hypothèses : C.
 
 ## 0. Principe directeur : le curseur juge les choix, pas la chance
 
@@ -20,7 +20,7 @@ Message permanent du panneau : « Le curseur juge vos choix, pas les humeurs de 
 | `toit` | maison (icône `maison` existante) | **Un toit à vous** | Réunir l'apport d'un logement : {montant} en {date}. | L'argent que vous pourrez sortir à temps, face au calendrier. |
 | `fructifier` | pousse | **Faire fructifier** | Que votre argent travaille mieux que celui de Tata Livret, sur la durée. | Ce que vos placements devraient rapporter, frais compris, face au Livret A. |
 
-Bouton : « CHOISIR ». Tout au vouvoiement, aucun prénom, aucun accord de genre (neutre sans gabarit). `{montant}` / `{date}` : apport P2C du chapitre de départ (90 000 F, décembre 1988 ; 110 000 F, décembre 1993).
+Bouton : « CHOISIR ». Tout au vouvoiement, aucun prénom, aucun accord de genre (neutre sans gabarit). `{montant}` / `{date}` : apport P2C du chapitre de départ (90 000 F, décembre 1988 ; 110 000 F, décembre 1993 ; 130 000 F, décembre 1998 ; 22 000 € = 144 311 F, décembre 2003 : docs/51, C).
 
 ## 2. Mesures, formule du curseur, fréquence
 
@@ -31,19 +31,23 @@ Bouton : « CHOISIR ». Tout au vouvoiement, aucun prénom, aucun accord de genr
 - **PR** (part risquée) = versé (actions + SICAV + titres PEA + escargots) / base au versé.
 - **TA** (taux attendu, %/an) = moyenne des taux ci-dessous pondérée par la base au versé (`data/objectifs.json`, remplaçables) :
 
-| Ligne | Taux attendu (hypothèse du jeu) |
-|---|---|
-| Compte courant | 0 |
-| Livret A | `Marche.taux_livret` du mois |
-| PEL | taux du contrat + prime d'État (ex. 8,25 % pour un PEL de 1984) |
-| Emprunt d'État | taux de la ligne détenue |
-| Assurance-vie | taux servi de l'année − frais de gestion |
-| SCPI | taux de loyer du moment − 1 pt (frais d'entrée de 10 % étalés sur 10 ans) |
-| Actions, SICAV, titres du PEA | taux de l'emprunt d'État du mois **+ 3 pts** (prime de long terme, **à valider boursier**) − frais annuels ; droits d'entrée étalés sur 5 ans ; une action qui pèse > 50 % du risqué : prime ramenée à 1,5 pt sur cette ligne |
-| Escargots | −20 % |
+| Ligne | Taux attendu (hypothèse du jeu) | Cert. |
+|---|---|---|
+| Compte courant | 0 | A |
+| Livret A | `Marche.taux_livret` du mois | A |
+| PEL | taux **prime comprise**, fixé à l'ouverture (8,25 % en 1984 ; 6,00 % 1986-02/1994 ; 5,25 % 02/1994-01/1997 ; ensuite ≈ 1,35 × taux hors prime, docs/49 §4.2) | A/C |
+| Emprunt d'État | taux de la ligne détenue (fixé à l'achat) | B |
+| Assurance-vie | taux servi de l'année, **déjà net des frais de gestion** (ne rien retrancher) − frais d'entrée du produit étalés sur 8 ans (4 % → 0,5 pt/an) | B |
+| SCPI | taux de loyer du moment − 1 pt (frais d'entrée de 10 % étalés sur 10 ans) | B/C |
+| SICAV monétaire | taux de la SICAV monétaire du mois (série du jeu), sans prime | B |
+| Actions, SICAV actions, titres du PEA | **INF + 5 pts** (rendement réel de long terme, **dividendes compris**) − frais de gestion annuels − frais d'entrée ou courtage d'achat étalés sur 5 ans ; une action qui pèse > 50 % du risqué : 3,5 pts au lieu de 5 sur cette ligne | C |
+| ETF (dès 2001) | INF + 5 − 0,25 (gestion) − courtage étalé sur 5 ans | B/C |
+| Escargots, diamants, télécartes, start-up (cartes arnaques) | −20 % | C |
 
 - **INF** = `Marche.inflation(année − 1)` (jamais une donnée future).
 - **LIV** = `Marche.taux_livret` du mois.
+- **Pourquoi le taux réel** (docs/50 §8, docs/49 §5) : « emprunt d'État + 3 pts » donnait 12 % aux actions en 1989-1993 (OAT à 8-9 %) et rendait la zone verte gagnée d'avance au premier achat d'action ; la prime réalisée varie de + 9 pts (1984-1993) à + 1,8 pt (1994-2003). Avec INF + 5, une action n'est jamais attendue au-dessus d'un emprunt d'État quand les taux réels sont hauts (1990 : 8,6 % contre 9,9 %), le curseur ne pousse pas vers la Bourse, et **les frais redeviennent décisifs** (SICAV à 1,5 %/an en 1995 : orange ; deux actions à parts égales : vert ; une seule action : orange).
+- **Tolérance** : le curseur ne compare jamais le réalisé à l'attendu (§0) ; les années où la Bourse fait moins que l'hypothèse ne colorent pas l'aiguille. Le panneau porte la mention : « Hypothèses du jeu, avant impôts, sur longue période : sur 5 ans, l'écart réel peut être bien plus grand, ou négatif. » (jamais de chiffre d'une décennie future, A5).
 
 ### 2.2 Valeur v de chaque objectif
 
@@ -55,7 +59,7 @@ Bouton : « CHOISIR ». Tout au vouvoiement, aucun prénom, aucun accord de genr
 
 - **Position de l'aiguille** (0-100) : linéaire par morceaux, min → 0, seuil rouge → 33, seuil vert → 67, max → 100. Zones : **rouge** < 33 « Vous vous plantez » ; **orange** 33-67 « À surveiller » ; **vert** ≥ 67 « Bonne direction ».
 - **Hystérésis** : changer de zone exige de dépasser le seuil de 3 points de position.
-- Repères de calibrage : tout sur Livret A avec 3 M de réserve → `dormir` orange en 1984 (≈ 75 : le Livret A rapporte moins que l'inflation de 1983, vrai et instructif), vert quand l'inflation retombe (1985-1986 ; à vérifier sur les séries du jeu) ; `fructifier` orange (E = 0) ; tout sur le compte → `fructifier` rouge ; PEL ou emprunt d'État de 1984 → `fructifier` vert **sans aucune action** (le curseur ne pousse pas vers la Bourse).
+- Repères de calibrage : tout sur Livret A avec 3 M de réserve → `dormir` orange en 1984 (≈ 75 : le Livret A rapporte moins que l'inflation de 1983, vrai et instructif), vert quand l'inflation retombe (1985-1986 ; à vérifier sur les séries du jeu) ; `fructifier` orange (E = 0) ; tout sur le compte → `fructifier` rouge ; PEL ou emprunt d'État de 1984 → `fructifier` vert **sans aucune action** (le curseur ne pousse pas vers la Bourse) ; 1995, SICAV actions seule : E ≈ + 0,3 (orange, frais) ; deux actions à parts égales : E ≈ + 1,9 (vert) ; une seule action : E ≈ + 0,4 (orange) ; 2001, ETF : E ≈ + 3,4 (vert).
 
 ### 2.3 Objectif `toit` : étapes
 - Une étape par chapitre traversé : la cible est l'option **P2C** du chapitre (1984 : 90 000 F en 12/1988, m0 = mois de départ ; 1989 : 110 000 F en 12/1993, m0 = 01/1989).
@@ -112,6 +116,7 @@ Notification **sans pause**, source « maison », hors R-CADENCE, entrée d'hist
   - `dormir`, `fructifier` : **atteint** = zone finale verte et ≥ 60 % des mois comptés en vert ; **manqué** = zone finale rouge et < 30 % en vert ; sinon **en partie**.
   - `toit` : atteint = toutes les étapes vécues atteintes ; en partie = au moins une ; manqué = aucune.
   - Phrase `fructifier` (le cœur pédagogique) : « Vos choix visaient {E} de plus par an que le Livret A. Résultat réel face à Tata Livret : {ecart_reel}. Le marché a fait le reste, en bien ou en mal. »
+  - Variante si E > 0 et écart réel < 0 : « Vos choix visaient {E} de plus par an que le Livret A ; sur cette période, la Bourse a fait moins que l'hypothèse. Une prime se juge sur quinze ans et plus. »
 
 ## 5. Rejouabilité et pédagogie
 
@@ -138,6 +143,7 @@ Notification **sans pause**, source « maison », hors R-CADENCE, entrée d'hist
 8. **Aucun effet de jeu** : la même partie jouée avec chacun des 3 objectifs donne le même patrimoine, le même écart face à Tata Livret, le même titre, la même humeur.
 9. Textes : aucun nom de produit du catalogue ni prénom dans `objectifs.json > messages` (test de balayage) ; rendu correct pour un joueur et une joueuse.
 10. Position toujours dans [0, 100] ; bilan : verdict conforme aux règles de §4.3 sur des séries fabriquées.
+10 bis. Taux attendus (§2.1) : une assurance-vie de 1994 vaut 7,7 − 0,5 = 7,2 % (aucune déduction des frais de gestion) ; en 1990, une action détenue avec d'autres vaut INF(1989) + 5 − 0,26 et reste **sous** un emprunt d'État de 1990 ; aucune formule des actions ne lit l'emprunt d'État ; repères de §2.2 (SICAV seule 1995 orange, deux actions 1995 vert, ETF 2001 vert) vérifiés sur la série du jeu.
 11. Captures (recette ciblée) : curseur lisible et sans chevauchement en 1920×1080, 1440×648, 1280×720 ; panneau et bloc de fin au téléphone.
 
 ## 7. Risques et ce que je ne fais pas
@@ -145,7 +151,7 @@ Notification **sans pause**, source « maison », hors R-CADENCE, entrée d'hist
 **Risques**
 1. **Le curseur devient un conseiller** (le joueur « optimise la jauge »). Parade : hypothèses affichées dans le panneau, messages descriptifs, aucun aperçu avant décision, `fructifier` vert atteignable par des produits sûrs selon l'époque.
 2. **Incompréhension « vert mais j'ai perdu »** au krach (ou l'inverse). C'est la leçon voulue, mais elle doit être dite : phrase permanente du panneau et phrase de fin de §4.3. À vérifier sur les premiers essais du joueur.
-3. **Calibrage** : la prime de 3 pts, le seuil RES = 3 M et le coefficient c décident des couleurs. Tout est en données ; le boursier valide la prime, le banquier les taux attendus ; un essai sur 6 parties types (3 objectifs × 2 départs) avant export.
+3. **Calibrage** : le rendement réel de 5 pts, le seuil RES = 3 M et le coefficient c décident des couleurs. Tout est en données (`objectifs.json` : `reel_actions` 5, `reel_concentre` 3,5, `etalement_entree_ans` 5, `etalement_av_ans` 8) ; un essai sur 8 parties types (3 objectifs × départs 1984, 1989, 1994, 1999, en tournant) avant export.
 
 **Ce que je ne fais pas**
 - Pas d'aperçu « effet sur votre objectif » dans la modale d'ordre (ce serait du conseil).

@@ -30,6 +30,9 @@
 22. **Parties longues** : la durée de jeu s'annonce avant de commencer ; une seule pause de passage par chapitre ; aucune information de chapitre sur la frise hors la coupure.
 23. **Choix à plusieurs dimensions = colonnes alignées, pas de jauge** (docs/43) : mêmes lignes dans le même ordre d'une option à l'autre, deltas ▲▼ signés, niveaux qualitatifs en 3 crans + un mot ; une option « rester comme ça » au même style ; pas de total ni de score.
 24. **Pas de nouveau bâtiment pour un événement rare** : ce qui arrive tous les 2-5 ans passe par un lieu existant (maison, boîte aux lettres) ; l'ailleurs se suggère par le bord de la rue (personnage qui part, panneau).
+25. **La barre haute est pleine** (docs/52 §2.1) : téléphone 1 280 = marge de 34 px après 2 replis (5 replis en 1991-1993). Tout nouvel indicateur permanent va **hors de la rangée** (talon accroché sous la barre, à gauche, notifications décalées dessous), jamais en plus dans la rangée.
+26. **Comparer sans pousser** : deux options côte à côte, même style, chacune avec son propre chiffre (ex. frais en agence / en ligne) ; pas de « vous économisez », pas d'option présélectionnée autre que la dernière utilisée.
+27. **Jauge de trajectoire** : position + glyphe (`!` `~` `✓`) + mot + couleur ; ✗ des constats en ambre, jamais en rouge ; glyphes distincts de ▲▼ (réservés à l'écart face à Tata Livret).
 
 ---
 
@@ -62,6 +65,7 @@
 | 2026-10-29 | P1-P6, P9, P10 retenues ; classement de la rue **affiché en permanence** ; titres conservés d'une partie à l'autre. | Bloc « La rue » permanent (16 §5.2). |
 | 2026-11-18 | Extension des années : chapitres de 5 ans autour de 1984-1988 (1989-1993 d'abord, plage 1977 → dernière année implémentée) ; une partie **traverse les chapitres** ; **un seul bilan final** (étape facultative) ; un titre par chapitre traversé ; double record (chapitre / partie) ; décor par 2 chapitres (1984-1993 = un décor) ; création : chapitre **et** année précise ; profil célibataire ; mort liée à l'âge, sobre, avec note de transmission (assurance-vie, conjoint, enfants) ; étoiles = trophées de bonnes pratiques. | docs/40 (prime sur docs/36 U1). |
 | 2026-11-18 | Idée « carrière simplifiée » (changer de travail, moins payé mais plus de temps, ou l'inverse). Exploration, rien de décidé. | docs/43. |
+| 2026-12-07/08 | Choisir un objectif parmi 2-3 au début ; un curseur dit tout au long si l'on va dans la bonne direction ; curseur = **objectif seulement** ; humeur « basique de chez basique ». Plus de choix de carrière (événements subis). | docs/48 (game designer), docs/52 (talon, choix, fin). |
 | 2026-10-29 | « La vue de face est pas mal mais le style est trop **générique** » ; références : rue en pixel art (Dreamstime, référence seulement) et personnage chibi pixel. **Modifier les graphismes avant d'aller plus loin.** | docs/16 : pixel art 640 × 360, palette de 40 couleurs, interface en cadres pixel, preuve de concept avant migration. |
 
 ---
@@ -115,6 +119,8 @@ Ce qui reste valable de 09 : intention (un lieu par message), ville qui vit (cyc
 - **Écrire un document avant d'avoir la vision du joueur** : demander tôt une image mentale ou des références.
 - **Un style « propre » sans matière ni caractère paraît générique** (ville vectorielle en aplats, 2026-10-29) : le joueur veut de la texture (briques, ardoises), des visages et des objets d'époque reconnaissables. Toujours ajouter des éléments **spécifiques** (français, datés) et un élément signature par bâtiment.
 - **Proposer une grille plus fine sans vérifier les téléphones 720p** : toute grille pixel doit tomber sur un facteur entier ≥ 2 en 720p, 1080p et 1440p.
+- **Relire les textes des experts pour l'accord de genre** (« choisir seul », docs/49) : le joueur peut être une joueuse ; tournures neutres.
+- **Placer un indicateur sans compter les replis de la barre** : lire `hud.gd > _replier_barre` et la dernière recette (`marge=`) avant de promettre une place.
 - Les pages itch.io refusent la lecture automatique (403) : licences des packs vérifiées seulement par recherche ; le noter.
 
 ---
@@ -135,6 +141,8 @@ Ce qui reste valable de 09 : intention (un lieu par message), ville qui vit (cyc
 | U11 | docs/43 C1-C7 : temps libre (3 crans ou rien), fréquence, 2 ou 3 options, trajet de Gérard dans le lot ou plus tard, réalisme du 4 jours, habillage de la promotion CNAM, couleurs | Game designer, client, chef de projet, banquier |
 | U10 | docs/40 Q1-Q10 : carte de passage A ou B, départ en cours de chapitre hors record, contrat Records v2, titre d'un chapitre interrompu, homonymie des 5 « étoiles » de `Bilan`, marqueur « ? », tuiles par chapitre, textes de succession datés | Chef de projet, game designer, banquier |
 
+| U12 | docs/52 Q1-Q6 : talon sous la date (écart à docs/48), nom « TRACKER CAC 40 », fiche du courtage sans « seul », titres achetés en agence et vendus en ligne, écran beige de la maison, dates des affiches | Game designer, client, boursier, banquier |
+
 (O9 « style A, B ou C » est clos : le joueur garde la vue de face, en pixel art. U2 clos : M. Lefranc. U7 appliqué : frais en 5e ligne.)
 
 ---
@@ -150,4 +158,5 @@ Ce qui reste valable de 09 : intention (un lieu par message), ville qui vit (cyc
 | 2026-11-18 | Extension des années (U1 création, U2 thèmes par décennie) | `docs/36` : création en 2 écrans, thème « 2020 » détaillé ; U1 en partie remplacé par docs/40 |
 | 2026-11-18 | Partie longue 1984-1993 (U4 + décisions du joueur) | `docs/40_ux_1989_1993.md` : frise de toute la partie avec coupure de chapitre (le marqueur nouveauté devient « ? »), carte de passage de janvier 1989 (A sans titre recommandée, B bilan d'étape), bilan final à plaques par chapitre, double record (chapitre de départ = record v1 ; partie « 1984 → 1993 »), départ en cours de chapitre hors record (Q2), 10 tuiles-chapitres + puces d'année + frappe directe PC + ligne de durée, fiche du célibataire (proche nommé), mort (séquence nuit, faire-part, note de transmission à 2 colonnes, droits en cuivre), 6 étoiles (notification + vol vers la maison, aimants du frigo) |
 | 2026-11-18 | Carrière simplifiée (exploration) | `docs/43_ux_carriere.md` : travail hors champ par le bord gauche (Gérard part/rentre, transport = métier, panneau de l'employeur ; pas de 4e bâtiment), carte « lettre à en-tête » sortie de la boîte aux lettres (trombone, liseré bleu de travail, picto mallette), 2-3 colonnes à 4 lignes (salaire, mis de côté / mois, temps libre 3 crans, humeur de Sylvie), tampon « SIGNÉ », bulle « Nouveau salaire », pas de marqueur de frise, « Mon foyer » (Métier, Temps libre, rubrique CARRIÈRE), bilan (ligne + mini-frise des métiers), coûts (2 M + 5 S), variante minimale XS-S sur la carte de dilemme |
+| 2026-12-09 | Objectif, curseur, canaux de frais, ETF, décor 1994-2003 | `docs/52_ux_objectif_canaux_decor.md` : écran de choix à 3 cartes (aucune présélection, CHOISIR), pictos lune / maison / pousse (16 et 32), curseur en **talon** sous la date (picto + barre 56 × 4 texels + aiguille + glyphe, libellé au PC, zone tactile 84 au téléphone), grâce « parapluie », panneau sans pause (touche O), sélecteur EN AGENCE / EN LIGNE avec frais côte à côte (actions et tracker seulement, après 1998-09), fiche tracker + phrase « il copie le CAC 40 », bloc de fin à pastille, thème « 1990 » pour 1994-2003 sans couleur ajoutée, signature = panneau 4 × 3 du pignon (3615 → portable → .com → € → internet), 14 variantes datées, 16 assets |
 | 2026-10-29 | Bible graphique pixel art (style jugé « générique ») | `docs/16_bible_graphique_pixel.md` : lecture des références, grille 640 × 360 à facteur entier, palette de 40 couleurs (jour, nuit, orage), échelle, animations, interface en cadres pixel et polices OFL, comparaison des 3 provenances (recommandation : code d'abord, packs en référence, portraits fournis plus tard), maquettes (rue, classement permanent, carte du banquier, journal du krach), migration PX0 / PX1 / PX2, 3 questions au joueur |
