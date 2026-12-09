@@ -3,14 +3,14 @@
 # En niveau branche, un test lourd ne tourne que si l'un de ses chapitres est demande (-Chapitre 1989) ;
 # un test lourd sans chapitre ne tourne qu'en niveau complet. Un test absent de ce fichier est leger : il tourne toujours.
 # test_reference_1984 et test_contrat_chapitres tournent toujours (codes dans tests.ps1).
-# Les durees se mesurent avec la suite complete (resume de tests.ps1) ; mettre a jour ce fichier quand un test change de poids.
+# Durees mesurees le 2026-12-09 (suite complete, machine chargee par d'autres Godot) : carriere 936 s, 10a_bis 399 s,
+# chapitre_1989 272 s, titres_mesures 83 s, projets 61 s, interface 50 s, rue_mesures 38 s, titres 30 s, rue_moteur 29 s,
+# traversee 23 s ; tous les autres moins de 15 s. Mettre a jour ce fichier quand un test change de poids.
 test_chapitre_1989 lourd 1989
-test_10a_bis lourd 1989
-test_correctifs_10d lourd 1989
-test_carriere lourd 1989
+test_traversee lourd 1994 1999
 test_revenus_subis lourd 1989
-test_cadence lourd 1984 1989
-test_titres lourd 1984 1989
+test_10a_bis lourd
+test_carriere lourd
+test_projets lourd
 test_titres_mesures lourd
 test_rue_mesures lourd
-test_traversee lourd 1994 1999

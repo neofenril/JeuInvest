@@ -53,7 +53,10 @@ func _sans_ouverture() -> void:
 		Donnees.chapitres().size() == 2 and Donnees.chapitres(true).size() == 4 and Donnees.derniere_annee() == 1993)
 	var e := EtatPartie.new()
 	e.demarrer(_cfg_gerard(3))
-	_jouer(e, false)
+	var garde := 0
+	while e.fin == "" and garde < GARDE:
+		garde += 1
+		_jouer_un_mois(e, false, [])
 	verifier("Sans ouverture : la partie de Gérard finit en 12/1993", e.fin == "fin" and e.ab_courant() <= Dates.ab(1993, 12), str(e.fin) + " " + Dates.texte(e.ab_courant()))
 	verifier("Sans ouverture : le marché reste de 193 cases (1978-1993)", Marche.pour_periode("P1").n_cases == 193)
 
