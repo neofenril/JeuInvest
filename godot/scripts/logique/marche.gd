@@ -85,19 +85,24 @@ func _init(p: Dictionary) -> void:
 				continue    # ancrage au-delà de la fenêtre (période tronquée)
 			pts[i] = log(Format.vers_euros(float(a[1]), pr.get("devise", "€"))) - beta * float(log_i[i])
 		var sig := float(pr["volSpe"]) / sqrt(12.0)
-		var resid := _pont(_trier(pts), func(_i: int) -> float: return sig)
+		# flux_propre / cache (lot 12) : tirages dans un flux privé (graine de la période + id), pour ne décaler aucun cours existant
+		var prive: Hasard = Hasard.new(int(p["graine"]) + ("flux:" + str(pr["id"])).hash()) if (bool(pr.get("flux_propre", false)) or bool(pr.get("cache", false))) else null
+		var sigma_titre := func(_i: int) -> float: return sig
+		var resid := _pont(_trier(pts), sigma_titre, prive)
 		var serie := PackedFloat64Array()
 		serie.resize(n_cases)
 		for k in n_cases:
 			serie[k] = NAN if resid[k] == null else exp(beta * float(log_i[k]) + float(resid[k]))
 		prix[pr["id"]] = serie
 		if p.has("segments") and not pts.is_empty():
-			_prolonger(serie, int(_trier(pts).back()[0]), sig)
+			_prolonger(serie, int(_trier(pts).back()[0]), sig, prive)
 
 	# Fonds : VL(m) = VL(m-1) × I(m)/I(m-1) × (1 + d/12) × (1 − f/12)
 	for pr in p["produits"]:
 		if pr.has("taux_nets"):
 			prix[pr["id"]] = _monetaire(pr)   # lot 10a bis : SICAV monétaire (taux courts de l'année, sans aléa)
+		elif pr.has("suit"):
+			prix[pr["id"]] = _suivi(pr)   # lot 12 S3 : produit qui suit une série du monde (l'or), sans aucun tirage
 		elif pr["type"] == "sicav":
 			# gestion : le produit de la période, sinon le catalogue, sinon la règle commune (lot 11, S4)
 			var gestion := float(pr.get("gestion", Donnees.produit(str(pr["id"])).get("gestion", Donnees.regles()["sicav"]["gestion"])))
@@ -117,23 +122,25 @@ func _tirage(i0: int) -> Hasard:
 
 ## Après son dernier ancrage (période prolongée par des segments), un titre suit l'indice (bêta 1) avec son bruit
 ## propre, tiré dans le flux du segment.
-func _prolonger(serie: PackedFloat64Array, derniere: int, sig: float) -> void:
+func _prolonger(serie: PackedFloat64Array, derniere: int, sig: float, prive: Hasard = null) -> void:
 	if derniere >= n_cases - 1 or is_nan(serie[derniere]):
 		return
 	for k in range(derniere + 1, n_cases):
-		serie[k] = serie[k - 1] * indice[k] / indice[k - 1] * exp(sig * _tirage(k - 1).student4())
+		serie[k] = serie[k - 1] * indice[k] / indice[k - 1] * exp(sig * (prive if prive != null else _tirage(k - 1)).student4())
 
 
-func _pont(points: Array, sigma: Callable) -> Array:
+func _pont(points: Array, sigma: Callable, prive: Hasard = null) -> Array:
 	var x := []
 	x.resize(n_cases)
+	if points.size() == 1:   # un seul ancrage (lot 12 : « actions ») : la série part de ce point, sans pont
+		x[int(points[0][0])] = points[0][1]
 	for p in range(points.size() - 1):
 		var i0: int = points[p][0]
 		var x0: float = points[p][1]
 		var i1: int = points[p + 1][0]
 		var x1: float = points[p + 1][1]
 		var n := i1 - i0
-		var tirage: Hasard = _tirage(i0)
+		var tirage: Hasard = prive if prive != null else _tirage(i0)
 		var w: Array[float] = [0.0]
 		for j in range(1, n + 1):
 			w.append(w[j - 1] + float(sigma.call(i0 + j)) * tirage.student4())
@@ -168,6 +175,40 @@ func _monetaire(pr: Dictionary) -> PackedFloat64Array:
 		var an := str(Dates.annee(ab0 + i))
 		var t := float(taux.get(an, taux[str(taux.keys()[taux.size() - 1])])) / 100.0
 		vl[i] = vl[i - 1] * (1.0 + t / 12.0)
+	return vl
+
+
+## Produit qui suit une série de series.json (« suit » : « or » → series.json > or, fins d'année en euros par once, et or_mensuel
+## facultatif { "AAAA-MM": cours } qui prime) : VL = le cours, interpolé géométriquement entre deux points connus, constant après le
+## dernier, NAN avant le premier point et avant « dispo ». Aucun tirage aléatoire : aucune autre série ne bouge (lot 12 S3).
+func _suivi(pr: Dictionary) -> PackedFloat64Array:
+	var vl := PackedFloat64Array()
+	vl.resize(n_cases)
+	vl.fill(NAN)
+	var cle := str(pr["suit"])
+	var series: Dictionary = Donnees.series()
+	var pts := {}
+	for an: String in (series.get(cle, {}) as Dictionary):
+		pts[Dates.ab(int(an), 12) - ab0] = float(series[cle][an])
+	for d: String in (series.get(cle + "_mensuel", {}) as Dictionary):
+		pts[Dates.lire(d) - ab0] = float(series[cle + "_mensuel"][d])
+	if pts.is_empty():
+		return vl
+	var tri := _trier(pts)
+	var i_dispo := maxi(0, Dates.lire(str(pr["dispo"])) - 1 - ab0) if pr.has("dispo") else 0
+	for k in n_cases:
+		if k < int(tri[0][0]) or k < i_dispo:
+			continue
+		if k >= int(tri[tri.size() - 1][0]):
+			vl[k] = float(tri[tri.size() - 1][1])
+			continue
+		for p in range(tri.size() - 1):
+			var i0: int = tri[p][0]
+			var i1: int = tri[p + 1][0]
+			if k >= i0 and k <= i1:
+				var t := float(k - i0) / float(i1 - i0)
+				vl[k] = float(tri[p][1]) * pow(float(tri[p + 1][1]) / float(tri[p][1]), t)
+				break
 	return vl
 
 
@@ -277,6 +318,11 @@ static func baguette(a: int) -> float:
 ## Taux d'imposition en vigueur : { cto, pea5 }.
 static func impot(a: int) -> Dictionary:
 	return Donnees.regle_datee(Donnees.regles()["impots"], a)
+
+
+## Taxe forfaitaire (%) sur le prix de vente de l'or à la date a (regles.json > metaux ; lot 12 S3).
+static func taxe_metaux(a: int) -> float:
+	return float(Donnees.regle_datee(Donnees.regles()["metaux"], a)["taux"])
 
 
 ## Barème de courtage en vigueur : { taux, min }.

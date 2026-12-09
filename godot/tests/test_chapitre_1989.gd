@@ -15,6 +15,8 @@ const NOMS := ["Sylvie", "Gérard", "Patrick", "Christine", "Aurélie", "Julien"
 const INTERDITS := ["balladur", "privatis", "studio"]
 ## Jetons de genre et de prénom rendus par Gabarits.
 const JETONS_GABARIT := ["prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p"]
+## Jeton de l'indemnité de licenciement (lot 12 D10) : rempli par le moteur (Format.gabarit des événements de revenu).
+const JETON_INDEMNITE := "indemnite"
 ## Jetons remplis par le moteur (Format.gabarit) : toute autre accolade serait une faute de frappe.
 const JETONS_MOTEUR := ["prix_a", "prix_b", "montant", "pct", "duree", "vf", "taux", "annee", "x", "echeance", "court", "mois", "disponible", "manque", "dans", "replique",
 	"nom", "net", "ecart", "produit", "frais", "impot", "courtage", "promesse", "rendu", "prete", "indice", "indice_avant", "variation", "levier",
@@ -267,7 +269,7 @@ func _gabarits() -> void:
 					en_dur.append("%s%s:%s" % [f, tx[0], nom])
 			for m in rx.search_all(brut):
 				var j := m.get_string(1).to_lower()
-				if not JETONS_GABARIT.has(j) and not JETONS_MOTEUR.has(m.get_string(1)) and not JETONS_MOTEUR.has(j):
+				if j != JETON_INDEMNITE and not JETONS_GABARIT.has(j) and not JETONS_MOTEUR.has(m.get_string(1)) and not JETONS_MOTEUR.has(j):
 					inconnus.append("%s%s:{%s}" % [f, tx[0], m.get_string(1)])
 			for qui in profils:
 				var rendu := Gabarits.rendre(brut, profils[qui])

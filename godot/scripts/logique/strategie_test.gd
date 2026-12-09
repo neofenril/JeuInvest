@@ -130,9 +130,18 @@ static func _placer(e: EtatPartie, pid: String) -> void:
 		"sicav":
 			e.acheter(e.joueur, "sicav", minf(Produits.f(5000.0), e.joueur.cc * 0.8))
 		"elf":
-			e.acheter(e.joueur, "elf", minf(Produits.f(3000.0), e.joueur.cc * 0.8))
+			e.acheter(e.joueur, _titre(e, "elf"), minf(Produits.f(3000.0), e.joueur.cc * 0.8))
 		"saintgobain":
-			e.acheter(e.joueur, "saintgobain", Produits.f(3100.0))
+			e.acheter(e.joueur, _titre(e, "saintgobain"), Produits.f(3100.0))
+		"actions":
+			e.acheter(e.joueur, "actions", minf(Produits.f(3000.0), e.joueur.cc * 0.8))
+
+
+## Titre nommé achetable à la date courante ; sinon (après sa « fin », 1993-12) la famille « actions » (lot 12 S2). Rien ne change avant 1994.
+static func _titre(e: EtatPartie, id: String) -> String:
+	if Produits.achetable(id, e.ab_courant()) or not Produits.achetable("actions", e.ab_courant()):
+		return id
+	return "actions"
 
 
 ## Joueur actif, chaque mois : compte négatif renfloué par le Livret A ; excédent (au-delà d'un salaire) rangé dessus.
@@ -310,7 +319,8 @@ static func _ordres_profil(e: EtatPartie, profil: Dictionary) -> void:
 				candidats = ["elf"]
 			"une_action":
 				candidats = [str(b.get("action", "elf"))]
-		for id in candidats:
+		for id0 in candidats:
+			var id := _titre(e, str(id0))
 			if Banquier.presente(e, id) and not is_nan(e.cours(id)):
 				produit = id
 				break
@@ -333,4 +343,4 @@ static func _tout_peugeot(e: EtatPartie) -> void:
 		return
 	var budget := e.joueur.cc - float(e.depenses()["total"])
 	if budget > 0.0:
-		e.acheter(e.joueur, "peugeot", budget)
+		e.acheter(e.joueur, _titre(e, "peugeot"), budget)

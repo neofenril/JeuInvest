@@ -36,6 +36,8 @@ Point de conception pour le game designer : un krach ne doit pas faire virer le 
 6. R-MIROIR : écart face à Tata Livret ≤ 0,25 point : ok.
 7. **Plus de liste d'actions individuelles** : une famille « actions individuelles » avec des exemples ; **l'or** comme famille de produits. Décision du chef de projet : à partir du chapitre 1994 seulement (avant : incompatible avec le gel de `test_reference_1984`, reporté au re-gel de la vague 2). Experts commandés : docs/53 boursier, docs/54 banquier, docs/55 game designer. Impact : ≈ +8,5 dev-j, ≈ +1 fenêtre de 5 h avant la 0.8.
 
+8. **Accueil des produits (09/12 au soir)** : l'or tôt dans chaque partie ; aucun produit à date fixe ; chaque produit disponible au départ a sa pop-up, quelle que soit la date de départ. Décision du chef de projet (`lot_12.md` §0.6) : file d'accueil du monde (ordre pédagogique, un produit par mois, 12 mois au plus, au départ et à chaque passage de chapitre), or dès 1984, **re-gel conscient de `test_reference_1984` dans le lot 12** (branche `lot/12-accueil`, après le socle, journal `reference_1984.md`). Actions génériques avant 1994 : toujours en vague 2. Impact : ≈ +4,5 dev-j, total ≈ 44 dev-j, ≈ 6-7 fenêtres avant la 0.8.
+
 ## Suivi du lot 11 (2026-12-09)
 - Lot 11 lancé : `lot/11-socle`, `lot/11-jeu`, `lot/11-interface` (worktrees `JeuClaude_lots\lot11-*`, depuis main b83bfb0). Experts livrés : docs/48 (game designer), docs/49 (banquier), docs/50 (boursier). Chapitres 1994 et 1999 : après la fusion du lot 11 (voir `feuille_de_route_v4.md`).
 - **Consommation par lancement : à noter ici** (le chef de projet recale ses estimations dessus).

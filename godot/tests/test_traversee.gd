@@ -125,6 +125,8 @@ func _periode_sans_segments() -> Dictionary:
 	p["fin"] = 1993
 	var produits: Array = []
 	for pr: Dictionary in p["produits"]:
+		if pr.has("dispo") and Dates.lire(str(pr["dispo"])) > Dates.ab(1993, 12) and not pr.has("suit"):
+			continue   # produit né après 1993 (ETF, actions génériques) : hors de cette période tronquée
 		var anc: Array = []
 		for a in pr.get("ancrages", []):
 			if Dates.lire(str(a[0])) <= Dates.ab(1993, 12):
@@ -159,7 +161,7 @@ func _traversees() -> void:
 		var chemin := "user://test_traversee_%d.sav" % OS.get_process_id()
 		while e.fin == "" and garde < GARDE:
 			garde += 1
-			if copie == null and e.ab_courant() == Dates.lire("2000-06") and e.modale.is_empty():
+			if copie == null and e.ab_courant() >= Dates.lire("2000-06") and e.modale.is_empty():   # le premier mois sans modale dès 06/2000
 				Sauvegarde.ecrire(e, {}, chemin)
 				copie = Sauvegarde.charger(Sauvegarde.lire(chemin))
 				if copie != null and var_to_str(copie.vers_dict()) == var_to_str(e.vers_dict()):
