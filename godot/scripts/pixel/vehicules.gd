@@ -89,6 +89,50 @@ const MODELES := {
 		"couleurs": ["or", "lumiere", "orange"],
 		"pare_chocs": "ardoise_sombre",
 	},
+	# Lot 12 (V1, docs/52 §6.4) : monospace des années 1990 (type Espace / Scénic, sans logo) : caisse haute, pare-brise très long
+	"monospace": {
+		"taille": Vector2i(80, 38),
+		"profil": [Vector2(1, 31), Vector2(1, 17), Vector2(3, 13), Vector2(8, 3), Vector2(52, 3), Vector2(66, 17),
+			Vector2(77, 19), Vector2(79, 22), Vector2(79, 31)],
+		"vitres": [[Vector2(10, 5), Vector2(28, 5), Vector2(28, 15), Vector2(6, 15)],
+			[Vector2(31, 5), Vector2(50, 5), Vector2(62, 16), Vector2(31, 16)]],
+		"roues": [16, 63],
+		"couleurs": ["sarcelle", "ciel", "vert_sombre"],
+		"pare_chocs": "ardoise_sombre",
+	},
+	# Lot 12 (V2) : compacte de 1996 (type 106 / Saxo), trois portes, feux étirés
+	"compacte_1996": {
+		"taille": Vector2i(70, 29),
+		"profil": [Vector2(1, 23), Vector2(1, 13), Vector2(3, 11), Vector2(10, 3), Vector2(38, 3), Vector2(51, 12),
+			Vector2(66, 14), Vector2(69, 16), Vector2(69, 23)],
+		"vitres": [[Vector2(12, 5), Vector2(24, 5), Vector2(24, 11), Vector2(8, 11)],
+			[Vector2(27, 5), Vector2(38, 5), Vector2(47, 11), Vector2(27, 11)]],
+		"roues": [14, 55],
+		"couleurs": ["orange", "terre_cuite_claire", "tuile"],
+		"pare_chocs": "ardoise_sombre",
+	},
+	# Lot 12 (V3) : berline de 1995 (type Laguna / 406), arrondie, teinte sombre des années 1990
+	"berline_1995": {
+		"taille": Vector2i(84, 30),
+		"profil": [Vector2(1, 25), Vector2(1, 14), Vector2(5, 12), Vector2(16, 4), Vector2(46, 4), Vector2(58, 12),
+			Vector2(81, 14), Vector2(83, 16), Vector2(83, 25)],
+		"vitres": [[Vector2(18, 6), Vector2(31, 6), Vector2(31, 12), Vector2(11, 12)],
+			[Vector2(34, 6), Vector2(45, 6), Vector2(54, 12), Vector2(34, 12)]],
+		"roues": [15, 67],
+		"couleurs": ["bleu_ardoise", "ciel", "bleu_nuit"],
+		"pare_chocs": "ardoise_sombre",
+	},
+	# Lot 12 (V4) : biplace très courte (cellule de sécurité sombre, panneaux de couleur), octobre 1998
+	"smart": {
+		"taille": Vector2i(46, 32),
+		"profil": [Vector2(1, 26), Vector2(1, 12), Vector2(3, 10), Vector2(8, 3), Vector2(32, 3), Vector2(40, 11),
+			Vector2(44, 13), Vector2(45, 15), Vector2(45, 26)],
+		"vitres": [[Vector2(10, 5), Vector2(18, 5), Vector2(18, 10), Vector2(6, 10)],
+			[Vector2(21, 5), Vector2(31, 5), Vector2(37, 10), Vector2(21, 10)]],
+		"roues": [10, 36],
+		"couleurs": ["ciel", "ciel_clair", "bleu_ardoise"],
+		"pare_chocs": "goudron_sombre",
+	},
 }
 
 

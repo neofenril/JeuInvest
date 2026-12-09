@@ -36,6 +36,11 @@ const PERSOS := {
 	"lefranc": {"veste": ["bleu_ardoise", "bleu_nuit", "nuit", "encre"], "bas": ["bleu_ardoise", "bleu_nuit", "nuit", "encre"],
 		"cheveux": ["zinc_clair", "gris_pierre", "ardoise", "ardoise"], "coiffure": "degarni", "lunettes": true,
 		"moustache": "gris_pierre", "cravate": "brique_sombre", "col": "blanc_chaud", "chaussure": ["ardoise", "nuit", "nuit", "encre"]},
+	# Lot 12 (D8) : Mme Morel, la banquière qui succède à M. Lefranc (03/2002) : tailleur anthracite, jupe, carré châtain,
+	# lunettes ; mêmes poses que les voisins (portrait : data/pixel/ville/morel.txt).
+	"morel": {"veste": ["ardoise", "ardoise_sombre", "nuit", "encre"], "bas": ["ardoise", "ardoise_sombre", "nuit", "encre"],
+		"jupe": true, "jambes": ["peau_claire", "peau_claire", "peau_ombre", "caramel"], "cheveux": ["caramel", "bois", "bois_sombre", "bois_sombre"],
+		"coiffure": "long", "lunettes": true, "col": "creme", "chaussure": ["ardoise", "nuit", "nuit", "encre"]},
 	"passant_1": {"veste": ["pierre_claire", "pierre", "pierre_ombre", "bois"], "bas": ["ardoise", "ardoise_sombre", "nuit", "encre"],
 		"cheveux": ["bois", "bois_sombre", "nuit", "nuit"], "coiffure": "chapeau", "chapeau": ["ardoise", "ardoise_sombre", "nuit"], "col": "blanc_chaud", "long_manteau": true},
 	"passant_2": {"veste": ["terre_cuite_claire", "orange", "tuile", "brique"], "bas": ["bleu_nuit", "bleu_nuit", "nuit", "encre"],
@@ -52,7 +57,7 @@ const PERSOS := {
 		"jupe": true, "jambes": ["peau_claire", "peau_claire", "peau_ombre", "caramel"],
 		"cheveux": ["pierre_claire", "caramel", "bois", "bois_sombre"], "coiffure": "chignon", "sac": "bois", "col": "creme"},
 }
-const NOMS := ["tata", "matelas", "jeanmi", "lopez", "lefranc", "passant_1", "passant_2", "passant_3"]
+const NOMS := ["tata", "matelas", "jeanmi", "lopez", "lefranc", "morel", "passant_1", "passant_2", "passant_3"]
 
 
 static func _table(cfg: Dictionary) -> Dictionary:

@@ -283,6 +283,76 @@ func _tester_themes(ville: Node2D) -> void:
 	ville.call("regler_theme", "1980")
 	_verifier(differe and applique and ville.call("theme_actuel") == "1980", "thème : changement différé pendant une séquence, appliqué à sa fin")
 
+## Lot 12-décor : thème « 1990 » (1994-2003) : même palette, mêmes ancres, retour exact à 1980, variantes aux bonnes dates,
+## banquier Mme Morel, étape « sobre ».
+func _tester_theme_1990(ville: Node2D) -> void:
+	var rue: Node2D = ville.get("rue")
+	var facades: Array = []
+	for i in RUE.BATIMENTS.size():
+		facades.append("rue/batiment_%d" % i)
+		facades.append("neige/rue/batiment_%d" % i)
+	var ancres := ["rue/maison", "rue/banque", "rue/gazette", "neige/rue/maison", "neige/rue/banque", "neige/rue/gazette"]
+	var tous: Array = facades + ancres
+	var avant := _empreinte(rue, tous)
+	var tailles_avant: Array = []
+	for n in ["rue/maison", "rue/banque", "rue/gazette"]:
+		tailles_avant.append(GrillePixel.taille(n))
+	var n0 := _noeuds(ville)
+	ville.call("regler_theme", "1990")
+	ville.call("regler_mois", 6, 2002)
+	await _images(3)
+	var table: Dictionary = ThemeDecor.table("1990")
+	var tailles_ok := true
+	var i := 0
+	for n in ["rue/maison", "rue/banque", "rue/gazette"]:
+		tailles_ok = tailles_ok and GrillePixel.taille(n) == tailles_avant[i]
+		i += 1
+	var hors := 0
+	var vues := 0
+	for n: String in GrillePixel.noms():
+		if n.begins_with("rue/batiment_") or n.begins_with("decor/") or n in ["rue/banque", "edifice/distributeur_gris", "objet/combine_sans_fil", "objet/parabole",
+				"objet/drapeau", "objet/etiquette_euro", "objet/affiche_tabac_euro", "rue/voiture_monospace", "rue/voiture_compacte_1996", "rue/voiture_berline_1995", "rue/voiture_smart"]:
+			vues += 1
+			for v in [PalettePixel.JOUR, PalettePixel.NUIT, PalettePixel.ORAGE]:
+				hors += PalettePixel.compter_hors_palette(GrillePixel.image(n, v), v)
+	var different := _empreinte(rue, tous) != avant
+	print("RUE theme=1990 couleurs_hors_palette=%d images=%d ancres_identiques=%s different_1980=%s" % [hors, vues, "oui" if tailles_ok else "non", "oui" if different else "non"])
+	_verifier(table.has("batiments") and table.has("variantes_datees") and ville.call("theme_actuel") == "1990" and tailles_ok and hors == 0 and different,
+		"thème 1990 : table lue, tailles des ancres identiques, 0 couleur hors palette (3 variantes), décor différent de 1980", "hors=%d vues=%d" % [hors, vues])
+	# Variantes datées aux bonnes dates (docs/52 §6.3)
+	var attendu := {"2002-01": ["pub_euro", "euro_arrivee", "file_distributeur", "smart", "cybercafe", "telephonie"], "1995-06": ["pub_3615", "ligne_3615"],
+		"1998-07": ["coupe_du_monde"], "2001-09": ["telephonie", "cybercafe", "double_affichage"]}
+	var datees_ok := true
+	for m: String in attendu:
+		var actives: PackedStringArray = load("res://scripts/ville/variantes_datees.gd").actives(table["variantes_datees"], Dates.lire(m))
+		for e: String in attendu[m]:
+			if not actives.has(e):
+				datees_ok = false
+				print("  variante absente : %s en %s (actives %s)" % [e, m, str(actives)])
+	_verifier(datees_ok, "thème 1990 : variantes datées actives aux dates de docs/52 §6.3")
+	# Mme Morel : figurine et banquier ; repli sur M. Lefranc
+	var banque: Node = ville.get("banque")
+	banque.set("banquier", "morel")
+	var morel_ok: bool = banque.get("banquier") == "morel" and GrillePixel.existe("miroir/morel_repos_1")
+	banque.set("banquier", "inconnu")
+	var repli: bool = banque.get("banquier") != "inconnu"
+	banque.set("banquier", "lefranc")
+	_verifier(morel_ok and repli, "banque : banquier « morel » accepté, inconnu refusé (repli M. Lefranc)")
+	GrillePixel.charger_dossier("ville")
+	var portraits := true
+	for p in ["morel_affable", "morel_grave", "morel_yeux_fermes"]:
+		var cle: String = "ville/" + str(p)
+		portraits = portraits and GrillePixel.existe(cle) and GrillePixel.taille(cle) == GrillePixel.taille(cle.replace("morel", "lefranc"))
+	_verifier(portraits, "portraits morel présents, même gabarit que ceux de M. Lefranc")
+	# Retour exact à 1980 sans fuite de nœuds
+	ville.call("regler_theme", "1980")
+	ville.call("regler_mois", 6, 1986)
+	await _images(3)
+	var retour := _empreinte(rue, tous) == avant
+	var fuites := _noeuds(ville) - n0
+	print("RUE theme=1990->1980 retour_exact=%s noeuds_fuites=%d" % ["oui" if retour else "non", fuites])
+	_verifier(retour and fuites <= 0, "thème 1990 puis 1980 : retour exact aux images et couches de 1980, 0 nœud fuité", "fuites=%d" % fuites)
+
 
 func _initialize() -> void:
 	var debut := Time.get_ticks_msec()
@@ -321,7 +391,7 @@ func _initialize() -> void:
 		shaders_ciel = Array(DirAccess.get_files_at("res://shaders")).filter(func(f: String) -> bool: return f.begins_with("ciel"))
 	_verifier(not "ciel_mat" in ville and shaders_ciel.is_empty(), "API : ciel_mat et le shader du ciel vectoriel retirés ensemble (V8)", ", ".join(shaders_ciel))
 	var consts: Dictionary = (ville.get_script() as Script).get_script_constant_map()
-	_verifier(consts.has("PERSONNAGES") and consts["PERSONNAGES"].size() == 9, "API : PERSONNAGES (9)")
+	_verifier(consts.has("PERSONNAGES") and consts["PERSONNAGES"].size() == 10, "API : PERSONNAGES (10)")
 	_verifier(ville.get("camera") is Camera2D, "API : camera est une Camera2D")
 	# Bâtiments
 	var ids := ["media", "maison", "banque"]
@@ -524,7 +594,7 @@ func _initialize() -> void:
 	var tout := true
 	for n in noeuds:
 		tout = tout and n is Node2D
-	_verifier(tout, "voisins : faire_passer renvoie un nœud pour les 9 personnages")
+	_verifier(tout, "voisins : faire_passer renvoie un nœud pour les 10 personnages")
 	var attente := 0
 	while attente < 240:
 		var restants := noeuds.filter(func(n: Variant) -> bool: return is_instance_valid(n))
@@ -580,6 +650,7 @@ func _initialize() -> void:
 	await _tester_foyer(ville)
 	await _tester_variantes(ville)
 	await _tester_themes(ville)
+	await _tester_theme_1990(ville)
 	# D9 (lot 03) : durée de génération, meilleure de 2 mesures (relance seulement si la 1re dépasse le seuil ;
 	# --rue-relance la force pour l'éprouver)
 	var ms_retenue := ms

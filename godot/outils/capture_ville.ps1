@@ -3,6 +3,8 @@
 #   powershell -File godot\outils\capture_ville.ps1 -Etape rue -Nom px1_rue -Taille 1920x1080 -Controle -SansHud
 #   ... -Telephone (téléphone simulé, fenêtre 1440 x 648 à 240 dpi, comme F10 ; voir Ecran)  -Facteur 4  -Attente 1.5  -Passer 0.3
 #   ... -Theme 1980 : décor d'un thème de data/themes (lot 09-V ; « 1980 » = la même image que sans l'option)
+#   ... -Etape rue_decor -Mois AAAA-MM [-Vue maison|banque|media|pignon|distributeur|<x du monde>] [-Phase 0.18|0.72] [-Orage 1] [-Banquier morel] : la rue à
+#       une date (thème et variantes datées du mois, banquier de la date ; lot 12) ; -Etape sobre_media : Gazette éteinte (D11)
 #   ... -Montages : refait seulement les deux montages (captures déjà faites)
 #   ... -Serie : toute la série PX1 + lot 02 (préfixe px1_), ses deux montages et le journal godot\captures\px1_serie.log
 #   (aucune image de référence PX0 n'est plus demandée : la vitrine PX0 est retirée au lot 02)
@@ -33,6 +35,11 @@ param(
     [double]$Attente = 0,
     [double]$Passer = 0,
     [string]$Theme = "",
+    [string]$Mois = "",
+    [string]$Vue = "",
+    [string]$Phase = "",
+    [string]$Orage = "",
+    [string]$Banquier = "",
     [switch]$Serie,
     [switch]$Montages
 )
@@ -77,6 +84,11 @@ function Capturer([hashtable]$o) {
     if ($o.SansHud) { $a += "--rue-sans-hud" }
     if ($o.Controle) { $a += "--controle" }
     if ($o.Theme) { $a += "--theme=$($o.Theme)" }
+    if ($o.Mois) { $a += "--mois=$($o.Mois)" }
+    if ($o.Vue) { $a += "--vue=$($o.Vue)" }
+    if ($o.Phase) { $a += "--phase=$($o.Phase)" }
+    if ($o.Orage) { $a += "--orage=$($o.Orage)" }
+    if ($o.Banquier) { $a += "--banquier=$($o.Banquier)" }
     if ($o.Passer -gt 0) { $a += ("--rue-passer=" + [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0}', $o.Passer)) }
     $r = Lancer $a
     $rue = @($r.sortie | Where-Object { $_ -like "RUE *" -or $_ -like "Images par seconde*" -or $_ -like "Capture enregistr*" })
@@ -247,7 +259,7 @@ if ($Serie) {
 } else {
     if ($errImp.Count) { Write-Host ("import : " + ($errImp -join " / ")) }
     $o = @{ Nom = $Nom; Etape = $Etape; Taille = $Taille; Telephone = [bool]$Telephone; Telephone169 = [bool]$Telephone169; Facteur = $Facteur; SansHud = [bool]$SansHud;
-            Controle = [bool]$Controle; Attente = $Attente; Passer = $Passer; Theme = $Theme }
+            Controle = [bool]$Controle; Attente = $Attente; Passer = $Passer; Theme = $Theme; Mois = $Mois; Vue = $Vue; Phase = $Phase; Orage = $Orage; Banquier = $Banquier }
     if (-not (Capturer $o)) { $toutOk = $false }
 }
 
