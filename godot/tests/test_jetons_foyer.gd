@@ -75,6 +75,9 @@ func _balayage() -> void:
 				for j: Dictionary in e.cartes_jouees():
 					_jetons(ModaleFoyer.texte_carte(j, e.ab_de(int(j.get("m", e.m)))), "mon_foyer", trouves)
 				_jetons(e.projet_en_cours(), "projet_en_cours", trouves)
+				# cause de l'humeur (ligne « Cause » de « Mon foyer ») et phrase d'humeur : recette lot 11, 2e jeton vu en partie (« Il m'a choisi{e_p} tout de suite ! »)
+				_jetons(e.derniere_cause_humeur(), "cause_humeur", trouves)
+				_jetons(e.humeur_phrase(), "humeur_phrase", trouves)
 			var jouees := e.cartes_jouees()
 			cartes += jouees.size()
 			for j: Dictionary in jouees:

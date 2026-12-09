@@ -217,7 +217,8 @@ static func _regler_humeur(e: EtatPartie, valeur: int, cause: String, notifs: Ar
 	var avant := humeur_visible(e)
 	e.foyer["humeur"] = clampi(valeur, int(p["min"]), int(p["max"]))
 	if cause != "":
-		e.foyer["derniere_cause"] = cause
+		# Recette lot 11 (A1 bis) : rendue à l'enregistrement (la ligne « Cause » de « Mon foyer » l'affichait avec « {e_p} »)
+		e.foyer["derniere_cause"] = str(e.rendre(cause))
 	var apres := humeur_visible(e)
 	if apres == avant or not actif(e):
 		return

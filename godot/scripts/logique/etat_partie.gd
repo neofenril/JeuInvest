@@ -2236,7 +2236,7 @@ func humeur_phrase() -> String:
 
 ## Dernière cause d'un changement d'humeur (≤ 10 mots), "" si aucune.
 func derniere_cause_humeur() -> String:
-	return str(foyer.get("derniere_cause", ""))
+	return str(rendre(str(foyer.get("derniere_cause", ""))))   # rendu aussi à la lecture : sauvegardes d'avant le correctif (lot 11, A1 bis)
 
 
 ## [{id, creneau, titre, choix, libelle, montant (signé, euros), humeur_effet, picto, m, ab}], ancien → récent.
