@@ -3,6 +3,14 @@
 > À lire au début de chaque mission (après `CLAUDE.md`, avec le socle `developpeur.md`). À mettre à jour à la fin. Concise.
 > Dernière mise à jour : 2026-12-09 (feuille de route v4 « équipes parallèles », lot 11 écrit).
 
+## 000. Lot 12 (2026-12-09, `lot_12.md`, prime sur 00 pour la vague 1)
+
+- Lot 11 fusionné (b17f6fe, 1 610 vérif. au niveau complet). Lot 12 = 6 branches : `lot/12-socle` (demandes D1-D11 de docs/51, actions génériques, or, contrat v2) ∥ `lot/12-a` (1994) ∥ `lot/12-b` (1999) tout de suite ; après fusion du socle : `lot/12-objectif` (objectif-L puis objectif-I, même branche), `lot/12-interface` (canal, tracker, actions, or, Morel, noms datés ; dev-interface, avant objectif-I), `lot/12-decor` (thème 1990, Morel, `sobre`). A/B en 2 phases (phase 2 après `git merge main`). 12-F puis export 0.8. ≈ 39,5 dev-j, ≈ 21 lancements, ≈ 5-6 fenêtres.
+- Décisions : D3 refusé (une phase), D12 déjà fait, D11 sous la forme `vitrine.etapes[].sobre`, D8 `banquier.relais`, D10 `journal.prix_dates`, indemnité sans tirage aléatoire de plus. Joueur 09/12 : vitrine 1999 = bulle (2002-09, un an après 2003-09, `golden_boy` réactivé), Mme Morel 03/2002, indemnité + gel 35 h oui, talon, R-MIROIR ≤ 0,25.
+- **Actions génériques** (joueur 09/12) : produit `actions` dès 1994 seulement ; titres nommés `fin` 1993-12 (vente seule) ; séries `cache` pour Jean-Mi (France Télécom) ; 1984-1993 génériques = re-gel vague 2 (sinon `test_reference_1984` bouge). **Or** : type `sicav` + `suit: "or"`, sans tirage, taxe forfaitaire à la vente, présenté dès 1994. Experts docs/53-55 non bloquants.
+- Faits vérifiés : `Donnees` fusionne déjà `ancragesIndice` des segments ; ancrages en devise du produit (F) ; présentation `mode: message` = notification sans pause ; `banquier.gd` plante sans `heritage` (l. 420, 432, 700) ; `Produits.court` non daté ; la correction 1990-93 est docs/50 §7.
+- Leçon : un retour du joueur peut arriver pendant l'écriture du plan : garder les décisions par défaut dans un tableau à part (§0) pour les remplacer sans réécrire les tâches.
+
 ## 00. Situation au 2026-12-09 (prime sur la suite du §0 pour l'ordre des lots)
 
 - 0.7 exportée (lot 10 complet, 1 797 vérif.). Joueur 07/12-08/12 : carrière **sans aucun choix** (K4/K5 retirées, événements subis gardés), humeur « basique », objectif choisi au début + curseur qui ne suit **que** l'objectif (docs/48, game designer), chapitres en **équipes parallèles** fusionnées à la fin, tests légers sur branche / complets à la fusion, **contrainte de quota** (5 h continues : 2 développeurs actifs, 3 au plus).

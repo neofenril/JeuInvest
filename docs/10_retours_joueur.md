@@ -256,3 +256,10 @@ Verbatim du joueur :
 
 ## 2026-12-08 (humeur du couple et curseur d'objectif, verbatim)
 > « Ouais, pour le moment, on garde le basique de chez basique pour l'humeur du couple. Et quant au curseur, uniquement l'objectif. »
+
+
+## 2026-12-09 : actions individuelles et or
+
+> Il faudra prévoir aussi d'enlever les actions individuelles. D'avoir une liste d'actions individuelles, ça apporte pas grand-chose. On veut juste apprendre à l'utilisateur que les actions individuelles, elles existent de la même façon qu'un PEA avec des indices existe, que des assurances-vie existent, etc. Donc essayez d'aborder plutôt le sujet d'achat d'actions individuelles d'une façon globale. Enfin, ne pas avoir de détails de liste d'actions individuelles, juste aborder le fait qu'il y a des actions individuelles et mettre en dessous que, par exemple, ça peut être Peugeot, L'Oréal, etc. Voilà. Et peut-être aussi essayer d'ajouter la notion d'investissement dans l'or, ou en tout cas les matières premières. L'or en priorité, donc voilà, on peut dire les matières premières existent, la valeur phare c'est l'or, du coup on va investir dans l'or, voilà, par exemple.
+
+Réponses aux 6 questions du lot 11 (même jour) : 1 bulle internet (pas le 11 septembre) ; 2 oui (Mme Morel) ; 3 oui (indemnité de licenciement et gel des salaires 35 h) ; 4 oui (curseur sous la barre haute) ; 5 oui (agence puis en ligne) ; 6 ok (écart Tata Livret ≤ 0,25 point).

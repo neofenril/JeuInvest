@@ -1,0 +1,306 @@
+# Lot 12 : vague 1 (chapitres 1994-1998 et 1999-2003, objectif et curseur, actions individuelles génériques, or, décor 1994-2003)
+
+> Chef de projet, 2026-12-09. `main` = b17f6fe (lot 11 fusionné, 1 610 vérifications au niveau complet).
+> Sources qui priment : `docs/10_retours_joueur.md` (07/12, 08/12, **09/12 : actions individuelles et or, réponses aux 6 questions**), `reprise.md`. Contenus : docs/48 (objectif, révisé), docs/49 (banquier), docs/50 (boursier ; la correction 1990-1993 est son **§7**, appelée « §6 » dans `reprise.md` d'après le n° de la commande), docs/51 (game designer, chapitres 1994 et 1999, demandes D1-D12), docs/52 (UX). Contrat de chapitre v1 : `lot_11.md` §4, amendé au §4 ci-dessous (v2).
+> Objectif : (1) le joueur traverse **1984 → 2003** (deux chapitres neufs, départs possibles en 1994 et 1999), choisit un **objectif** suivi par un **curseur** ; à partir de 1994 la Bourse « en direct » est **une seule famille, les actions individuelles** (exemples : Peugeot, L'Oréal…), et **l'or** entre au catalogue ; frais en agence / en ligne à l'écran, tracker CAC 40, euro, décor des années 1990 ; (2) export 0.8 après l'intégration 12-F.
+> Hors périmètre : vie complète (docs/45), décès d'un parent, re-gel de 1984, génériques et or **avant 1994** (re-gel de la vague 2), création de partie, mort, étoiles, sauvegarde manuelle, tabac, export avant 12-F.
+
+## 0. Décisions
+
+### 0.1 Réponses du joueur du 09/12 (priment sur docs/51 et sur mes défauts)
+
+| # | Réponse | Effet dans ce lot |
+|---|---|---|
+| J1 | Vitrine de 1999 = **l'éclatement de la bulle internet 2000-2002** ; le 11 septembre au mieux une notification sobre | §5.3 (B) : vitrine 2002-09, « un an après » 2003-09, `golden_boy` de 1999 réactivé |
+| J2 | Mme Morel reprend le dossier en **mars 2002** | D8 accepté (socle, interface, ville) |
+| J3 | **Indemnité de licenciement** (1 à 3 mois) et **gel des salaires 35 h** (1999-2002) à jouer | moteur (socle) + données 1989, 1994, 1999 |
+| J4 | Curseur en **talon** sous la barre haute | docs/52 §2 tel quel |
+| J5 | Titre acheté en agence, vendu en ligne : accepté | aucune règle de suivi par canal |
+| J6 | R-MIROIR : écart face à Tata Livret ≤ **0,25 point** | tolérance de tous les tests de licenciement forcé (M4 du lot 11 clos) |
+| J7 | **Plus de liste d'actions individuelles** : une famille « actions individuelles », exemples en sous-texte | §0.3 |
+| J8 | **L'or** (matières premières, valeur phare l'or) comme famille de produits | §0.4 |
+
+### 0.2 Arbitrage des demandes au moteur de docs/51 §4 (D2 n'existe pas dans docs/51)
+
+| # | Décision | Où |
+|---|---|---|
+| D1 | **Accepté** : `temoins.json > jeanmi > plan.titre` (défaut `peugeot`). Le titre peut être une **série cachée** (`cache: true`, §0.3) | socle |
+| D3 | **Refusé** (basique) : une seule phase. Licenciement 1994-1998 = −33 % sur 8 à 14 mois + indemnité ; le texte dit la dégressivité en mots | A |
+| D4 | **Accepté** (J3) : `periode: [de, a]` sur un type de vie (gel 35 h) | socle |
+| D5 | **Accepté** : `heritage.comparaison_succession` facultative (ticket à une colonne) | socle |
+| D6 | **Accepté** : `banque.json > heritage` facultatif (aujourd'hui `banquier.gd` l. 420, 432, 700 plantent sans lui) | socle |
+| D7 | **Accepté** : noms datés `elf` (TotalFinaElf 2000-03, Total 2003-05) et `bnp` (BNP Paribas 2000-05) dans `data/produits.json` ; + `Produits.court(id, a)` daté comme `nom` | socle |
+| D8 | **Accepté** (J2) : `chapitre.json > banquier.relais {d, nom, portrait}` ; `Banquier.identite(a) -> {nom, portrait}` | socle → interface, ville |
+| D9 | **Accepté** : noms « La Bourse pour tous », « L'euro et la bulle » dans `index.json` | socle |
+| D10 | **Accepté (option)** : `chapitre.json > journal.prix_dates [[AAAA-MM, "1,10 €"]]` ; `Donnees.prix_journal(a)` | socle → interface |
+| D11 | **Accepté sous la forme `sobre`** : une étape de `vitrine.json` avec `"sobre": true` ⇒ aucune bulle de voisin (passage, réactive) ce mois et le suivant, et `sobre` transmis au contenu (ville : Gazette sans animation de choc ; interface : aucune secousse) | socle → ville, interface |
+| D12 | **Déjà fait** (vérifié : `banquier.gd` `_presentations_message`, notification sans pause) ; A et B le vérifient par test | — |
+
+### 0.3 Actions individuelles génériques (J7) : décision du chef de projet, à confirmer par docs/55 et docs/53 sans bloquer
+
+1. **À partir du chapitre 1994** seulement : un produit unique **`actions`** « Actions individuelles » (type `action`, défini dans le monde : `data/produits.json` + `periode_p1.json`), présenté par le banquier comme une famille (« acheter directement des actions d'entreprises cotées, par exemple Peugeot, L'Oréal, BNP ou Saint-Gobain »), champ `exemples` affiché en sous-texte, aucun détail par valeur. Série : une action représentative, bêta 1,1, `volSpe` 0,25, ancrage de départ `["1993-12", 300]` F (C, valeurs de docs/53 quand il arrive), dividendes = marché + `ecartDiv` 0.
+2. **1984-1993 inchangés** (Elf, L'Oréal, Peugeot, Saint-Gobain, BNP, privatisation de Saint-Gobain, Jean-Mi 1987) : génériser avant 1994 changerait `test_reference_1984` (stratégies d'achat de `strategie_test.gd` l. 224, Peugeot de Jean-Mi, offre Saint-Gobain) → **incompatible avec le gel ; reporté au re-gel conscient de la vague 2 (C')**. La 0.8 montrera donc des titres nommés jusqu'en 1993 et la famille ensuite : écart assumé et dit au joueur.
+3. Les titres nommés reçoivent `fin: "1993-12"` au catalogue : après cette date ils ne sont **plus achetables** ni présentés, mais une ligne détenue reste cotée, verse ses dividendes et se **vend** (tuile « détenu » dans le carnet, bouton VENDRE seul). Pas de conversion automatique (prix de revient, fiscalité).
+4. **Séries cachées** : un produit de marché avec `cache: true` est coté mais n'existe ni au catalogue ni au carnet ; seul Jean-Mi peut le suivre (D1). Jean-Mi garde son récit : BNP (série existante) en 1998, France Télécom (série cachée définie par B) en 2000-2003. Les textes peuvent **nommer** une valeur comme exemple ou comme nouvelle (kiosque, voisins), jamais comme produit achetable.
+5. France Télécom n'est plus un produit du joueur : NB4 devient un message daté de contexte (A).
+6. Objectif « Faire fructifier » : `actions` compte comme **une ligne** : au-delà de 50 % du risqué, 3,5 points (docs/48) ; c'est la leçon de diversification (fonds, tracker). Titres : règles inchangées (`marin_ligne_max` s'applique à la ligne `actions`).
+
+### 0.4 L'or (J8) : décision du chef de projet, valeurs C en attendant docs/53 (boursier) et docs/54 (banquier)
+
+1. Produit **`or`** « L'or (pièces et lingots) », court « Or », famille matières premières, défini dans le monde (`data/produits.json`, `naissance` 1950-01) ; **présenté à partir du chapitre 1994** (A : NB6 ; B : AB6 en rattrapage). Avant 1994 : rien (re-gel vague 2).
+2. Moteur : produit de type `sicav` paramétré (comme le tracker, D6 du lot 11 ; l'interface le montre déjà) avec `suit: "or"` : sa valeur suit **le cours de l'or** (`series.json > or`, prix en € par once, fin d'année ; `or_mensuel` facultatif), interpolé géométriquement **sans tirage aléatoire** (aucune série existante ne bouge). `entree` 5 % (prime et commission, C), `gestion` 0, aucun dividende, ni PEA ni assurance-vie, canal sans effet.
+3. Fiscalité à la vente : **taxe forfaitaire** sur le prix de vente (7 % jusqu'en 1995, 7,5 % dès 1996 avec la CRDS ; C, `regles.json > metaux`), à la place de l'impôt sur les plus-values.
+4. Valeurs provisoires (C, € par once, fin d'année, calculées sur l'once en dollars et le change) : 1993 352, 1994 312, 1995 289, 1996 295, 1997 265, 1998 247, 1999 289, 2000 295, 2001 313, 2002 330, 2003 331. Remplacées par docs/53 (série 1950-2025, mensuels 1994-2003) **sans changer le code**.
+5. Objectif : taux attendu de l'or = INF + 0 − entrée étalée sur 5 ans (rendement réel de long terme ≈ 0, C) ; l'or compte dans la part risquée (PR). À confirmer par docs/55.
+
+### 0.5 Autres décisions
+
+| # | Décision |
+|---|---|
+| E1 | `test_reference_1984` **inchangé**, bloquant pour toutes les branches. Seules exceptions tolérées dans `data/chapitres/1984/**` : la clé `"objectif": "toit"` sur P2C et le bloc « VOTRE OBJECTIF » de `intro.json` (objectif-L) ; si l'une bouge la référence : point d'arrêt. |
+| E2 | Correction du marché 1990-1993 (docs/50 §7.2) dans 12-objectif (dev-logique) : ancrages, `moisCrise` 1992-09 → 1992-08, étape SME de la vitrine 1989 déplacée en **1992-08** (courbe 1992-05/07/08), notification sans pause 1992-09 « Le oui l'emporte à 51 % : la Bourse rebondit », `moments` 1992-09 → 1992-08 ; Golfe 1 965 / 1 690 / 1 472 et 09/1991 = 1 880,6 se recalculent seuls ; le texte « un an après » du Golfe reste vrai (1 880,6 < 1 965 : à revérifier par le test). |
+| E3 | J6 de 1989 (M5 du lot 11) : repère de cartes de Christine ramené à **5 à 7** (mesure 5,4) ; aucune carte ajoutée. |
+| E4 | `regles.json > impots` : `pea5` **10 %** de 1998 à 2004, 11 % dès 2005 (docs/49 §4.4) ; aucun effet avant 1998. |
+| E5 | Nom du tracker : « Tracker CAC 40 » de 2001-01 à 2004-12, puis « ETF CAC 40 » (nom daté) ; nom de marque jamais affiché (docs/52 Q2). Fiche du courtage en ligne sans « seul » : « … La décision vous revient. » (Q3). Écran beige à la fenêtre : décor daté seul (Q5). |
+| E6 | Panneau du curseur : l'hypothèse affichée est celle de docs/48 révisé (`objectifs.json`), pas « emprunt d'État + 3 pts » (maquette périmée de docs/52 §2.6). |
+| E7 | Pas de pause en plus pour l'or et les actions génériques au-delà du budget : A et B retirent un créneau (ordre de docs/51) si la mesure dépasse 26 pauses. |
+
+## 1. Branches, worktrees, agents
+
+| Branche (worktree `C:\Users\arthu\Documents\temp\JeuClaude_lots\…`) | Créée depuis | Agent (base de connaissances) | dev-j |
+|---|---|---|---|
+| `lot/12-socle` (`lot12-socle`) | `main` maintenant | dev-logique (`dev-logique.md`) | ≈ 4 |
+| `lot/12-a` (`lot12-a`) | `main` maintenant | dev-logique, instance A (`dev-logique_1994.md`, neuve) | ≈ 7,5 |
+| `lot/12-b` (`lot12-b`) | `main` maintenant | dev-logique, instance B (`dev-logique_1999.md`, neuve) | ≈ 8,5 |
+| `lot/12-objectif` (`lot12-objectif`) | `main` **après fusion du socle** | dev-logique (`dev-logique.md`), puis dev-interface (étape I2) | ≈ 5 + 4 |
+| `lot/12-interface` (`lot12-interface`) | `main` **après fusion du socle** | dev-interface (`dev-interface.md`) | ≈ 4 |
+| `lot/12-decor` (`lot12-decor`) | `main` **après fusion du socle** | dev-ville (`dev-ville.md`) | ≈ 6,5 |
+
+```
+outils\git\cmd\git.exe worktree add ..\JeuClaude_lots\lot12-socle -b lot/12-socle main
+outils\git\cmd\git.exe worktree add ..\JeuClaude_lots\lot12-a -b lot/12-a main
+outils\git\cmd\git.exe worktree add ..\JeuClaude_lots\lot12-b -b lot/12-b main
+# après la fusion de lot/12-socle dans main :
+outils\git\cmd\git.exe worktree add ..\JeuClaude_lots\lot12-objectif -b lot/12-objectif main
+outils\git\cmd\git.exe worktree add ..\JeuClaude_lots\lot12-interface -b lot/12-interface main
+outils\git\cmd\git.exe worktree add ..\JeuClaude_lots\lot12-decor -b lot/12-decor main
+```
+
+**Experts (en parallèle du créneau 1, non bloquants : les défauts du §0 s'appliquent en attendant)** :
+- **docs/53 boursier** : série du cours de l'or 1950-2025 (fin d'année, € par once, francs convertis ; certitude) et fins de mois 1994-2003 ; paramètres de la série `actions` (bêta, volatilité propre, ancrage) ; avis sur `cache` pour France Télécom 1999-2003 (ancrages € ×6,55957 → F).
+- **docs/54 banquier** : l'or pour un particulier français 1950-2026 (napoléon, lingot, prime, frais d'achat et de vente, taxe forfaitaire et option plus-values par date, anonymat, emprunt Pinay indexé sur l'or à signaler pour plus tard) ; textes de présentation (≤ 60 mots) de la famille « actions individuelles » et de l'or ; fiche de l'or (≤ 30 mots).
+- **docs/55 game designer** : conséquences des actions génériques et de l'or (Jean-Mi, titres, objectif, place de NB6/AB6, plan de génériser 1984-1993 au re-gel), vitrine « bulle » de 1999 (relire §5.3 ci-dessous), taux attendu de l'or.
+- Ce qu'ils changent arrive par les données (A, B, socle ou objectif-L selon le fichier) avant la recette de la branche concernée, sinon à 12-F.
+
+## 2. Ordre de lancement (2 actifs, 3 au plus)
+
+| Créneau | Actifs | Condition de fin |
+|---|---|---|
+| 1 | **socle ∥ A ∥ B** (+ 3 experts courts) | socle : OK du testeur (recette courte) → fusion dans `main` |
+| 2 | A ∥ B (phase 2 après `git merge main` dans leur branche) ∥ **objectif-L** | A, B : remise au testeur |
+| 3 | **interface** ∥ objectif-L (suite) ; recettes A puis B | objectif-L remis |
+| 4 | **objectif-I** (même branche, après `git merge lot/12-interface` une fois celle-ci OK) ∥ **décor** ; corrections A/B | remises |
+| 5 | **12-F** : intégration, recette complète, série de captures, exe + APK, export 0.8 | |
+
+- **A et B, phase 1** (sans le socle) : tout ce qui ne dépend pas des clés neuves : `foyer.json`, `projets.json`, `intro.json`, `rue.json` (hors Jean-Mi), `titres.json`, `vitrine.json`, `krach.json`, `chapitre.json` (hors `banquier.relais`, `journal.prix_dates`), `evenements_vie.json` (hors `indemnite_mois`, `periode`), textes. **Phase 2** (après fusion du socle dans `main` puis `git merge main` dans la branche, fait par le coordinateur) : `banque.json` (actions, or, héritage), `temoins.json` (plan.titre), `marche.json`, clés neuves, calibrage, tests. Les tests du contrat peuvent être rouges entre les deux phases : seul l'état remis compte.
+- `lot/12-interface` d'abord, `lot/12-objectif` ensuite pour dev-interface (même agent, deux branches successives : aucun conflit).
+
+## 3. Carte de propriété (tout fichier absent est interdit ; chemins relatifs à `godot/`)
+
+| Fichiers | Propriétaire |
+|---|---|
+| `scripts/logique/**` (dont `etat_partie.gd`, `banquier.gd`, `quartier.gd`, `produits.gd`, `donnees.gd`, `marche.gd`, `strategie_test.gd`), `scripts/partie.gd`, `data/produits.json`, `data/periode_p1.json`, `data/series.json`, `data/regles.json`, `data/chapitres/index.json` (noms), `data/chapitres/1989/**`, `tests/niveaux.txt`, `tests/test_contrat_chapitres.gd`, `tests/donnees/**`, tests logiques existants touchés, `tests/test_socle12.gd` (neuf) | **socle** (puis rendus) |
+| `data/chapitres/1994/**`, `tests/test_chapitre_1994.gd` (neuf) | **A** |
+| `data/chapitres/1999/**`, `tests/test_chapitre_1999.gd` (neuf) | **B** |
+| `scripts/logique/objectifs.gd` (neuf, `class_name Objectifs`), `data/objectifs.json` (neuf), `scripts/logique/**`, `partie.gd`, `data/periode_p1.json`, `data/chapitres/1989/**`, `data/chapitres/1984/projets.json` et `1984/intro.json` (E1 seulement), `data/chapitres/1989/vitrine.json`, `tests/test_objectifs.gd` (neuf), tests logiques touchés | **objectif-L** (après le socle) |
+| `scripts/ui/**`, `scripts/principal.gd`, `project.godot`, `scripts/outils/**` (scénarios hors ville), `data/pixel/ui/icones.txt`, `capture.ps1`, `capture_interface.ps1`, `tests/test_interface.gd`, `test_partie.gd`, `test_ecran.gd` | **interface** puis **objectif-I** (même agent, successif) |
+| `scripts/ville/**`, `sequences.gd`, `juice.gd`, `scripts/pixel/**`, `data/themes/**` (dont `1990.json` neuf), `data/pixel/**` hors `ui/icones.txt` (dont `ville/morel.txt` neuf), `data/chapitres/index.json` (**ligne `themes` seulement**), `scenarios/ville.gd`, `tests/test_rue*.gd`, `capture_ville.ps1` | **décor** |
+| `tests/recette/**`, `docs/lots/lot_12_recette.md` | testeur |
+
+Interdits à tous : `tests/test_reference_1984.gd` et ses valeurs ; `data/chapitres/1984/**` hors E1 ; un fichier d'une autre colonne. Point d'arrêt sinon (compte rendu avec la signature voulue).
+
+## 4. Interfaces et contrat v2 (figés avant le lancement)
+
+### 4.1 Contrat de chapitre v2 (amendements à `lot_11.md` §4 ; je recopie le tout dans `docs/lots/contrat_chapitre.md` à la fusion du socle)
+
+Clés acceptées en plus (D7 du lot 11 : tout le reste reste refusé) :
+- `chapitre.json` : `banquier.relais {d: "AAAA-MM", nom, portrait}` ; `journal.prix_dates [[AAAA-MM, texte]]`.
+- `banque.json` : `heritage` facultatif ; `heritage.comparaison_succession` facultative.
+- `evenements_vie.json > types.<id>` : `periode [AAAA-MM, AAAA-MM]` ; `revenu[0].indemnite_mois [min, max]` (gain unique au mois de l'événement, en mois de salaire) ; jeton de texte `{indemnite}`.
+- `vitrine.json > etapes[i].sobre` (booléen) ; `courbe` à mois non consécutifs.
+- `temoins.json > jeanmi > plan.titre`.
+- `marche.json > produits.<id>.cache` (booléen) pour un produit neuf ; ancrages dans la **devise du produit** (F pour les titres de P1 : un cours en euros se multiplie par 6,55957).
+- C4 : un produit dont `fin` est passée ne peut pas être présenté ; un produit `cache` ne peut ni être présenté ni figurer au carnet.
+
+### 4.2 Socle → tous (signatures)
+
+```
+Produits.court(id: String, a: int) -> String              # nom court daté, même règle que Produits.nom
+Produits.achetable(id: String, a: int) -> bool            # faux après « fin » ou si cache
+Banquier.identite(a: int) -> Dictionary                   # {"nom": "M. LEFRANC", "portrait": "lefranc"} ; relais à sa date
+Donnees.prix_journal(a: int) -> String                    # journal.prix, ou prix_dates à la date
+# Contenu d'une étape de vitrine ou de notification de marché : c["sobre"] = true si l'étape l'est
+# Événement de revenu : n["revenu"] = {"pct", "jusqua", "indemnite": montant €}  (indemnite 0 si aucune)
+# Catalogue : "fin": "AAAA-MM" (titres nommés : 1993-12) ; "exemples": ["Peugeot", "L'Oréal", "BNP", "Saint-Gobain"] (actions)
+# Or : produit "or" (type "sicav", "suit": "or", "famille": "or", "entree" 5, "gestion" 0, "pea" false)
+```
+
+### 4.3 Objectif-L → objectif-I
+
+```
+config["objectif"] : "" | "dormir" | "toit" | "fructifier"     # "" par défaut (tests, anciennes sauvegardes) : rien n'est affiché
+Partie.choisir_objectif(id: String) -> void                    # après COMMENCER de l'intro ; entrée d'historique ; recalcul
+Partie.objectif_change(etat: Dictionary)                       # signal : fin de mois et après chaque décision résolue
+Objectifs.choix(e: EtatPartie) -> Array                         # 3 × {id, nom, texte, regarde, picto} (toit : {montant}, {date} rendus)
+Objectifs.etat(e: EtatPartie) -> Dictionary                     # {} si aucun objectif ; sinon :
+  {id, nom, picto, position: float 0-100, zone: "rouge"|"orange"|"vert"|"grace"|"ecarte"|"rodage",
+   libelle, constats: [{ok: bool, texte}], cible: String (toit, sinon ""), phrase, hypotheses, rodage_jusqua: int}
+# Notification : {"type": "objectif", "source": "maison", "pause": false, "titre", "texte", "objectif": id, "zone"}
+# Bilan : bilan["objectif"] = {id, nom, verdict: "atteint"|"en_partie"|"manque", mois_vert, mois_comptes, phrase,
+#         etapes: [{annee, etat: "atteinte"|"manquee"|"ecartee"}]}  (absent si aucun objectif)
+# Carte de passage : contenu["objectif_ligne"] (String, "" si aucun)
+```
+
+## 5. Tâches et critères d'acceptation
+
+### 5.1 Socle (dev-logique), `lot/12-socle`, ≈ 4 dev-j
+
+1. **S1 demandes au moteur** D1, D4, D5, D6, D7 (+ `Produits.court`), D8, D9, D10, D11 (`sobre`), indemnité (`indemnite_mois`, **sans tirage aléatoire de plus** : montant tiré de l'un des nombres déjà tirés), R-MIROIR de l'indemnité (les témoins la reçoivent).
+2. **S2 actions génériques** (§0.3) : produit `actions` (monde), `fin` des titres nommés, `cache`, `Produits.achetable`, ordres refusés après `fin` (vente permise), `StrategieTest` : après `fin`, ses achats d'actions vont sur `actions` (**rien ne change avant 1994**).
+3. **S3 or** (§0.4) : `series.json > or`, `regles.json > metaux`, `suit: "or"` dans `marche.gd` (sans tirage), taxe forfaitaire à la vente, produit `or` au catalogue (non présenté par 1984-1993).
+4. **S4** contrat v2 dans `test_contrat_chapitres` (§4.1) ; `tests/niveaux.txt` : `test_chapitre_1994 lourd 1994`, `test_chapitre_1999 lourd 1999` ; données 1989 : `indemnite_mois [1, 3]` sur le licenciement ; tolérance R-MIROIR 0,25 point (J6) ; repère de cartes de Christine 5 à 7 (E3) ; `pea5` (E4).
+- **CA-S1** : `test_socle12` couvre chaque demande : Jean-Mi suit `plan.titre` (bnp et une série `cache` d'essai) ; un type à `periode` n'est jamais tiré hors période (1 000 graines) ; chapitre sans héritage et héritage sans comparaison jouables de bout en bout ; `Produits.nom/court("elf", 2001-01)` = TotalFinaElf ; `Banquier.identite` change à la date du relais ; `prix_journal` ; étape `sobre` : 0 bulle de voisin ce mois et le suivant, `c["sobre"]` présent ; indemnité versée une fois, au joueur et aux 3 témoins.
+- **CA-S2** : après 1993-12, un achat d'`elf` est refusé avec un message, une vente acceptée, le dividende versé ; `actions` achetable dès 1994-01 une fois présenté ; aucun produit `cache` dans `Banquier.produits_vus` ni dans le carnet.
+- **CA-S3** : la valeur de `or` suit `series.json > or` à 0,1 % près aux fins d'année ; achat à 5 % d'entrée, vente taxée au taux de la date ; **aucun cours existant ne change** (indice et titres 1978-2003 identiques au bit à `main` sur les squelettes ouverts).
+- **CA-S4** : `test_reference_1984` identique ; `test_contrat_chapitres` vert sur les 4 chapitres et rouge (message clair) sur un chapitre d'essai par clé neuve mal formée ; R-MIROIR ≤ 0,25 point (si non tenu : point d'arrêt, je tranche) ; `tests.ps1 -Niveau branche -Chapitre 1989` vert, ≤ 300 s.
+
+### 5.2 Équipe A (dev-logique A), `lot/12-a` : chapitre 1994-1998, ≈ 7,5 dev-j
+
+Contenu = **docs/51 §2**, avec ces écarts (priment) :
+- **Actions** : NB1 présente **`actions`** (titre « ACTIONS INDIVIDUELLES », texte banquier fourni par docs/54, sinon : « Acheter des actions en direct, c'est devenir copropriétaire d'une entreprise : Peugeot, L'Oréal, BNP… Dividendes possibles, mais une seule entreprise peut chuter seule. Chaque ordre coûte 1,3 %, au moins 50 F. »). `ordre_carnet` sans titres nommés (`actions` à leur place, puis `or`). Aucun `catalogue.json` pour France Télécom : NB4 devient un **message daté** de contexte (12/1997, sans produit).
+- **Or** : présentation **NB6** `or`, jouable, `quand` 21 (1995-10) → échéance 23 ; texte et fiche de docs/54 (sinon : « L'or ne verse ni intérêt ni dividende : il vaut ce qu'un acheteur en offre. Pièces et lingots se paient avec une prime à l'achat. »). Retirer NT7 si la mesure dépasse 25 pauses (E7).
+- Licenciement : −33 % sur 8 à 14 mois, `indemnite_mois [1, 3]`, texte qui dit la dégressivité en mots et `{indemnite}`. Chômage partiel −15 %, 2-5 mois (docs/51).
+- Pas d'`heritage` (D6). Jean-Mi : `plan.titre` « bnp » (série existante, toujours cotée). Fiche NB5 : « … La décision vous revient. » (E5).
+- `intro.json` : bloc VOTRE OBJECTIF de docs/48 §1 ; P2C `"objectif": "toit"`.
+- `marche.json` : segment 1994-01 → 1998-12, graine 19940101, `ancragesIndice` de docs/50 §1.1 (60 mois ; clé déjà fusionnée par `Donnees`, vérifié) ; ancrages de `bnp` (docs/50 §4.2 : ajusté × 2 × 6,55957 → F) et des titres nommés encore détenus (docs/50 §4.4 : L'Oréal, Saint-Gobain 12/1998 ; Elf et Peugeot sur l'indice) ; l'or et `actions` n'ont pas d'ancrage ici.
+- **CA-A1** : `test_contrat_chapitres` vert ; textes dans les longueurs, aucun prénom en dur, `_certitude` partout.
+- **CA-A2** (200 graines P-REF, départ Christine 1994 et Gérard 1984 → 1998) : cartes 7 à 10, pauses 22 à 26, fréquences de revenu à ± 20 %, jamais deux effets négatifs actifs, R-MIROIR ≤ 0,25 point, mariage selon la table ± 7 points ; chaque titre entre 3 % et 25 % (valeurs retenues imprimées).
+- **CA-A3** : signes de `{variation}` conformes (krach 1994-09, Asie 1997-10, Russie 1998-08/09) ; « un an après » 1995-09 négatif ; Jean-Mi derrière Tata d'au moins 10 % en 12/1998 ; 8 passages Jean-Mi, 5 ★.
+- **CA-A4** : aucun titre nommé présenté ni achetable ; `actions` et `or` présentés une fois (Gérard et Christine) ; NB5 (11/1998) sans pause et ouvre le canal en ligne (D12) ; toit : Christine sans P1C ni actions atteint l'apport sur ≥ 60 % des graines, avec P1C sur ≤ 30 %.
+- **CA-A5** : `test_reference_1984` identique ; `tests.ps1 -Niveau branche -Chapitre 1994` vert.
+
+### 5.3 Équipe B (dev-logique B), `lot/12-b` : chapitre 1999-2003, ≈ 8,5 dev-j
+
+Contenu = **docs/51 §3**, avec ces écarts (priment) :
+- **Vitrine = la bulle internet (J1)** :
+  - 2000-11 « Les valeurs internet plongent » (notification, docs/51) ; 2001-08 notification « La Bourse glisse » ;
+  - **2001-09 « 11 septembre » : notification sans pause, `"sobre": true`**, texte de docs/51 ; aucun passage de voisin en 2001-09 et 2001-10 ;
+  - 2002-07 « La confiance s'effondre » (notification) ;
+  - **2002-09 vitrine à pause** « La bulle a éclaté » : texte « Internet, télécoms, médias : la nouvelle économie a fondu. Fin septembre, l'indice est à {indice} points, moins de la moitié de son niveau de l'été 2000. » ; `courbe` ["2000-08", "2001-09", "2002-09"] (6 625 / 4 079 / 2 777) ; mention « Fins de mois seulement : entre deux, la Bourse a fait des allers-retours. » ; leçon « Une bulle ne se reconnaît qu'après coup : on ne place en actions que l'argent qui peut attendre des années. » ;
+  - 2003-03 « La guerre en Irak » (notification).
+  - `krach.json` : `mois_krach` **2002-09**, `mois_un_an_apres` **2003-09**, titre « LA BULLE, UN AN APRÈS », texte « Un an après, la Bourse a regagné du terrain depuis septembre 2002, sans retrouver ses sommets. Personne ne sait d'avance quand une baisse s'arrête. » (3 135 > 2 777 : signe positif vérifié par le test).
+  - `titres.json` : `golden_boy` réactivé, « Le déserteur de la bulle » / « La déserteuse de la bulle », pourquoi « Vendu au creux de 2002 : la reprise de 2003 s'est faite sans vous. », `vente_apres_krach` 0,5, `fenetre_vente_krach` [2002-09, 2003-03] ; `marin` « Le flegmatique de la bulle » / « La flegmatique de la bulle ». Chaque titre 3 % à 25 % (plus d'exception).
+  - `moments` : 1999-12, 2000-04, 2001-01, 2001-09, 2002-09, 2003-09, 2003-12. Créneau AT10 ramené à 2003-04 → 2003-07 (pas le mois avant 2003-09).
+- **Actions** : AB1 présente `actions` (texte de A ; Gérard l'a déjà vue en 1994 : rattrapage seulement pour Christine). **France Télécom = série cachée** dans `marche.json` (`cache: true`, `dispo` 1999-01, ancrages docs/50 §4.3-4.4 en F : 12/1999 ≈ 115 €, 03/2000 180 €, …, 06/2003 21,36 €) ; Jean-Mi `plan.titre` « france_telecom ». Aucun titre nommé présenté.
+- `marche.json` : segment 1999-01 → 2003-12, graine 19990101, `ancragesIndice` de docs/50 §1.1 (60 mois), ancrages de `bnp` (docs/50 §4.2) et des titres nommés encore détenus (docs/50 §4.3-4.4, en F).
+- **Or** : AB6 `or` en rattrapage (Christine seule), jouable, `quand` 20 (2000-09).
+- **Tracker** : `catalogue.json` `etf_cac40` (type `sicav`, `entree` 0, `gestion` 0,25, `courtage` true, `pea` true, `naissance` 2001-01, `nom` daté [["2001-01", "Tracker CAC 40"], ["2005-01", "ETF CAC 40"]], `court` idem) ; AB5 comme docs/51.
+- **Revenus** : licenciement −30 %, 5 à 12 mois, `indemnite_mois [1, 3]` ; **`gel_35h`** (docs/51 §3.9 : 8 %/an, `periode` ["1999-01", "2002-12"], −1,5 % permanent) ; autres types comme docs/51.
+- **Mme Morel** : `banquier.relais {"d": "2002-03", "nom": "MME MOREL", "portrait": "morel"}` + message daté 2002-03 de docs/51 (option D8, retenue).
+- `journal.prix` « 7 F », `prix_dates` [["2002-01", "1,10 €"]]. Donation 2000-04 sans `comparaison_succession` (D5). Fiche AB2 sans « seul » (E5). `intro.json` et P2C comme A.
+- Sur la branche, Gérard 1984 → 2003 traverse le **squelette** 1994 (ouvert pour les tests) ; la vraie suite 1994 → 1999 est vérifiée à 12-F.
+- **CA-B1** à **B5** : comme CA-A1 à A5 transposés (départ Christine 1999, Gérard 1984 → 2003 ; Jean-Mi derrière Tata d'au moins 10 % en 12/2003 ; « un an après » 2003-09 positif ; aucune bulle de voisin en 2001-09/10 ; aucun ETF avant 2001-01, aucun ordre en ligne avant AB2 ou NB5, aucun euro fiduciaire avant 2002-01 ; montants 2002-2003 affichés ronds : 1 100 €, 750 €, 3 000 €, 8 000 €, 22 000 € ; `Banquier.identite(2002-03)` = Mme Morel ; gel 35 h jamais hors 1999-2002).
+
+### 5.4 Objectif-L (dev-logique), `lot/12-objectif` étape L, ≈ 5 dev-j
+
+1. **O1** moteur de docs/48 (§2, §3, §4.2, §4.3) : `Objectifs`, `data/objectifs.json` (taux, seuils, messages, hypothèses), sauvegarde (migration douce : champ absent → ""), contrat §4.3 ; taux attendus de `actions` (une ligne), `or` (§0.4.5), tracker.
+2. **O2** E1 : P2C de 1984 et 1989 `"objectif": "toit"`, bloc VOTRE OBJECTIF des intros 1984 et 1989.
+3. **O3** E2 : correction du marché 1990-1993 et vitrine 1989 ; mesures de 1989 relancées (tolérances proposées dans le compte rendu, validées par moi).
+- **CA-O1** : les CA 1 à 10 bis de docs/48 §6, en tests nommés dans `test_objectifs` (neutralité du marché : série de positions identique avec krach doublé et sans krach ; aucun effet de jeu : même patrimoine, écart, titre, humeur pour les 3 objectifs ; grâce « Coup dur encaissé » ; ≤ 1 notification par 3 mois, aucune les 3 premiers mois, aucune pause ; balayage des messages sans nom de produit ni prénom).
+- **CA-O2** : `test_reference_1984` identique ; `config.objectif` "" ⇒ résultats de tous les tests existants inchangés.
+- **CA-O3** : vitrine 1989 : étape SME en 1992-08 avec un `{variation}` négatif, notification 1992-09 positive ; Golfe −14,0 % puis −12,9 % ; « un an après » du Golfe toujours sous juillet 1990 ; `-Niveau branche -Chapitre 1989` vert.
+
+### 5.5 Interface (dev-interface), `lot/12-interface`, ≈ 4 dev-j, puis Objectif-I (même agent), `lot/12-objectif` étape I, ≈ 4 dev-j
+
+`lot/12-interface` (docs/52 §3, §4 ; §0.3, §0.4) :
+1. **I1 canal** : sélecteur « EN AGENCE / EN LIGNE » (docs/52 §3) pour `actions`, titres nommés détenus, tracker ; relevé de décembre « dont en agence · en ligne ».
+2. **I2 tracker** : fiche, mention pédagogique, cadre « hypothèse » (docs/52 §4).
+3. **I3 actions génériques** : tuile et fiche « ACTIONS INDIVIDUELLES » avec la ligne d'exemples ; titres nommés après `fin` : tuile « détenu », VENDRE seul, absents sinon ; aucun produit `cache` affiché.
+4. **I4 or** : tuile (famille or, picto lingot 32 × 32 et 16 × 16), fiche (pas de critère « revenus », frais d'entrée, taxe à la vente), ordre sans sélecteur de canal.
+5. **I5** noms datés à l'écran (`Produits.nom/court(id, a)` partout où un nom de produit s'affiche) ; `Banquier.identite(a)` dans `Noms` et `Portrait` (portrait `morel_*` s'il existe, sinon repli `lefranc_*`, sans erreur) ; `Donnees.prix_journal(a)` ; `c["sobre"]` : aucune secousse ni effet sur la modale ou la notification.
+- **CA-I1** à **I5** : captures `banque_canal` (achat, vente), `fiche_tracker`, `carnet_1995` (actions, or, titres nommés détenus), `fiche_or`, `banquier_2002` (nom Mme Morel), au PC 1920 × 1080 et 1440 × 648 ; avant 1998 l'ordre est identique au pixel à `main` (capture `banque_ordre`) ; `test_interface` vert ; aucune erreur de script.
+
+Objectif-I (après objectif-L remis **et** `lot/12-interface` OK, fusionnée par le coordinateur dans `lot/12-objectif`) : écran de choix (docs/52 §1), talon et panneau (§2, hypothèses de `objectifs.json`, E6), notification (§2.7), bloc de fin et ligne de passage (§5), icônes (§1.5).
+- **CA-I6** : captures `objectif_choix`, `objectif_talon` (3 zones + grâce + écarté), `objectif_panneau`, `fin_objectif` (atteint, en partie, manqué ; PC serré et téléphone) aux 3 formats ; rien hors écran, cibles ≥ `cible_min` ; jamais à la reprise ; sans objectif (`""`) les captures existantes ne changent pas (notifications à leur place).
+
+### 5.6 Décor (dev-ville), `lot/12-decor`, ≈ 6,5 dev-j
+
+docs/52 §6 en entier (thème « 1990 », 0 couleur ajoutée, variantes datées, véhicules V1-V5, B1-B6, O, P, L), ligne `themes` de `index.json` `{ "de": "1994-01", "theme": "1990" }`, **Mme Morel** (grille `data/pixel/ville/morel.txt` : portrait 48 × 48 aux mêmes expressions que `lefranc` + figurine à la fenêtre et devant la banque, choisie par `Banquier.identite(a)["portrait"]`), **`sobre`** : Gazette sans animation de choc, bâtiment média éteint en noir le temps de la notification ; personnages du foyer selon les profils 1994 et 1999 (âges de docs/51).
+- **CA-V1** : `RUE theme=1990 couleurs_hors_palette=0 ancres_identiques=oui` ; `rue_theme_1980` identique à `main` au pixel ; captures `rue_theme_1990` (jour, nuit, orage, hiver), `rue_1990_euro` (01/2002), `rue_1990_pub` (une par affiche), `rue_morel` (2002-03), `rue_sobre` (2001-09).
+- **CA-V2** : changement de thème derrière la carte de passage de 01/1994 ; départ direct 1994 et 1999 en thème « 1990 » ; aucune erreur de script ; `test_rue` vert.
+
+## 6. Recettes (testeur)
+
+| Passage | Quoi | Type |
+|---|---|---|
+| R12-socle | CA-S1 à S4, `-Niveau branche -Chapitre 1989` | courte, tout de suite (elle débloque le créneau 2) |
+| R12-A, R12-B | CA-A / CA-B, `-Niveau branche -Chapitre <id>`, `capture_interface.ps1 -Etape chapitre -Chapitre <id>` au PC (relecture des textes : débordement, jeton, genre) | courtes |
+| R12-C | `lot/12-objectif` (= interface + objectif-L + objectif-I) puis `lot/12-decor` : CA-O, CA-I, CA-V, captures ciblées aux 3 formats | une recette groupée, courte |
+| 12-F | `lot/12-integration` (A, B, objectif, décor fusionnés `--no-ff` depuis `main`) : `tests.ps1 -Recette -Delai 700` (seul Godot actif), Gérard 1984 → 2003 et départs 1984, 1989, 1994, 1999 joués bout à bout avec lecture des erreurs, raccord du marché 12/1998 (C3) et de France Télécom, « parcours de chapitre » 1994 et 1999 aux 3 formats, série complète de captures, exe + APK | complète, une fois |
+
+KO limité à : test rouge, erreur de script, chiffre faux, contrat ou sauvegarde cassés, pédagogie fausse, information cachée ou illisible, hors périmètre. Le reste → liste de peaufinage. Corrections à 12-F : par le propriétaire du fichier, sur `lot/12-integration`.
+
+## 7. Calendrier et consommation
+
+| | Avant les demandes du 09/12 | Avec (actions génériques, or, indemnité, gel 35 h, Mme Morel, bulle) |
+|---|---|---|
+| dev-j de la vague 1 | ≈ 31 | **≈ 39,5** (socle 4, A 7,5, B 8,5, objectif-L 5, interface 4 + 4, décor 6,5) |
+| Lancements d'agents (vague 1 + 12-F) | ≈ 16 | **≈ 21** (+ 3 experts, + socle, + 1 recette) |
+| Fenêtres de 5 h jusqu'à la 0.8 | ≈ 4-5 | **≈ 5-6** (+ 1 environ) |
+
+Chemin critique : socle (≈ 4) → objectif-L (≈ 5) → objectif-I (≈ 4) → 12-F (≈ 3) ≈ 16 dev-j + recettes ; A et B (≈ 8) tiennent dans la même durée.
+
+## 8. Points d'arrêt
+
+1. Fichier hors de sa colonne (§3).
+2. `test_reference_1984` bouge.
+3. R-MIROIR > 0,25 point (J6) ; mesures de 1989 après E2 hors des repères (je valide les tolérances).
+4. Un chapitre a besoin d'une clé que le contrat v2 refuse (demande au socle ou à objectif-L, que j'arbitre).
+5. docs/53-55 contredit une décision du §0.3-0.4 au point de changer du code : je tranche, sinon valeurs reportées à 12-F.
+
+## 9. Briefs prêts à copier (le coordinateur les colle tels quels)
+
+### 9.1 dev-logique, socle
+
+> Lot 12, branche `lot/12-socle`, worktree `C:\Users\arthu\Documents\temp\JeuClaude_lots\lot12-socle`. Lis `CLAUDE.md`, ta base `docs/connaissances/dev-logique.md`, le socle `developpeur.md`, puis `docs/lots/lot_12.md` §0, §3, §4, §5.1 (ta tâche), et docs/51 §4, docs/49 §2-4, docs/50 §4. Fais S1 à S4 et tiens CA-S1 à S4. Fichiers : ta colonne du §3 seulement. `test_reference_1984` ne doit pas bouger (bloquant). Tests ciblés : `outils\tests.ps1 -Niveau branche -Chapitre 1989` et ton `test_socle12` ; une fois le complet si le temps le permet. Commite en local, sans push. Compte rendu : fichiers modifiés (comparés au §3), valeurs de tests changées (avant → après, pourquoi), écarts d'interface au §4.2, non vérifié. Mets ta base à jour.
+
+### 9.2 dev-logique, équipe A (chapitre 1994-1998)
+
+> Lot 12, branche `lot/12-a`, worktree `C:\Users\arthu\Documents\temp\JeuClaude_lots\lot12-a`. Tu es l'instance A de dev-logique : crée et utilise la base `docs/connaissances/dev-logique_1994.md` (lis aussi `dev-logique.md` et `developpeur.md`, sans les modifier). Lis `CLAUDE.md`, `docs/lots/lot_12.md` §0, §2, §3, §4.1, §5.2, le contrat `docs/lots/lot_11.md` §4 (exemple normatif : `data/chapitres/1989/`), docs/51 §1-2 (ton contenu), docs/50 §1-4, docs/49 §1-2. Tu écris **seulement** `godot/data/chapitres/1994/**` (le squelette est remplacé ; garde `ouvert: false` jusqu'à 12-F sauf consigne contraire) et `godot/tests/test_chapitre_1994.gd`. Les écarts du §5.2 priment sur docs/51. Phase 1 : tout ce qui ne dépend pas des clés neuves du socle. Phase 2 : quand le coordinateur a fusionné `main` (avec le socle) dans ta branche : banque, Jean-Mi, marché, clés neuves, calibrage. Un besoin hors de tes fichiers = « demande au moteur » dans ton compte rendu (jamais de code). Tests : `outils\tests.ps1 -Niveau branche -Chapitre 1994`. Commite en local, sans push. Compte rendu : mesures (pauses, cartes, titres, toit, Jean-Mi), valeurs retenues, demandes, non vérifié.
+
+### 9.3 dev-logique, équipe B (chapitre 1999-2003)
+
+> Lot 12, branche `lot/12-b`, worktree `C:\Users\arthu\Documents\temp\JeuClaude_lots\lot12-b`. Tu es l'instance B de dev-logique : crée et utilise la base `docs/connaissances/dev-logique_1999.md` (lis aussi `dev-logique.md` et `developpeur.md`, sans les modifier). Lis `CLAUDE.md`, `docs/lots/lot_12.md` §0, §2, §3, §4.1, §5.3, le contrat `docs/lots/lot_11.md` §4 (exemple normatif : `data/chapitres/1989/`), docs/51 §1 et §3 (ton contenu), docs/50 §1-4, docs/49 §1-4. **La vitrine est la bulle internet (§5.3), pas le 11 septembre.** Tu écris **seulement** `godot/data/chapitres/1999/**` (le squelette est remplacé ; `ouvert: false` jusqu'à 12-F) et `godot/tests/test_chapitre_1999.gd`. Les écarts du §5.3 priment sur docs/51. Sur ta branche, Gérard traverse le squelette de 1994 (`Donnees.ouvrir_pour_test`). Phases 1 et 2 comme l'équipe A (§2). Un besoin hors de tes fichiers = « demande au moteur » dans ton compte rendu. Tests : `outils\tests.ps1 -Niveau branche -Chapitre 1999`. Commite en local, sans push. Compte rendu : mesures, valeurs retenues, demandes, non vérifié.
+
+### 9.4 dev-logique, objectif-L (après la fusion du socle)
+
+> Lot 12, branche `lot/12-objectif` (créée depuis `main` après le socle), worktree `C:\Users\arthu\Documents\temp\JeuClaude_lots\lot12-objectif`. Lis `CLAUDE.md`, `dev-logique.md`, `developpeur.md`, `docs/lots/lot_12.md` §0, §3, §4.3, §5.4, docs/48 en entier (révisé), docs/49 §5, docs/50 §7-8, docs/55 s'il existe. Fais O1 à O3 et tiens CA-O1 à O3 ; le contrat §4.3 est figé (l'interface le lira) : tout écart = point d'arrêt. `test_reference_1984` bloquant (E1). Tests : `-Niveau branche -Chapitre 1989` + `test_objectifs`. Commite en local, sans push ; laisse la branche propre pour dev-interface. Compte rendu : tolérances 1989 proposées (avant → après), écarts au §4.3, non vérifié. Base à jour.
+
+### 9.5 dev-interface, `lot/12-interface` puis objectif-I
+
+> Lot 12. Étape 1 : branche `lot/12-interface`, worktree `C:\Users\arthu\Documents\temp\JeuClaude_lots\lot12-interface`. Lis `CLAUDE.md`, `dev-interface.md`, `developpeur.md`, `docs/lots/lot_12.md` §0, §3, §4.2, §5.5, docs/52 §3, §4, §7. Fais I1 à I5, tiens CA-I1 à I5. Captures ciblées au PC et en 1440 × 648 (`capture_interface.ps1`), pas de série complète. Commite en local, sans push. Étape 2 (nouveau lancement, quand le coordinateur te le dit) : branche `lot/12-objectif` (objectif-L remis, `lot/12-interface` déjà fusionnée dedans), lis aussi docs/48 §1, §4 et docs/52 §1, §2, §5 ; fais l'objectif-I, tiens CA-I6 aux 3 formats. Le contrat §4.3 est figé : un manque = point d'arrêt. Comptes rendus : fichiers modifiés, captures relues, non vérifié. Base à jour.
+
+### 9.6 dev-ville, décor
+
+> Lot 12, branche `lot/12-decor` (depuis `main` après le socle), worktree `C:\Users\arthu\Documents\temp\JeuClaude_lots\lot12-decor`. Lis `CLAUDE.md`, `dev-ville.md`, `developpeur.md`, `docs/lots/lot_12.md` §0.2 (D8, D11), §3, §5.6, docs/52 §6 en entier, docs/16 (bible pixel), docs/51 §2.3 et §3.3 (âges du foyer). Fais le thème « 1990 », Mme Morel (portrait et figurine choisis par `Banquier.identite(a)["portrait"]`) et l'effet `sobre`. Seule ligne de `index.json` permise : `themes`. Tiens CA-V1 et CA-V2 ; captures `capture_ville.ps1` ciblées (pas la série complète). Commite en local, sans push. Compte rendu : captures relues, coûts réels, non vérifié. Base à jour.
+
+### 9.7 Experts (lancés par le coordinateur, en parallèle du créneau 1)
+
+> **Boursier (docs/53)** : à la demande du joueur (docs/10 du 09/12), (1) cours de l'or 1950-2025 en fin d'année (€ par once, francs convertis à 6,55957 ; certitude A/B/C) et fins de mois 1994-2003 ; (2) paramètres d'une série unique « actions individuelles » à partir de 1994 (bêta, volatilité propre, ancrage de 12/1993, dividendes « marché + écart ») ; (3) avis sur France Télécom en série cachée suivie par Jean-Mi seulement (ancrages en F). Lis `docs/lots/lot_12.md` §0.3-0.4. Valeurs prêtes à recopier dans `series.json > or`.
+> **Banquier (docs/54)** : l'or pour un particulier français 1950-2026 (formes : napoléon, lingot ; prime et frais d'achat / de vente ; taxe forfaitaire et option plus-values avec leurs dates et taux ; ce qu'il ne faut pas modéliser) ; textes : présentation de la famille « actions individuelles » (≤ 60 mots, exemples Peugeot, L'Oréal…), présentation de l'or (≤ 60 mots), fiche de l'or (≤ 30 mots), sans conseil ni prénom. Lis `docs/lots/lot_12.md` §0.3-0.4.
+> **Game designer (docs/55)** : conséquences des actions génériques et de l'or pour 1994-2003 (Jean-Mi, titres, objectif « Faire fructifier » et taux attendu de l'or, place de NB6 / AB6 dans le calendrier, pauses) ; relis la vitrine « bulle » de 1999 (`lot_12.md` §5.3) ; plan de génériser 1984-1993 au re-gel de la vague 2 (Saint-Gobain, Peugeot de Jean-Mi, dividendes nommés). Format : écarts à appliquer, par fichier.
+
+## 10. Validation (rempli par le chef de projet)
+
+- [ ] socle · [ ] A · [ ] B · [ ] objectif · [ ] interface · [ ] décor · [ ] 12-F · [ ] export 0.8
+- Décision :

@@ -27,6 +27,15 @@ Rien à développer tant que le joueur n'a pas dit de reprendre. Ces points prim
 
 Point de conception pour le game designer : un krach ne doit pas faire virer le curseur au rouge comme une mauvaise décision.
 
+## Réponses et demandes du joueur du 2026-12-09 (verbatim dans `docs/10`) → intégrées à `lot_12.md` §0
+1. Vitrine de 1999 = **éclatement de la bulle internet 2000-2002** (le 11 septembre : notification sobre seulement).
+2. Mme Morel reprend le dossier de M. Lefranc en **mars 2002** : oui.
+3. Indemnité de licenciement (1 à 3 mois) et gel des salaires 35 h (1999-2002) : **oui, à jouer**.
+4. Curseur d'objectif en talon sous la barre haute : oui.
+5. Titre acheté en agence et vendu en ligne : accepté.
+6. R-MIROIR : écart face à Tata Livret ≤ 0,25 point : ok.
+7. **Plus de liste d'actions individuelles** : une famille « actions individuelles » avec des exemples ; **l'or** comme famille de produits. Décision du chef de projet : à partir du chapitre 1994 seulement (avant : incompatible avec le gel de `test_reference_1984`, reporté au re-gel de la vague 2). Experts commandés : docs/53 boursier, docs/54 banquier, docs/55 game designer. Impact : ≈ +8,5 dev-j, ≈ +1 fenêtre de 5 h avant la 0.8.
+
 ## Suivi du lot 11 (2026-12-09)
 - Lot 11 lancé : `lot/11-socle`, `lot/11-jeu`, `lot/11-interface` (worktrees `JeuClaude_lots\lot11-*`, depuis main b83bfb0). Experts livrés : docs/48 (game designer), docs/49 (banquier), docs/50 (boursier). Chapitres 1994 et 1999 : après la fusion du lot 11 (voir `feuille_de_route_v4.md`).
 - **Consommation par lancement : à noter ici** (le chef de projet recale ses estimations dessus).
