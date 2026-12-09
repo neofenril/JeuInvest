@@ -13,7 +13,7 @@ const ETAPES := ["planche_cadres", "cibles", "hud", "polices_jeu", "etiquettes_b
 	"mon_foyer", "mon_foyer_eteint", "banque_fermee",
 	"projet_choix", "projet_conclusion", "projet_jour_j", "projet_confirmation", "projet_jour_j_conclusion", "etiquette_projet", "foyer_projet", "banque_guichet",
 	"rue_bloc", "rue_pastille", "rue_eteinte", "rue_notifs", "historique_rue", "krach_jours", "krach_sans_jours", "un_an_apres", "un_an_apres_vendu", "un_an_apres_renforce", "un_an_apres_exemple", "fin_rue", "fin_rue_negatif", "fin_sans_rue", "fin_titre", "fin_record", "fin_hors_record", "fin_sans_titre", "titre_record", "titre_sans_records", "titres_collection", "intro",
-	"frise_10ans", "mon_argent_10ans", "carnet_13",
+	"frise_10ans", "mon_argent_10ans", "carnet_13", "depart_4", "chapitre",
 	"portraits_foyer", "fin_1988", "intro_christine", "titre_palmares_v2", "golfe_un_an_apres", "passage_1989", "vitrine_golfe", "fiche_scpi", "vente_differee", "fiche_pea", "pep_en_savoir_plus", "choix_depart", "fin_1993", "fin_1993_long", "collection_chapitres"]
 const RACINE_ESSAI := "res://tests/donnees/chapitres"   # jeu d'essai à deux chapitres ouverts (en attendant les données de 1989)
 const MOIS_COURRIER := "1986-01"   # départ des étapes du bouton COURRIER (prochain arrêt : novembre 1986, D07)
@@ -41,6 +41,10 @@ func jouer(etape: String) -> void:
 			await _dix_ans(etape, jeu)
 		"carnet_13":
 			await _carnet_13(jeu)
+		"depart_4":
+			await _depart_4(jeu)
+		"chapitre":
+			await _parcours_chapitre(jeu)
 		"portraits_foyer":
 			sc.partir_de_la_rue(etape)
 			var planche := PanelContainer.new()
@@ -1895,6 +1899,189 @@ func _chapitres(etape: String, jeu: Node) -> void:
 			await sc.delai(2.0)
 			_mesurer(etape, modales.courant)
 	await sc.delai(0.3)
+
+
+## Lot 11 (I9) : l'écran de départ avec 4 chapitres (cartes fabriquées : le jeu n'en ouvre encore que deux).
+func _depart_4(jeu: Node) -> void:
+	sc.partir_de_la_rue("depart_4")
+	var cartes: Array = [
+		{"id": "1984", "titre": "JANVIER 1984", "sous": "Gérard, technicien, en couple avec Sylvie"},
+		{"id": "1989", "titre": "JANVIER 1989", "sous": "Christine, infirmière, en couple avec Patrick"},
+		{"id": "1994", "titre": "JANVIER 1994", "sous": "Un profil à écrire, avec un sous-titre assez long pour la ligne"},
+		{"id": "1999", "titre": "JANVIER 1999", "sous": "Un autre profil, le dernier chapitre de la partie"}]
+	jeu.modales.choix_depart(cartes)
+	await sc.delai(1.2)
+	var depart: ChoixDepart = jeu.modales.etat_depart()
+	var b: Array = depart._boutons
+	var bas := 0.0
+	for x: Button in b:
+		bas = maxf(bas, x.get_global_rect().end.y)
+	var vue: Vector2 = jeu.modales.get_viewport_rect().size
+	print("UI depart_4 cartes=%d cible_min=%d plus_petite=%d bas=%d ecran=%d dans_ecran=%s" % [b.size(), int(Ecran.cible_min()), int((b.map(func(x: Button) -> float: return x.size.y) as Array).min()),
+		int(bas), int(vue.y), "oui" if bas <= vue.y else "non"])
+	_mesurer("depart_4", jeu.modales.courant)
+
+
+var _n_photo := 0
+
+
+## Enregistre l'écran sous captures/chapitre_<id>_<NN>_<nom>[_tel].png et imprime une ligne (nom, date de jeu).
+func _photo(id: String, nom: String, e: EtatPartie, ab := -1) -> void:
+	_n_photo += 1
+	var fichier := "chapitre_%s_%02d_%s%s.png" % [id, _n_photo, nom, "_tel" if Ecran.compact() else ""]
+	await sc.get_tree().process_frame
+	sc.get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://captures/" + fichier))
+	print("UI chapitre capture=%s date=%s" % [fichier, Dates.texte(ab if ab >= 0 else e.ab_courant())])
+
+
+## Lot 11 (I8) : parcours d'un chapitre (--chapitre=<id>, défaut 1984), avec ses vraies données et sa graine_test. Une partie jouée de
+## bout en bout par le joueur automatique fournit les contenus (cartes, vitrine, projets, passage, bilan) ; chaque écran est montré
+## par les vraies modales ; une ligne « UI chapitre capture=… date=… » par image.
+func _parcours_chapitre(jeu: Node) -> void:
+	var modales: Modales = jeu.modales
+	var id := ScenariosCapture.option("chapitre")
+	if id == "":
+		id = "1984"
+	var infos := Donnees.charger_dans(id, "chapitre")
+	var graine := int(infos.get("graine_test", 5))
+	var chaps: Array = Donnees.chapitres(true)
+	var idx := -1
+	for k in chaps.size():
+		if str(chaps[k]["id"]) == id:
+			idx = k
+	var fin_chapitre := Dates.lire(str(chaps[idx]["fin"])) if idx >= 0 else 0
+	sc.partir_de_la_rue("chapitre")
+	_n_photo = 0
+	# 1. Intro (vraie nouvelle partie du chapitre)
+	jeu.set("_ignorer_modales", true)
+	Partie.nouvelle_partie(_config_chapitre(id, graine))
+	jeu.set("_ignorer_modales", false)
+	Donnees.regler_chapitre(id)
+	modales.donnees_demo = Donnees.infos_chapitre()
+	modales.intro(Partie.etat)
+	await sc.delai(1.4)
+	await _photo(id, "intro", Partie.etat)
+	_mesurer("chapitre_intro", modales.courant)
+	modales.fermer("fermer")
+	await sc.delai(0.4)
+	# 2. Partie jouée (graine_test) : on garde les premiers contenus de chaque sorte
+	var e := EtatPartie.new()
+	e.demarrer(_config_chapitre(id, graine))
+	var cartes: Array = []
+	var projets: Array = []
+	var vitrine := {}
+	var gardes := 0
+	var carnet_fait := false
+	while e.fin == "" and gardes < 600:
+		gardes += 1
+		while not e.modale.is_empty():
+			var c0 := e.contenu_modale()
+			var genre := str(c0.get("kind", ""))
+			if genre == "carte" and cartes.size() < 2:
+				cartes.append(c0)
+			elif genre == "projet" and projets.size() < 2 and (projets.is_empty() or str(projets[0].get("etape", "")) != str(c0.get("etape", ""))):
+				projets.append(c0)
+			elif genre == "marche" and (vitrine.is_empty() or (c0.has("courbe") and not vitrine.has("courbe"))):
+				vitrine = c0
+			e.resolution_auto()
+		if not carnet_fait and fin_chapitre > 0 and e.ab_courant() >= fin_chapitre - 1:
+			carnet_fait = true
+			jeu.hud.maj(e, false)
+			Partie.bloquee = true
+			modales.ouvrir_banque(e, "livret", -2.0)
+			await sc.delai(3.0)
+			await _photo(id, "carnet", e)
+			var gc := modales.courant.find_child("GrilleCarnet", true, false) as GridContainer if is_instance_valid(modales.courant) else null
+			if gc != null:
+				print("UI chapitre carnet tuiles=%s" % str(gc.get_children().map(func(c: Control) -> String: return "%s:%dx%d" % [c.name, int(c.size.x), int(c.size.y)])))
+			_mesurer("chapitre_carnet", modales.courant)
+			modales.fermer("fermer")
+			await sc.delai(0.4)
+		e.avancer()
+	Donnees.regler_chapitre(id)
+	modales.donnees_demo = Donnees.infos_chapitre()
+	# 3. Premières cartes du foyer, projets, vitrine
+	for c: Dictionary in cartes:
+		modales.carte(c, Vector2(-1, -1))
+		await sc.delai(1.2)
+		await _photo(id, "carte_" + str(c.get("id", "")), e, int(c.get("ab", -1)))
+		_mesurer("chapitre_carte", modales.courant)
+		modales.fermer("fermer")
+		await sc.delai(0.4)
+	for c: Dictionary in projets:
+		modales.projet(c, Vector2(-1, -1))
+		await sc.delai(1.2)
+		await _photo(id, "projet_" + str(c.get("etape", "")), e, int(c.get("ab", -1)))
+		_mesurer("chapitre_projet", modales.courant)
+		modales.fermer("fermer")
+		await sc.delai(0.4)
+	if vitrine.is_empty():
+		print("UI chapitre vitrine=aucune")
+	else:
+		modales.journal(vitrine, Vector2(-1, -1), false)
+		await sc.delai(1.4)
+		await _photo(id, "vitrine", e, int(vitrine.get("ab", -1)))
+		_mesurer("chapitre_vitrine", modales.courant)
+		modales.fermer("fermer")
+		await sc.delai(0.4)
+	# 4. Carte de passage : partie venue du chapitre précédent
+	if idx > 0:
+		var prec := str(chaps[idx - 1]["id"])
+		var p := EtatPartie.new()
+		p.demarrer(_config_chapitre(prec, int(Donnees.charger_dans(prec, "chapitre").get("graine_test", 5))))
+		var passage := {}
+		var g2 := 0
+		while p.fin == "" and g2 < 600 and passage.is_empty():
+			g2 += 1
+			while not p.modale.is_empty():
+				var c1 := p.contenu_modale()
+				if str(c1.get("kind", "")) == "passage" and passage.is_empty():
+					passage = c1
+				p.resolution_auto()
+			p.avancer()
+		Donnees.regler_chapitre(id)
+		modales.donnees_demo = Donnees.infos_chapitre()
+		if passage.is_empty():
+			print("UI chapitre passage=aucune")
+		else:
+			modales.passage(passage, Vector2(-1, -1))
+			await sc.delai(1.4)
+			await _photo(id, "passage", p, int(passage.get("ab", -1)))
+			_mesurer("chapitre_passage", modales.courant)
+			modales.fermer("fermer")
+			await sc.delai(0.4)
+	else:
+		print("UI chapitre passage=aucune (premier chapitre)")
+	# « Mon foyer » (pictos d'humeur du proche, phrase de cause) sur la partie jouée
+	modales.foyer(e)
+	await sc.delai(1.4)
+	await _photo(id, "foyer", e)
+	_mesurer("chapitre_foyer", modales.courant)
+	modales.fermer("fermer")
+	await sc.delai(0.4)
+	# 5. Bilan de fin (record isolé)
+	var b := Bilan.calculer(e)
+	var chemin := "user://capture_chapitre_%d.sav" % OS.get_process_id()
+	Records.effacer(chemin)
+	b["record"] = Records.enregistrer(b, "capture", chemin, "2026-12-09")
+	Records.effacer(chemin)
+	Partie.chemin_records = chemin
+	modales.dernier_bilan = b
+	modales.fin_demo(e)
+	await sc.delai(1.8)
+	await _photo(id, "bilan", e)
+	_mesurer("chapitre_bilan", modales.courant)
+	print("UI chapitre total=%d id=%s graine=%d" % [_n_photo, id, graine])
+
+
+## Configuration d'une partie au début d'un chapitre, tout allumé (comme les parties de recette).
+func _config_chapitre(id: String, graine: int) -> Dictionary:
+	var cfg := Donnees.config_chapitre(id, graine)
+	cfg["banquier"] = true
+	cfg["rue"] = true
+	cfg["cartes"] = true
+	cfg["projets"] = true
+	return cfg
 
 
 func _hud(jeu: Node) -> void:
