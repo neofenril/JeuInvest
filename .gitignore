@@ -21,3 +21,6 @@ docs/sources/graphisme/references/
 *.tmp
 Thumbs.db
 desktop.ini
+
+# user:// isole par worktree (ecrit par godot/outils/trouver_godot.ps1)
+godot/override.cfg
