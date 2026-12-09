@@ -88,7 +88,10 @@ func ouvrir(e: EtatPartie) -> void:
 	v.add_child(defile)
 	var go := Style.bouton(str(d["bouton"]), true, 72 if compact else 84)
 	go.name = "Commencer"
-	go.pressed.connect(m.fermer.bind("commencer"))
+	# Garde (lot 12) : le bouton, encore dans l'arbre pendant son fondu, ne doit jamais fermer l'écran de choix de l'objectif qui lui succède
+	go.pressed.connect(func() -> void:
+		if m.genre_courant == "intro":
+			m.fermer("commencer"))
 	v.add_child(go)
 	infos["blocs"] = n
 	m.poser(p)

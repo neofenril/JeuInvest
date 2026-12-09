@@ -220,6 +220,9 @@ func fin_demo(e: EtatPartie) -> void:
 	var gauche := 870.0 if not compact else interieur - 24.0
 	var droite_l := interieur - gauche - 24.0   # PC : colonne de droite
 	bloc.custom_minimum_size.x = gauche
+	var bloc_obj := _bloc_objectif(b.get("objectif", {}), compact, serre, (interieur - 24.0) if compact else gauche)   # lot 12 (objectif-I, docs/52 §5) : null sans objectif
+	if bloc_obj != null and not compact:
+		bloc.add_child(bloc_obj)
 	var barres := Barres.new()
 	var classement: Array = fab_rue if not fab_rue.is_empty() else (e.classement_rue() if e.has_method("classement_rue") else [])
 	var details_rue: Array = []   # réplique et argent mis de côté : sous les barres au PC, dans la zone qui défile au téléphone
@@ -331,6 +334,8 @@ func fin_demo(e: EtatPartie) -> void:
 		dv.add_child(lp)
 		if ligne_record != null:
 			dv.add_child(ligne_record)
+		if bloc_obj != null:
+			dv.add_child(bloc_obj)   # une ligne en tête (picto, nom, verdict), le reste juste après
 		if plaque != null and multi:
 			dv.add_child(plaque)   # plusieurs titres : le récap (patrimoine, écart, records) passe d'abord, les plaques ensuite
 		bloc.custom_minimum_size.x = interieur - 24.0
@@ -370,6 +375,98 @@ func fin_demo(e: EtatPartie) -> void:
 	Juice.rouler(val, 0.0, patr, func(x: float) -> String: return Format.montant(x, a), 1.5, Style.GAIN)
 	barres.animer(0.6)
 
+
+## Bloc « VOTRE OBJECTIF » de l'écran de fin (lot 12, objectif-I ; docs/52 §5, docs/48 §4.3) : picto, nom, verdict en pastille (mêmes glyphes que le
+## curseur : ✓ atteint, ~ en partie, ! manqué), « n mois sur total en bonne direction » (toit : une étape par chapitre vécu), phrase du bilan.
+## `ob` = bilan["objectif"] (Objectifs.bilan) ; {} ou absent : aucun bloc. Serré (plusieurs titres au PC) : picto 16 × 16 et deux lignes seulement.
+const ZONES_VERDICT := {"atteint": "vert", "en_partie": "orange", "manque": "rouge"}
+const MOTS_VERDICT := {"atteint": "ATTEINT", "en_partie": "EN PARTIE", "manque": "MANQUÉ"}
+const MOTS_ETAPE := {"atteinte": "atteint", "manquee": "manqué", "ecartee": "écarté"}
+var infos_objectif := {}   # contrôles : ce que le bloc affiche
+
+
+func _bloc_objectif(ob: Dictionary, compact: bool, serre: bool, largeur: float) -> Control:
+	infos_objectif = {}
+	if ob.is_empty():
+		return null
+	var zone: String = str(ZONES_VERDICT.get(str(ob.get("verdict", "")), "orange"))
+	var coul := ObjectifUi.couleur(zone)
+	var cadre := VBoxContainer.new()
+	cadre.name = "BlocObjectif"
+	cadre.add_theme_constant_override("separation", 2 if serre else 4)
+	var titre := Style.label("VOTRE OBJECTIF", 20 if not compact else 22, Style.capitales(), Style.TEXTE_2)
+	titre.name = "TitreObjectif"
+	var tete := HBoxContainer.new()
+	tete.name = "TeteObjectif"
+	tete.add_theme_constant_override("separation", 12)
+	var id := str(ob.get("id", ""))
+	var grand := not compact and not serre
+	var pic := CadresPixel.icone(ObjectifUi.nom_picto(id, grand), {}, 3 if grand else 2)
+	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tete.add_child(pic)
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 0)
+	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonne.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if not compact and not serre:
+		colonne.add_child(titre)
+	var nom := Style.label(str(ob.get("nom", "")).to_upper(), 28, Style.neon(), Style.TEXTE)
+	nom.name = "NomObjectif"
+	nom.clip_text = true
+	colonne.add_child(nom)
+	tete.add_child(colonne)
+	# Pastille du verdict : glyphe + mot en capitales, contour et texte de la couleur de la zone (jamais la couleur seule)
+	var pastille := PanelContainer.new()
+	pastille.name = "Verdict"
+	pastille.add_theme_stylebox_override("panel", Style.pastille(coul, 999, 6))
+	pastille.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var ph := HBoxContainer.new()
+	ph.add_theme_constant_override("separation", 9)
+	var g := ObjectifUi.glyphe(zone)
+	if g != null:
+		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ph.add_child(g)
+	var mot := str(MOTS_VERDICT.get(str(ob.get("verdict", "")), ""))
+	var lv := Style.label(mot, 24 if compact else 22, Style.ui_gras(), coul)
+	lv.name = "MotVerdict"
+	ph.add_child(lv)
+	pastille.add_child(ph)
+	tete.add_child(pastille)
+	if compact:
+		titre.text = "VOTRE OBJECTIF"
+		cadre.add_child(titre)
+	cadre.add_child(tete)
+	# Ligne des mois (ou des étapes pour « toit »)
+	var l2 := ""
+	if id == "toit":
+		var morceaux: Array = []
+		for x: Dictionary in ob.get("etapes", []):
+			morceaux.append("Apport %d : %s" % [int(x.get("annee", 0)), str(MOTS_ETAPE.get(str(x.get("etat", "")), ""))])
+		l2 = " · ".join(PackedStringArray(morceaux))
+	else:
+		l2 = "%d mois sur %d en bonne direction." % [int(ob.get("mois_vert", 0)), int(ob.get("mois_comptes", 0))]
+	var taille := 24 if compact else (20 if serre else 22)
+	var ll2 := Style.label(l2, taille, Style.chiffres(), Style.TEXTE)
+	ll2.name = "MoisObjectif"
+	ll2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ll2.custom_minimum_size.x = largeur
+	var lph := Style.label(str(ob.get("phrase", "")), taille, Style.ui(), Style.TEXTE_2 if not compact else Style.TEXTE)
+	lph.name = "PhraseObjectif"
+	lph.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lph.custom_minimum_size.x = largeur
+	if serre:
+		# Deux lignes seulement : verdict + mois sur la même ligne (dans l'en-tête), puis la phrase
+		ll2.custom_minimum_size.x = 0
+		ll2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ll2.autowrap_mode = TextServer.AUTOWRAP_OFF
+		tete.add_child(ll2)
+		tete.move_child(ll2, 2)
+		cadre.add_child(lph)
+	else:
+		cadre.add_child(ll2)
+		cadre.add_child(lph)
+	infos_objectif = {"id": id, "verdict": str(ob.get("verdict", "")), "mot": mot, "mois": l2, "phrase": str(ob.get("phrase", "")), "serre": serre, "compact": compact}
+	return cadre
 
 ## Frais, produits découverts, exemple (frais nuls), phrase d'inflation et phrase de synthèse.
 func _lignes_detail(e: EtatPartie, a: int, compact: bool, interieur: float) -> Array:
