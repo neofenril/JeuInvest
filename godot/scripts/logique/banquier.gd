@@ -233,7 +233,7 @@ static func verifier(e: EtatPartie) -> void:
 		var d2: Dictionary = dd["D02"]
 		if w.livret >= float(d2["coussin_livret_mois"]) * dep or rel >= int(d2["echeance"]):
 			_proposer(e, "D02", e.m_depart + int(d2["echeance"]))
-	if _vu(e, "D02"):
+	if _vu(e, "D02") and not _accueil_avant(e, "D03"):   # D03 après l'or (file d'accueil)
 		var d3: Dictionary = dd["D03"]
 		if nb_detenus(e) >= int(d3["produits_detenus"]) or w.cc >= float(d3["cc_mois_salaire"]) * e.salaire_base or rel >= int(d3["echeance"]):
 			_proposer(e, "D03", e.m_depart + int(d3["echeance"]))
@@ -349,6 +349,31 @@ static func _entree_accueil(case_id: String, ab: int) -> Dictionary:
 	return {"id": "R_" + case_id, "pause": not (accueil_params().get("sans_pause", []) as Array).has(case_id), "declaree": false}
 
 
+## Chapitre à « declencheurs » : une case non déclarée (l'or) qui précède dans l'ordre le produit de la présentation `pres_id` est-elle
+## encore à présenter ? Alors `pres_id` (D03, emprunt d'État) attend qu'elle soit vue (lot 12, commit 3).
+static func _accueil_avant(e: EtatPartie, pres_id: String) -> bool:
+	var p := accueil_params()
+	if p.is_empty():
+		return false
+	var cible := ""
+	for x in donnees()["presentations"].get(pres_id, {}).get("produits", []):
+		cible = str(x)
+		break
+	var ab := e.ab_courant()
+	for case_id in p.get("ordre", []):
+		if str(case_id) == cible:
+			return false
+		if _sauf().has(case_id):
+			continue
+		var en := _entree_accueil(str(case_id), ab)
+		if en.is_empty() or bool(en["declaree"]) or not bool(en["pause"]):
+			continue
+		var pids: Array = _pres(str(en["id"])).get("produits", [])
+		if not pids.all(func(x: Variant) -> bool: return produits_vus(e).has(x)):
+			return true
+	return false
+
+
 ## File d'accueil : au départ et à chaque passage de chapitre, chaque produit disponible et pas encore présenté est proposé, un par mois
 ## (case de rang k : au mois k + 1 du chapitre, k comptant les produits encore non vus qui la précèdent), jusqu'au mois « fenetre ».
 ## Une présentation du chapitre est utilisée si elle existe, sinon celle du monde, sinon la fiche. Chapitre à « declencheurs »
@@ -363,6 +388,7 @@ static func _accueil(e: EtatPartie) -> void:
 	var ab := e.ab_courant()
 	var avec_suite := donnees().has("declencheurs")
 	var k := 0
+	var attente := false
 	for case_id in _cases_accueil():
 		if _sauf().has(case_id):
 			continue
@@ -374,10 +400,12 @@ static func _accueil(e: EtatPartie) -> void:
 		if pids.all(func(x: Variant) -> bool: return produits_vus(e).has(x)):
 			continue
 		if avec_suite and bool(en["declaree"]):
-			k += 1   # la suite D01-D06 du chapitre la présente à son rythme ; elle occupe un rang
+			attente = true   # la suite D01-D06 du chapitre la présente à son rythme ; les cases non déclarées qui la suivent l'attendent
 			continue
 		if not bool(en["pause"]):
 			continue   # notification : voir accueil_messages
+		if avec_suite and attente:
+			continue   # lot 12 (commit 3) : l'or n'est proposé qu'une fois vues les présentations déclarées qui le précèdent (D02 = PEL)
 		if rel >= k + 1:
 			_proposer(e, id, mini(e.m + int(p.get("echeance", 3)), maxi(e.m, debut_chapitre(e) + int(p.get("fenetre", 12)) - 2)), false, true)   # échéance au plus tard au mois « fenetre » - 2 (marge pour la cadence)
 		k += 1
@@ -417,7 +445,7 @@ static func dates_connues(e: EtatPartie) -> Dictionary:
 		out["D01"] = e.m_depart
 	if not dd.is_empty() and _vu(e, "D01") and not _vu(e, "D02"):
 		out["D02"] = e.m_depart + int(dd["D02"]["echeance"])
-	if not dd.is_empty() and _vu(e, "D02") and not _vu(e, "D03"):
+	if not dd.is_empty() and _vu(e, "D02") and not _vu(e, "D03") and not _accueil_avant(e, "D03"):
 		out["D03"] = e.m_depart + int(dd["D03"]["echeance"])
 	var mn := int(b.get("naissance_m", -1))
 	if not dd.is_empty() and mn >= 0 and not _vu(e, "D04"):

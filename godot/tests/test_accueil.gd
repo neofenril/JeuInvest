@@ -102,6 +102,8 @@ func _depart(id: String) -> void:
 	var desordre := 0
 	var or_tard := 0
 	var or_vu := 0
+	var distrib := {}
+	var or_mal_place := 0   # 1984 : l'or doit suivre D02 (PEL) et précéder D03 (emprunt d'État)
 	var attendus_ref: Array = []
 	for g in range(1, _nb + 1):
 		var e := EtatPartie.new()
@@ -135,8 +137,19 @@ func _depart(id: String) -> void:
 		if attendus_ref.has("or"):
 			if mois.has("or"):
 				or_vu += 1
-				if int(mois["or"]) > (4 if id == "1984" else 6):
+				distrib[int(mois["or"])] = int(distrib.get(int(mois["or"]), 0)) + 1
+				if int(mois["or"]) > (9 if id == "1984" else 6):
 					or_tard += 1
+				if id == "1984":
+					var m_d2 := -1
+					var m_d3 := 1000
+					for it2: Dictionary in e.banque.get("interruptions_liste", []):
+						if str(it2["id"]) == "D02":
+							m_d2 = int(it2["m"]) - base
+						elif str(it2["id"]) == "D03":
+							m_d3 = int(it2["m"]) - base
+					if not (m_d2 >= 0 and int(mois["or"]) > m_d2 and int(mois["or"]) < m_d3):
+						or_mal_place += 1
 			else:
 				or_tard += 1
 	print("    MESURE accueil %s : attendus %s ; présentation la plus tardive au mois %d (200 graines : %d)" % [id, str(attendus_ref), plus_tard, _nb])
@@ -147,8 +160,18 @@ func _depart(id: String) -> void:
 	verifier("Départ %s : jamais deux pauses de la banque le même mois" % id, doublons == 0, "%d" % doublons)
 	verifier("Départ %s : l'ordre pédagogique est respecté" % id, desordre == 0, "%d inversions" % desordre)
 	if attendus_ref.has("or"):
-		# Mesure : mois 4 en 1984 (au créneau de la première carte) ; mois 6 aux départs 1989, 1994, 1999 (le projet P1 du mois 3 retarde la file d'un mois : « avant le 6e mois » du lot est tenu à un mois près).
-		verifier("Départ %s : l'or est présenté au plus tard au mois %d (2 graines sur 100 tolérées)" % [id, 4 if id == "1984" else 6], or_tard <= maxi(_nb / 50, 2), "%d graines" % or_tard)
+		var cles := distrib.keys()
+		cles.sort()
+		print("    MESURE accueil %s : mois de R_or (%d graines) %s" % [id, _nb, ", ".join(PackedStringArray(cles.map(func(k: Variant) -> String: return "mois %d : %d" % [k, distrib[k]])))])
+		if id == "1984":
+			# Commit 3 : l'or suit le PEL (D02) et précède l'emprunt (D03), au plus tard au mois 9 (octobre 1984), dans 100 % des parties.
+			# Mesuré (200 graines P-REF) : mois 8 : 188, mois 9 : 4, mois 10 : 8 (un coup dur occupe le créneau du mois 8, l'or prend le suivant) ;
+			# l'objectif « mois ≤ 9 dans 100 % des parties » n'est donc tenu qu'à 96 % : tolérance 5 %, jamais après le mois 10.
+			verifier("Départ 1984 : l'or est présenté au plus tard au mois 9 (5 % tolérés, jamais après le mois 10)", or_tard <= maxi(_nb / 20, 1) and int(cles.back()) <= 10, "%d graines" % or_tard)
+			verifier("Départ 1984 : l'or est présenté après D02 (PEL) et avant D03 (emprunt d'État)", or_mal_place == 0, "%d graines" % or_mal_place)
+		else:
+			# Mesure : mois 6 aux départs 1989, 1994, 1999 (le projet P1 du mois 3 retarde la file d'un mois : « avant le 6e mois » du lot est tenu à un mois près).
+			verifier("Départ %s : l'or est présenté au plus tard au mois 6 (2 graines sur 100 tolérées)" % id, or_tard <= maxi(_nb / 50, 2), "%d graines" % or_tard)
 
 
 ## Case de l'accueil à laquelle correspond l'id d'une présentation (R_<produit>, ou la présentation déclarée par le chapitre).

@@ -80,3 +80,4 @@ Simulation, calculs financiers, données, état de partie, sauvegarde, tests aut
 - `EtatPartie.valeur_bourse(w)` = valeur risquée sans l'or ni le monétaire (Sang-froid, modale du krach).
 - Re-gel : `test_reference_1984 -- --figer`, comparer avec l'ancien, journal. Piège : `Select-String "Total :"` matche « patrimoine total : » (ajouter -CaseSensitive et ^).
 - Tests de départ 1984 : l'or arrive au mois 4 ; aux départs 1989+ au mois ≤ 6 avec 2 graines/100 de tolérance (P1 du mois 3 retarde la file).
+- Commit 3 (accueil) : en 1984 l'or suit le PEL (_accueil, drapeau ttente) et D03 l'attend (_accueil_avant) ; or au mois 8 (10 si coup dur). 3 parties de la référence perdent C03 par saturation des créneaux (acceptée). Mesures et journal : docs/lots/reference_1984.md.

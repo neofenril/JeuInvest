@@ -1,59 +1,78 @@
 # Journal du re-gel de `test_reference_1984` (lot 12, branche `lot/12-accueil`)
 
-Procédure de `feuille_de_route_v3.md` §4 : deux commits.
+Trois commits : 1 (a839344, mécanique seule, or absent : référence identique, validé) ; 2 (880e3f2, or au mois 4 : refusé, il chassait la première carte) ; **3 (ce re-gel)**, qui remplace le 2. Tous les écarts ci-dessous sont mesurés **par rapport au commit 1** (34 parties, `-- --figer`).
 
-1. **Commit 1 (mécanique, or absent)** : la file d'accueil du monde (`regles.json > accueil`) est écrite, `banque.json` de 1984 porte `accueil.sauf` (SCPI et SICAV monétaire n'entrent pas en 1984) et l'ordre par défaut ne contient pas encore l'or. **Les 34 lignes de la référence sont identiques** (`test_reference_1984` : 35 OK, 0 KO) : preuve que la mécanique seule ne change pas 1984-1988.
-2. **Commit 2 (allumage)** : l'or entre dans l'ordre d'accueil (livret, pel, **or**, emprunt, av, sicav, actions, pea, scpi, etf_cac40 ; sans pause : sicav_monetaire, courtage_en_ligne). Valeurs régénérées par `-- --figer`.
+## Règle du commit 3
 
-## Cause unique des écarts
+Dans un chapitre à `declencheurs` (1984 seulement), l'or est présenté **juste après le PEL (D02) et avant l'emprunt d'État (D03)** : une case non déclarée de la file n'est proposée qu'une fois vues les présentations déclarées qui la précèdent dans l'ordre, et D03 attend que l'or soit vu (ou indisponible). Échéance de l'or et cadence inchangées.
 
-Gérard (D01 au mois 0, D02 au mois 6, D03 au mois 13…) reçoit désormais **une pause supplémentaire « R_or » (présentation de l'or)** :
+Cause du refus du commit 2, confirmée : en 1984 les mois 0 à 7 n'ont que 4 créneaux (0, 2, 4, 6) : D01 (0), choix du projet P1 (≈ mois 2), carte S1 (mois 4), D02 (mois 6). Le commit 2 mettait l'or au mois 4, avant le PEL, et chassait S1. Au commit 3 : D02 au mois 6, **or au mois 8** (septembre 1984), S1 au mois 4 intacte.
 
-- **parties sans cartes de dilemme** (`integrale_g7_*`, cartes éteintes) : l'or passe au **mois 2** ; rien d'autre ne bouge (patrimoine, frais, impôts, titre, rang identiques ; seuls le nombre d'interruptions et l'historique gagnent une ligne) ;
-- **parties avec cartes** (32 sur 34) : l'or passe au **mois 4**, c'est-à-dire au créneau où la première carte de dilemme (C01 ou C02) se pose. La cadence (une pause par mois, jamais deux mois de suite) lui donne la place : **cette première carte n'est jamais jouée** dans 32 parties sur 34. Le reste de l'écart de patrimoine vient de là (un dilemme en moins ; l'écart de patrimoine va de −4,1 k€ (`pref_g20`, qui perd aussi C00 et voit le projet P1C avancé de 4 mois) à +3,1 k€ (`pref_g04`), selon la carte perdue et la stratégie), plus, dans 11 parties, une carte tardive qui prend la place libérée (C15 au mois 49, C14 au mois 55, C07, C09) ou qu'un coup dur perd (« medical », C12, C13).
-- l'achat de la stratégie : aucune stratégie de test n'achète d'or (`StrategieTest._placer` n'a pas de cas « or ») ; l'or n'entre donc dans aucun patrimoine de la référence, les écarts de frais et d'impôts viennent des décalages de cartes et de projets.
+## Mois de l'or
 
-**Recommandation (à valider par le chef de projet)** : la perte de la première carte est un effet de bord de la cadence, pas voulu. Deux remèdes : (a) un décalage de départ de la file propre à 1984 (`banque.json > accueil.debut` : l'or après la première carte, vers le mois 7, mais alors « avant le 6e mois » de CA-AC1 n'est plus tenu en 1984) ; (b) laisser la carte passer avant l'or et reporter l'or au mois suivant libre. Aucun des deux n'est fait : chacun change `regles.json` ou la cadence et obligerait à un second re-gel.
+- **32 parties sur 34 : mois 8.**
+- **2 parties : mois 10** (`pref_g09` et `pref_g11`) : un coup dur du calendrier (« voiture ») occupe le créneau du mois 8, l'or prend le suivant.
+- Jamais au mois de S1 ; toujours après D02 (mois 6) et avant D03.
 
-## Tableau par partie (avant > après)
+## Écarts par rapport au commit 1
 
-Colonnes : or = mois de la pause « R_or » ; ajoutées = pauses qui n'existaient pas avant (hors or) ; perdues = pauses qui n'ont plus lieu ; décalées = pause qui change de mois ; Δ = après moins avant ; `md5` de l'historique change dans les 34 parties (ligne de l'or).
+- **Pause D03 avancée** (mois 13 → 10) dans les parties où l'or est au mois 8 et le coup dur plus tard : D03 suit directement l'or (règle « D03 après l'or ») ; C03 est alors décalée d'un mois (11 → 12), D05 et D06 peuvent glisser avec D03 (`tout_allume_g7_actif_alterner`).
+- **3 parties perdent une carte, par saturation des créneaux** (acceptée par le chef de projet, CA-AC4 amendé) : les créneaux sont pleins jusqu'au mois 13 (D02 6, or 8 ou 10, coup dur « voiture », D03 13) ; la carte C03 du mois 11 n'a plus de place (écart de 2 mois, jamais deux mois de suite) :
+  - `pref_g03` : C03 perdue (patrimoine −1 042) ; au commit 3 : 4 C02, 6 D02, 8 R_or, 10 voiture, 13 D03.
+  - `pref_g11` : C03 perdue ; 6 D02, 8 voiture, 10 R_or, 13 D03 (patrimoine inchangé).
+  - `pref_g09` : C03 et C12 perdues, C15 (mois 49) et C14 (mois 55) ajoutées, C00 du mois 55 au 53 ; or au mois 10 (patrimoine +186).
+- **Écarts de patrimoine > 500** : `pref_g03` −1 042 (carte C03 perdue) et `tout_allume_g7_actif_alterner` −450 (D05 13 → 19, D06 19 → 23, C06 24 → 25 : décalage en chaîne derrière l'or). `integrale_g7_actif` −334 (D03 plus tôt).
+- Un seul titre change : `tout_allume_g7_actif_alterner` (bon_pere > apprenti), par le décalage en chaîne de D05/D06/C06 ; aucun rang ne change.
+- Aucune stratégie de test n'achète d'or : l'or n'entre dans aucun patrimoine.
 
-| partie | or (mois) | pauses ajoutées | pauses perdues | pauses décalées | Δ patrimoine | Δ frais | Δ impôts | Δ interruptions | titre | rang |
-|---|---|---|---|---|---|---|---|---|---|---|
-| integrale_g7_actif | 2 |  |  |  | 0 | 0 | 0 | +1 | apprenti > apprenti | 2 > 2 |
-| integrale_g7_passif | 2 |  |  |  | 0 | 0 | 0 | +1 | neveu_matelas > neveu_matelas | 3 > 3 |
-| pref_g01 | 4 |  | C01 |  | +515,87 | +16,80 | +2,14 | 0 | fourmi > fourmi | 2 > 2 |
-| pref_g02 | 4 |  | C01 |  | +2472,48 | +20,93 | +18,22 | 0 | apprenti > apprenti | 2 > 2 |
-| pref_g03 | 4 |  | C02 |  | -201,18 | -1,56 | +3,88 | 0 | bon_pere > bon_pere | 2 > 2 |
-| pref_g04 | 4 |  | C02 |  | +3110,37 | +62,18 | -20,20 | 0 | marin > marin | 2 > 2 |
-| pref_g05 | 4 |  | C02 |  | +1210,90 | +20,80 | 0 | 0 | marin > marin | 2 > 2 |
-| pref_g06 | 4 |  | C01 | P2A 59>42 | +2807,09 | +66,35 | 0 | -1 | bon_pere > bon_pere | 2 > 2 |
-| pref_g07 | 4 |  | C01 |  | +1677,13 | 0 | 0 | 0 | ecureuil > cigale | 3 > 3 |
-| pref_g08 | 4 |  | C02 |  | 0 | 0 | 0 | 0 | apprenti > apprenti | 2 > 2 |
-| pref_g09 | 4 | C15@49, C14@55 | C02,C12 | C00 55>53 | +186,37 | 0 | 0 | 0 | fourmi > fourmi | 2 > 2 |
-| pref_g10 | 4 |  | C01 |  | +413,83 | +5,30 | +0,89 | 0 | fourmi > fourmi | 3 > 3 |
-| pref_g11 | 4 |  | C01 |  | +469,87 | 0 | 0 | 0 | escargots > escargots | 3 > 3 |
-| pref_g12 | 4 |  | C02 |  | 0 | 0 | 0 | 0 | golden_boy > golden_boy | 2 > 2 |
-| pref_g13 | 4 |  | C01 |  | +573,27 | +16,75 | -7,32 | 0 | fourmi > fourmi | 2 > 2 |
-| pref_g14 | 4 |  | C01 |  | +1096,39 | 0 | 0 | 0 | ecureuil > ecureuil | 3 > 3 |
-| pref_g15 | 4 |  | C01 |  | +84,97 | 0 | 0 | 0 | escargots > escargots | 4 > 3 |
-| pref_g16 | 4 |  | C01 | P2B 59>49 | +2262,23 | -15,28 | +0,87 | -1 | escargots > escargots | 4 > 4 |
-| pref_g17 | 4 |  | C02 |  | 0 | 0 | 0 | 0 | neveu_matelas > neveu_matelas | 3 > 3 |
-| pref_g18 | 4 |  | C01 |  | +469,87 | 0 | 0 | 0 | fourmi > ecureuil | 3 > 3 |
-| pref_g19 | 4 | C15@49, C14@55 | C02,C12 | C00 55>53 | +201,99 | 0 | 0 | 0 | fourmi > fourmi | 2 > 2 |
-| pref_g20 | 4 | C07@31, C09@38 | C01,C00 | P1C 31>27 | -4137,60 | -23,04 | 0 | 0 | apprenti > marin | 2 > 2 |
-| profil_apprenti_g7 | 4 | C15@49 | C01,medical |  | +1909,50 | +17,54 | 0 | 0 | apprenti > apprenti | 2 > 2 |
-| profil_bon_pere_g7 | 4 |  | C01,medical |  | +2435,65 | +45,87 | -81,12 | -1 | bon_pere > bon_pere | 2 > 2 |
-| profil_cigale_g7 | 4 |  | C01 |  | +1689,11 | 0 | 0 | 0 | cigale > cigale | 3 > 3 |
-| profil_ecureuil_g7 | 4 | C15@49 | C01,medical |  | +1776,62 | 0 | 0 | 0 | ecureuil > ecureuil | 3 > 3 |
-| profil_escargots_g7 | 4 | C15@49 | C01,medical |  | +1776,86 | 0 | 0 | 0 | escargots > escargots | 3 > 3 |
-| profil_fourmi_g7 | 4 | C15@49, C14@55 | C01,C13 | C00 55>53 | +881,48 | 0 | 0 | 0 | fourmi > fourmi | 3 > 3 |
-| profil_golden_boy_g7 | 4 | C15@49 | C01,medical |  | +2343,41 | +78,96 | +14,12 | 0 | golden_boy > golden_boy | 2 > 2 |
-| profil_marin_g7 | 4 | C15@49 | C01,medical |  | +2229,31 | +48,35 | 0 | 0 | marin > marin | 2 > 2 |
-| profil_neveu_matelas_g7 | 4 |  | C01 |  | +1936,10 | 0 | 0 | 0 | neveu_matelas > neveu_matelas | 3 > 3 |
-| tout_allume_g7_actif_alterner | 4 | C15@49 | C01,medical |  | +726,47 | -6,31 | -7,12 | 0 | bon_pere > apprenti | 2 > 2 |
-| tout_allume_g7_passif_depenser | 4 |  | C01 |  | +1372,04 | 0 | 0 | 0 | escargots > escargots | 4 > 4 |
-| tout_peugeot_g7 | 4 |  | C01 |  | +697,69 | -5,59 | +8,71 | 0 | apprenti > apprenti | 1 > 1 |
+## Tableau par partie (commit 1 > commit 3)
 
-5 parties sur 34 gardent un patrimoine identique (les deux parties sans cartes, `pref_g08`, `pref_g12`, `pref_g17` : la carte perdue y était sans effet sur l'argent). Titres qui changent : `tout_allume_g7_actif_alterner` (bon_pere > apprenti), `pref_g07` (ecureuil > cigale), `pref_g18` (fourmi > ecureuil), `pref_g20` (apprenti > marin) ; rang qui change : `pref_g15` (4 > 3). Tous ces cas sont des effets de la carte perdue ou décalée (le titre dépend des cartes jouées), non de l'or lui-même.
+| partie | or (mois) | D02 / D03 | pauses ajoutées | pauses perdues | pauses décalées | Δ patrimoine (F) | titre | rang |
+|---|---|---|---|---|---|---|---|---|| integrale_g7_actif | 8 | D02 6 D03 10 |  |  | D03 8>10 | -334 | apprenti > apprenti | 2 > 2 |
+| integrale_g7_passif | 8 | D02 6 D03 10 |  |  | D03 8>10 | 0 | neveu_matelas > neveu_matelas | 3 > 3 |
+| pref_g01 | 8 | D02 6 D03 13 |  |  |  | 0 | fourmi > fourmi | 2 > 2 |
+| pref_g02 | 8 | D02 6 D03 13 |  |  |  | 0 | apprenti > apprenti | 2 > 2 |
+| pref_g03 | 8 | D02 6 D03 13 |  | C03 |  | -1042 | bon_pere > bon_pere | 2 > 2 |
+| pref_g04 | 8 | D02 6 D03 13 |  |  |  | 0 | marin > marin | 2 > 2 |
+| pref_g05 | 8 | D02 6 D03 13 |  |  |  | 0 | marin > marin | 2 > 2 |
+| pref_g06 | 8 | D02 6 D03 13 |  |  |  | 0 | bon_pere > bon_pere | 2 > 2 |
+| pref_g07 | 8 | D02 6 D03 13 |  |  |  | 0 | ecureuil > ecureuil | 3 > 3 |
+| pref_g08 | 8 | D02 6 D03 13 |  |  |  | 0 | apprenti > apprenti | 2 > 2 |
+| pref_g09 | 10 | D02 6 D03 13 | C15@49, C14@55 | C03,C12 | C00 55>53 | +186 | fourmi > fourmi | 2 > 2 |
+| pref_g10 | 8 | D02 6 D03 10 |  |  | D03 8>10,C02 11>12 | 0 | fourmi > fourmi | 3 > 3 |
+| pref_g11 | 10 | D02 6 D03 13 |  | C03 |  | 0 | escargots > escargots | 3 > 3 |
+| pref_g12 | 8 | D02 6 D03 13 |  |  |  | 0 | golden_boy > golden_boy | 2 > 2 |
+| pref_g13 | 8 | D02 6 D03 13 |  |  |  | 0 | fourmi > fourmi | 2 > 2 |
+| pref_g14 | 8 | D02 6 D03 13 |  |  |  | 0 | ecureuil > ecureuil | 3 > 3 |
+| pref_g15 | 8 | D02 6 D03 13 |  |  |  | 0 | escargots > escargots | 4 > 4 |
+| pref_g16 | 8 | D02 6 D03 10 |  |  | D03 8>10,C03 11>12 | 0 | escargots > escargots | 4 > 4 |
+| pref_g17 | 8 | D02 6 D03 10 |  |  | D03 8>10,C03 11>12 | 0 | neveu_matelas > neveu_matelas | 3 > 3 |
+| pref_g18 | 8 | D02 6 D03 13 |  |  |  | 0 | fourmi > fourmi | 3 > 3 |
+| pref_g19 | 8 | D02 6 D03 10 |  |  | D03 8>10,C03 11>12 | 0 | fourmi > fourmi | 2 > 2 |
+| pref_g20 | 8 | D02 6 D03 13 |  |  |  | 0 | apprenti > apprenti | 2 > 2 |
+| profil_apprenti_g7 | 8 | D02 6 D03 13 |  |  |  | 0 | apprenti > apprenti | 2 > 2 |
+| profil_bon_pere_g7 | 8 | D02 6 D03 13 |  |  |  | 0 | bon_pere > bon_pere | 2 > 2 |
+| profil_cigale_g7 | 8 | D02 6 D03 13 |  |  |  | 0 | cigale > cigale | 3 > 3 |
+| profil_ecureuil_g7 | 8 | D02 6 D03 13 |  |  |  | 0 | ecureuil > ecureuil | 3 > 3 |
+| profil_escargots_g7 | 8 | D02 6 D03 13 |  |  |  | 0 | escargots > escargots | 3 > 3 |
+| profil_fourmi_g7 | 8 | D02 6 D03 13 |  |  |  | 0 | fourmi > fourmi | 3 > 3 |
+| profil_golden_boy_g7 | 8 | D02 6 D03 13 |  |  |  | 0 | golden_boy > golden_boy | 2 > 2 |
+| profil_marin_g7 | 8 | D02 6 D03 13 |  |  |  | 0 | marin > marin | 2 > 2 |
+| profil_neveu_matelas_g7 | 8 | D02 6 D03 10 |  |  | D03 8>10,C03 11>12 | 0 | neveu_matelas > neveu_matelas | 3 > 3 |
+| tout_allume_g7_actif_alterner | 8 | D02 6 D03 10 |  |  | D03 8>10,C03 11>12,D05 13>19,D06 19>23,C06 24>25 | -450 | bon_pere > apprenti | 2 > 2 |
+| tout_allume_g7_passif_depenser | 8 | D02 6 D03 10 |  |  | D03 8>10,C03 11>12 | 0 | escargots > escargots | 4 > 4 |
+| tout_peugeot_g7 | 8 | D02 6 D03 10 |  |  | D03 8>10,C03 11>12 | 0 | apprenti > apprenti | 1 > 1 |
+
+30 parties sur 34 gardent un patrimoine identique au commit 1.
+
+## Mesures sur 200 graines (CA-AC5, joueur P-REF, graine g, profil ((g-1) mod 20)+1 ; commit 1 contre commit 3)
+
+- **Mois de R_or** : mois 8 : 188 parties, mois 9 : 4, mois 10 : 8. L'objectif « mois ≤ 9 dans 100 % des parties » est tenu à 96 % ; les 8 parties au mois 10 ont un coup dur au créneau du mois 8. Jamais au mois de S1 (0 partie), toujours après D02 (mois 6) et avant D03.
+- **Cartes jouées** : 9,485 (commit 1) → 9,415 (commit 3), soit −0,07 : **hors de la tolérance ± 0,05** demandée ; 14 parties sur 200 jouent une carte de moins (même cause de saturation que les 3 parties de la référence, soit 7 %, au lieu de 3 sur 34 = 9 %).
+- **Pauses** : 26,24 → 27,14 par partie (+ la pause de l'or ; D03 plus tôt déplace D05/D06).
+- Jamais deux pauses de banque le même mois (`test_accueil`, 4 départs).
+- `test_accueil` (graines propres au test) : 1984 : mois 8 : 197, mois 9 : 2, mois 10 : 1.
+
+## Autres références recalées par le commit 3
+
+- `test_foyer` CA-FO1 (partie intégrale graine 7, joueur actif, 1984-1988) : patrimoine 172 139,25 F → 169 947,55 F, frais 870,08 F → 635,76 F ; cause : D03 (emprunt d'État) passe du mois 8 au mois 10 derrière l'or, ce qui décale les achats du joueur actif. 12 interruptions inchangées.
