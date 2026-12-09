@@ -47,23 +47,6 @@ func _cfg_gerard(g: int) -> Dictionary:
 	return c
 
 
-## Joue une partie jusqu'à la fin ; renvoie {e, passages (mois absolus des cartes de passage), vitesse de jeu…}.
-func _jouer(e: EtatPartie, actif: bool, relever := {}) -> Dictionary:
-	var passages: Array = relever.get("passages", [])
-	var garde := 0
-	while e.fin == "" and garde < GARDE:
-		garde += 1
-		if not e.modale.is_empty() and str(e.modale.get("kind", "")) == "passage":
-			passages.append(e.ab_courant())
-		StrategieTest.jouer_mois(e, actif)
-		var essais := 0
-		while not e.modale.is_empty() and essais < 6:
-			essais += 1
-			e.resolution_auto()
-		e.avancer()
-	return {"e": e, "passages": passages, "garde": garde}
-
-
 func _sans_ouverture() -> void:
 	print("--- sans ouverture ---")
 	verifier("chapitres() : 1984 et 1989 seulement ; chapitres(true) : 4 ; derniere_annee = 1993",
