@@ -25,7 +25,7 @@ func releve(n: Dictionary, a: int) -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8 if compact else 12)
 	p.add_child(v)
-	v.add_child(Style.label(str(n.get("titre", "")).to_upper() + " · " + Noms.banquier_brut(), 22, Style.capitales(), Style.TEXTE_2))
+	v.add_child(Style.label(str(n.get("titre", "")).to_upper() + " · " + Noms.banquier_brut(a), 22, Style.capitales(), Style.TEXTE_2))
 	var l := Style.label(str(n.get("texte", "")), 20 if compact else 24, Style.ui(), Style.TEXTE)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = largeur - 40.0
@@ -45,6 +45,15 @@ func releve(n: Dictionary, a: int) -> void:
 			lv.name = str(ligne[2])
 			g.add_child(lv)
 		v.add_child(g)
+		# Lot 12 (I1) : « dont en agence … · en ligne … » quand des frais en ligne existent (relevé de la partie en cours seulement : même total)
+		var etat_vivant: EtatPartie = Partie.etat
+		var canaux := ""
+		if etat_vivant != null and absf(etat_vivant.frais_payes() - frais) < 0.01:
+			canaux = texte_canaux(frais, float(etat_vivant.frais_par_canal.get(Frais.EN_LIGNE, 0.0)), a)
+		if canaux != "":
+			var lc := Style.label(canaux, 20, Style.ui_gras(), Style.CUIVRE)
+			lc.name = "FraisCanaux"
+			v.add_child(lc)
 		v.add_child(Style.label("Les frais paient un service (le gérant, l'agent de change, l'assureur) : c'est un prix, pas une faute.", 18, Style.ui(), Style.TEXTE_2))
 	var ok := Style.bouton("FERMER")
 	ok.pressed.connect(m.fermer.bind("fermer"))
@@ -63,6 +72,16 @@ static func lignes_frais(frais: float, manque: float, a: int) -> Array:
 	return [["Frais payés (entrée, courtage, gestion)", Format.entier(frais, a), "Frais"],
 		["Gains que cet argent aurait produits", Format.entier(manque, a), "Manque"],
 		["Total", Format.entier(total, a), "Total"]]
+
+
+## Lot 12 (I1) : « dont en agence 600 F · en ligne 260 F » ; "" sans frais en ligne. Les deux montants affichés s'additionnent au total affiché.
+static func texte_canaux(frais: float, en_ligne: float, a: int) -> String:
+	if en_ligne <= 0.004 or frais <= 0.0:
+		return ""
+	var dev := Format.devise(a)
+	var l := arrondi_affiche(en_ligne, a)
+	var agence := arrondi_affiche(frais, a) - l
+	return "dont en agence %s · en ligne %s" % [Format.entier(Format.vers_euros(agence, dev), a), Format.entier(Format.vers_euros(l, dev), a)]
 
 
 ## Valeur (dans la devise de la date a) que `Format.entier` affiche pour ce montant : même arrondi

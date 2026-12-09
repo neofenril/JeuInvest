@@ -12,8 +12,9 @@ func _init(modales: Modales) -> void:
 
 
 ## Portrait pixel 48 × 48 dans son cadre (52 texels), agrandi à un nombre entier de texels.
-func _mini_portrait(k: int, grave: bool) -> Control:
+func _mini_portrait(k: int, grave: bool, a := -1) -> Control:
 	m.portrait = Portrait.new()
+	m.portrait.ab = a   # lot 12 (D8) : le banquier du moment (Mme Morel à partir de 03/2002)
 	m.portrait.expression = "grave" if grave else "affable"
 	m.portrait.custom_minimum_size = Vector2(52, 52) * k
 	m.portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -69,12 +70,12 @@ func ouvrir(c: Dictionary, depart: Vector2, lecture := false, bandeau := "") -> 
 	# Qui parle : portrait 48 × 48 (×3 sur PC, ×2 au téléphone), nom, date, rang
 	var tete := HBoxContainer.new()
 	tete.add_theme_constant_override("separation", 18)
-	tete.add_child(_mini_portrait(2 if compact else 3, heritage or str(c.get("id", "")) == "D08"))
+	tete.add_child(_mini_portrait(2 if compact else 3, heritage or str(c.get("id", "")) == "D08", a if c.has("ab") else -1))
 	var vt := VBoxContainer.new()
 	vt.add_theme_constant_override("separation", 0)
 	vt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	vt.add_child(Style.label(str(m.donnees_demo.get("banquier", {}).get("nom", Noms.banquier_brut())).to_upper() + " · votre banquier", 28, Style.capitales(), Style.ENCRE))
+	vt.add_child(Style.label((Noms.banquier_brut(a) if c.has("ab") else str(m.donnees_demo.get("banquier", {}).get("nom", Noms.banquier_brut()))).to_upper() + " · votre banquier", 28, Style.capitales(), Style.ENCRE))
 	var sous := str(c.get("date", ""))
 	if lecture:
 		sous += " · relecture"

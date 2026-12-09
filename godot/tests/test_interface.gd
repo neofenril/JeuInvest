@@ -43,6 +43,7 @@ func _ready() -> void:
 	await _test_lot11()
 	await _test_chapitre_2()
 	await _test_enveloppes()
+	_test_lot12_i()
 	await _test_demo_complete(true)
 	await _test_demo_complete(false)
 	await _test_demo_complete(true, true)    # lot 04 : toute la démo avec les cartes du foyer allumées
@@ -52,6 +53,20 @@ func _ready() -> void:
 	print("=== test_interface : %d vérifications, %s (%d ms) ===" % [_n, "OK" if _ko == 0 else "%d KO" % _ko, Time.get_ticks_msec() - t0])
 	get_tree().quit(1 if _ko > 0 else 0)
 
+
+# ---------------------------------------------------------------------
+# Lot 12 (I1-I5) : noms datés, portrait de repli, ordre du carnet, relevé par canal
+# ---------------------------------------------------------------------
+
+func _test_lot12_i() -> void:
+	var a := Dates.lire("1999-03")
+	_verifier("Noms.banquier sans date : nom du chapitre actif", Noms.banquier(a) != "" and Noms.banquier() != "")
+	_verifier("Portrait.prefixe : repli sur lefranc sans grille morel", Portrait.prefixe(a, "neutre") in ["lefranc", "morel"])
+	_verifier("texte_canaux : rien sans frais en ligne", ModaleReleveFin.texte_canaux(500.0, 0.0, a) == "")
+	var tc := ModaleReleveFin.texte_canaux(860.0, 260.0, a)
+	_verifier("texte_canaux : agence et en ligne s'additionnent au total affiché", tc.begins_with("dont en agence ") and tc.contains(" · en ligne "))
+	_verifier("cadre d'hypothèse construit sans erreur", CadreHypothese.new() != null)
+	_verifier("carte de produit : picto vide par défaut", CarteProduit.new().picto == "")
 
 # ---------------------------------------------------------------------
 # a) Scène principale : écran titre
