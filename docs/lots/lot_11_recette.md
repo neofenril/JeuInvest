@@ -111,4 +111,4 @@ Vrai téléphone ; exe et APK (`override.cfg` absent du paquet) ; comparaison te
 
 ### Durée de ma recette (passage 2)
 
-Environ 60 min (15 h 50 → 16 h 50), dont 5 min de `-Niveau branche`, 21 min de `-Niveau complet`, 8 min de parties jouées et de captures.
+Environ 40 min (15 h 50 → 16 h 30), dont 5 min de `-Niveau branche`, 21 min de `-Niveau complet`, 8 min de parties jouées et de captures.
