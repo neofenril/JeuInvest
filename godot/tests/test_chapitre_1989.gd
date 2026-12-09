@@ -424,7 +424,7 @@ func _jouer(qui: String, g: int, profil: Dictionary, actif := false) -> Dictiona
 		e.avancer()
 	var de_suite := false
 	for i in range(1, mois.size()):
-		if mois[i] - mois[i - 1] < 2 and not (types_mois[i - 1] in ["marche", "carte"] and types_mois[i] == "vie") and not (types_mois[i - 1] == "vie" and types_mois[i] == "marche") and not (types_mois[i - 1] == "passage" and types_mois[i] == "projet") and not (types_mois[i - 1] == "banquier" and types_mois[i] == "marche"):   # exception de la cadence : panne forcée après un événement de marché (ou repli carte puis vie, test_cadence)
+		if mois[i] - mois[i - 1] < 2 and not (types_mois[i - 1] in ["marche", "carte"] and types_mois[i] == "vie") and not (types_mois[i - 1] == "vie" and types_mois[i] == "marche") and not (types_mois[i - 1] == "passage" and types_mois[i] == "projet") and not (types_mois[i - 1] == "banquier" and types_mois[i] == "marche") and not (types_mois[i - 1] == "projet" and types_mois[i] == "marche"):   # exception de la cadence : panne forcée après un événement de marché (ou repli carte puis vie, test_cadence)
 			de_suite = true
 	return {"e": e, "pauses": mois.size(), "kinds": kinds, "de_suite": de_suite}
 
