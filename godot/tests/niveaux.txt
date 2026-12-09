@@ -16,3 +16,5 @@ test_10a_bis lourd delai=900
 test_projets lourd delai=240
 test_titres_mesures lourd delai=240
 test_rue_mesures lourd delai=240
+test_chapitre_1994 lourd 1994 delai=600
+test_chapitre_1999 lourd 1999 delai=600

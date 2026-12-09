@@ -23,6 +23,17 @@ static func donnees() -> Dictionary:
 	return d
 
 
+## Le banquier à la date a (lot 12 D8) : {"nom": "M. LEFRANC", "portrait": "lefranc"} ; à partir de chapitre.json > banquier.relais.d
+## (relais {d, nom, portrait}), son successeur. Le portrait de repli est « lefranc ».
+static func identite(a: int) -> Dictionary:
+	var b: Dictionary = Donnees.infos_chapitre(Donnees.chapitre_a(a)).get("banquier", {})
+	var res := {"nom": str(b.get("nom", "")), "portrait": str(b.get("portrait", "lefranc"))}
+	var r: Dictionary = b.get("relais", {})
+	if not r.is_empty() and Dates.lire(str(r["d"])) <= a:
+		res = {"nom": str(r.get("nom", res["nom"])), "portrait": str(r.get("portrait", res["portrait"]))}
+	return res
+
+
 ## Entrée de présentation : le chapitre, sinon une présentation de rattrapage « R_<produit> » fabriquée depuis le catalogue.
 static func _pres(id: String) -> Dictionary:
 	var d: Dictionary = donnees()["presentations"]
@@ -416,11 +427,12 @@ static func variables(e: EtatPartie) -> Dictionary:
 	v["nb_sg"] = str(int(floor(m_sg * Format.TAUX_EURO / 310.0)))
 	# PEL : le même taux partout (celui du plan détenu, sinon celui d'un plan ouvert ce mois-ci)
 	v["taux_pel_detail"] = texte_taux_pel(e)
-	# Héritage : un seul pot, comparé à la même somme passée par la succession
-	var hr := heritage_chiffres()
-	v["av_montant"] = mt.call(hr["av"])
-	v["droits"] = mt.call(hr["droits"])
-	v["succ_net"] = mt.call(hr["net"])
+	# Héritage : un seul pot, comparé à la même somme passée par la succession (facultatif depuis le lot 12 : D6, D5)
+	if donnees().get("heritage", {}).has("av"):
+		var hr := heritage_chiffres()
+		v["av_montant"] = mt.call(hr["av"])
+		v["droits"] = mt.call(hr["droits"])
+		v["succ_net"] = mt.call(hr["net"])
 	var p04 := int(e.banque.get("presentes", {}).get("D04", -1))
 	v["annee_d04"] = str(Dates.annee(e.ab_de(p04))) if p04 >= 0 else "1985"
 	return v
@@ -429,11 +441,15 @@ static func variables(e: EtatPartie) -> Dictionary:
 ## Héritage de tante Odette (euros) : { av, droits, net } — les 60 000 F de l'assurance-vie, et ce qu'il en
 ## serait resté par succession (abattement du neveu, puis droits au taux du neveu).
 static func heritage_chiffres() -> Dictionary:
-	var h: Dictionary = donnees()["heritage"]
+	var h: Dictionary = donnees().get("heritage", {})
+	if not h.has("av"):   # chapitre sans héritage (lot 12 D6)
+		return {"av": 0.0, "droits": 0.0, "net": 0.0, "comparaison": false}
 	var av := Produits.f(float(h["av"]["montant_F"]))
+	if not h.has("comparaison_succession"):   # héritage sans comparaison (lot 12 D5) : rien à comparer, ticket à une colonne
+		return {"av": av, "droits": 0.0, "net": av, "comparaison": false}
 	var cs: Dictionary = h["comparaison_succession"]
 	var droits := maxf(0.0, av - Produits.f(float(cs["abattement_F"]))) * float(cs["droits_pct"]) / 100.0
-	return {"av": av, "droits": droits, "net": av - droits}
+	return {"av": av, "droits": droits, "net": av - droits, "comparaison": true}
 
 
 ## Taux du PEL, écrit de la même façon partout (11 §1.7.1) : « 6,30 % + prime d'État ≈ 8,25 % ».
@@ -560,7 +576,7 @@ static func comparatif(e: EtatPartie, id: String) -> Dictionary:
 			sens = "moins"
 		lignes.append({"critere": c[1], "cle": k, "note": a, "mot": Format.gabarit(str(mp.get(k, "")), v),
 			"note_ref": b, "mot_ref": Format.gabarit(str(mr.get(k, "")), v), "sens": sens})
-	return {"produit": pid, "nom": str(info_produit(pid).get("court", pid)), "ref": ref, "ref_nom": str(info_produit(ref).get("court", ref)),
+	return {"produit": pid, "nom": Produits.court(pid, e.ab_courant()), "ref": ref, "ref_nom": Produits.court(ref, e.ab_courant()),
 		"ref_detenu": detenu(e, ref) and ref != "cc", "lignes": lignes,
 		"frais": str(info_produit(pid).get("frais", "")), "frais_ref": str(info_produit(ref).get("frais", ""))}
 
@@ -580,6 +596,7 @@ static func contenu(e: EtatPartie, id: String) -> Dictionary:
 		c["ticket"] = tk
 		c["heritage"] = true
 		c["montant"] = heritage_chiffres()["av"]
+		c["comparaison_succession"] = bool(heritage_chiffres()["comparaison"])   # faux : ticket sans colonne « succession » (lot 12 D5)
 		c["resume"] = Format.gabarit(str(h.get("resume", "")), v)
 		c["choix"] = [{"id": "compris", "titre": "COMPRIS"}]
 		c["mots"] = nb_mots(c["texte"])
@@ -697,8 +714,8 @@ static func messages_du_mois(e: EtatPartie, notifs: Array) -> void:
 			vals2["x"] = Format.nombre(absf(x), 0)
 			_message(e, notifs, d["L17"]["titre"], Format.gabarit(d["L17"]["texte"], vals2), true)
 	# Héritage de tante Odette (11 §1.7.4) : un seul versement, l'assurance-vie ; les témoins vivent la même vie
-	var h: Dictionary = donnees()["heritage"]
-	if Dates.lire(h["av"]["d"]) == a:
+	var h: Dictionary = donnees().get("heritage", {})
+	if h.has("av") and Dates.lire(h["av"]["d"]) == a:
 		e.recevoir_tous(heritage_chiffres()["av"])
 		e.journaliser(libelle("journal_heritage", "Héritage (assurance-vie)"))
 		_proposer(e, "D08", e.m, true)
@@ -879,7 +896,7 @@ static func titre_historique(c: Dictionary) -> String:
 	var pids: Array = c.get("produits", [])
 	var noms := []
 	for pid in pids:
-		noms.append(str(info_produit(pid).get("court", pid)))
+		noms.append(Produits.court(str(pid), int(c.get("ab", 0))))
 	return libelle("presente", "Le banquier présente : ") + ", ".join(PackedStringArray(noms))
 
 

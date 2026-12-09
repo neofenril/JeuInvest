@@ -218,11 +218,11 @@ LEP, Codevi/LDD, or, SCPI, PER, crypto, actions étrangères ; seuil de cessions
 | Art. 757 B de 1980 (âge, primes) | C | Non | Légifrance, versions historiques du CGI |
 | Versements programmés 1984-1988 : nom commercial et minimums des plans en SICAV et des primes périodiques d'assurance-vie ; PEL 3 600 F/an avant 1992 | B/C | **Oui (démo V2, 11 §8)** | Tarifs bancaires archivés, presse (Le Revenu, Mieux vivre), CCH art. R. 315 avant 1992 |
 | Taux monétaires 1978-1992 (11 §1.3.2) | B/C | Non (jeu complet) | Banque de France ; **à valider par le boursier** |
-| Taxe forfaitaire sur l'or 1976-1991 (4 % à l'origine, ≈ 6-7,5 %) | C | Non | CGI art. 150 V bis historique |
+| Taxe forfaitaire sur l'or 1976-1991 : voir docs/54 §4 (4 % 07/1976, 6 % 1981, 6,5 % 1985, 7 % 1986 : B ; mois C) | B/C | **Oui (lot 12 : or dès 1994)** | CGI art. 150 V bis historique |
 | Action gratuite des privatisations (1 pour 10, 18 mois) et son plafond | B | Non | Notes d'opération COB 1986 |
 | Date de l'OPV de Suez (IGPDE : « 10/05/1987 ») | B | Non | Boursier |
 | Souscripteurs des privatisations, prix GDF 2005, Natixis 2006 | C/B | Non | Commission de la privatisation, Cour des comptes, IGPDE, prospectus AMF |
-| Taxe sur l'or avant 2014 | ≈ 7,5-8 % | Non | CGI art. 150 VK, BOFiP |
+| Taxe sur l'or avant 2014 | 7 % + CRDS 0,5 % = 7,5 % (02/1996-2013) : fiabilisé en docs/54 | Oui | — |
 | Arrivée des néo-courtiers (Degiro, Trade Republic) | C | Non | Registre REGAFI, communiqués ACPR/AMF |
 | Cortal 1984, Sogeposte, anonymat de l'or 1981-1982, emprunt obligatoire 1983 | C | Non | Archives de presse (Le Monde, Les Échos), Légifrance |
 | Salaires des profils, dépenses par décennie, baguette avant 1961 | C (mes calibrages) | **Oui** | INSEE séries longues des salaires, budget de famille INSEE, base Fourastié-Sauvy |
@@ -328,7 +328,16 @@ Priorité si le client demande une fiabilisation : d'abord les données **utilis
 - docs/48 : fonds euros = taux déjà net de gestion (ne pas soustraire 2 fois) ; prime +3 pts sur OAT à 8-9 % rend « fructifier » trop facile en 1989-93.
 - Client/joueur : pas de leçon d'OPV ; France Télécom = action cotée dès 10/1997 (OPV 20/10/1997, 182 F, A).
 
+### Faits ajoutés le 2026-12-09 (docs/54, or et actions individuelles)
+- Taxe forfaitaire sur les métaux précieux, assise sur le prix de vente (due même à perte, dès le 1er euro) : 4 % (16/07/1976, B), 6 % (01/1981, B), 6,5 % (1985, B), 7 % (1986, B), +CRDS 0,5 % = 7,5 % (02/1996-2013), 10 % + 0,5 = 10,5 % (01/01/2014, LF 2013-1278 art. 19, A), 11 % + 0,5 = 11,5 % (01/01/2018, LF 2017-1837 art. 30, A). Une source parle de 7,5 % dès 1992 : écartée (C).
+- Option plus-values (justificatifs requis) : abattement 10 %/an dès la 2e année, exonération à 12 ans (avant 2014) ; 5 %/an dès la 3e année, exonération à 22 ans (depuis 2014) ; 19 % + PS = 36,2 % (2018-2025, A Bercy). Non modélisée.
+- Napoléon 20 F : 6,45 g, 900 ‰, 5,81 g fin, 1803-1914 (A). Or d'investissement sans TVA (A). Prime napoléon 2-6 % calme, écart achat/vente 3-7 % (C) ; lingot 1,5-3 % (C). `entree` 5 % du jeu : OK.
+- Anonymat : supprimé 1981, rétabli partiellement 1986 (non confirmé), restreint 1993, identification de toutes les transactions depuis 2011 (Banque de France) : ne pas modéliser.
+- Emprunts indexés or : 3,5 % 1952 (Pinay, exonéré, B) ; 3,5 % 1958 indexé sur le napoléon (11/06/1958, B) ; Giscard 7 % 1973 indexé lingot, remboursé 16/01/1988 (27,9 Md F, A). docs/01 « conversion 1973 en 4,5 % » : contradictoire, à vérifier.
+- Textes écrits : famille actions (52 mots), or (54 mots), fiche or (22 mots), sans taux en dur.
+
 ### Erreurs à ne pas refaire
+- Les PDF de questions parlementaires et des Annales sont illisibles via WebFetch ; Bercy renvoie 403 (passer par la recherche web ou veracash/achat-or-et-argent).
 - Les pages Unédic en ligne donnent la version codifiée tardive (jours, euros) : ne pas y lire les valeurs de 2001 en francs. Le PDF AFER est illisible via WebFetch.
 - La recherche web ne donne pas de prix de détail français des années 1980 : ne pas prétendre à A pour ces prix.
 - Ne pas affirmer qu'un texte du banquier est « sous 60 mots » sans compter ; vérifier chaque calcul (une première version de 11 §5.3 mélangeait deux définitions de « part des gains mangée » : toujours préciser la référence, « par rapport à 0,5 % » ou « par rapport à sans frais »).
