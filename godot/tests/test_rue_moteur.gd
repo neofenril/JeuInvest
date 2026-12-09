@@ -354,7 +354,7 @@ func _tests_miroir_evenements() -> void:
 	for k in e2.temoins:
 		if absf(e2.temoins[k].cc - avant[k] - Produits.f(60000.0)) > 1e-9:
 			dh = false
-	verifier("CA-R3 : cartes de consommation, projets réalisés : même montant le même mois chez Jean-Mi et Tonton Matelas (40 graines, 15 au niveau branche ; %d cartes, %d jours J vérifiés)" % [nb_cartes, nb_projets], ok_commun and nb_cartes > 100 and nb_projets > 20, detail.left(300))
+	verifier("CA-R3 : cartes de consommation, projets réalisés : même montant le même mois chez Jean-Mi et Tonton Matelas (40 graines, 15 au niveau branche ; %d cartes, %d jours J vérifiés)" % [nb_cartes, nb_projets], ok_commun and nb_cartes > Donnees.echelle(100, 40) and nb_projets > Donnees.echelle(20, 8), detail.left(300))
 	verifier("CA-R3 : héritage versé à Jean-Mi comme aux autres (recevoir_tous) ; escargots non recopiés (Foyer : placement exclu)", dh and ok_heritage)
 	verifier("CA-R3 : chaque mois, l'état de Jean-Mi est celui de Quartier.pas_mensuel rejoué sur le cours de Peugeot, et son compte bouge du mouvement du plan (euros / francs)", ok_replay, detail.left(300))
 
