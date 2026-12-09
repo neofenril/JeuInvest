@@ -76,6 +76,8 @@ var instantane_k: Dictionary = {}
 ## Lot 07-L : titre d'époque et record. stats_titre = mesures de la partie (Titres.stats_initiales) ; retours = nombre de
 ## retours en arrière du joueur (sauvegarde manuelle, lot SV : toujours 0 avant) ; une partie avec retours ne bat pas le record.
 var stats_titre: Dictionary = {}
+## Lot 11 J3 : frais payés par le joueur selon le canal de courtage ({reseau, en_ligne}, en euros), sauvegardé.
+var frais_par_canal: Dictionary = {}
 var retours := 0
 ## Lot 10a (M3) : bilan de chaque chapitre déjà terminé { id : { titre: {id, nom, pourquoi, ordre}, ecart_pct, rang, annee_fin, patrimoine } },
 ## pris au changement de chapitre (avec les données et les paramètres du chapitre qui se termine). Sauvegardé.
@@ -117,6 +119,7 @@ func demarrer(config: Dictionary = {}) -> Dictionary:
 	quartier["evts"] = []
 	instantane_k = {}
 	stats_titre = Titres.stats_initiales()
+	frais_par_canal = {Frais.RESEAU: 0.0, Frais.EN_LIGNE: 0.0}
 	chapitres_bilan = {}
 	retours = 0
 	# État de départ garni (démonstration) : le joueur a un compte et un livret ; les témoins reçoivent
@@ -293,18 +296,15 @@ func cout_mensuel_enfant() -> float:
 	return salaire_base * float(vie.get("naissance", {}).get("cout_mensuel_par_enfant", 0.09))
 
 
-## Épargne possible du mois : salaire - dépenses + écart de revenu des cartes de carrière (lot 10c, D1 : il ne change pas le train de vie).
+## Épargne possible du mois : salaire - dépenses + écart de revenu subi (lot 11 : licenciement, chômage partiel, baisse, augmentation ;
+## il ne change pas le train de vie).
 func epargne_du_mois() -> float:
-	return salaire_base - float(depenses()["total"]) + Foyer.revenu_mois(self)
+	return salaire_base - float(depenses()["total"]) + Foyer.ecart_revenu(self)
 
 
-## Métier du joueur (profil, puis cartes de carrière acceptées) et statut de carrière ("normal" | "prenant"), lot 10c.
+## Métier du joueur (lu dans le profil).
 func metier() -> String:
 	return Foyer.metier(self)
-
-
-func statut_carriere() -> String:
-	return Foyer.statut_carriere(self)
 
 
 ## Part du salaire qu'il reste possible d'épargner (A21), avec nb enfants à l'année donnée.
@@ -395,9 +395,22 @@ func vie_en_attente() -> float:
 # Jumeau sans frais (11 §5.2, formule 7)
 # =====================================================================
 
-## Facteur cumulé des frais de gestion de la SICAV jusqu'à la fin du mois (case m + 1 de la VL).
-func _facteur_gestion(mois: int) -> float:
-	return pow(1.0 - float(regles["sicav"]["gestion"]) / 100.0 / 12.0, mois + 1)
+## Paramètre facultatif d'un fonds (lot 11 J4 : entree, gestion, courtage, pea) : sur le produit de la période de marché, sinon dans le catalogue.
+func param_fonds(id: String, cle: String, defaut: Variant) -> Variant:
+	var pr := produit(id)
+	if pr.has(cle):
+		return pr[cle]
+	return Donnees.produit(id).get(cle, defaut)
+
+
+## Frais de gestion annuels d'un fonds (%) : champ « gestion » du produit (lot 11 J4), sinon regles.json > sicav > gestion.
+func gestion_de(id: String) -> float:
+	return float(param_fonds(id, "gestion", regles["sicav"]["gestion"]))
+
+
+## Facteur cumulé des frais de gestion du fonds jusqu'à la fin du mois (case m + 1 de la VL).
+func _facteur_gestion(mois: int, id := "sicav") -> float:
+	return pow(1.0 - gestion_de(id) / 100.0 / 12.0, mois + 1)
 
 
 ## Cours « sans frais » : la SICAV sans ses frais de gestion ; une action à son cours.
@@ -405,7 +418,7 @@ func cours_sans_frais(id: String, mois: int = -999) -> float:
 	var mm := m if mois == -999 else mois
 	var p := cours(id, mm)
 	if produit(id).get("type", "") == "sicav":
-		return p / _facteur_gestion(mm)
+		return p / _facteur_gestion(mm, id)
 	return p
 
 
@@ -434,10 +447,12 @@ func manque_a_gagner() -> float:
 	return maxf(0.0, cout_frais_total(joueur) - frais_payes())
 
 
-func _noter_frais(w: Portefeuille, frais: float) -> void:
+func _noter_frais(w: Portefeuille, frais: float, canal := "") -> void:
 	if w != joueur or frais <= 0.0:
 		return
 	stats["frais"] += frais
+	var c := _canal(canal)
+	frais_par_canal[c] = float(frais_par_canal.get(c, 0.0)) + frais
 	if banquier_actif():
 		banque["frais_annee"] = float(banque.get("frais_annee", 0.0)) + frais
 
@@ -453,12 +468,56 @@ func _noter_utilise(id: String) -> void:
 # Ordres : achat
 # =====================================================================
 
+## Canaux de courtage ouverts (lot 11 J3) : le réseau toujours ; « en_ligne » après la présentation du produit courtage_en_ligne.
+func canaux_ouverts() -> Array:
+	var l := [Frais.RESEAU]
+	if Banquier.presente(self, Frais.PRODUIT_EN_LIGNE):
+		l.append(Frais.EN_LIGNE)
+	return l
+
+
+func canal_defaut() -> String:
+	return Frais.RESEAU
+
+
+## Canal effectivement utilisé : "" = défaut ; un canal pas encore ouvert ou inconnu donne "" (ordre refusé, voir _refus_canal).
+func _canal(canal: String) -> String:
+	return canal_defaut() if canal == "" else canal
+
+
+func _refus_canal(canal: String) -> Dictionary:
+	if canal == "" or canaux_ouverts().has(canal):
+		return {}
+	return {"ok": false, "refus": "canal", "msg": "Ce canal de courtage n'est pas encore ouvert : le banquier ne vous l'a pas présenté."}
+
+
+## Frais d'un ordre de montant brut « montant » (euros) sur le produit id : courtage du canal pour une action ou un fonds à courtage,
+## droits d'entrée pour une SICAV classique, 0 sinon.
+func devis_frais(id: String, montant: float, canal := "") -> float:
+	var pr := produit(id)
+	var a := ab_courant()
+	match str(pr.get("type", "")):
+		"action":
+			return 0.0 if en_offre(id) else Frais.courtage(a, montant, _canal(canal))
+		"sicav":
+			if bool(param_fonds(id, "courtage", false)):
+				return Frais.courtage(a, montant, _canal(canal))
+			return maxf(0.0, montant) * float(param_fonds(id, "entree", regles["sicav"]["entree"])) / 100.0
+	return 0.0
+
 ## Devis d'achat pour un budget (frais compris) : { ok, id, prix, qte, brut, frais, total, msg }.
-func devis_achat(id: String, budget: float) -> Dictionary:
+func devis_achat(id: String, budget: float, canal := "") -> Dictionary:
 	var pr := produit(id)
 	var a := ab_courant()
 	var p := cours(id)
 	var d := {"ok": false, "id": id, "prix": p, "qte": 0.0, "brut": 0.0, "frais": 0.0, "total": 0.0, "msg": ""}
+	var refus := _refus_canal(canal)
+	if not refus.is_empty():
+		d["msg"] = refus["msg"]
+		d["refus"] = "canal"
+		return d
+	canal = _canal(canal)
+	d["canal"] = canal
 	if pr.is_empty() or is_nan(p) or not mk.disponible(id, a):
 		d["msg"] = "Produit indisponible."
 		return d
@@ -468,22 +527,34 @@ func devis_achat(id: String, budget: float) -> Dictionary:
 			if budget < 1.0:
 				d["msg"] = "Montant trop faible."
 				return d
-			d["frais"] = budget * float(regles["sicav"]["entree"]) / 100.0
-			d["brut"] = budget - float(d["frais"])
+			if bool(param_fonds(id, "courtage", false)):   # fonds négocié en bourse (ETF) : courtage du canal au lieu de droits d'entrée
+				var bar := Frais.bareme(a, canal)
+				var brut_c := budget / (1.0 + float(bar["taux"]) / 100.0)
+				d["frais"] = budget - brut_c
+				if float(d["frais"]) < float(bar["min"]):
+					d["frais"] = float(bar["min"])
+					brut_c = budget - float(bar["min"])
+				if brut_c < 1.0:
+					d["msg"] = "Montant trop faible."
+					return d
+				d["brut"] = brut_c
+			else:
+				d["frais"] = budget * float(param_fonds(id, "entree", regles["sicav"]["entree"])) / 100.0
+				d["brut"] = budget - float(d["frais"])
 			d["qte"] = float(d["brut"]) / p
 		"action":
 			var offre := en_offre(id)
-			var f := Marche.frais(a)
+			var f := Frais.bareme(a, canal)
 			var taux := 0.0 if offre else float(f["taux"]) / 100.0
 			var q := int(floor(budget / (p * (1.0 + taux))))
-			while q > 0 and q * p + (0.0 if offre else Marche.frais_courtage(a, q * p)) > budget + 1e-9:
+			while q > 0 and q * p + (0.0 if offre else Frais.courtage(a, q * p, canal)) > budget + 1e-9:
 				q -= 1
 			if q <= 0:
-				d["msg"] = "Il faut au moins %s pour une action%s." % [Format.montant(p + (0.0 if offre else Marche.frais_courtage(a, p)), a, true), "" if offre else " (frais compris)"]
+				d["msg"] = "Il faut au moins %s pour une action%s." % [Format.montant(p + (0.0 if offre else Frais.courtage(a, p, canal)), a, true), "" if offre else " (frais compris)"]
 				return d
 			d["qte"] = float(q)
 			d["brut"] = q * p
-			d["frais"] = 0.0 if offre else Marche.frais_courtage(a, q * p)
+			d["frais"] = 0.0 if offre else Frais.courtage(a, q * p, canal)
 			d["offre"] = offre
 		_:
 			d["msg"] = "Ce produit ne s'achète pas ainsi."
@@ -493,14 +564,17 @@ func devis_achat(id: String, budget: float) -> Dictionary:
 	return d
 
 
-func acheter(w: Portefeuille, id: String, budget: float, enveloppe := "") -> Dictionary:
+func acheter(w: Portefeuille, id: String, budget: float, enveloppe := "", canal := "") -> Dictionary:
 	if w == joueur and ordres_bloques():
 		return Foyer.refus_ordre()
+	var refus := _refus_canal(canal)
+	if not refus.is_empty():
+		return refus
 	if enveloppe == "pea":
-		return Enveloppes.acheter_pea(self, w, id, budget)
+		return Enveloppes.acheter_pea(self, w, id, budget, canal)
 	if id == "scpi":
 		return Enveloppes.acheter_scpi(self, w, budget)
-	var d := devis_achat(id, budget)
+	var d := devis_achat(id, budget, canal)
 	if not d["ok"]:
 		return d
 	w.cc -= float(d["total"])
@@ -512,7 +586,7 @@ func acheter(w: Portefeuille, id: String, budget: float, enveloppe := "") -> Dic
 	w.frais += float(d["frais"])
 	if w == joueur:
 		stats["ordres"] += 1
-		_noter_frais(w, float(d["frais"]))
+		_noter_frais(w, float(d["frais"]), canal)
 		_noter_utilise(id)
 		if produit(id).get("type", "") == "action" and not bool(quartier.get("achat_action_vu", false)):
 			quartier["achat_action_vu"] = true
@@ -527,12 +601,19 @@ func acheter(w: Portefeuille, id: String, budget: float, enveloppe := "") -> Dic
 
 ## Devis de vente : { ok, id, prix, qte, brut, frais, pv, taux, impot, recu, perf, msg }.
 ## Plus-value = vente nette de frais − prix de revient moyen ; impôt au taux du compte-titres (03 §7.4).
-func devis_vente(w: Portefeuille, id: String, montant: float, tout := false) -> Dictionary:
+func devis_vente(w: Portefeuille, id: String, montant: float, tout := false, canal := "") -> Dictionary:
 	var pr := produit(id)
 	var a := ab_courant()
 	var p := cours(id)
 	var d := {"ok": false, "id": id, "prix": p, "qte": 0.0, "brut": 0.0, "frais": 0.0, "pv": 0.0,
 		"taux": 0.0, "impot": 0.0, "recu": 0.0, "perf": 0.0, "msg": ""}
+	var refus := _refus_canal(canal)
+	if not refus.is_empty():
+		d["msg"] = refus["msg"]
+		d["refus"] = "canal"
+		return d
+	canal = _canal(canal)
+	d["canal"] = canal
 	var detenu := w.qte(id)
 	if detenu <= 0.0 or is_nan(p):
 		d["msg"] = "Vous ne détenez pas ce produit."
@@ -551,8 +632,8 @@ func devis_vente(w: Portefeuille, id: String, montant: float, tout := false) -> 
 		q = detenu
 	d["qte"] = q
 	d["brut"] = q * p
-	if pr["type"] == "action":
-		d["frais"] = Marche.frais_courtage(a, float(d["brut"]))
+	if pr["type"] == "action" or (pr["type"] == "sicav" and bool(param_fonds(id, "courtage", false))):
+		d["frais"] = Frais.courtage(a, float(d["brut"]), canal)
 	var net: float = float(d["brut"]) - float(d["frais"])
 	var cout_part := w.cout(id) * q / detenu
 	d["pv"] = net - cout_part
@@ -565,10 +646,13 @@ func devis_vente(w: Portefeuille, id: String, montant: float, tout := false) -> 
 
 
 ## forcee : vente pour payer un coup dur (ne compte pas comme une panique).
-func vendre(w: Portefeuille, id: String, montant: float, tout := false, forcee := false, enveloppe := "") -> Dictionary:
+func vendre(w: Portefeuille, id: String, montant: float, tout := false, forcee := false, enveloppe := "", canal := "") -> Dictionary:
+	var refus := _refus_canal(canal)
+	if not refus.is_empty():
+		return refus
 	if enveloppe == "pea":
-		return Enveloppes.vendre_pea(self, w, id, montant, tout)
-	var d := devis_vente(w, id, montant, tout)
+		return Enveloppes.vendre_pea(self, w, id, montant, tout, canal)
+	var d := devis_vente(w, id, montant, tout, canal)
 	if not d["ok"]:
 		return d
 	var l: Dictionary = w.lignes[id]
@@ -587,7 +671,7 @@ func vendre(w: Portefeuille, id: String, montant: float, tout := false, forcee :
 	w.impots += float(d["impot"])
 	if w == joueur:
 		stats["ordres"] += 1
-		_noter_frais(w, float(d["frais"]))
+		_noter_frais(w, float(d["frais"]), canal)
 		stats["impots"] += float(d["impot"])
 		if forcee:
 			stats["ventes_forcees"].append({"m": m, "id": id, "perf": d["perf"]})
@@ -1107,7 +1191,7 @@ func _tirer_calendrier() -> Array:
 		return cal
 	var rng := Hasard.new(graine_vie)
 	var types: Dictionary = vie["types"]
-	var ids := types.keys()
+	var ids := _ids_vie_alea(types)
 	for an in 15:
 		var liste := []
 		for id in ids:
@@ -1143,6 +1227,7 @@ func _tirer_calendrier() -> Array:
 		var bornes: Array = types["voiture"]["coutM"]
 		cal.append({"m": mini(mk.nb_mois() - 1, Dates.lire(ev["d"]) - mk.ab_debut + 1), "type": "voiture",
 			"M": lerpf(float(bornes[0]), float(bornes[1]), rng.u()), "force": true})
+	cal.append_array(_tirer_revenus(types, Hasard.new(graine_vie + 3000007), 0, mk.nb_mois() / 12 - 1, m_depart, m_fin))   # lot 11 : flux propre, aucun tirage existant ne bouge
 	cal = _espacer_repetitions(cal)
 	# Tranche de jeu : seuls les mois après le premier mois joué comptent
 	cal = cal.filter(func(e: Dictionary) -> bool: return e["m"] > m_depart and e["m"] <= m_fin)
@@ -1182,7 +1267,7 @@ func _relire_vie_chapitre() -> void:
 		else:
 			gardes.append(ev)
 	var rng := Hasard.new(graine_vie * 17 + 4001 * int(chapitre))
-	var ids := types.keys()
+	var ids := _ids_vie_alea(types)
 	var nouveaux: Array = []
 	var an0 := m / 12
 	var an1 := fin_chap / 12
@@ -1221,6 +1306,7 @@ func _relire_vie_chapitre() -> void:
 		var bornes: Array = types["voiture"]["coutM"]
 		nouveaux.append({"m": mini(fin_chap, Dates.lire(str(ev["d"])) - mk.ab_debut + 1), "type": "voiture",
 			"M": lerpf(float(bornes[0]), float(bornes[1]), rng.u()), "force": true})
+	nouveaux.append_array(_tirer_revenus(types, Hasard.new(graine_vie * 19 + 5003 * int(chapitre)), an0, an1, m, fin_chap))   # lot 11 : flux propre
 	# écart entre deux événements du même type (déjà arrivés compris), sauf les forcés
 	var ecart := int(vie.get("ecartRepetitionMois", 0))
 	var tries := nouveaux.duplicate()
@@ -1238,6 +1324,44 @@ func _relire_vie_chapitre() -> void:
 	var suite: Array = gardes + retenus
 	suite.sort_custom(func(x: Dictionary, z: Dictionary) -> bool: return x["m"] < z["m"])
 	calendrier = passes + suite
+
+## Types d'événements de vie tirés dans le flux principal : tous sauf ceux à effet « revenu » (flux propre, lot 11).
+func _ids_vie_alea(types: Dictionary) -> Array:
+	return types.keys().filter(func(k: Variant) -> bool: return str(types[k].get("effet", "")) != "revenu")
+
+
+## Événements de revenu subis (lot 11 J2 ; evenements_vie.json > types, effet « revenu ») pour les années an0 à an1 (indices depuis
+## le début de la période de marché), dans un flux aléatoire propre : 4 tirages par type et par année, toujours (séquence stable).
+## Fréquence par an (freq, ou freq_recession les années de series.json > recessions), salariés seulement. Le mois est dans ]m_min, m_max].
+## Chaque événement porte son écart (pct) et sa durée en mois (-1 = permanent).
+func _tirer_revenus(types: Dictionary, rng: Hasard, an0: int, an1: int, m_min: int, m_max: int) -> Array:
+	var out: Array = []
+	var recessions: Array = Donnees.series().get("recessions", [])
+	for an in range(an0, an1 + 1):
+		var annee := Dates.annee(ab_de(an * 12))
+		for id in types.keys():
+			var t: Dictionary = types[id]
+			if str(t.get("effet", "")) != "revenu":
+				continue
+			var u := rng.u()
+			var u_mois := rng.u()
+			var u_duree := rng.u()
+			var u_pct := rng.u()
+			if (t.get("conditions", []) as Array).has("salarie") and profil == "heritier":
+				continue
+			var freq := float(t["freq_recession"]) if recessions.has(annee) and t.has("freq_recession") else float(t["freq"])
+			var mg := an * 12 + int(u_mois * 12.0)
+			if u >= freq or mg <= m_min or mg > m_max:
+				continue
+			var r: Dictionary = (t["revenu"] as Array)[0]
+			var p: Variant = r["pct"]
+			var pct := lerpf(float((p as Array)[0]), float((p as Array)[1]), u_pct) if p is Array else float(p)
+			var duree := -1
+			if not bool(r.get("permanent", false)) and r.has("duree"):
+				var d: Array = r["duree"]
+				duree = int(d[0]) + int(u_duree * float(int(d[1]) - int(d[0]) + 1))
+			out.append({"m": mg, "type": str(id), "M": 0.0, "pct": snappedf(pct, 0.1), "duree": duree})
+	return out
 
 ## Pas deux fois le même événement aléatoire à moins de « ecartRepetitionMois » mois (evenements_vie.json) :
 ## les événements forcés (coïncidence après un krach) sont gardés, l'aléatoire trop proche est retiré.
@@ -1422,6 +1546,8 @@ func texte_vie(e: Dictionary) -> String:
 	var t := _type_vie(e["type"])
 	if e["type"] == "mariage":
 		return Gabarits.rendre(Format.gabarit(str(t["texte"]), {"annees": str(_annees_ensemble())}), Gabarits.contexte(self))
+	if str(t.get("effet", "")) == "revenu":
+		return Format.gabarit(str(t["texte"]), _vals_revenu(e))
 	if e["type"] == "naissance":
 		var prenoms: Array = e.get("prenoms", [])
 		var noms := " et ".join(PackedStringArray(prenoms))
@@ -1429,6 +1555,13 @@ func texte_vie(e: Dictionary) -> String:
 		return Format.gabarit(gabarit, {"prenoms": noms, "cout": Format.montant(float(e.get("montant", 0.0)), ab_courant())})
 	return Format.gabarit(t["texte"], {"montant": Format.montant(float(e.get("montant", 0.0)), ab_courant())})
 
+
+## Valeurs des gabarits d'un événement de revenu : {pct} (« 30 % »), {duree} (« 8 mois », vide si permanent), {montant} (écart mensuel, en valeur absolue).
+func _vals_revenu(e: Dictionary) -> Dictionary:
+	var pct := absf(float(e.get("pct", 0.0)))
+	var duree := int(e.get("duree", -1))
+	return {"pct": (str(int(pct)) if is_equal_approx(pct, floorf(pct)) else Format.nombre(pct, 1)) + Format.ESPACE + "%",
+		"duree": "%d mois" % duree if duree >= 0 else "", "montant": Format.montant(absf(float(e.get("impact", 0.0))), ab_courant())}
 
 func titre_vie(e: Dictionary) -> String:
 	var t := _type_vie(e["type"])
@@ -1467,6 +1600,9 @@ func _declencher_vie(idx: int, notifs: Array) -> void:
 		file.append({"kind": "vie", "idx": idx, "m": m, "prio": 1, "source": t.get("source", "maison"), "force": true})
 		Foyer.apres_naissance(self, notifs)
 		return
+	if str(t.get("effet", "")) == "revenu":
+		_declencher_revenu(idx, notifs)
+		return
 	var montant: float = float(e["M"]) * salaire_base
 	e["montant"] = montant
 	var seuil := float(regles["seuilCourrierM"]) * salaire_base
@@ -1491,10 +1627,51 @@ func _declencher_vie(idx: int, notifs: Array) -> void:
 		_vie_en_notification(idx, notifs)
 
 
+## Événement de revenu subi (lot 11 J2) : l'écart de revenu (Foyer.ecart_revenu) s'applique dès le mois suivant, à tous les portefeuilles
+## (R-MIROIR : l'écart est dans l'épargne du mois, commune). Au plus un effet négatif à durée à la fois : le suivant est ignoré en silence.
+## Pause : « courrier » vrai = toujours une modale ; faux = notification ; absent = modale si la perte d'un an dépasse seuilCourrierM mois
+## de salaire ou si le compte ne la couvre pas (sinon notification).
+func _declencher_revenu(idx: int, notifs: Array) -> void:
+	var e: Dictionary = calendrier[idx]
+	var t := _type_vie(e["type"])
+	var duree := int(e.get("duree", -1))
+	var pct := float(e["pct"])
+	e["montant"] = 0.0
+	e["declenche"] = true
+	if pct < 0.0 and duree >= 0 and Foyer.revenu_negatif_actif(self, m + 1):
+		e["resolu"] = true
+		e["ignore"] = true
+		return
+	e["impact"] = salaire_base * pct / 100.0
+	var eff := {"pct": pct, "des_rel": 1, "id": str(e["type"])}
+	if duree >= 0:
+		eff["jusqua_rel"] = duree
+		eff["texte_fin"] = str(t.get("texte_fin", ""))
+		eff["titre_fin"] = str(t.get("titre_fin", ""))
+	Foyer.ajouter_effet_revenu(self, eff)
+	e["m_fin_effet"] = m + duree if duree >= 0 else -1
+	_journaliser(t["titre"])
+	var perte_an := absf(float(e["impact"])) * 12.0
+	var courrier: bool
+	if t.has("courrier"):
+		courrier = bool(t["courrier"])
+	else:
+		courrier = perte_an > float(regles["seuilCourrierM"]) * salaire_base + EPS or (pct < 0.0 and joueur.cc < perte_an)
+	if courrier:
+		file.append({"kind": "vie", "idx": idx, "m": m, "prio": 1, "source": t.get("source", "maison"), "force": bool(t.get("courrier", false)), "decision": false})
+	else:
+		_vie_en_notification(idx, notifs)
+
 ## Un événement de vie réglé tout de suite, en simple notification (sans pause).
 func _vie_en_notification(idx: int, notifs: Array) -> void:
 	var e: Dictionary = calendrier[idx]
 	var t := _type_vie(e["type"])
+	if t["effet"] == "revenu":
+		e["resolu"] = true
+		_enregistrer_hist()
+		notifs.append({"type": "vie", "source": t.get("source", "maison"), "cls": "gain" if float(e["pct"]) > 0.0 else "perte", "picto": t.get("picto", ""),
+			"montant": 0.0, "evt_vie": idx, "titre": t["titre"], "texte": texte_vie(e), "revenu": {"pct": float(e["pct"]), "jusqua": int(e.get("m_fin_effet", -1))}})
+		return
 	var signe := -1.0 if t["effet"] == "cout" else 1.0
 	var montant := float(e["montant"])
 	joueur.cc += signe * montant
@@ -1672,6 +1849,10 @@ func _contenu_modale_brut() -> Dictionary:
 	if t.get("effet", "") == "mariage":
 		return {"kind": "vie", "effet": "mariage", "source": modale["source"], "date": Dates.texte(a, true), "titre": str(t["titre"]), "texte": texte_vie(e),
 			"montant": 0.0, "picto": t.get("picto", "mariage"), "choix": [{"id": "ok", "titre": str(t.get("bouton", "OK")), "sous": ""}]}
+	if t["effet"] == "revenu":
+		return {"kind": "vie", "effet": "revenu", "source": modale["source"], "date": Dates.texte(a, true), "titre": str(t["titre"]), "texte": texte_vie(e), "montant": 0.0,
+			"impact": float(e.get("impact", 0.0)), "picto": t.get("picto", ""), "revenu": {"pct": float(e["pct"]), "jusqua": int(e.get("m_fin_effet", -1))},
+			"choix": [{"id": "ok", "titre": "OK", "sous": ""}]}
 	var ch := []
 	if t["effet"] == "gain":
 		ch = [{"id": "encaisser", "titre": "Encaisser", "sous": Format.montant(montant, a, false, true)}]
@@ -1730,7 +1911,7 @@ func resoudre_modale(choix_id: String) -> Dictionary:
 		var montant: float = e["montant"]
 		e["resolu"] = true
 		e["choix"] = choix_id
-		if t["effet"] == "naissance" or t["effet"] == "mariage":
+		if t["effet"] == "naissance" or t["effet"] == "mariage" or t["effet"] == "revenu":
 			pass   # rien à payer : le coût de la naissance passe dans les dépenses de chaque mois ; le mariage est un état civil
 		elif t["effet"] == "gain":
 			joueur.cc += montant
@@ -1921,6 +2102,10 @@ func _historiser_modale(c: Dictionary, choix_id: String) -> void:
 		"vie":
 			if c.get("effet", "") == "naissance":
 				e["montant"] = -float(c.get("cout_mensuel", 0.0))
+				e["a_montant"] = true
+				e["suffixe"] = "par mois"
+			elif c.get("effet", "") == "revenu":
+				e["montant"] = float(c.get("impact", 0.0))
 				e["a_montant"] = true
 				e["suffixe"] = "par mois"
 			else:
@@ -2262,7 +2447,7 @@ func ctx_gazette(inst: Dictionary) -> Dictionary:
 
 const CHAMPS_ETAT := ["m", "m_depart", "m_fin", "salaire_base", "calendrier", "file", "modale", "choix", "panique",
 	"epargne_nette", "bag_mis", "decouvert_mois", "enfants", "fin", "hist", "stats", "journal", "banque", "historique",
-	"flux_mois", "foyer", "projets", "jeanmi", "quartier", "instantane_k", "retours", "stats_titre", "chapitres_bilan"]
+	"flux_mois", "foyer", "projets", "jeanmi", "quartier", "instantane_k", "retours", "stats_titre", "chapitres_bilan", "frais_par_canal"]
 
 
 func vers_dict() -> Dictionary:
@@ -2326,6 +2511,8 @@ static func depuis_dict(d: Dictionary) -> EtatPartie:
 				complet.merge(defaut[k], false)
 				v = complet
 		e.set(k, v.duplicate(true) if (v is Dictionary or v is Array) else v)
+	if not (d.get("frais_par_canal", null) is Dictionary):
+		e.frais_par_canal = {Frais.RESEAU: float(e.stats.get("frais", 0.0)), Frais.EN_LIGNE: 0.0}   # sauvegarde d'avant le lot 11 : tout au réseau
 	Foyer.apres_chargement(e, d.get("foyer", null) is Dictionary)
 	Projets.apres_chargement(e, d.get("projets", null) is Dictionary)
 	if not (d.get("quartier", null) is Dictionary):

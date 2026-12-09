@@ -79,8 +79,6 @@ static func rang(e: EtatPartie, it: Dictionary) -> float:
 				return 2.0
 			return 2.5 if e.m >= int(it.get("echeance", 1 << 30)) else 5.0   # choix : daté au dernier mois de sa fenêtre
 		"carte":
-			if it.get("carriere", false):
-				return 0.9   # lot 10c : K4 et K5 « toujours présentées » : juste après le marché, avant tout le reste (date historique, coup dur forcé, échéance de projet, présentation à son échéance) ; le coup dur du mois suivant garde sa pause (carte puis vie)
 			# Lot 04 : aux deux derniers mois de sa fenêtre, une carte passe avant une présentation flexible (sinon le créneau est perdu)
 			return 3.5 if (it.get("fixe", false) or e.m >= int(it.get("fin_fenetre", 1 << 30)) - 1) else 6.0
 	return 7.0
@@ -88,7 +86,7 @@ static func rang(e: EtatPartie, it: Dictionary) -> float:
 
 ## Interruption datée (elle doit passer à son mois) : rang ≤ 2,5. Les autres sont flexibles.
 static func datee(e: EtatPartie, it: Dictionary) -> bool:
-	return rang(e, it) <= 2.5 and str(it.get("kind", "")) != "carte"   # une carte (même K4 / K5, rang 0,9) n'est jamais « datée » : elle garde l'anticipation de peut_passer
+	return rang(e, it) <= 2.5 and str(it.get("kind", "")) != "carte"   # une carte n'est jamais « datée » : elle garde l'anticipation de peut_passer
 
 
 ## Le mois mm porte-t-il une interruption datée connue (données, calendrier, file) ? sauf : l'interruption
@@ -169,10 +167,9 @@ static func peut_passer(e: EtatPartie, it: Dictionary) -> bool:
 		return true   # lot 04 (D2) : un coup dur juste après une carte garde sa pause
 	if e.m - derniere < int(params()["ecart_min"]):
 		return false
-	if it["kind"] == "carte" and it.get("carriere", false):
-		return not date_ferme(e, e.m + 1, it, true)   # lot 10c : K4 / K5 ne reculent que devant une date ferme (marché, date historique, échéance de projet), ni devant la limite d'une présentation flexible ni devant un coup dur forcé (carte puis vie : la vie garde sa pause)
 	if it["kind"] == "carte":
-		var strict := e.m < int(it.get("fin_fenetre", e.m))   # dernier mois de la fenêtre : « carte puis coup dur » toléré\n		return not (date_connue_carte(e, e.m + 1, it) if strict else date_connue(e, e.m + 1, it))
+		# Comportement inchangé depuis le lot 10 (la variante « strict » / date_connue_carte, jamais exécutée, a été retirée ; la rétablir bouge test_reference_1984 : ticket du re-gel)
+		return not date_connue(e, e.m + 1, it)
 	if not datee(e, it) and date_connue(e, e.m + 1, it):
 		return false
 	return true

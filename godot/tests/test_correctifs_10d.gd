@@ -16,6 +16,7 @@ func _initialize() -> void:
 	_n1()
 	_n1_reporte()
 	_m6()
+	_j5()
 	_textes()
 	print("")
 	print("=== test_correctifs_10d : %d OK, %d KO ===" % [_ok, _ko])
@@ -204,37 +205,46 @@ func _n1_reporte() -> void:
 		d + " " + str(liste.map(func(x: Dictionary) -> String: return str(x["nom"]))))
 
 
-## M6 : l'historique d'une carte de carrière montre le revenu par mois ; une carte sans montant n'affiche jamais « 0 F ».
-func _m6() -> void:
-	Donnees.regler_chapitre("1989")
-	var vus := {}
-	for choix in ["a", "b"]:
-		var e := EtatPartie.new()
-		e.demarrer(_config("1989", 7))
-		var garde := 0
-		while e.fin == "" and garde < 100 and not vus.has(choix):
-			garde += 1
-			var essais := 0
-			while not e.modale.is_empty() and essais < 6 and not vus.has(choix):
-				essais += 1
-				if str(e.modale.get("kind", "")) == "carte" and str(e.modale.get("id", "")) == "K4":
-					var attendu := float(e.contenu_modale()["choix"][0 if choix == "a" else 1]["revenu_mois"])
-					e.resoudre_modale(choix)
-					var h: Dictionary = e.historique.filter(func(x: Dictionary) -> bool: return str(x["genre"]) == "carte")[-1]
-					var j: Dictionary = e.cartes_jouees()[-1]
-					vus[choix] = {"attendu": attendu, "h": h, "txt": Foyer.montant_joue_txt(j, e.ab_courant())}
-				else:
-					e.resolution_auto()
-			e.avancer()
-	var a: Dictionary = vus.get("a", {})
-	var b: Dictionary = vus.get("b", {})
-	var ok_a: bool = not a.is_empty() and float(a["attendu"]) > 0.0 and bool(a["h"]["a_montant"]) and str(a["h"]["suffixe"]) == "par mois" \
-		and is_equal_approx(float(a["h"]["montant"]), float(a["attendu"])) and str(a["txt"]).begins_with("+") and str(a["txt"]).ends_with(" / mois")
-	verifier("M6 : K4 acceptée : historique « revenu par mois » et texte « %s »" % str(a.get("txt", "?")), ok_a, str(a.get("attendu", "")))
-	verifier("M6 : K4 refusée (aucun montant) : ni montant dans l'historique ni « 0 F »",
-		not b.is_empty() and not bool(b["h"]["a_montant"]) and str(b["txt"]) == "", str(b.get("txt", "?")))
-	Donnees.regler_chapitre("")
+## Lot 11 J5a : option_choisie ne lit pas les projets archivés d'un autre chapitre (sauf référence explicite « 1984:P2A »).
+## J5b : le titre « bon père » compte les projets réalisés du chapitre en cours (2 par chapitre), plus l'impossibilité à 3 ou 4 projets sur dix ans.
+func _j5() -> void:
+	var c := _config("1984", 3)
+	var e := EtatPartie.new()
+	e.demarrer(c)
+	StrategieTest.aller_a(e, Dates.lire("1990-01"), false)
+	var etats: Dictionary = e.projets["projets"]
+	etats["1984:P2"] = {"option": "P2A", "etat": "realise", "chapitre": "1984"}
+	etats["P2"] = {"option": "P2B", "etat": "en_cours"}
+	verifier("J5a : l'option P2A choisie en 1984 (archivée) ne remplit pas la condition en 1989", not Projets.option_choisie(e, "P2A"))
+	verifier("J5a : référence explicite « 1984:P2A » : l'option de 1984 est lue", Projets.option_choisie(e, "1984:P2A") and not Projets.option_choisie(e, "1984:P2B"))
+	verifier("J5a : l'option du chapitre en cours (P2B) est lue", Projets.option_choisie(e, "P2B"))
+	etats["P1"] = {"option": "P1A", "etat": "en_cours", "chapitre": "1984"}   # projet de 1984 encore en cours à la bascule
+	verifier("J5a : un projet de 1984 reporté en 1989 (champ chapitre) n'est pas non plus lu comme un choix de 1989", not Projets.option_choisie(e, "P1A") and Projets.option_choisie(e, "1984:P1A"))
+	# J5b
+	var f := EtatPartie.new()
+	f.demarrer(_config("1984", 4))
+	StrategieTest.aller_a(f, Dates.lire("1993-06"), false)
+	var pr: Dictionary = f.projets["projets"]
+	for k in pr.keys():
+		pr.erase(k)
+	pr["1984:P1"] = {"option": "P1A", "etat": "realise", "chapitre": "1984"}
+	pr["1984:P2"] = {"option": "P2A", "etat": "abandonne", "chapitre": "1984"}
+	pr["P1"] = {"option": "P1B", "etat": "realise"}
+	pr["P2"] = {"option": "P2B", "etat": "realise_apres_report"}
+	var g := Titres.grandeurs(f)
+	verifier("J5b : 3 projets réalisés sur dix ans (1 en 1984, 2 en 1989) : 2 comptés pour le chapitre en cours, 3 au total pour le bilan",
+		int(g["projets_realises"]) == 2 and Titres.projets_realises(f) == 3, str(g["projets_realises"]))
+	pr["1984:P2"]["etat"] = "realise"
+	verifier("J5b : 4 projets réalisés sur dix ans : toujours 2 pour le chapitre en cours (le titre reste possible)", int(Titres.grandeurs(f)["projets_realises"]) == 2 and Titres.projets_realises(f) == 4)
+	var ok_titre := Titres.evaluer({"ecart_tata": 0.2, "projets_realises": int(Titres.grandeurs(f)["projets_realises"]), "humeur_fin": 0, "abandon_evitable": false, "part_risquee_krach": 0.0,
+		"ligne_max_krach": 0.0, "a_vendu_krach": false, "escargots": false, "nb_epargne": 0, "nb_depense": 0, "produits_detenus": ["livret"], "cc_moyen": 0.0})
+	verifier("J5b : le titre « bon père » est atteignable à 4 projets sur dix ans (grandeurs du chapitre)", str(ok_titre.get("id", "")) == "bon_pere", str(ok_titre))
 
+## M6 : une carte sans montant n'affiche jamais « 0 F » (lot 11 : plus de carte de carrière, donc plus de « revenu par mois »).
+func _m6() -> void:
+	var ab := Dates.lire("1990-06")
+	verifier("M6 : carte sans montant : texte vide, jamais « 0 F »", Foyer.montant_joue_txt({"montant": 0.0}, ab) == "")
+	verifier("M6 : carte à montant : somme signée", Foyer.montant_joue_txt({"montant": -250.0}, ab) != "" and not Foyer.montant_joue_txt({"montant": -250.0}, ab).contains("/ mois"))
 
 func _lire(chemin: String) -> String:
 	return FileAccess.get_file_as_string(chemin)
@@ -248,8 +258,6 @@ func _textes() -> void:
 		verifier("M3 : intro %s ne parle plus de « Cinq ans de vie, de 1984 à 1988 »" % chap, not inf.contains("de 1984 à 1988"))
 	var ch := _lire("res://data/chapitres/1984/chapitre.json")
 	verifier("M3 : le sous-titre du départ n'est plus « Démonstration »", not ch.contains("Démonstration ·"))
-	var f89 := _lire("res://data/chapitres/1989/foyer.json")
-	verifier("K4 : avertissement « La garde du soir est déduite. »", f89.contains("La garde du soir est déduite.") and not f89.contains("Garde et frais de route"))
 	var b89 := _lire("res://data/chapitres/1989/banque.json")
 	verifier("SCPI : phrase « taux affiché » dans « En savoir plus »", b89.contains("Le taux affiché est calculé sur le prix payé, frais d'entrée compris ; vous revendez environ 10 % sous ce prix, même sans crise."))
 
