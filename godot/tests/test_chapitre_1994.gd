@@ -156,8 +156,8 @@ func _donnees() -> void:
 	verifier("Présentations : NB2 SCPI, NB3 PEA, NB5 courtage en ligne (message, 11/1998) ; jamais NB4 ni France Télécom au carnet (écart du coordinateur)",
 		ids.has("NB2") and ids.has("NB3") and ids.has("NB5") and not ids.has("NB4") and str(b["presentations"]["NB5"]["mode"]) == "message"
 		and int(b["presentations"]["NB5"]["quand"]) == 58 and not (b["ordre_carnet"] as Array).has("france_telecom"))
-	_p2("NB1 présente la famille « actions » (produit unique) et NB6 l'or en 1996-01 -> 1996-02 (écart docs/55 §2.2)",
-		ids.has("NB1") and (b["presentations"]["NB1"]["produits"] as Array) == ["actions"] and ids.has("NB6") and int(b["presentations"]["NB6"]["quand"]) == 24 and int(b["presentations"]["NB6"]["echeance"]) == 25)
+	_p2("NB1 présente la famille « actions » (produit unique) ; ni NB6 ni bloc rattrapage (file d'accueil commune)",
+		ids.has("NB1") and (b["presentations"]["NB1"]["produits"] as Array) == ["actions"] and not ids.has("NB6") and not b.has("rattrapage"))
 	_p2("banque.json sans bloc « heritage » (D6)", not b.has("heritage") or (b["heritage"] as Dictionary).is_empty())
 	# Mots interdits et longueurs
 	var interdit := []

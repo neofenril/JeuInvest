@@ -34,8 +34,7 @@
       "plus": "Le réseau apporte un conseiller, une agence, des produits maison ; le courtier en ligne, des frais plus bas. Simplifié : les droits de garde, souvent gratuits en ligne, sont ignorés par le jeu." }
   ],
 
-  "_rattrapage": "R-RATTRAPAGE (docs/46 §2.1) : produit de base né avant le chapitre, non vu et non déclaré par le chapitre, présenté du mois 1 au mois « fenetre », au plus un tous les « ecart » mois, dans l'ordre pédagogique global. Ne concerne que le départ de Christine en 1994.",
-  "rattrapage": { "ordre": ["livret", "pel", "av", "sicav", "emprunt", "sicav_monetaire"], "fenetre": 24, "ecart": 2, "echeance": 3 },
+  "_rattrapage": "Aucun bloc « rattrapage » (décision du coordinateur, lot_12 §0.6) : une file d'accueil commune au jeu présente, dans les 12 premiers mois, tout produit disponible au départ. Les présentations NB1 (actions), NB2 (SCPI) et NB3 (PEA) restent comme textes ; leur « quand » ne joue plus pour un départ en 1994. Seul NB5 (courtage en ligne, 11/1998) garde une date utile. Aucune présentation de l'or (NB6 annulée).",
   "_garde_fou_coussin": "Phrase ajoutée quand une présentation de produit risqué arrive alors que le coussin fait moins de 3 mois de dépenses (11 §2.5).",
   "phrase_coussin": "Avant cela, votre roue de secours n'est pas encore complète : ce placement ne concerne que l'argent au-delà.",
 
