@@ -5,8 +5,8 @@
   "chapitres": [
     { "id": "1984", "nom": "Les années fric", "debut": "1984-01", "fin": "1988-12", "marche": "P1" },
     { "id": "1989", "nom": "Le franc fort", "debut": "1989-01", "fin": "1993-12", "marche": "P1" },
-    { "id": "1994", "nom": "(squelette) 1994-1998", "debut": "1994-01", "fin": "1998-12", "marche": "P1" },
-    { "id": "1999", "nom": "(squelette) 1999-2003", "debut": "1999-01", "fin": "2003-12", "marche": "P1" }
+    { "id": "1994", "nom": "La Bourse pour tous", "debut": "1994-01", "fin": "1998-12", "marche": "P1" },
+    { "id": "1999", "nom": "L'euro et la bulle", "debut": "1999-01", "fin": "2003-12", "marche": "P1" }
   ],
   "themes": [ { "de": "1977-01", "theme": "1980" } ]
 }

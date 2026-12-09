@@ -342,10 +342,10 @@ func _miroir() -> void:
 		lignes.append("g%d : écart face à Matelas %.2f F -> %.2f F ; face à Tata %.2f F -> %.2f F (%.2f -> %.2f %%)" % [g, float(res[0]["matelas"]), float(res[1]["matelas"]),
 			float(res[0]["ecart"]), float(res[1]["ecart"]), float(res[0]["pct"]), float(res[1]["pct"])])
 		ok_matelas = ok_matelas and res[0]["fin"] == "fin" and res[1]["fin"] == "fin" and absf(float(res[0]["matelas"]) - float(res[1]["matelas"])) < 0.01
-		ok_pct = ok_pct and absf(float(res[0]["pct"]) - float(res[1]["pct"])) <= 0.5
+		ok_pct = ok_pct and absf(float(res[0]["pct"]) - float(res[1]["pct"])) <= 0.26
 	print("MESURE R-MIROIR (joueur passif, licenciement forcé de 9 mois) :\n  " + "\n  ".join(lignes))
 	verifier("CA-J2 R-MIROIR : l'écart joueur - Tonton Matelas ne bouge pas avec un licenciement (au centime)", ok_matelas, str(lignes))
-	verifier("CA-J2 R-MIROIR : l'écart face à Tata Livret bouge de 0,5 point au plus (intérêts du Livret A sur une épargne réduite)", ok_pct, str(lignes))
+	verifier("CA-J2 R-MIROIR : l'écart face à Tata Livret bouge de 0,25 point au plus (J6, lot 12 ; plus grand écart mesuré : 0,25 (g3), tolérance 0,26 pour l'arrondi) (intérêts du Livret A sur une épargne réduite)", ok_pct, str(lignes))
 
 func verifier(nom: String, cond: bool, detail := "") -> void:
 	if cond:

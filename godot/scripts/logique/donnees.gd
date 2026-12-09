@@ -336,6 +336,23 @@ static func infos_chapitre(id := "") -> Dictionary:
 	return _charger_dans(id if id != "" else chapitre_actif(), "chapitre")
 
 
+## Chapitre dont lire les réglages à la date a : le chapitre ouvert qui la contient, sinon l'actif (partie qui n'y est pas encore, tests).
+static func chapitre_a(a: int) -> String:
+	var id := chapitre_de(a)
+	return id if id != "" else chapitre_actif()
+
+
+## Prix affiché du journal à la date a (lot 12 D10) : chapitre.json > journal.prix, ou la dernière ligne de journal.prix_dates
+## [[AAAA-MM, texte]] dont la date est passée (« 7 F » puis « 1,10 € » à partir de 01/2002).
+static func prix_journal(a: int) -> String:
+	var j: Dictionary = infos_chapitre(chapitre_a(a)).get("journal", {})
+	var prix := str(j.get("prix", ""))
+	for x in j.get("prix_dates", []):
+		if Dates.lire(str(x[0])) <= a:
+			prix = str(x[1])
+	return prix
+
+
 ## Configuration d'un chapitre (chapitre.json) prête pour EtatPartie.demarrer ; « chapitre » = chapitre de départ.
 ## fin : "" = décembre de derniere_annee() (partie qui traverse les chapitres ouverts) ; sinon borne explicite
 ## « AAAA-MM » (config_demo : 1988-12). graine < 0 : graine de test.

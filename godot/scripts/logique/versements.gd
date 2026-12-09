@@ -16,7 +16,7 @@ static func params() -> Dictionary:
 
 
 static func eligible(pid: String) -> bool:
-	return params()["eligibles"].has(pid)
+	return params()["eligibles"].has(pid) and not Produits.est_or(pid)   # pas de versement automatique en or (lot 12 G2)
 
 
 ## Le produit accepte-t-il un réglage de versement mensuel (plans éligibles et PEL) ?
@@ -294,7 +294,7 @@ static func texte_releve(e: EtatPartie, vers: Dictionary) -> String:
 	for pid in vers:
 		var c: Dictionary = vers[pid]
 		total += float(c["total"])
-		var court := str(Banquier.info_produit(pid).get("court", pid))
+		var court := Produits.court(pid, e.ab_courant())
 		var n := int(c["nb"])
 		parts.append("%s : %d versement%s, %s" % [court, n, "s" if n > 1 else "", Format.entier(float(c["total"]), a)])
 	return Format.gabarit(str(params()["releve"]), {"total": Format.entier(total, a), "detail": ", ".join(PackedStringArray(parts))})

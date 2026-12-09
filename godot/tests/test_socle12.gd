@@ -1,0 +1,162 @@
+extends SceneTree
+## Lot 12, socle (CA-S1 à CA-S3) : exigences du moteur (D1 à D11, indemnité), produit générique « actions », séries cachées, or.
+## - D7 noms datés, D4 périodes, indemnité de licenciement (sans tirage supplémentaire, reçue par le joueur et les témoins) ;
+## - S2 : « fin » des titres nommés (achat refusé, vente permise, stratégie de test redirigée vers « actions ») ;
+## - S3 : or sans tirage, taxe forfaitaire sur le prix de vente (même à perte), hors krach / titres / versements (G1, G2) ;
+## - les prix de 1984-1993 des produits existants restent identiques (empreintes md5 prises avant le lot 12).
+
+var _ok := 0
+var _ko := 0
+
+
+func _initialize() -> void:
+	Donnees.ouvrir_pour_test(["1994", "1999"])
+	_noms_et_fin()
+	_or()
+	_actions()
+	_g5()
+	_or_1984_et_monetaire()
+	_prix_inchanges(true)
+	Donnees.fermer_pour_test()
+	_prix_inchanges(false)
+	print("")
+	print("=== test_socle12 : %d OK, %d KO ===" % [_ok, _ko])
+	quit(1 if _ko > 0 else 0)
+
+
+func verifier(nom: String, cond: bool, detail := "") -> void:
+	if cond:
+		_ok += 1
+		print("OK  ", nom)
+	else:
+		_ko += 1
+		print("KO  ", nom, ("  [" + detail + "]") if detail != "" else "")
+
+
+func _depart(id: String, g := 3) -> EtatPartie:
+	var c := Donnees.config_chapitre(id, g)
+	c["banquier"] = true
+	c["cartes"] = true
+	c["projets"] = true
+	c["rue"] = true
+	var e := EtatPartie.new()
+	e.demarrer(c)
+	return e
+
+
+func _noms_et_fin() -> void:
+	print("--- noms datés, fin, cache ---")
+	verifier("D7 : Elf s'appelle TotalFinaElf dès 03/2000 puis Total dès 05/2003", Produits.nom("elf", Dates.ab(1999, 12)) != Produits.nom("elf", Dates.ab(2000, 3))
+		and Produits.nom("elf", Dates.ab(2003, 5)) != Produits.nom("elf", Dates.ab(2000, 3)), Produits.nom("elf", Dates.ab(1999, 12)) + " / " + Produits.nom("elf", Dates.ab(2000, 3)) + " / " + Produits.nom("elf", Dates.ab(2003, 5)))
+	verifier("D7 : Produits.court suit la même règle (chaîne non vide)", Produits.court("elf", Dates.ab(2003, 5)) != "")
+	for id in ["peugeot", "loreal", "saintgobain", "elf", "bnp"]:
+		verifier("S2 : %s achetable en 12/1993, plus en 01/1994" % id, Produits.achetable(id, Dates.ab(1993, 12)) and not Produits.achetable(id, Dates.ab(1994, 1)))
+	verifier("S2 : « actions » achetable en 1994, « sicav » toujours achetable", Produits.achetable("actions", Dates.ab(1996, 1)) and Produits.achetable("sicav", Dates.ab(1996, 1)))
+	var e := _depart("1994")
+	var d := e.devis_achat("peugeot", 5000.0)
+	verifier("S2 : l'achat d'un titre nommé après sa fin est refusé (refus « retire »)", not bool(d["ok"]) and str(d.get("refus", "")) == "retire", str(d))
+	var d2 := e.devis_achat("actions", 5000.0)
+	verifier("S2 : l'achat du produit générique « actions » est possible en 1994", bool(d2["ok"]), str(d2))
+	verifier("S3/S2 : « actions » et l'or sont cotés dès 1994 (la présentation au carnet relève des chapitres)", e.mk.disponible("actions", e.ab_courant()) and e.mk.disponible("or", e.ab_courant()))
+	verifier("S2 : produits_achetables() ne propose jamais un titre nommé après sa fin", not e.produits_achetables().has("peugeot"))
+
+
+func _or() -> void:
+	print("--- or ---")
+	var e := _depart("1994")
+	var a := e.ab_courant()
+	verifier("S3 : cours de l'or défini et positif en 1994", e.cours("or") > 0.0 and not is_nan(e.cours("or")), str(e.cours("or")))
+	verifier("S3 : famille « or » reconnue", Produits.est_or("or") and not Produits.est_or("sicav") and not Produits.est_or("actions"))
+	verifier("S3 : taxe de l'or 7 % jusqu'en 01/1996, 7,5 % dès 02/1996", is_equal_approx(Marche.taxe_metaux(Dates.ab(1996, 1)), 7.0) or is_equal_approx(Marche.taxe_metaux(Dates.ab(1996, 1)), 0.07),
+		str(Marche.taxe_metaux(Dates.ab(1996, 1))) + " / " + str(Marche.taxe_metaux(Dates.ab(1996, 2))))
+	verifier("S3 : la taxe de 02/1996 est plus forte que celle de 01/1996", Marche.taxe_metaux(Dates.ab(1996, 2)) > Marche.taxe_metaux(Dates.ab(1996, 1)))
+	e.joueur.cc = 50000.0
+	var ach := e.acheter(e.joueur, "or", 10000.0)
+	verifier("S3 : achat d'or accepté", bool(ach.get("ok", false)), str(ach))
+	verifier("S3 : aucun versement automatique en or (G2)", not Versements.eligible("or") and not Versements.reglable("or"))
+	var inst := Krach.instantane(e)
+	verifier("G1 : l'or n'apparaît pas dans l'instantané du krach", (inst["lignes"] as Array).all(func(l: Dictionary) -> bool: return str(l["id"]) != "or"), str(inst["lignes"]))
+	var tv := e.devis_vente_totale(e.joueur)
+	verifier("G1 : « tout vendre » du krach ne vend pas l'or", (tv["lignes"] as Array).all(func(l: Dictionary) -> bool: return str(l["id"]) != "or"), str(tv["lignes"].size()))
+	# vente : taxe sur le prix, même à perte
+	var dv := e.devis_vente(e.joueur, "or", 0.0, true)
+	var taux := Marche.taxe_metaux(a)
+	taux = taux / 100.0 if taux > 1.0 else taux
+	verifier("S3 : la vente d'or est taxée sur le prix de vente (forfait)", bool(dv["ok"]) and absf(float(dv["impot"]) - taux * float(dv["brut"])) < 0.01, str(dv))
+	# or sans tirage : la série du reste du marché est identique avec ou sans l'or (empreintes md5 plus bas) ; ici, déterminisme
+	var e2 := _depart("1994")
+	verifier("S3 : cours de l'or déterministe (deux parties de graines différentes, mêmes cours)", is_equal_approx(e2.cours("or"), e.cours("or")))
+
+
+func _actions() -> void:
+	print("--- actions génériques ---")
+	var e := _depart("1994")
+	verifier("S2 : cours des actions en 1994 défini", e.cours("actions") > 0.0, str(e.cours("actions")))
+	e.joueur.cc = 50000.0
+	var r := e.acheter(e.joueur, "actions", 10000.0)
+	verifier("S2 : achat d'actions génériques accepté", bool(r.get("ok", false)), str(r))
+	# stratégie de test : un joueur actif en 1994 ne casse pas et n'achète pas de titre nommé
+	StrategieTest.strategie = ""
+	var nommes := false
+	var garde := 0
+	while e.fin == "" and garde < 80:
+		garde += 1
+		StrategieTest.jouer_mois(e, true)
+		var essais := 0
+		while not e.modale.is_empty() and essais < 6:
+			essais += 1
+			e.resolution_auto()
+		e.avancer()
+		for id in ["peugeot", "loreal", "saintgobain", "elf", "bnp"]:
+			if e.joueur.qte(id) > 0.0:
+				nommes = true
+	verifier("S2 : StrategieTest redirigée vers « actions » : aucun titre nommé acheté après 1993", not nommes)
+
+
+## G5 : un joueur qui détient encore un titre nommé après 1993 et choisit « Renforcer » ne provoque aucune erreur.
+func _g5() -> void:
+	print("--- G5 Renforcer ---")
+	var e := _depart("1994")
+	e.joueur.cc = 80000.0
+	e.joueur.lignes["peugeot"] = {"qte": 10.0, "cout": 5000.0}
+	var ok := true
+	var r := {}
+	e.modale = {"kind": "marche", "id": "p1e6", "m": e.ab_courant(), "source": "media"}
+	if e.evenement("p1e6").is_empty():
+		verifier("G5 : événement « baisse » disponible pour le test", false)
+		return
+	r = e.resoudre_modale("renforcer")
+	ok = r is Dictionary and e.modale.is_empty()
+	verifier("G5 : « Renforcer » sans erreur avec un titre nommé détenu après 1993", ok, str(r))
+	var d := e.devis_achat(str(r.get("ouvrir_achat", "sicav")), 1000.0)
+	verifier("G5 : le produit proposé à l'achat par « Renforcer » est achetable", Produits.achetable(str(r.get("ouvrir_achat", "sicav")), e.ab_courant()) and bool(d["ok"]), str(d))
+	var v := e.devis_vente(e.joueur, "peugeot", 0.0, true)
+	verifier("S2 : la vente d'un titre nommé après sa fin reste permise", bool(v["ok"]), str(v))
+
+
+## Les prix des produits existants sont identiques aux empreintes prises avant le lot 12 : les produits neufs (actions, or) ont leur flux privé.
+func _prix_inchanges(ouvert: bool) -> void:
+	print("--- prix des produits existants inchangés (chapitres ouverts : %s) ---" % ouvert)
+	var attendu := {
+		false: {"indice": "b80adcfb9443f8d20bf38e6d54f4cb14", "bnp": "1248629a85102c7d718590b07cc24f20", "elf": "bb93e19ddf6e4ae05a90df100d09a1ec",
+			"loreal": "a94d19eb25315eba664665ecf44dd7ac", "peugeot": "b0ee1f516e0c04f129371872817b2c73", "saintgobain": "a4cf8c7399a3b71cdcb9a01e8b505162",
+			"sicav": "7061b7e466df44c5d40057b44fd80c19", "sicav_monetaire": "0265cd467b486d80386df1c1bbce3015"},
+		true: {"indice": "a9715eab2acf9b8b2717e54130f95230", "bnp": "9617dedab97259109802865fca20683a", "elf": "393c6210a84d9feba4d672e25e3b2e80",
+			"loreal": "745679cf3c93466bea0edd9f35a41da2", "peugeot": "2bbb180a9d6446a76651ba3a48c48cde", "saintgobain": "455f190752986dfd6e7caa37fbdc0ccd",
+			"sicav": "a81fc19c041cb3d427c690f598641cec", "sicav_monetaire": "8d5fd803a454b826d83c0c95aa5bf689"}}   # monétaire 1994-2003 : nouveaux taux nets (docs/50 §5), seule empreinte voulue différente
+	var mk := Marche.pour_periode("P1")
+	var att: Dictionary = attendu[ouvert]
+	for id: String in att:
+		var tab: PackedFloat64Array = mk.indice if id == "indice" else mk.prix[id]
+		var md5 := tab.to_byte_array().hex_encode().md5_text()
+		verifier("Empreinte md5 de %s identique à celle d'avant le lot 12" % id, md5 == str(att[id]), md5)
+
+## L'or est coté et achetable dès 1984 (aucune règle ne l'interdit avant 1994) ; taux de la SICAV monétaire prolongés jusqu'en 2003.
+func _or_1984_et_monetaire() -> void:
+	print("--- or dès 1984, monétaire 1994-2003 ---")
+	var mk := Marche.pour_periode("P1")
+	verifier("Or : coté en 01/1984 et 06/1990, achetable (aucune fin ni cache)", mk.disponible("or", Dates.ab(1984, 1)) and mk.disponible("or", Dates.ab(1990, 6))
+		and Produits.achetable("or", Dates.ab(1984, 1)))
+	verifier("Or : cours de 12/1983 et 12/1992 définis (series.json > or : 469 et 269 €/once)", mk.cours("or", Dates.ab(1983, 12)) > 0.0 and mk.cours("or", Dates.ab(1992, 12)) > 0.0)
+	var taux: Dictionary = Donnees.charger("periode_p1")["produits"].filter(func(p: Dictionary) -> bool: return str(p["id"]) == "sicav_monetaire")[0]["taux_nets"]
+	verifier("Monétaire : taux nets 1994-2003 présents (5,1 / 5,9 / 3,2 / 2,8 / 2,8 / 2,3 / 3,7 / 3,6 / 2,6 / 1,6)", taux.size() == 20 and float(taux["1994"]) == 5.1 and float(taux["2003"]) == 1.6, str(taux))

@@ -4,11 +4,14 @@
   "impots": [
     { "de": 1978, "cto": 16, "pea5": null },
     { "de": 1992, "cto": 16, "pea5": 0 },
-    { "de": 1998, "cto": 26, "pea5": 11 },
+    { "de": 1998, "cto": 26, "pea5": 10 },
+    { "de": 2005, "cto": 26, "pea5": 11 },
     { "de": 2008, "cto": 30, "pea5": 13 },
     { "de": 2013, "cto": 35, "pea5": 15.5 },
     { "de": 2018, "cto": 30, "pea5": 17.2 }
   ],
+  "_metaux": "Or (lot 12 S3, docs/lots/lot_12.md §0.4, certitude C en attendant docs/54) : taxe forfaitaire sur les métaux précieux, assise sur le PRIX de vente (même à perte), à la place de l'impôt sur les plus-values. Table datée de docs/54 §4 (7 % jusqu'en 01/1996, 7,5 % avec la CRDS dès 02/1996).",
+  "metaux": [ { "de": "1976-07", "taux": 4 }, { "de": "1981-01", "taux": 6 }, { "de": "1985-01", "taux": 6.5 }, { "de": "1986-01", "taux": 7 }, { "de": "1996-02", "taux": 7.5 }, { "de": "2014-01", "taux": 10.5 }, { "de": "2018-01", "taux": 11.5 } ],
   "_dividendes": "Mois de détachement par défaut des dividendes des actions (docs/03 §7.4, docs/20 B1 : paiements réels en mai-juillet, mai retenu), surchargeable par titre (periode_*.json > moisDiv). Impôt : taux du compte-titres ci-dessus (16 % = convention de jeu, l'avoir fiscal n'est pas modélisé à part : docs/21 K1).",
   "dividendes": { "mois": 5, "_certitude": "C", "_source": "docs/03 §7.4, docs/20 B1" },
   "_frais": "Courtage des actions et ETF = max(minimum, taux × montant) (03 §7.5). Minimum en euros (50 F = 7,62245 €).",
