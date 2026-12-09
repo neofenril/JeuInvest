@@ -26,6 +26,12 @@ static func plan_jeanmi() -> Dictionary:
 	return donnees_jeanmi()["plan"]
 
 
+## Titre que suit Jean-Mi (temoins.json > jeanmi > plan.titre ; défaut « peugeot ») : un titre du catalogue ou une série cachée
+## du marché (lot 12 D1).
+static func titre_jeanmi() -> String:
+	return str(plan_jeanmi().get("titre", "peugeot"))
+
+
 ## Nom, initiale d'un voisin : temoins.json (matelas, livret, jeanmi) ou rue.json > personnages (lopez, lefranc).
 static func voisin(qui: String, rue: Dictionary = {}) -> Dictionary:
 	var t := Donnees.temoins()
@@ -393,7 +399,7 @@ static func notifications_du_mois(ab: int, q_in: Dictionary, ctx: Dictionary, ru
 			kio.append(k)
 
 	var notifs: Array = []
-	if not ctx.get("pause", false):
+	if not ctx.get("pause", false) and not ctx.get("sobre", false):   # sobre : lot 12 D11, aucune bulle de la rue ce mois et le suivant
 		var relation := str(ctx.get("relation", q["relation"]))
 		var rang_ok: bool = ab >= Dates.lire(str(b["rang_premier_mois"])) \
 			and ab - int(q["dernier_rang"]) >= int(b["rang_ecart_mois"]) and relation != q["relation"]

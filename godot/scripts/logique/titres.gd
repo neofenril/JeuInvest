@@ -76,7 +76,7 @@ static func noter_vente(e: EtatPartie, id: String, brut: float) -> void:
 	if a < Dates.lire(str(f[0])) or a > Dates.lire(str(f[1])):
 		return
 	var t := str(e.produit(id).get("type", ""))
-	if t != "action" and t != "sicav":
+	if (t != "action" and t != "sicav") or Produits.est_or(id):   # une vente d'or n'est pas une vente de panique (lot 12 G1)
 		return
 	e.stats_titre["ventes_krach"] = float(e.stats_titre.get("ventes_krach", 0.0)) + brut
 

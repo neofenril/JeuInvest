@@ -46,8 +46,8 @@
       "vl0": 1000, "devise": "F", "description": "Un fonds qui achète pour vous les grandes actions françaises." },
     { "id": "sicav_monetaire", "type": "sicav", "monetaire": true, "nom": "SICAV monétaire", "court": "SICAV monétaire",
       "vl0": 1000, "devise": "F", "debut": "1984-01", "description": "Un fonds qui place l'argent à très court terme.",
-      "_taux_nets": "Valeur liquidative = capitalisation mensuelle du taux net de l'année (SICAV monétaire nette de frais : 1984-1988 docs/connaissances/boursier.md §2.7, A/B ; 1989-1993 docs/37 §4, B/C). Aucun aléa : ne consomme aucun tirage du marché.",
-      "taux_nets": { "1984": 11.0, "1985": 9.5, "1986": 7.0, "1987": 7.0, "1988": 7.5, "1989": 8.7, "1990": 9.6, "1991": 8.9, "1992": 9.5, "1993": 7.8 } },
+      "_taux_nets": "Valeur liquidative = capitalisation mensuelle du taux net de l'année (SICAV monétaire nette de frais : 1984-1988 docs/connaissances/boursier.md §2.7, A/B ; 1989-1993 docs/37 §4, B/C ; 1994-2003 docs/50 §5 : taux monétaire 3 mois moins 0,7 point, C). Aucun aléa : ne consomme aucun tirage du marché.",
+      "taux_nets": { "1984": 11.0, "1985": 9.5, "1986": 7.0, "1987": 7.0, "1988": 7.5, "1989": 8.7, "1990": 9.6, "1991": 8.9, "1992": 9.5, "1993": 7.8, "1994": 5.1, "1995": 5.9, "1996": 3.2, "1997": 2.8, "1998": 2.8, "1999": 2.3, "2000": 3.7, "2001": 3.6, "2002": 2.6, "2003": 1.6 } },
     { "id": "elf", "type": "action", "nom": "Elf Aquitaine", "court": "Elf", "secteur": "Pétrole",
       "beta": 0.8, "volSpe": 0.22, "ecartDiv": 1.5, "_certDiv": "C", "devise": "F",
       "ancrages": [["1977-12", 72], ["1978-12", 96], ["1979-12", 150], ["1980-12", 190], ["1981-12", 145],
@@ -83,7 +83,14 @@
     { "id": "bnp", "type": "action", "nom": "BNP", "court": "BNP", "secteur": "Banque",
       "beta": 1.4, "volSpe": 0.25, "ecartDiv": 1.0, "_certDiv": "C", "devise": "F", "dispo": "1993-10",
       "_dispo": "Action ordinaire au catalogue dès 10/1993 (docs/37 §5, A9 : plus d'offre publique). Aucun dividende en 1993 (premier versement en mai 1994) : dividende nul implicite par la date de disponibilité.",
-      "ancrages": [["1993-10", 240], ["1993-12", 290]] }
+      "ancrages": [["1993-10", 240], ["1993-12", 290]] },
+    { "id": "actions", "type": "action", "nom": "Actions individuelles", "court": "Actions", "secteur": "Entreprises cotées",
+      "beta": 1.1, "volSpe": 0.22, "ecartDiv": 0, "_certDiv": "C", "devise": "F", "dispo": "1994-01", "flux_propre": true,
+      "_note": "Lot 12 S2 (lot_12.md §0.3) : la FAMILLE « actions individuelles » (Peugeot, L'Oréal, BNP… en exemples), un seul produit du joueur à partir de 1994 : une action représentative, bêta 1,1, volatilité propre 0,22, dividende = marché + écart 0. Ancrages docs/53 : 12/1993 = 300 F, 12/1998 = 551 F, 12/2003 = 492 F (C ; les fins de chapitre sont ancrées pour que la dispersion reste raisonnable). Après son ancrage elle suit l'indice avec son bruit propre, tiré dans un flux privé (flux_propre) : aucun cours existant ne change.",
+      "ancrages": [["1993-12", 300], ["1998-12", 551], ["2003-12", 492]] },
+    { "id": "or", "type": "sicav", "suit": "or", "nom": "L'or (pièces et lingots)", "court": "Or", "dispo": "1984-01",
+      "entree": 5, "gestion": 0, "pea": false, "courtage": false,
+      "_note": "Lot 12 S3 (lot_12.md §0.4) : la valeur de la part suit le cours de l'or (series.json > or, euros par once), sans aucun tirage. Entrée 5 % (prime et commission, C), aucun frais de gestion, aucun dividende ; taxe forfaitaire à la vente (regles.json > metaux)." }
   ],
 
   "_evenements": "Événements de marché (02 §7 Q2). type : \"-\" (baisse : Tout vendre / Ne rien faire / Renforcer), \"+\", \"+opportunite\", \"-silencieux\" (notification). fenetre : nombre de mois pour mesurer l'impact sur les placements. source : bâtiment de la ville qui annonce l'événement (maison | banque | media). Version minimale : seul le krach de 1987 ; les 7 autres événements de P1 sont dans jeu/data/periode_p1.js et se copient ici sans toucher au code.",

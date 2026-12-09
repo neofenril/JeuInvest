@@ -28,21 +28,70 @@ static func params() -> Dictionary:
 	return _params_cache
 
 
-## Nom d'un produit à la date a (lot 11 J4) : « nom » chaîne, ou liste datée [[AAAA-MM, nom], …] (le dernier nom dont la date est passée ;
-## avant la première date, le premier). Catalogue d'abord, sinon la fiche du produit dans la période de marché ; sinon l'id.
-static func nom(id: String, a: int) -> String:
-	var n: Variant = Donnees.produit(id).get("nom", null)
+## Valeur datée d'une liste [[AAAA-MM, texte], …] à la date a : le dernier texte dont la date est passée ; avant la première date, le premier.
+static func _datee(liste: Array, a: int) -> String:
+	var res := str(liste[0][1])
+	for x in liste:
+		if Dates.lire(str(x[0])) <= a:
+			res = str(x[1])
+	return res
+
+
+## Champ de présentation d'un produit (« nom » ou « court ») : le catalogue (clé datée « noms » / « courts », ou le champ lui-même
+## en chaîne ou en liste datée), sinon la fiche du produit dans la période de marché ; sinon `defaut`.
+static func _champ(id: String, cle: String, a: int, defaut: String) -> String:
+	var cat := Donnees.produit(id)
+	var n: Variant = cat.get(cle + "s", null)   # noms / courts : liste datée qui laisse « nom » / « court » en chaîne (lecture par l'interface avant le lot 12)
+	if n == null:
+		n = cat.get(cle, null)
 	if n == null:
 		for pr: Dictionary in Donnees.charger("periode_p1").get("produits", []):
 			if str(pr.get("id", "")) == id:
-				n = pr.get("nom", null)
+				n = pr.get(cle, null)
 	if n is Array and not (n as Array).is_empty():
-		var res := str((n as Array)[0][1])
-		for x in n:
-			if Dates.lire(str(x[0])) <= a:
-				res = str(x[1])
-		return res
-	return str(n) if n != null else id
+		return _datee(n, a)
+	return str(n) if n != null else defaut
+
+
+## Nom d'un produit à la date a (lot 11 J4) : « nom » chaîne, ou liste datée [[AAAA-MM, nom], …] (le dernier nom dont la date est passée ;
+## avant la première date, le premier), ou clé « noms » (lot 12 D7 : « Elf Aquitaine » devient TotalFinaElf en 03/2000, Total en 05/2003).
+## Catalogue d'abord, sinon la fiche du produit dans la période de marché ; sinon l'id.
+static func nom(id: String, a: int) -> String:
+	return _champ(id, "nom", a, id)
+
+
+## Nom court d'un produit à la date a (même règle que nom ; repli : le nom).
+static func court(id: String, a: int) -> String:
+	return _champ(id, "court", a, nom(id, a))
+
+
+## Produit de marché de la période (fiche de periode_p1 : titres, fonds, séries cachées) ; {} s'il n'y en a pas.
+static func _fiche_marche(id: String) -> Dictionary:
+	for pr: Dictionary in Donnees.charger("periode_p1").get("produits", []):
+		if str(pr.get("id", "")) == id:
+			return pr
+	return {}
+
+
+## Le produit peut-il être acheté (ou présenté) à la date a (lot 12 S2) ? Faux après son « fin » (catalogue ou fiche de marché ; un titre
+## détenu reste coté et se vend), et faux pour une série cachée (« cache », marche.json : coté seulement pour Jean-Mi).
+static func achetable(id: String, a: int) -> bool:
+	var cat := Donnees.produit(id)
+	var fiche := _fiche_marche(id)
+	if bool(cat.get("cache", false)) or bool(fiche.get("cache", false)):
+		return false
+	var fin: String = str(cat.get("fin", fiche.get("fin", "")))
+	return fin == "" or a <= Dates.lire(fin)
+
+
+## L'or (famille « or » du catalogue) : ni action ni SICAV pour le krach, les titres et les versements (lot 12 G1, G2).
+static func est_or(id: String) -> bool:
+	return str(Donnees.produit(id).get("famille", "")) == "or"
+
+
+## Série cachée (cotée mais absente du catalogue, du carnet et des présentations) ?
+static func cache(id: String) -> bool:
+	return bool(Donnees.produit(id).get("cache", false)) or bool(_fiche_marche(id).get("cache", false))
 
 static func f(francs: float) -> float:
 	return francs / Format.TAUX_EURO

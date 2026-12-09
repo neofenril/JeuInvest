@@ -18,7 +18,7 @@ func _initialize() -> void:
 	for id in cat:
 		if not str(id).begins_with("_"):
 			ids.append(id)
-	verifier("Catalogue : %d produits (cc, livret, pel, emprunt, av, sicav, 4 actions, BNP, SICAV monétaire, PEA, SCPI, PEP, courtage en ligne)" % ids.size(), ids.size() == 16)
+	verifier("Catalogue : %d produits (cc, livret, pel, emprunt, av, sicav, 4 actions, BNP, SICAV monétaire, PEA, SCPI, PEP, courtage en ligne, actions génériques, or ; lot 12)" % ids.size(), ids.size() == 18)
 	var champs_ok := true
 	var detail := ""
 	for id: String in ids:

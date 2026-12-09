@@ -5,6 +5,8 @@ extends SceneTree
 ##   à une copie de 1989) sont refusés avec un message qui nomme la règle ;
 ## - 1989 est l'exemple normatif (D7) : tout champ que portent 1984 ou 1989 est permis ; un champ inconnu est refusé
 ##   (les clés commençant par « _ » sont des notes, les identifiants de cartes, de produits, d'années… ne sont pas des champs).
+## Contrat v2 (lot 12, lot_12.md §4.1) : clés neuves relais, prix_dates, periode, indemnite_mois, sobre, plan.titre, cache (règle C9 : forme ;
+## C4 : un produit dont « fin » est passée ou « cache » n'est ni présenté, ni au carnet, ni en rattrapage) ; chapitres d'essai cassés en mémoire (_cas_v2).
 ## Toujours lancé, même en niveau branche (tests/niveaux.txt, tests.ps1).
 
 const RACINE := "res://data/chapitres"
@@ -15,6 +17,9 @@ const FACULTATIFS := ["krach", "marche", "catalogue", "profils"]
 const CHAMPS_MARCHE := ["segment", "depuis", "jusqua", "graine", "produits", "evenements", "contexte", "ancragesIndice", "moisCrise", "nomsIndice"]
 ## Date de convention « jamais » (temoins.json : plan sans échéance) : jamais comptée comme une date de chapitre.
 const DATE_JAMAIS := "2099-12"
+## Clés ajoutées par le contrat v2 (lot 12), par fichier : permises même si 1984 et 1989 ne les portent pas.
+const EXTRAS_V2 := {"chapitre": ["relais", "d", "nom", "portrait", "prix_dates"], "evenements_vie": ["periode", "indemnite_mois"],
+	"vitrine": ["sobre"], "temoins": ["titre", "rearmer"], "catalogue": ["gestion", "courtage", "noms", "courts", "entree", "pea"], "marche": ["cache", "flux_propre"], "banque": ["heritage", "comparaison_succession"]}
 ## Dates qui racontent un fait ANTÉRIEUR au chapitre (début du remboursement d'une dette de Jean-Mi) : permises avant le début.
 const DATES_PASSEES := ["/jeanmi/plan/remboursement/debut"]
 const TYPES_PRODUITS := ["cc", "livret", "pel", "emprunt", "av", "sicav", "action", "pea", "scpi", "message", "canal"]
@@ -22,7 +27,8 @@ const TYPES_PRODUITS := ["cc", "livret", "pel", "emprunt", "av", "sicav", "actio
 ##  1984 : chapitre figé (test_reference_1984) : pas de vitrine.json (C1v : le krach est dans krach.json), prénoms de Gérard et de Sylvie
 ##  en dur dans les textes, certitudes non portées ;
 ##  1989 : certitude des présentations de la banque et des événements non portée (cartes et options de projets, oui).
-const EXEMPTIONS := {"1984": ["C1v", "C5", "C6"], "1989": ["C6p"]}
+## C4fin (lot 12) : 1994 et 1999 sont encore des squelettes copiés de 1989, qui présentent des titres nommés après leur « fin » : levé par les équipes A et B.
+const EXEMPTIONS := {"1984": ["C1v", "C5", "C6"], "1989": ["C6p"], "1994": ["C4fin"], "1999": ["C4fin"]}
 ## Jetons remplis par Gabarits (genre, prénoms) et par le moteur (Format.gabarit) : toute autre accolade serait une faute de frappe.
 const JETONS := ["prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p",
 	"Prenom", "Proche", "Conjoint", "Le", "La", "Il", "Elle", "Civilite", "De_proche", "De_conjoint",
@@ -33,7 +39,7 @@ const JETONS := ["prenom", "prenoms", "proche", "conjoint", "de_proche", "de_con
 	"taux_emprunt", "coupon", "coupon_net", "annee10", "enfants", "produit_fixe", "taux_fixe", "detail", "noms", "n", "e_pct", "frais_v", "frais_an",
 	"total", "debut", "recu", "base", "ancien", "nouveau", "depuis", "interets", "frais_annee", "frais_total", "dividendes", "annees", "cout", "titre",
 	"pct_a", "pct_brut", "pct_conge", "poste", "formation", "mise", "m_action", "m_sicav", "frais_m", "nb_sg", "m_sg", "taux_pel_detail", "m_emprunt",
-	"annee_d04", "v12", "pct", "duree", "prix_F", "jusqua", "fin", "scpi", "prix", "loyer", "parts", "rebond", "ecart_pct", "euros"]
+	"annee_d04", "v12", "pct", "duree", "indemnite", "prix_F", "jusqua", "fin", "scpi", "prix", "loyer", "parts", "rebond", "ecart_pct", "euros"]
 const ID_DE_CLE := "^[A-Za-z]{0,3}[0-9]+[a-z]?$|^R_|^(19|20)[0-9]{2}$|^[a-z]+_[0-9]+$"
 
 var _ok := 0
@@ -59,6 +65,7 @@ func _initialize() -> void:
 	_chapitres_reels()
 	_cas_casses()
 	_cas_internes()
+	_cas_v2()
 	print("")
 	print("=== test_contrat_chapitres : %d OK, %d KO ===" % [_ok, _ko])
 	quit(1 if _ko > 0 else 0)
@@ -141,6 +148,11 @@ func _preparer_references() -> void:
 	for c: String in CHAMPS_MARCHE:
 		s_mar[c] = true
 	_champs_permis["marche"] = s_mar
+	for nom: String in EXTRAS_V2:
+		if not _champs_permis.has(nom):
+			_champs_permis[nom] = {}
+		for cle: String in EXTRAS_V2[nom]:
+			(_champs_permis[nom] as Dictionary)[cle] = true
 	# Identifiants : produits du monde et des fragments, profils, et leurs prénoms
 	for k: String in produits:
 		_ids_permis[k] = true
@@ -190,6 +202,14 @@ func controler(meta: Dictionary, fichiers: Dictionary, exemptions: Array = []) -
 	for nom: String in requis:
 		if not fichiers.has(nom):
 			msgs.append("C1 : fichier obligatoire absent : %s.json" % nom)
+	var ids_marche: Array = []   # ids des produits neufs de marche.json et du catalogue du chapitre : des identifiants, pas des champs
+	for nom_f: String in ["marche", "catalogue"]:
+		if fichiers.has(nom_f) and fichiers[nom_f] is Dictionary:
+			var src: Dictionary = fichiers[nom_f] if nom_f == "catalogue" else (fichiers[nom_f] as Dictionary).get("produits", {})
+			for k: String in src:
+				if not _ids_permis.has(k):
+					_ids_permis[k] = true
+					ids_marche.append(k)
 	for nom: String in fichiers:
 		if fichiers[nom] is String:
 			msgs.append("C1 : %s.json : JSON invalide (%s)" % [nom, str(fichiers[nom])])
@@ -202,6 +222,8 @@ func controler(meta: Dictionary, fichiers: Dictionary, exemptions: Array = []) -
 	for nom: String in fichiers:
 		if fichiers[nom] is Dictionary:
 			d[nom] = fichiers[nom]
+	for k: String in ids_marche:
+		_ids_permis.erase(k)
 	# C8 ouvert
 	if not d.has("chapitre") or not (d["chapitre"] as Dictionary).has("ouvert") or not ((d["chapitre"] as Dictionary)["ouvert"] is bool):
 		msgs.append("C8 : chapitre.json doit porter « ouvert » (booléen)")
@@ -231,7 +253,7 @@ func controler(meta: Dictionary, fichiers: Dictionary, exemptions: Array = []) -
 					msgs.append("C2 : graine de segment %d déjà prise (%s)" % [int(seg["graine"]), str(g[0])])
 		msgs.append_array(_raccord(meta, d["marche"]))
 	# C4 ids, produits référencés, types
-	msgs.append_array(_ids(meta, d, debut))
+	msgs.append_array(_ids(meta, d, debut, exemptions))
 	# C5 textes
 	if not exemptions.has("C5"):
 		msgs.append_array(_textes(d))
@@ -243,6 +265,7 @@ func controler(meta: Dictionary, fichiers: Dictionary, exemptions: Array = []) -
 		_compter_objectif(d["projets"], "toit")
 	if _toits > 1:
 		msgs.append("C7 : %d options de projet portent « objectif »: « toit » (au plus une)" % _toits)
+	msgs.append_array(_v2(meta, d, debut, fin))
 	return msgs
 
 
@@ -281,6 +304,8 @@ func _dates(v: Variant, debut: int, fin: int, fichier: String, chemin: String, h
 		for k: Variant in v:
 			if str(k).begins_with("_"):
 				continue
+			if str(k) in ["noms", "courts"] or (str(k) in ["nom", "court"] and v[k] is Array):
+				continue   # noms datés d'un produit (lot 12 D7) : un renommage peut tomber après la fin du chapitre (ex. 2005-01)
 			_dates(v[k], debut, fin, fichier, chemin + "/" + str(k), hors)
 	elif v is Array:
 		for i in (v as Array).size():
@@ -359,7 +384,7 @@ func _produits_connus(d: Dictionary) -> Dictionary:
 	return ids
 
 
-func _ids(meta: Dictionary, d: Dictionary, debut: int) -> Array:
+func _ids(meta: Dictionary, d: Dictionary, debut: int, exemptions: Array = []) -> Array:
 	var msgs: Array = []
 	var connus := _produits_connus(d)
 	# Listes d'objets portant un « id » : ids uniques dans chaque liste
@@ -387,19 +412,22 @@ func _ids(meta: Dictionary, d: Dictionary, debut: int) -> Array:
 					if not connus.has(pid):
 						msgs.append("C4 : présentation %s : produit « %s » absent du catalogue" % [str(p.get("id", "?")), pid])
 						continue
-					var fiche: Dictionary = {}
-					if d.has("catalogue") and (d["catalogue"] as Dictionary).has(pid):
-						fiche = d["catalogue"][pid]
-					else:
-						fiche = _json("res://data/produits.json").get(pid, {})
-						if fiche.is_empty():
-							for c: Dictionary in _index.get("chapitres", []):
-								fiche = _json("%s/%s/catalogue.json" % [RACINE, str(c["id"])]).get(pid, {})
-								if not fiche.is_empty():
-									break
+					var fiche := _fiche_produit(d, pid)
 					if fiche.has("naissance") and p.has("quand") and debut + int(p["quand"]) < Dates.lire(str(fiche["naissance"])):
 						msgs.append("C4 : présentation %s : « %s » présenté avant sa naissance (%s)" % [str(p.get("id", "?")), pid, str(fiche["naissance"])])
-	# Créneaux : cartes existantes
+					if not exemptions.has("C4fin") and fiche.has("fin") and p.has("quand") and debut + int(p["quand"]) > Dates.lire(str(fiche["fin"])):
+						msgs.append("C4 : présentation %s : « %s » présenté après sa fin (%s)" % [str(p.get("id", "?")), pid, str(fiche["fin"])])
+					if _caches(d).has(pid):
+						msgs.append("C4 : présentation %s : « %s » est une série cachée (cache) : jamais présentée" % [str(p.get("id", "?")), pid])
+	# Carnet et rattrapage : jamais une série cachée, jamais un produit dont la fin précède le chapitre
+	if d.has("banque"):
+		for pid: Variant in (d["banque"] as Dictionary).get("ordre_carnet", []):
+			if _caches(d).has(str(pid)):
+				msgs.append("C4 : ordre_carnet : « %s » est une série cachée (cache) : jamais au carnet" % str(pid))
+		for pid: Variant in ((d["banque"] as Dictionary).get("rattrapage", {}) as Dictionary).get("ordre", []):
+			var fr := _fiche_produit(d, str(pid))
+			if _caches(d).has(str(pid)) or (not exemptions.has("C4fin") and fr.has("fin") and Dates.lire(str(fr["fin"])) < debut):
+				msgs.append("C4 : rattrapage : « %s » ne peut pas être présenté (série cachée ou fin passée)" % str(pid))	# Créneaux : cartes existantes
 	if d.has("foyer"):
 		var cartes: Dictionary = (d["foyer"] as Dictionary).get("cartes", {})
 		for c: Dictionary in (d["foyer"] as Dictionary).get("creneaux", []):
@@ -408,6 +436,93 @@ func _ids(meta: Dictionary, d: Dictionary, debut: int) -> Array:
 					msgs.append("C4 : créneau %s : carte « %s » inconnue" % [str(c.get("id", "?")), cand])
 	return msgs
 
+
+## Fiche d'un produit : le catalogue du chapitre, sinon celui du monde, sinon celui d'un autre chapitre ; {} si inconnu.
+func _fiche_produit(d: Dictionary, pid: String) -> Dictionary:
+	if d.has("catalogue") and (d["catalogue"] as Dictionary).has(pid):
+		return d["catalogue"][pid]
+	var fiche: Dictionary = _json("res://data/produits.json").get(pid, {})
+	if fiche.is_empty():
+		for c: Dictionary in _index.get("chapitres", []):
+			fiche = _json("%s/%s/catalogue.json" % [RACINE, str(c["id"])]).get(pid, {})
+			if not fiche.is_empty():
+				break
+	return fiche
+
+
+## Séries cachées du chapitre (marche.json > produits.<id>.cache) : { id: true }.
+func _caches(d: Dictionary) -> Dictionary:
+	var out := {}
+	if d.has("marche"):
+		var pr: Dictionary = (d["marche"] as Dictionary).get("produits", {})
+		for k: String in pr:
+			if not k.begins_with("_") and bool((pr[k] as Dictionary).get("cache", false)):
+				out[k] = true
+	return out
+
+
+func _mois_ok(v: Variant) -> bool:
+	return v is String and _re_mois.search(v) != null
+
+
+## Contrat v2 (règle C9) : forme des clés neuves du lot 12.
+func _v2(meta: Dictionary, d: Dictionary, debut: int, fin: int) -> Array:
+	var msgs: Array = []
+	if d.has("chapitre"):
+		var b: Dictionary = (d["chapitre"] as Dictionary).get("banquier", {})
+		if b.has("relais"):
+			var r: Variant = b["relais"]
+			if not (r is Dictionary) or not _mois_ok((r as Dictionary).get("d", null)) or str((r as Dictionary).get("nom", "")) == "" or str((r as Dictionary).get("portrait", "")) == "":
+				msgs.append("C9 : chapitre.json banquier.relais doit être {d: AAAA-MM, nom, portrait} (tous renseignés)")
+			elif Dates.lire(str(r["d"])) < debut or Dates.lire(str(r["d"])) > fin:
+				msgs.append("C9 : banquier.relais.d (%s) hors du chapitre" % str(r["d"]))
+		var j: Dictionary = (d["chapitre"] as Dictionary).get("journal", {})
+		if j.has("prix_dates"):
+			var pd: Variant = j["prix_dates"]
+			var ok := pd is Array and not (pd as Array).is_empty()
+			if ok:
+				for x: Variant in pd:
+					if not (x is Array) or (x as Array).size() != 2 or not _mois_ok(x[0]) or str(x[1]) == "":
+						ok = false
+			if not ok:
+				msgs.append("C9 : chapitre.json journal.prix_dates doit être une liste [[AAAA-MM, texte]]")
+	if d.has("evenements_vie"):
+		var types: Dictionary = (d["evenements_vie"] as Dictionary).get("types", {})
+		for id: String in types:
+			var t: Dictionary = types[id]
+			if t.has("periode"):
+				var p: Variant = t["periode"]
+				if not (p is Array) or (p as Array).size() != 2 or not _mois_ok(p[0]) or not _mois_ok(p[1]) or Dates.lire(str(p[0])) > Dates.lire(str(p[1])):
+					msgs.append("C9 : événement %s : periode doit être [AAAA-MM, AAAA-MM] dans l'ordre" % id)
+			for r2: Variant in t.get("revenu", []):
+				if r2 is Dictionary and (r2 as Dictionary).has("indemnite_mois"):
+					var im: Variant = r2["indemnite_mois"]
+					if str(t.get("effet", "")) != "revenu" or not (im is Array) or (im as Array).size() != 2 or float(im[0]) < 0.0 or float(im[1]) < float(im[0]) or float(im[1]) > 12.0:
+						msgs.append("C9 : événement %s : indemnite_mois doit être [min, max] en mois de salaire (0 à 12, min <= max)" % id)
+					elif not str(t.get("texte", "")).contains("{indemnite}"):
+						msgs.append("C9 : événement %s : indemnite_mois sans {indemnite} dans le texte" % id)
+	if d.has("vitrine"):
+		for et: Variant in (d["vitrine"] as Dictionary).get("etapes", []):
+			if et is Dictionary and (et as Dictionary).has("sobre") and not ((et as Dictionary)["sobre"] is bool):
+				msgs.append("C9 : vitrine, étape %s : sobre doit être un booléen" % str((et as Dictionary).get("id", "?")))
+	if d.has("marche"):
+		var pr: Dictionary = (d["marche"] as Dictionary).get("produits", {})
+		for k: String in pr:
+			if k.begins_with("_"):
+				continue
+			if (pr[k] as Dictionary).has("cache"):
+				if not ((pr[k] as Dictionary)["cache"] is bool):
+					msgs.append("C9 : marche.json produit %s : cache doit être un booléen" % k)
+				elif not _fiche_produit(d, k).is_empty() or _json("res://data/periode_p1.json").get("produits", []).any(func(x: Dictionary) -> bool: return str(x.get("id", "")) == k):
+					msgs.append("C9 : marche.json produit %s : cache n'est permis que pour un produit neuf" % k)
+	if d.has("temoins"):
+		var plan: Dictionary = ((d["temoins"] as Dictionary).get("jeanmi", {}) as Dictionary).get("plan", {})
+		if plan.has("titre"):
+			var titre := str(plan["titre"])
+			var connu: bool = not _fiche_produit(d, titre).is_empty() or _caches(d).has(titre) or _json("res://data/periode_p1.json").get("produits", []).any(func(x: Dictionary) -> bool: return str(x.get("id", "")) == titre)
+			if titre == "" or not connu:
+				msgs.append("C9 : temoins.json jeanmi.plan.titre « %s » : ni un produit du monde ni une série cachée du chapitre" % titre)
+	return msgs
 
 func _doublons(v: Variant, chemin: String, msgs: Array) -> void:
 	if v is Array:
@@ -670,3 +785,45 @@ func _cas_internes() -> void:
 		if m.begins_with("C4 :") and "type" in m:
 			ok2 = true
 	verifier("Cassure C4 (type de produit inconnu du moteur) : refusée", ok2, str(msgs2.slice(0, 3)))
+
+
+## Contrat v2 : une clé neuve bien formée passe, mal formée est refusée avec un message clair (copie de 1989 modifiée en mémoire).
+func _cas_v2() -> void:
+	print("--- contrat v2 (lot 12) ---")
+	var base := _lire_chapitre(RACINE, "1989")
+	var meta := {"id": "essai", "debut": "1989-01", "fin": "1993-12"}
+	var lic := "types.licenciement"
+	var fantome := {"fantome": {"type": "action", "nom": "Fantôme", "beta": 1.0, "volSpe": 0.2, "dispo": "1990-01", "cache": true, "ancrages": [["1990-01", 100], ["1993-12", 120]]}}
+	var marche_cache := {"segment": {"depuis": "1989-01", "jusqua": "1993-12", "graine": 7}, "produits": fantome}
+	var fiche_essai: Dictionary = (_json("res://data/produits.json")["sicav"] as Dictionary).duplicate(true)
+	fiche_essai.merge({"gestion": 0.5, "courtage": false, "naissance": "1989-01", "noms": [["1989-01", "Essai"], ["2005-01", "Essai bis"]], "courts": [["1989-01", "Ess."], ["2005-01", "Ess. bis"]]}, true)
+	var cas := [
+		["OK", "fonds de catalogue avec gestion, courtage et noms datés (dont 2005-01, après le chapitre)", {"ajouter": {"catalogue": {"essai": fiche_essai}}}],
+		["OK", "relais, prix_dates, periode bien formés", {"ajouter": {"chapitre": {"banquier": {"nom": "M. LEFRANC", "relais": {"d": "1991-03", "nom": "MME MOREL", "portrait": "morel"}}, "journal.prix_dates": [["1991-01", "4,50 F"]]},
+			"evenements_vie": {lic + ".periode": ["1989-02", "1991-12"]}}}],
+		["OK", "série cachée neuve suivie par Jean-Mi", {"marche": marche_cache, "ajouter": {"temoins": {"jeanmi.plan.titre": "fantome"}}}],
+		["C9", "relais sans portrait", {"ajouter": {"chapitre": {"banquier": {"nom": "M. LEFRANC", "relais": {"d": "1991-03", "nom": "MME MOREL"}}}}}],
+		["C9", "relais hors du chapitre", {"ajouter": {"chapitre": {"banquier": {"nom": "M. LEFRANC", "relais": {"d": "1999-03", "nom": "X", "portrait": "x"}}}}}],
+		["C9", "prix_dates mal formé", {"ajouter": {"chapitre": {"journal.prix_dates": ["1991-01"]}}}],
+		["C9", "periode à l'envers", {"ajouter": {"evenements_vie": {lic + ".periode": ["1991-12", "1989-02"]}}}],
+		["C9", "indemnite_mois min > max", {"ajouter": {"evenements_vie": {lic + ".revenu.0.indemnite_mois": [3, 1]}}}],
+		["C9", "sobre non booléen", {"ajouter": {"vitrine": {"etapes.0.sobre": "oui"}}}],
+		["C9", "cache sur un produit existant", {"marche": {"segment": {"depuis": "1989-01", "jusqua": "1993-12", "graine": 7}, "produits": {"peugeot": {"cache": true}}}}],
+		["C9", "plan.titre inconnu", {"ajouter": {"temoins": {"jeanmi.plan.titre": "titre_inconnu"}}}],
+		["C4", "série cachée présentée", {"marche": marche_cache, "ajouter": {"banque": {"presentations.0.produit": "fantome"}}}],
+	]
+	for c: Array in cas:
+		var copie: Dictionary = {}
+		for nom: String in base:
+			copie[nom] = (base[nom] as Dictionary).duplicate(true)
+		_appliquer(copie, c[2])
+		var msgs := controler(meta, copie, EXEMPTIONS["1989"])
+		if c[0] == "OK":
+			var hors_c3 := msgs.filter(func(m: String) -> bool: return not m.begins_with("C3 :"))   # le raccord d'un segment posé sur 1989 n'a pas de sens ici
+			verifier("Contrat v2 : %s, acceptés" % c[1], hors_c3.is_empty(), str(hors_c3.slice(0, 3)))
+			continue
+		var trouve := false
+		for m: String in msgs:
+			if m.begins_with(str(c[0]) + " :"):
+				trouve = true
+		verifier("Contrat v2 %s (%s) : refusé avec un message clair" % [c[0], c[1]], trouve, str(msgs.slice(0, 3)))

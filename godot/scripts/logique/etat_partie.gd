@@ -218,7 +218,7 @@ func produits_achetables() -> Array:
 	var out := []
 	if banquier_actif():
 		for id in Banquier.ordre_carnet():
-			if Banquier.presente(self, id) and (id in ["livret", "pel", "emprunt", "av"] or mk.disponible(id, ab_courant())):
+			if Banquier.presente(self, id) and (id in ["livret", "pel", "emprunt", "av"] or (mk.disponible(id, ab_courant()) and Produits.achetable(id, ab_courant()))):
 				out.append(id)
 		return out
 	for id in per.get("achetables", ["livret"]):
@@ -521,6 +521,10 @@ func devis_achat(id: String, budget: float, canal := "") -> Dictionary:
 	if pr.is_empty() or is_nan(p) or not mk.disponible(id, a):
 		d["msg"] = "Produit indisponible."
 		return d
+	if not Produits.achetable(id, a):   # titre nommé après sa « fin » (lot 12 S2) ou série cachée : on peut le vendre, plus l'acheter
+		d["msg"] = "%s n'est plus proposé à l'achat : vous pouvez seulement le vendre." % Produits.nom(id, a)
+		d["refus"] = "retire"
+		return d
 	budget = maxf(0.0, budget)
 	match pr["type"]:
 		"sicav":
@@ -637,8 +641,12 @@ func devis_vente(w: Portefeuille, id: String, montant: float, tout := false, can
 	var net: float = float(d["brut"]) - float(d["frais"])
 	var cout_part := w.cout(id) * q / detenu
 	d["pv"] = net - cout_part
-	d["taux"] = float(Marche.impot(a)["cto"])
-	d["impot"] = maxf(0.0, float(d["pv"])) * float(d["taux"]) / 100.0
+	if str(pr.get("suit", "")) == "or":   # lot 12 S3 : l'or paie une taxe forfaitaire sur le PRIX de vente, pas l'impôt sur la plus-value
+		d["taux"] = Marche.taxe_metaux(a)
+		d["impot"] = maxf(0.0, float(d["brut"])) * float(d["taux"]) / 100.0
+	else:
+		d["taux"] = float(Marche.impot(a)["cto"])
+		d["impot"] = maxf(0.0, float(d["pv"])) * float(d["taux"]) / 100.0
 	d["recu"] = net - float(d["impot"])
 	d["perf"] = float(d["brut"]) / cout_part - 1.0 if cout_part > 0.0 else 0.0
 	d["ok"] = true
@@ -686,6 +694,8 @@ func vendre(w: Portefeuille, id: String, montant: float, tout := false, forcee :
 func devis_vente_totale(w: Portefeuille) -> Dictionary:
 	var r := {"lignes": [], "brut": 0.0, "frais": 0.0, "impot": 0.0, "recu": 0.0}
 	for id in w.lignes:
+		if Produits.est_or(str(id)):   # « tout vendre » au krach ne vend pas l'or (lot 12 G1)
+			continue
 		var d := devis_vente(w, id, 0.0, true)
 		if d["ok"]:
 			r["lignes"].append(d)
@@ -868,11 +878,7 @@ func noter_flux(genre: String, id: String, montant: float, verse_en_decembre := 
 
 ## Nom court d'une ligne (« Livret A », « SICAV », « Elf »).
 func nom_ligne(id: String) -> String:
-	var court := str(Banquier.info_produit(id).get("court", ""))
-	if court != "":
-		return court
-	var p := produit(id)
-	return str(p.get("court", p.get("nom", id)))
+	return Produits.court(id, ab_courant())   # nom daté (lot 12 D7) ; livret, cc : catalogue ; id inconnu : l'id
 
 
 func abandonner() -> void:
@@ -897,9 +903,11 @@ func _fin_de_mois(notifs: Array) -> void:
 			w.livret_int = 0.0
 			if w == joueur:
 				interets_joueur = i
-	var g := float(regles["sicav"]["gestion"]) / 100.0 / 12.0
 	for id in joueur.lignes:
 		if produit(id).get("type", "") == "sicav" and not produit(id).get("monetaire", false):
+			var g := gestion_de(id) / 100.0 / 12.0   # frais du fonds (lot 12 : l'or n'en a pas) ; SICAV classique : regles.json, comme avant
+			if g <= 0.0:
+				continue
 			var gestion := valeur_ligne(joueur, id) * g / (1.0 - g)
 			_noter_frais(joueur, gestion)
 			noter_flux("frais", id, gestion)
@@ -1021,6 +1029,8 @@ func _entrer_mois_brut(initial: bool) -> Dictionary:
 			var ns := {"type": "silencieux", "source": source, "cls": "perte", "titre": ev["titre"], "texte": ev["texte"]}
 			if ev.has("vitrine_etape"):
 				ns["vitrine_etape"] = 1   # étape de vitrine sans pause (lot 10a)
+			if bool(ev.get("sobre", false)):
+				ns["sobre"] = true
 			notifs.append(ns)
 			continue
 		if ev["type"] == "-":
@@ -1216,7 +1226,8 @@ func _tirer_calendrier() -> Array:
 			var e := {"m": an * 12 + mo, "type": id}
 			var bornes: Array = t["coutM"] if t["effet"] == "cout" else t["gainM"]
 			e["M"] = lerpf(float(bornes[0]), float(bornes[1]), r1)
-			cal.append(e)
+			if not _hors_periode(t, int(e["m"])):   # lot 12 D4 : les tirages sont faits, l'événement hors de sa période est seulement écarté
+				cal.append(e)
 	# Coïncidence forcée : panne de voiture le mois suivant un événement « - » (après le 12e mois)
 	var krachs := []
 	for ev in evenements():
@@ -1294,7 +1305,7 @@ func _relire_vie_chapitre() -> void:
 			var t: Dictionary = types[id]
 			var bornes: Array = t["coutM"] if t["effet"] == "cout" else t["gainM"]
 			var mg := an * 12 + mo
-			if mg > m and mg <= fin_chap:
+			if mg > m and mg <= fin_chap and not _hors_periode(t, mg):
 				nouveaux.append({"m": mg, "type": id, "M": lerpf(float(bornes[0]), float(bornes[1]), r1)})
 	var krachs := []
 	for ev in evenements():
@@ -1351,7 +1362,7 @@ func _tirer_revenus(types: Dictionary, rng: Hasard, an0: int, an1: int, m_min: i
 				continue
 			var freq := float(t["freq_recession"]) if recessions.has(annee) and t.has("freq_recession") else float(t["freq"])
 			var mg := an * 12 + int(u_mois * 12.0)
-			if u >= freq or mg <= m_min or mg > m_max:
+			if u >= freq or mg <= m_min or mg > m_max or _hors_periode(t, mg):   # periode : lot 12 D4 (les 4 tirages sont déjà faits)
 				continue
 			var r: Dictionary = (t["revenu"] as Array)[0]
 			var p: Variant = r["pct"]
@@ -1360,8 +1371,21 @@ func _tirer_revenus(types: Dictionary, rng: Hasard, an0: int, an1: int, m_min: i
 			if not bool(r.get("permanent", false)) and r.has("duree"):
 				var d: Array = r["duree"]
 				duree = int(d[0]) + int(u_duree * float(int(d[1]) - int(d[0]) + 1))
-			out.append({"m": mg, "type": str(id), "M": 0.0, "pct": snappedf(pct, 0.1), "duree": duree})
+			var ev := {"m": mg, "type": str(id), "M": 0.0, "pct": snappedf(pct, 0.1), "duree": duree}
+			if r.has("indemnite_mois"):   # lot 12 : indemnité de licenciement, en mois de salaire, tirée du nombre u_duree DÉJÀ tiré (aucun tirage de plus)
+				var im: Array = r["indemnite_mois"]
+				ev["indemnite_mois"] = snappedf(lerpf(float(im[0]), float(im[1]), u_duree), 0.5)
+			out.append(ev)
 	return out
+
+
+## Le mois mg (indice depuis le début de la période de marché) est-il hors de la `periode: [AAAA-MM, AAAA-MM]` du type d'événement de vie t
+## (lot 12 D4 : gel des salaires 35 h de 1999 à 2002) ? Sans `periode`, jamais.
+func _hors_periode(t: Dictionary, mg: int) -> bool:
+	if not t.has("periode"):
+		return false
+	var p: Array = t["periode"]
+	return mg < Dates.lire(str(p[0])) - mk.ab_debut or mg > Dates.lire(str(p[1])) - mk.ab_debut
 
 ## Pas deux fois le même événement aléatoire à moins de « ecartRepetitionMois » mois (evenements_vie.json) :
 ## les événements forcés (coïncidence après un krach) sont gardés, l'aléatoire trop proche est retiré.
@@ -1561,7 +1585,8 @@ func _vals_revenu(e: Dictionary) -> Dictionary:
 	var pct := absf(float(e.get("pct", 0.0)))
 	var duree := int(e.get("duree", -1))
 	return {"pct": (str(int(pct)) if is_equal_approx(pct, floorf(pct)) else Format.nombre(pct, 1)) + Format.ESPACE + "%",
-		"duree": "%d mois" % duree if duree >= 0 else "", "montant": Format.entier(absf(float(e.get("impact", 0.0))), ab_courant())}
+		"duree": "%d mois" % duree if duree >= 0 else "", "montant": Format.entier(absf(float(e.get("impact", 0.0))), ab_courant()),
+		"indemnite": Format.entier(float(e.get("indemnite", 0.0)), ab_courant())}
 
 func titre_vie(e: Dictionary) -> String:
 	var t := _type_vie(e["type"])
@@ -1650,6 +1675,9 @@ func _declencher_revenu(idx: int, notifs: Array) -> void:
 		eff["titre_fin"] = str(t.get("titre_fin", ""))
 	Foyer.ajouter_effet_revenu(self, eff)
 	e["m_fin_effet"] = m + duree if duree >= 0 else -1
+	if float(e.get("indemnite_mois", 0.0)) > 0.0:   # lot 12 : l'indemnité est versée une fois, ce mois-ci, au joueur et aux témoins (R-MIROIR)
+		e["indemnite"] = salaire_base * float(e["indemnite_mois"])
+		recevoir_tous(float(e["indemnite"]))
 	_journaliser(t["titre"])
 	var perte_an := absf(float(e["impact"])) * 12.0
 	var courrier: bool
@@ -1670,7 +1698,7 @@ func _vie_en_notification(idx: int, notifs: Array) -> void:
 		e["resolu"] = true
 		_enregistrer_hist()
 		notifs.append({"type": "vie", "source": t.get("source", "maison"), "cls": "gain" if float(e["pct"]) > 0.0 else "perte", "picto": t.get("picto", ""),
-			"montant": 0.0, "evt_vie": idx, "titre": t["titre"], "texte": texte_vie(e), "revenu": {"pct": float(e["pct"]), "jusqua": int(e.get("m_fin_effet", -1))}})
+			"montant": 0.0, "evt_vie": idx, "titre": t["titre"], "texte": texte_vie(e), "revenu": {"pct": float(e["pct"]), "jusqua": int(e.get("m_fin_effet", -1)), "indemnite": float(e.get("indemnite", 0.0))}})
 		return
 	var signe := -1.0 if t["effet"] == "cout" else 1.0
 	var montant := float(e["montant"])
@@ -1718,6 +1746,8 @@ func evenements() -> Array:
 				ev["courbe"] = c
 			if et.has("mention"):
 				ev["mention"] = str(et["mention"])
+			if bool(et.get("sobre", false)):   # lot 12 D11 : événement grave à traiter sobrement (aucune bulle de voisin, aucune secousse)
+				ev["sobre"] = true
 			out.append(ev)
 		_vitrines[chapitre] = out
 	return base + (_vitrines[chapitre] as Array)
@@ -1830,6 +1860,8 @@ func _contenu_modale_brut() -> Dictionary:
 			"titre": ev["titre"], "texte": ev["texte"], "gravite": ev.get("gravite", ""), "type": ev["type"],
 			"impact": impact_marche(ev), "detient": valeur_risquee(joueur) > EPS, "choix": choix_marche(ev),
 			"ecart_livret": ecart_livret(), "ecart_livret_avant": ecart_livret(m_avant), "ab_avant": ab_de(m_avant)}
+		if bool(ev.get("sobre", false)):
+			c_marche["sobre"] = true
 		if ev.has("courbe"):
 			c_marche["courbe"] = ev["courbe"]   # vitrine en étapes : courbe [{mois, valeur}] et mention, sans « jours »
 			c_marche["mention"] = str(ev.get("mention", ""))
@@ -1851,7 +1883,7 @@ func _contenu_modale_brut() -> Dictionary:
 			"montant": 0.0, "picto": t.get("picto", "mariage"), "choix": [{"id": "ok", "titre": str(t.get("bouton", "OK")), "sous": ""}]}
 	if t["effet"] == "revenu":
 		return {"kind": "vie", "effet": "revenu", "source": modale["source"], "date": Dates.texte(a, true), "titre": str(t["titre"]), "texte": texte_vie(e), "montant": 0.0,
-			"impact": float(e.get("impact", 0.0)), "picto": t.get("picto", ""), "revenu": {"pct": float(e["pct"]), "jusqua": int(e.get("m_fin_effet", -1))},
+			"impact": float(e.get("impact", 0.0)), "picto": t.get("picto", ""), "revenu": {"pct": float(e["pct"]), "jusqua": int(e.get("m_fin_effet", -1)), "indemnite": float(e.get("indemnite", 0.0))},
 			"choix": [{"id": "ok", "titre": "OK", "sous": ""}]}
 	var ch := []
 	if t["effet"] == "gain":
@@ -2280,11 +2312,13 @@ func rue_active() -> bool:
 	return bool(quartier.get("actif", false)) and banquier_actif()
 
 
-## Un mois de la vie de Jean-Mi sur le cours de Peugeot du jeu (montants en francs dans Quartier : conversion ici).
+## Un mois de la vie de Jean-Mi sur le cours du titre de son plan (temoins.json > jeanmi > plan.titre, défaut Peugeot ; lot 12 D1 :
+## un chapitre peut suivre BNP ou une série cachée) (montants en francs dans Quartier : conversion ici).
 func _pas_jeanmi() -> void:
 	var w: Portefeuille = temoins["jeanmi"]
-	var c := cours("peugeot")
-	var cp := cours("peugeot", m - 1)
+	var titre := Quartier.titre_jeanmi()
+	var c := cours(titre)
+	var cp := cours(titre, m - 1)
 	if is_nan(c) or is_nan(cp):
 		return
 	var r := Quartier.pas_mensuel(jeanmi, ab_courant(), c, cp, w.cc * Format.TAUX_EURO)
@@ -2343,6 +2377,17 @@ func noter_evt_rue(declencheur: String, projet := "") -> void:
 	(quartier["evts"] as Array).append({"d": declencheur, "projet": projet})
 
 
+## Le mois ab est-il « sobre » (lot 12 D11) : un événement de vitrine marqué `sobre` a lieu ce mois ou le mois précédent ?
+## Aucune bulle de la rue (voisin, rang, kiosque) ces deux mois-là.
+func mois_sobre(ab: int) -> bool:
+	for ev: Dictionary in evenements():
+		if bool(ev.get("sobre", false)):
+			var d := Dates.lire(str(ev["d"]))
+			if ab == d or ab == d + 1:
+				return true
+	return false
+
+
 ## Notifications de la rue du mois (voisin, rang, kiosque), à appeler chaque mois (saut compris) : au plus une, aucune un
 ## mois qui ouvre une interruption avec pause (pause).
 func _notifs_rue(notifs: Array, pause: bool) -> void:
@@ -2354,7 +2399,7 @@ func _notifs_rue(notifs: Array, pause: bool) -> void:
 			quartier["dernier_projet"] = str(x["projet"])
 	quartier["evts"] = []
 	var phrase := Quartier.phrase_levier(quartier.get("levier", {}))
-	var ctx := {"pause": pause, "declencheurs": decl, "projet_id": str(quartier.get("dernier_projet", "")),
+	var ctx := {"pause": pause, "sobre": mois_sobre(ab_courant()), "declencheurs": decl, "projet_id": str(quartier.get("dernier_projet", "")),
 		"relation": Quartier.relation_jeanmi(cl), "rang": Quartier.rang_de(cl), "valeurs": {"levier": phrase}}
 	var r := Quartier.notifications_du_mois(ab_courant(), quartier, ctx)
 	quartier = r["etat"]
@@ -2616,6 +2661,12 @@ func _reinitialiser_pour_chapitre(ancien: String) -> void:
 		banque["compteurs"] = Cadence.compteurs_vides()
 		banque["interruptions"] = 0
 	Projets.changer_chapitre(self, ancien)
+	# Jean-Mi (lot 12) : un nouveau plan (temoins.json > jeanmi > rearmer) rouvre l'étape « attend » si le précédent est terminé et soldé.
+	if bool(Quartier.donnees_jeanmi().get("rearmer", false)) and str(jeanmi.get("etape", "")) in ["liquide", "rembourse"] \
+			and float(jeanmi.get("dette", 0.0)) <= 0.0 and float(jeanmi.get("credit", 0.0)) <= 0.0:
+		var neuf := Quartier.jeanmi_initial()
+		for cle: String in neuf:
+			jeanmi[cle] = neuf[cle]
 
 
 ## Carte de passage de chapitre (version A, docs/40 §1.2.3) : une pause, résolue par « continuer ». Sans bloc « passage »
