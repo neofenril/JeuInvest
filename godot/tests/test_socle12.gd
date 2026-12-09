@@ -134,16 +134,16 @@ func _g5() -> void:
 	verifier("S2 : la vente d'un titre nommé après sa fin reste permise", bool(v["ok"]), str(v))
 
 
-## Les prix des produits existants sont identiques aux empreintes prises avant le lot 12 : les produits neufs (actions, or) ont leur flux privé.
+## Les prix des produits existants sont identiques aux empreintes prises avant le lot 12 (recalculées le 2026-12-09, lot 12 objectif O3, après la correction du marché 1990-1993 de docs/50 §7 ; 1984-1988 inchangé, voir test_reference_1984) : les produits neufs (actions, or) ont leur flux privé.
 func _prix_inchanges(ouvert: bool) -> void:
 	print("--- prix des produits existants inchangés (chapitres ouverts : %s) ---" % ouvert)
 	var attendu := {
-		false: {"indice": "b80adcfb9443f8d20bf38e6d54f4cb14", "bnp": "1248629a85102c7d718590b07cc24f20", "elf": "bb93e19ddf6e4ae05a90df100d09a1ec",
-			"loreal": "a94d19eb25315eba664665ecf44dd7ac", "peugeot": "b0ee1f516e0c04f129371872817b2c73", "saintgobain": "a4cf8c7399a3b71cdcb9a01e8b505162",
-			"sicav": "7061b7e466df44c5d40057b44fd80c19", "sicav_monetaire": "0265cd467b486d80386df1c1bbce3015"},
-		true: {"indice": "a9715eab2acf9b8b2717e54130f95230", "bnp": "9617dedab97259109802865fca20683a", "elf": "393c6210a84d9feba4d672e25e3b2e80",
-			"loreal": "745679cf3c93466bea0edd9f35a41da2", "peugeot": "2bbb180a9d6446a76651ba3a48c48cde", "saintgobain": "455f190752986dfd6e7caa37fbdc0ccd",
-			"sicav": "a81fc19c041cb3d427c690f598641cec", "sicav_monetaire": "8d5fd803a454b826d83c0c95aa5bf689"}}   # monétaire 1994-2003 : nouveaux taux nets (docs/50 §5), seule empreinte voulue différente
+		false: {"indice": "494a4bbcad0e37a78b602ea779742cfb", "bnp": "c886af3cb1ed1ceee90508915f58fde9", "elf": "b66f396a765c7dac3e55a0f93bb494fa",
+			"loreal": "6a5a0ae09b417f76c3309a06d1b75261", "peugeot": "5491a9708e41e5e2058d82648bd5e099", "saintgobain": "ae26126e503af07a9ba217cd29b78af3",
+			"sicav": "3456e37c8072552fbfc0022effc2954c", "sicav_monetaire": "0265cd467b486d80386df1c1bbce3015"},
+		true: {"indice": "9d01ad65e1ce0d35460e219a83f3f8f9", "bnp": "914ceb29bc2ee35ba0955c39ad0c7aef", "elf": "ea5de55138b4e1f198899bef9800aefd",
+			"loreal": "c2323b2f6a8d0f994c8ee48307cea582", "peugeot": "16e936749da8864b1aa57c9935721e6b", "saintgobain": "fcdfcd2c922c1cebd4269a1ff4003a28",
+			"sicav": "fceb013a16cd2625e3ab83fedc56152d", "sicav_monetaire": "8d5fd803a454b826d83c0c95aa5bf689"}}   # monétaire 1994-2003 : nouveaux taux nets (docs/50 §5), seule empreinte voulue différente
 	var mk := Marche.pour_periode("P1")
 	var att: Dictionary = attendu[ouvert]
 	for id: String in att:
