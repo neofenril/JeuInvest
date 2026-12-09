@@ -26,7 +26,8 @@
       "source": "maison",
       "courrier": true,
       "titre": "La voiture rend l'âme",
-      "texte": "Le garagiste est formel : embrayage et courroie. La facture s'élève à {montant}."
+      "texte": "Le garagiste est formel : embrayage et courroie. La facture s'élève à {montant}.",
+      "_certitude": "C"
     },
     "medical": {
       "freq": 0.1,
@@ -38,7 +39,8 @@
       "picto": "coeur",
       "source": "maison",
       "titre": "Frais de dentiste",
-      "texte": "Une couronne, deux plombages : après la Sécurité sociale et la mutuelle, il reste {montant} à payer."
+      "texte": "Une couronne, deux plombages : après la Sécurité sociale et la mutuelle, il reste {montant} à payer.",
+      "_certitude": "C"
     },
     "prime": {
       "freq": 0.3,
@@ -50,7 +52,8 @@
       "picto": "billet",
       "source": "maison",
       "titre": "Prime exceptionnelle",
-      "texte": "Bonne année pour votre entreprise : une prime de {montant} est versée sur votre compte courant."
+      "texte": "Bonne année pour votre entreprise : une prime de {montant} est versée sur votre compte courant.",
+      "_certitude": "C"
     }
   },
   "_naissance": "Naissance 1989-1993 (jumeaux : 1 naissance ancrée sur 6, docs/47 §4.2 ; naissances aléatoires 1,5 % inchangé). Naissance (03 §6.2 : dépenses de vie courante + 9 % du salaire par enfant, définitivement ; 2 enfants au plus). Tirée à part (graine de vie décalée) pour ne pas changer le calendrier des autres événements. freq = probabilité par an, si l'âge du personnage est dans « age ». jumeaux_proba = probabilité qu'une naissance soit gémellaire (si le maximum d'enfants le permet). cout_mensuel_par_enfant = part du salaire ajoutée aux dépenses, par enfant. Dans les textes : {prenoms}, {cout} (hausse mensuelle des dépenses). Touches de débogage dans la démo : F6 naissance, F7 jumeaux.",

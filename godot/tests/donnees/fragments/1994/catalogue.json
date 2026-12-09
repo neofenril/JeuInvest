@@ -1,0 +1,5 @@
+{
+  "_note": "Utilisé par test_fragments.gd : un produit né dans le chapitre d'essai (visible par Banquier.info_produit et Produits.params) et un fonds a frais de gestion propres.",
+  "zz_essai": { "nom": "Produit d'essai", "court": "Essai", "type": "sicav", "famille": "sicav", "naissance": "1994-01", "gestion": 0.3,
+    "parametres": { "essai_k": { "valeur": 42 } } }
+}

@@ -31,27 +31,27 @@
     "_provisoire": "Saison 2 de Jean-Mi (docs/47 §2, arbitrage A10 du lot 10a) : plus jamais de crédit ni de Bourse, tout dans UNE SCPI achetée comptant (même produit que celui de M. Lefranc), puis l'épargne versée chaque trimestre ; V15 : il passe au Livret A. J1 supprimée ; J2 (derrière Tata d'au moins 10 % en 12/1993) mesurée par test_chapitre_1989.",
     "_moteur": "Quartier.pas_mensuel ne sait lire que le plan « Peugeot à crédit + voiture » de 1984 ; la saison 2 est lue par Quartier.pas_scpi (lot 10a bis) depuis « plan_scpi ». « plan » ci-dessous est donc INERTE (ouverture et liquidation en 2099, aucune voiture) : en 1989-1993 Jean-Mi continue d'honorer sa dette de bourse de 1987 puis garde son argent sur son compte (miroir du joueur). « plan_scpi » est la DONNÉE de la saison 2, prête pour le jour où le moteur la lira (lot suivant, à décider par le chef de projet) ; part_compte et part_epargne_trimestre sont les réglages permis pour atteindre J2 (jamais les chiffres du produit).",
     "plan": {
-      "ouverture": "2109-12",
+      "ouverture": "2099-12",
       "couverture_part": 0.8,
       "couverture_min": 30000.0,
       "levier": 5.0,
       "report_mensuel": 0.007,
       "renfort": {
-        "mois": "2109-12",
+        "mois": "2099-12",
         "part": 0.0
       },
-      "liquidation": "2109-12",
+      "liquidation": "2099-12",
       "voiture": {
-        "achat": "2109-12",
+        "achat": "2099-12",
         "prix": 0.0,
         "apport": 0.0,
         "credit": 0.0,
         "duree_mois": 48.0,
         "taux": 0.12,
-        "vente": "2109-12",
+        "vente": "2099-12",
         "decote": [
           [
-            "2109-12",
+            "2099-12",
             0.0
           ]
         ]
