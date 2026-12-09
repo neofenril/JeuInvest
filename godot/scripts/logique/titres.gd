@@ -103,6 +103,23 @@ static func ecart_tata(e: EtatPartie) -> float:
 	return e.patrimoine(e.joueur) / t - 1.0
 
 
+
+## Lot 11 J5b : projets réalisés DU CHAPITRE EN COURS seulement (les archivés « 1984:P1 » et les projets reportés d'un autre chapitre sont
+## exclus) : le titre « bon père » (== 2) reste atteignable à 3 ou 4 projets sur dix ans.
+static func projets_realises_chapitre(e: EtatPartie) -> int:
+	var n := 0
+	var etats: Dictionary = e.projets.get("projets", {})
+	for pid in etats:
+		if str(pid).contains(":"):
+			continue
+		var ch := str(etats[pid].get("chapitre", ""))
+		if ch != "" and ch != e.chapitre:
+			continue
+		if str(etats[pid].get("etat", "")) in ["realise", "realise_apres_report"]:
+			n += 1
+	return n
+
+
 ## Nombre de projets à l'état realise ou realise_apres_report (0 si les projets sont éteints).
 static func projets_realises(e: EtatPartie) -> int:
 	var n := 0
@@ -187,7 +204,7 @@ static func grandeurs(e: EtatPartie) -> Dictionary:
 		if str(j["id"]) == str(Foyer.donnees()["escargots"]["carte"]) and str(j["choix"]) == str(Foyer.donnees()["escargots"]["choix"]):
 			escargots = true
 	var n := int(s.get("nb_mois", 0))
-	return {"ecart_tata": ecart_tata(e), "projets_realises": projets_realises(e), "humeur_fin": e.humeur_visible(),
+	return {"ecart_tata": ecart_tata(e), "projets_realises": projets_realises_chapitre(e), "humeur_fin": e.humeur_visible(),
 		"abandon_evitable": evitable, "part_risquee_krach": part_risquee_krach(e), "ligne_max_krach": ligne_max_krach(e), "a_vendu_krach": a_vendu_krach(e),
 		"escargots": escargots, "nb_epargne": int(nat["epargne"]), "nb_depense": int(nat["depense"]),
 		"produits_detenus": produits, "cc_moyen": float(s.get("somme_cc", 0.0)) / float(n) if n > 0 else 0.0}

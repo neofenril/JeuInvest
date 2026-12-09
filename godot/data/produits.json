@@ -280,5 +280,22 @@
     "naissance": "1990-01",
     "mode_defaut": "message",
     "certitude": "A"
+  },
+  "courtage_en_ligne": {
+    "nom": "Courtage en ligne",
+    "court": "Courtage en ligne",
+    "type": "canal",
+    "famille": "bourse",
+    "notes": { "rendement": 1, "risque": 1, "dispo": 1, "fisc": 1 },
+    "mots": { "rendement": "aucun", "risque": "aucun", "dispo": "immédiate", "fisc": "sans effet" },
+    "frais": "0,70 % puis 0,50 % (frais_en_ligne)",
+    "indice": "Un courtier sur internet",
+    "definition": "Un courtier en ligne passe vos ordres par internet, sans conseiller. Ses frais sont souvent deux à trois fois plus bas qu'en agence. À vous de choisir seul.",
+    "fiche": "Un courtier en ligne passe vos ordres par internet, sans conseiller. Ses frais sont souvent deux à trois fois plus bas qu'en agence. À vous de choisir seul.",
+    "naissance": "1998-03",
+    "mode_defaut": "message",
+    "certitude": "C",
+    "_certitude": "C",
+    "_note": "Canal de frais (lot 11 J3) : ce n'est pas un produit achetable ; sa présentation par le banquier ouvre le canal « en_ligne » (EtatPartie.canaux_ouverts). Naissance 1998-03 (B, docs/49 §2) ; présentation pas avant 1998-09. Aucun chapitre ne le présente encore (vague 1)."
   }
 }

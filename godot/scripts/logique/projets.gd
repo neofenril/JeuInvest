@@ -155,12 +155,26 @@ static func _pid_en_cours(e: EtatPartie) -> String:
 static func option_choisie(e: EtatPartie, oid: String) -> bool:
 	if not actif(e):
 		return false
+	# Lot 11 J5a : seuls les projets du chapitre actif comptent (les ids de projets et d'options sont identiques d'un chapitre à l'autre :
+	# un choix de 1984 ne doit pas remplir la condition d'un projet de 1989). Référence explicite « 1984:P2A » = l'option du chapitre cité,
+	# jouée ou archivée.
+	var chap := e.chapitre
+	var opt := oid
+	if oid.contains(":"):
+		chap = oid.get_slice(":", 0)
+		opt = oid.get_slice(":", 1)
 	var etats := _etats(e)
 	for pid: String in etats:
-		if str(etats[pid]["option"]) == oid:
+		if str(etats[pid]["option"]) != opt:
+			continue
+		var de := str(etats[pid].get("chapitre", ""))
+		if pid.contains(":"):
+			de = pid.get_slice(":", 0)   # projet archivé « 1984:P1 »
+		elif de == "":
+			de = e.chapitre
+		if de == chap:
 			return true
 	return false
-
 
 ## Une échéance du projet en cours tombe-t-elle au mois mm (index de période) ? Projets éteints : non.
 static func echeance_en(e: EtatPartie, mm: int) -> bool:

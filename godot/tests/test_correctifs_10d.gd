@@ -16,6 +16,7 @@ func _initialize() -> void:
 	_n1()
 	_n1_reporte()
 	_m6()
+	_j5()
 	_textes()
 	print("")
 	print("=== test_correctifs_10d : %d OK, %d KO ===" % [_ok, _ko])
@@ -203,6 +204,41 @@ func _n1_reporte() -> void:
 	verifier("N1 bascule : liste de fin juste, le projet retardé sous son nom de 1984", d == "" and liste.size() > 1 and str(liste[1]["nom"]) == nom84,
 		d + " " + str(liste.map(func(x: Dictionary) -> String: return str(x["nom"]))))
 
+
+## Lot 11 J5a : option_choisie ne lit pas les projets archivés d'un autre chapitre (sauf référence explicite « 1984:P2A »).
+## J5b : le titre « bon père » compte les projets réalisés du chapitre en cours (2 par chapitre), plus l'impossibilité à 3 ou 4 projets sur dix ans.
+func _j5() -> void:
+	var c := _config("1984", 3)
+	var e := EtatPartie.new()
+	e.demarrer(c)
+	StrategieTest.aller_a(e, Dates.lire("1990-01"), false)
+	var etats: Dictionary = e.projets["projets"]
+	etats["1984:P2"] = {"option": "P2A", "etat": "realise", "chapitre": "1984"}
+	etats["P2"] = {"option": "P2B", "etat": "en_cours"}
+	verifier("J5a : l'option P2A choisie en 1984 (archivée) ne remplit pas la condition en 1989", not Projets.option_choisie(e, "P2A"))
+	verifier("J5a : référence explicite « 1984:P2A » : l'option de 1984 est lue", Projets.option_choisie(e, "1984:P2A") and not Projets.option_choisie(e, "1984:P2B"))
+	verifier("J5a : l'option du chapitre en cours (P2B) est lue", Projets.option_choisie(e, "P2B"))
+	etats["P1"] = {"option": "P1A", "etat": "en_cours", "chapitre": "1984"}   # projet de 1984 encore en cours à la bascule
+	verifier("J5a : un projet de 1984 reporté en 1989 (champ chapitre) n'est pas non plus lu comme un choix de 1989", not Projets.option_choisie(e, "P1A") and Projets.option_choisie(e, "1984:P1A"))
+	# J5b
+	var f := EtatPartie.new()
+	f.demarrer(_config("1984", 4))
+	StrategieTest.aller_a(f, Dates.lire("1993-06"), false)
+	var pr: Dictionary = f.projets["projets"]
+	for k in pr.keys():
+		pr.erase(k)
+	pr["1984:P1"] = {"option": "P1A", "etat": "realise", "chapitre": "1984"}
+	pr["1984:P2"] = {"option": "P2A", "etat": "abandonne", "chapitre": "1984"}
+	pr["P1"] = {"option": "P1B", "etat": "realise"}
+	pr["P2"] = {"option": "P2B", "etat": "realise_apres_report"}
+	var g := Titres.grandeurs(f)
+	verifier("J5b : 3 projets réalisés sur dix ans (1 en 1984, 2 en 1989) : 2 comptés pour le chapitre en cours, 3 au total pour le bilan",
+		int(g["projets_realises"]) == 2 and Titres.projets_realises(f) == 3, str(g["projets_realises"]))
+	pr["1984:P2"]["etat"] = "realise"
+	verifier("J5b : 4 projets réalisés sur dix ans : toujours 2 pour le chapitre en cours (le titre reste possible)", int(Titres.grandeurs(f)["projets_realises"]) == 2 and Titres.projets_realises(f) == 4)
+	var ok_titre := Titres.evaluer({"ecart_tata": 0.2, "projets_realises": int(Titres.grandeurs(f)["projets_realises"]), "humeur_fin": 0, "abandon_evitable": false, "part_risquee_krach": 0.0,
+		"ligne_max_krach": 0.0, "a_vendu_krach": false, "escargots": false, "nb_epargne": 0, "nb_depense": 0, "produits_detenus": ["livret"], "cc_moyen": 0.0})
+	verifier("J5b : le titre « bon père » est atteignable à 4 projets sur dix ans (grandeurs du chapitre)", str(ok_titre.get("id", "")) == "bon_pere", str(ok_titre))
 
 ## M6 : une carte sans montant n'affiche jamais « 0 F » (lot 11 : plus de carte de carrière, donc plus de « revenu par mois »).
 func _m6() -> void:
