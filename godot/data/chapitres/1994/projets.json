@@ -32,7 +32,7 @@
           "sous": "Deux semaines en famille, en juillet", "replique_realise": "Le sable blanc, enfin !", "_certitude": "C" },
         { "id": "P2B", "nom": "Une chambre de plus", "court": "la chambre", "montant_F": 55000, "echeance": "1998-03", "icone": "break",
           "sous": "Apport comptant ; le reste serait à crédit", "replique_realise": "Chacun sa chambre, enfin !", "_certitude": "C" },
-        { "id": "P2C", "nom": "Un logement plus grand : l'apport", "court": "l'apport du logement", "montant_F": 130000, "echeance": "1998-12", "icone": "maison",
+        { "id": "P2C", "nom": "Un logement plus grand : l'apport", "court": "l'apport du logement", "montant_F": 110000, "echeance": "1998-12", "icone": "maison",
           "sous": "Apport comptant ; un PEL de 4 ans y aide",
           "detail": "Un PEL ouvert quatre ans plus tôt verse une prime d'État et ouvre droit à un prêt au taux fixé dès l'ouverture. Depuis 1995, le prêt à taux zéro aide aussi certains ménages.",
           "replique_realise": "Un jardin pour tout le monde !",
@@ -77,7 +77,7 @@
   "penalites": {
     "pel": "Prime d'État perdue : {x}. Le PEL est clos avant 4 ans : seuls les intérêts du taux de base sont versés.",
     "pel_apres": "PEL clos après 4 ans : intérêts et prime d'État conservés. Le droit au prêt immobilier est abandonné.",
-    "av": "Rachat avant 6 ans : prélèvement de {taux} sur les intérêts : {x}.",
+    "av": "Rachat avant 8 ans : prélèvement de {taux} sur les intérêts : {x}.",
     "action": "Frais de vente : {frais} ({courtage}). Impôt sur la plus-value : {impot} (règle simplifiée du jeu).",
     "action_perte": "Frais de vente : {frais} ({courtage}). Pas d'impôt : la vente est à perte.",
     "sicav": "Vente sans frais. Impôt sur la plus-value : {impot} (règle simplifiée du jeu).",

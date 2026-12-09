@@ -3,15 +3,15 @@
 
   "_parametres": "ecart_min : écart nominal minimal avec Tata Livret pour « bon père » (0,06 : la hausse de 1995-1998 ferait sinon dépasser 25 % de bon père). part_risquee : part du patrimoine en actions et SICAV au krach (golden boy, marin). cartes_min / cartes_ecart : nombre minimal de choix de la nature voulue et avance sur l'autre nature (fourmi, cigale). cc_moyen_min : part moyenne du compte courant dans le patrimoine (neveu de Tonton Matelas). marin_ligne_max : « marin » exige que la plus grosse ligne d'action au krach pèse au plus cette part des lignes risquées. produits_surs : si tous les produits détenus sont dans cette liste, « écureuil ». vente_apres_krach : part de la valeur des actions et SICAV au krach vendue par ordre du joueur entre fenetre_vente_krach (inclus) pour compter comme « a vendu au krach » ; 0 = éteint.",
   "parametres": {
-    "ecart_min": 0.06,
-    "part_risquee": 0.30,
-    "cartes_min": 4,
-    "cartes_ecart": 2,
-    "cc_moyen_min": 0.60,
-    "produits_surs": ["livret", "pel"],
+    "ecart_min": 0.40,
+    "part_risquee": 0.04,
+    "cartes_min": 3,
+    "cartes_ecart": 1,
+    "cc_moyen_min": 0.30,
+    "produits_surs": ["livret"],
     "vente_apres_krach": 0.50,
     "fenetre_vente_krach": ["1994-09", "1995-03"],
-    "marin_ligne_max": 0.60
+    "marin_ligne_max": 0.85
   },
 
   "titres": [

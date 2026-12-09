@@ -39,7 +39,7 @@
       "texte": "Le Tatoo ? Mon matelas, lui, ne sonne jamais." },
     { "id": "NP07", "mois": "1997-06", "qui": "jeanmi", "persistant": true, "cle": true, "long": false,
       "texte": "Les collègues ont gagné un tiers en un an. Et moi, zéro." },
-    { "id": "NP08", "mois": "1997-12", "qui": "jeanmi", "cle": false, "long": false,
+    { "id": "NP08", "mois": "1997-12", "qui": "jeanmi", "persistant": true, "cle": true, "long": false,
       "texte": "France Télécom ! Quatre millions d'actionnaires, et pas moi." },
     { "id": "NP09", "mois": "1998-03", "qui": "lopez", "cle": false, "long": false,
       "texte": "Jean-Mi demande à tout le café s'il faut « y aller »." },
@@ -53,7 +53,7 @@
     { "id": "NP13", "mois": "1998-10", "qui": "jeanmi", "persistant": true, "cle": true, "long": true,
       "texte": "J'ai tout vendu fin septembre. Moins 40 %. Plus jamais !",
       "texte_long": "Jean-Mi a acheté une seule action après trois ans de hausse, par envie, puis l'a vendue en pleine crise, par peur : la baisse est devenue une perte. Un seul titre, aucun plan." },
-    { "id": "NP14", "mois": "1998-11", "qui": "jeanmi", "persistant": true, "cle": true, "long": false,
+    { "id": "NP14", "mois": "1998-11", "qui": "jeanmi", "cle": false, "long": false,
       "texte": "Une action achetée par envie, vendue par peur. Retour au compte." }
   ],
 

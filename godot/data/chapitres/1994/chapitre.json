@@ -7,7 +7,7 @@
     "proche": { "prenom": "Patrick", "sexe": "h", "lien": "conjoint", "annees_ensemble": 15 },
     "enfants_initiaux": [ { "prenom": "Aurélie", "age": 13 }, { "prenom": "Julien", "age": 10 } ] },
   "graine_test": 11,
-  "depart_F": { "cc": 10000, "livret": 40000 },
+  "depart_F": { "cc": 10000, "livret": 55000 },
   "_depart_F": "Christine en 1994 : 10 000 F sur le compte courant et 40 000 F sur un Livret A déjà ouvert (départ à égalité avec Tata Livret, R-DÉPART ; le Livret A est présenté en rattrapage au mois 1). Enfants du profil (Aurélie, 13 ans, Julien, 10 ans) : lus par le moteur ; épargne du profil 30 % - 18 % = 12 % possibles (environ 1 250 F par mois).",
   "vitesse_depart": 1,
   "_moments": "Moments forts : F8 ou triple toucher sur la date saute au mois qui précède le prochain. Krach des obligations, un an après, Asie, Russie et vitrine, fin de chapitre.",

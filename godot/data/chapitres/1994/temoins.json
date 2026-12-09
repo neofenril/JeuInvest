@@ -26,7 +26,9 @@
     "derriere": "Une action achetée par envie, vendue par peur. Bravo à vous.",
     "_saison3": "Saison 3 de Jean-Mi (docs/51 §2.8) : échaudé par 1987 puis par sa SCPI, il jure « plus jamais la Bourse » et regarde la hausse de 1996-1998 passer ; l'envie lui fait acheter UNE action en juin 1998, la peur la lui fait vendre fin septembre (BNP 37,26 → 22,61 €, −39 %, docs/50 §4.2, B). Produit accessible au joueur, comptant, sans crédit. J2 (test) : derrière Tata d'au moins 10 % en 12/1998.",
     "_moteur": "Moteur de 1987 (Quartier.pas_mensuel) : ouverture 1998-06, liquidation 1998-09, levier 1,0 (comptant), aucun report, aucune voiture, aucune dette. Le titre suivi est lu dans plan.titre (demande D1 du lot 12, socle) : à ajouter en phase 2 (« bnp » ; sans lui, le moteur suit Peugeot). Remarque pour la phase 2 : après la saison 2 (SCPI de 1989-1993), l'étape de Jean-Mi vaut « liquide » : le plan ne s'ouvre que depuis l'étape « attend ».",
+    "rearmer": true,
     "plan": {
+      "titre": "bnp",
       "ouverture": "1998-06",
       "couverture_part": 0.9,
       "couverture_min": 0.0,
