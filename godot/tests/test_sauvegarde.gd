@@ -124,6 +124,9 @@ func _tests_migration() -> void:
 					b1.erase("en_file")
 					b2.erase("en_file")
 					bon = var_to_str(b1) == var_to_str(b2) and (obtenu["banque"]["en_file"] as Dictionary).is_empty()
+				"frais_par_canal":
+					# lot 11 J3 : migration d'une sauvegarde sans le champ = tout au réseau (frais déjà payés), pas la valeur d'une partie neuve
+					bon = is_equal_approx(float(obtenu[k]["reseau"]), float(obtenu["stats"]["frais"])) and float(obtenu[k]["en_ligne"]) == 0.0
 				_:
 					bon = var_to_str(obtenu[k]) == var_to_str(attendu)
 			if not bon:

@@ -236,7 +236,7 @@ func _donnees() -> void:
 	var cartes := (fo["cartes"] as Dictionary).keys()
 	var creneaux_ok := (fo["creneaux"] as Array).all(func(cr: Dictionary) -> bool: return (cr["candidates"] as Array).all(func(x: Variant) -> bool: return cartes.has(x)))
 	verifier("Foyer : 14 cartes (H00 à H17 sauf H03, H07, H08, H16 ; plus de carte de carrière, lot 11), 9 créneaux (ids propres au chapitre ; T12 = seconde chance, conditionnelle à la formation de 1984-1988), candidates existantes, escargots (diamants) = H06, c00 = H00", cartes.size() == 14 and (fo["creneaux"] as Array).size() == 9
-		and creneaux_ok and fo["escargots"]["carte"] == "H06" and fo["c00"]["carte"] == "H00" and fo["creneaux"][3]["fixe"] == true and fo["creneaux"][10]["si_jouee"]["carte"] == "C07")
+		and creneaux_ok and fo["escargots"]["carte"] == "H06" and fo["c00"]["carte"] == "H00" and fo["creneaux"][2]["fixe"] == true and fo["creneaux"][8]["sauf_jouee"]["carte"] == "C07")
 	var vit_ok: bool = vi["etapes"][0]["pause"] == false and vi["etapes"][1]["pause"] == true and vi["etapes"][1]["mois"] == "1990-09" and vi["etapes"][1]["courbe"] == ["1990-07", "1990-08", "1990-09"] and str(vi["etapes"][1]["mention"]).contains("Fins de mois")
 	verifier("A1 : vitrine du Golfe en deux étapes réelles (08/1990 sans pause, 09/1990 avec pause, courbe de 3 fins de mois, mention fixe), puis Maastricht 09/1992 ; krach.json : 09/1990 et un an après 09/1991", vit_ok
 		and vi["etapes"][2]["mois"] == "1992-09" and kr["mois_krach"] == "1990-09" and kr["mois_un_an_apres"] == "1991-09")

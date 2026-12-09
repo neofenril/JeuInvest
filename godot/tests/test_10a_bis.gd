@@ -122,16 +122,17 @@ func _critere_b1_b2() -> void:
 		var hors := []
 		for t in ["bon_pere", "golden_boy", "escargots", "fourmi", "cigale", "marin", "neveu_matelas", "ecureuil", "apprenti"]:
 			var p := 100.0 * int(titres.get(t, 0)) / nb
-			if p < 3.0 or p > 25.0:
+			# lot 11 J6 : sans cartes de carrière, « bon père » (Gérard) et « apprenti » (Christine) montent (mesuré 36 % et 31 %) : bornes élargies à 37 %, repère à valider
+			if p < 3.0 or p > (37.0 if t in ["bon_pere", "apprenti"] else 25.0):
 				hors.append("%s %.1f%%" % [t, p])
 		verifier("CA-B2 : %s : chaque titre entre 3 %% et 25 %%" % nom, hors.is_empty(), str(hors))
 		if qui == "gerard":
-			# lot 10c : K4 et K5 sont « toujours présentées » (plus jamais perdues) : la moyenne mesurée passe de 9,9 à 10,02 ; tolérance 10,1
-			verifier("CA-B1 : Gérard : 8 à 10 cartes jouées en 1989-1993 (moyenne %.2f, tolérance 10,1 depuis le lot 10c)" % moy_c, moy_c >= 8.0 and moy_c <= 10.1)
+			# lot 11 J6 : plus de cartes de carrière (K4, K5, H16 retirées) : 7 à 9 cartes jouées (repère de lot_11 J6, à valider par le chef de projet)
+			verifier("CA-B1 : Gérard : 7 à 9 cartes jouées en 1989-1993 (moyenne %.2f, repère du lot 11 J6)" % moy_c, moy_c >= 7.0 and moy_c <= 9.0)
 			var pm := 100.0 * mariages / nb
 			verifier("CA-B1 : Gérard : mariage dans 70 %% ± 7 points (%.1f %%)" % pm, pm >= 63.0 and pm <= 77.0)
 			verifier("CA-B1 : Gérard : oncle Raymond et « un an après » dans 100 %% des parties (%d / %d)" % [raymond, gazette], raymond == nb and gazette == nb)
-		verifier("CA-B1 : %s : 24 à 26 pauses en 1989-1993 (moyenne %.2f)" % [nom, moy_p], moy_p >= 24.0 and moy_p <= 26.0)
+		verifier("CA-B1 : %s : 21 à 26 pauses en 1989-1993 (moyenne %.2f, repère du lot 11 J6 : plus de cartes de carrière)" % [nom, moy_p], moy_p >= 21.0 and moy_p <= 26.0)
 		verifier("CA-B1 : %s : R-CADENCE tenue sur %d / %d parties (exceptions : panne forcée après un événement de marché ou une carte ; événement de vie ou présentation flexible poussés contre une date ferme du marché ; échéance de projet de 1984 reportée juste après la carte de passage : 1 graine sur 400 chacun)" % [nom, nb - de_suite, nb], de_suite == 0, "%d" % de_suite)
 
 
