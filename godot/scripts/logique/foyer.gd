@@ -667,8 +667,9 @@ static func resoudre(e: EtatPartie, choix_id: String, vu: Dictionary) -> Diction
 		s["etat"] = "joue"
 		s["jouee"] = id
 		s["m"] = e.m
-	(e.foyer["jouees"] as Array).append({"id": id, "creneau": str(it.get("creneau", "")), "titre": str(c["titre"]), "choix": choix_id,
-		"libelle": str(ch["libelle"]), "montant": mt, "humeur_effet": h if h is String else int(h), "picto": _picto(h), "m": e.m, "ab": a})
+	# Recette lot 11 (A1) : titre et libellé rendus à l'enregistrement (« {Proche} fait la tête » s'affichait tel quel dans « Mon foyer »)
+	(e.foyer["jouees"] as Array).append({"id": id, "creneau": str(it.get("creneau", "")), "titre": str(e.rendre(str(c["titre"]))), "choix": choix_id,
+		"libelle": str(e.rendre(str(ch["libelle"]))), "montant": mt, "humeur_effet": h if h is String else int(h), "picto": _picto(h), "m": e.m, "ab": a})
 	e._enregistrer_hist()
 	vu["consequence"] = cons
 	vu["montant_choisi"] = mt
@@ -687,7 +688,7 @@ static func _resoudre_aucun(e: EtatPartie, c: Dictionary, vu: Dictionary) -> Dic
 		s["etat"] = "joue"
 		s["jouee"] = str(it.get("id", ""))
 		s["m"] = e.m
-	(e.foyer["jouees"] as Array).append({"id": str(it.get("id", "")), "creneau": str(it.get("creneau", "")), "titre": str(c.get("titre", "")),
+	(e.foyer["jouees"] as Array).append({"id": str(it.get("id", "")), "creneau": str(it.get("creneau", "")), "titre": str(e.rendre(str(c.get("titre", "")))),
 		"choix": CHOIX_AUCUN, "libelle": cons.trim_suffix("."), "montant": 0.0, "humeur_effet": 0, "picto": "neutre", "m": e.m, "ab": e.ab_courant()})
 	vu["consequence"] = cons
 	vu["montant_choisi"] = 0.0
@@ -712,7 +713,14 @@ static func completer_historique(entree: Dictionary, c: Dictionary) -> void:
 
 ## Cartes jouées, de la plus ancienne à la plus récente (copie).
 static func cartes_jouees(e: EtatPartie) -> Array:
-	return (e.foyer.get("jouees", []) as Array).duplicate(true)
+	# Rendu aussi à la lecture : les sauvegardes d'avant le correctif (lot 11, A1) portent des titres non rendus.
+	var out: Array = []
+	for j: Dictionary in (e.foyer.get("jouees", []) as Array):
+		var d: Dictionary = j.duplicate(true)
+		d["titre"] = str(e.rendre(str(d.get("titre", ""))))
+		d["libelle"] = str(e.rendre(str(d.get("libelle", ""))))
+		out.append(d)
+	return out
 
 
 ## Montant d'une carte jouée tel qu'il s'écrit dans une ligne (« Mon foyer », relecture) : la somme signée, sinon "" (jamais « 0 F »).
