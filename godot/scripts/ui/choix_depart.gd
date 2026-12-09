@@ -55,7 +55,8 @@ func ouvrir(liste: Array) -> void:
 		var b := Button.new()
 		b.name = "Depart_%s" % str(c["id"])
 		b.focus_mode = Control.FOCUS_ALL
-		b.custom_minimum_size = Vector2(0, 96 if compact else 120)
+		# Lot 11 (I9) : 4 chapitres au téléphone (648 px de haut) : cartes de 84 px, encore au-dessus de la cible minimale
+		b.custom_minimum_size = Vector2(0, (96 if liste.size() <= 3 else 84) if compact else 120)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		if rang == 0:
@@ -94,7 +95,7 @@ var _boutons: Array = []
 var _ids: Array = []
 
 
-## Touches 1 à 3.
+## Touches 1 à 4.
 func choisir_rang(i: int) -> void:
 	if i >= 0 and i < _ids.size():
 		m.fermer(str(_ids[i]))

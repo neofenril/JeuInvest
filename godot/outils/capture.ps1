@@ -49,5 +49,11 @@ if ($Etape -ne "") { $argsGodot += "--etape=$Etape" }
 if ($Telephone) { $argsGodot += "--telephone" }
 if ($Telephone169) { $argsGodot += "--telephone=169" }
 if ($Joueur) { $argsGodot += "--joueur" }
+# Lot 11 (I7) : la sauvegarde du joueur est celle du user:// de CE dépôt ou worktree ($dossierUser de trouver_godot.ps1, repli : ancien chemin)
+$sauv = if ($dossierUser) { Join-Path $dossierUser "partie_en_cours.sav" } else { Join-Path $env:APPDATA "Godot\app_userdata\JeuClaude\partie_en_cours.sav" }
+$avant = if (Test-Path $sauv) { (Get-FileHash $sauv -Algorithm SHA256).Hash } else { "absente" }
 & $godot @argsGodot
-exit $LASTEXITCODE
+$code = $LASTEXITCODE
+$apres = if (Test-Path $sauv) { (Get-FileHash $sauv -Algorithm SHA256).Hash } else { "absente" }
+Write-Host ("Sauvegarde du joueur ({0}) : {1}" -f $sauv, $(if ($avant -eq $apres) { "inchangée" } else { "MODIFIÉE" }))
+exit $code

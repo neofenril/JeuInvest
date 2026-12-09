@@ -1473,7 +1473,7 @@ func maj_humeur(e: EtatPartie) -> int:
 	var avant := int(ph.get_meta("humeur", -1))
 	if h != avant:
 		var pt := ph.get_node("Picto") as TextureRect
-		pt.texture = CadresPixel.texture("humeur_" + ModaleCarte.nom_humeur(h))
+		pt.texture = Noms.texture_humeur(e, ModaleCarte.nom_humeur(h))
 		ph.set_meta("humeur", h)
 		if avant >= 0:
 			sauter_picto_humeur()

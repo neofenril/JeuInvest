@@ -52,12 +52,46 @@ static func texte_mois_krach(majuscules := false, actif := false) -> String:
 	return Dates.texte(Dates.lire(m), majuscules) if m != "" else ""
 
 
+## Lot 11 (I3) : un krach d'un chapitre ouvert tombe entre le début de la partie et le mois courant (Christine 1989 n'a pas vécu celui de 1987).
+static func krach_traverse(e: EtatPartie) -> bool:
+	return annee_krach_traverse(e) > 0
+
+
+## Année du premier krach traversé par la partie, 0 si aucun.
+static func annee_krach_traverse(e: EtatPartie) -> int:
+	var debut := e.ab_de(e.m_depart)
+	var fin := e.ab_de(e.m)
+	for c: Dictionary in Donnees.chapitres():
+		var id := str(c["id"])
+		if not FileAccess.file_exists("%s/%s/krach.json" % [Donnees.racine_chapitres, id]):
+			continue
+		var m := str(Donnees._charger_dans(id, "krach").get("mois_krach", ""))
+		if m != "" and Dates.lire(m) >= debut and Dates.lire(m) <= fin:
+			return Dates.annee(Dates.lire(m))
+	return 0
+
+
 ## Préfixe du portrait du proche (conjoint) selon son genre dans foyer_visuel() : Sylvie (f, défaut) ou le conjoint homme.
 static func portrait_proche(e: EtatPartie) -> String:
 	if e == null:
 		return "portrait_sylvie_"
 	var p: Dictionary = e.foyer_visuel().get("proche", {})
 	return "portrait_proche_h_" if str(p.get("sexe", "f")) == "h" else "portrait_sylvie_"
+
+
+## Lot 11 (I2) : picto d'humeur (« contente » | « neutre » | « fachee ») au visage du proche (masculin : Patrick, Gérard conjoint
+## d'une joueuse). Sans partie (e nul), le visage historique.
+static func texture_humeur(e: EtatPartie, nom: String) -> Texture2D:
+	var p: Dictionary = {} if e == null else e.foyer_visuel().get("proche", {})
+	if str(p.get("sexe", "f")) == "h":
+		return CadresPixel.texture_homme("humeur_" + nom)
+	return CadresPixel.texture("humeur_" + nom)
+
+
+static func icone_humeur(e: EtatPartie, nom: String) -> TextureRect:
+	var t := CadresPixel.icone("humeur_" + nom)
+	t.texture = texture_humeur(e, nom)
+	return t
 
 
 ## Préfixe du portrait de la joueuse (« portrait_joueuse_ » + contente | neutre | fachee) ; "" pour un joueur : aucun portrait du joueur

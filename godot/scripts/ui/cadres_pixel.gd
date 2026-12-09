@@ -78,6 +78,36 @@ static func texture(nom: String, k := ECHELLE, remplacer := {}) -> Texture2D:
 	return t
 
 
+## Lot 11 (I2) : variante masculine d'un picto d'humeur 16 × 16 (« humeur_contente »…), dérivée de la tête de Sylvie sans
+## toucher aux données : cheveux courts foncés (3 rangées du haut et pattes), plus de mèches longues sur les côtés.
+static func texture_homme(nom: String, k := ECHELLE) -> Texture2D:
+	var cle := "homme|%s|%d" % [nom, k]
+	if _textures.has(cle):
+		return _textures[cle]
+	charger()
+	var src := GrillePixel.image(nom if nom.contains("/") else "ui/" + nom)
+	if src == null:
+		return null
+	var img := Image.new()
+	img.copy_from(src)
+	var sombre := PalettePixel.couleur("bois_sombre")
+	var vide := Color(0, 0, 0, 0)
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a == 0.0 or PalettePixel.nom_de(c) != "bois":
+				continue
+			if y <= 3 or (y == 4 and (x == 2 or x == 13)):
+				img.set_pixel(x, y, sombre)
+			else:
+				img.set_pixel(x, y, vide)
+	if k != 1:
+		img.resize(img.get_width() * k, img.get_height() * k, Image.INTERPOLATE_NEAREST)
+	var t := ImageTexture.create_from_image(img)
+	_textures[cle] = t
+	return t
+
+
 ## StyleBoxTexture du cadre ui/<nom>, marges ×3 (partagé : le dupliquer avant de le modifier).
 static func style(nom: String, remplacer := {}) -> StyleBoxTexture:
 	var cle := nom + str(remplacer)
