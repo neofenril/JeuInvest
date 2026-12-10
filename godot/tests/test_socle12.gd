@@ -21,7 +21,9 @@ func _initialize() -> void:
 	_rachat_av_1990()
 	_prix_inchanges(true)
 	Donnees.fermer_pour_test()
+	Donnees.restreindre_pour_test(["1984", "1989"])   # 1994 et 1999 sont ouverts dans le jeu depuis le lot 12-F : on les referme pour la comparaison
 	_prix_inchanges(false)
+	Donnees.fermer_pour_test()
 	print("")
 	print("=== test_socle12 : %d OK, %d KO ===" % [_ok, _ko])
 	quit(1 if _ko > 0 else 0)

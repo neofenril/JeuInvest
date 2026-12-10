@@ -65,6 +65,7 @@ func verifier(nom: String, cond: bool, detail := "") -> void:
 
 func _essai() -> void:
 	Donnees.racine_chapitres = ESSAI
+	Donnees.restreindre_pour_test(["1984", "1989", "1994"])   # lot 12-F : le « 1994 » du jeu d'essai est ouvert ; les vrais 1994 et 1999 ne comptent pas ici
 	Donnees.regler_chapitre("")
 	Donnees.vider_cache()
 	Marche.vider_cache()
@@ -72,6 +73,7 @@ func _essai() -> void:
 
 func _reel() -> void:
 	Donnees.racine_chapitres = REEL
+	Donnees.restreindre_pour_test(["1984", "1989"])   # lot 12-F : ce test mesure le chemin 1984 -> 1993
 	Donnees.regler_chapitre("")
 	Donnees.vider_cache()
 	Marche.vider_cache()

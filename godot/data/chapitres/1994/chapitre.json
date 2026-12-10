@@ -1,6 +1,6 @@
 {
   "id": "1994",
-  "ouvert": false,
+  "ouvert": true,
   "version_contenu": 1,
   "_note": "Chapitre 1994-1998 « La Bourse pour tous » (lot 12, équipe A ; docs/51 §2, docs/50 marché, docs/49 banquier). Deux entrées : Gérard (et son conjoint) venus de 1989, ou une nouvelle partie en janvier 1994 avec Christine. Aucun prénom ni genre en dur dans les textes : gabarits de data/ (Gabarits.rendre). Certitude : C sauf mention. ouvert reste false jusqu'à l'intégration 12-F.",
   "config": { "periode": "P1", "profil": "christine", "debut": "1994-01", "fin": "1998-12", "banquier": true, "naissances_aleatoires": false, "sexe": "f", "age": 39, "marie": true,

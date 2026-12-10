@@ -1,6 +1,6 @@
 {
   "id": "1999",
-  "ouvert": false,
+  "ouvert": true,
   "version_contenu": 1,
   "_note": "Chapitre 1999-2003 « L'euro et la bulle » (lot 12, équipe B ; docs/51 §3 et lot_12.md §5.3, qui prime : vitrine = l'éclatement de la bulle internet, le 11 septembre n'est qu'une notification sobre). Deux entrées : Gérard (et son conjoint) venus de 1994, ou une nouvelle partie en janvier 1999 avec Christine. Aucun prénom ni genre en dur dans les textes : gabarits de data/ (Gabarits.rendre). ouvert reste faux jusqu'à l'intégration 12-F. Certitude : C sauf mention.",
   "config": { "periode": "P1", "profil": "christine", "debut": "1999-01", "fin": "2003-12", "banquier": true, "naissances_aleatoires": false, "sexe": "f", "age": 44, "marie": true,

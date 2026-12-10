@@ -51,7 +51,12 @@ func _initialize() -> void:
 	verifier("CA-M3 : le catalogue reproduit champ pour champ les 10 fiches de 1984 (texte, notes, mots, frais)", egal, diff)
 	var par_ok := true
 	for k in ancien["parametres"]:
-		if JSON.stringify(Produits.params().get(k, null)) != JSON.stringify(ancien["parametres"][k]):
+		var actuel: Variant = Produits.params().get(k, null)
+		if k == "av" and actuel is Dictionary:   # lot 12-F : la table de rachat des contrats de 1990 s'AJOUTE aux paramètres de 1983-1989, qui restent identiques
+			actuel = (actuel as Dictionary).duplicate()
+			for extra in ["_rachat_1990", "rachat_1990", "rachat_1990_depuis"]:
+				(actuel as Dictionary).erase(extra)
+		if JSON.stringify(actuel) != JSON.stringify(ancien["parametres"][k]):
 			par_ok = false
 			diff += "param " + k
 	verifier("CA-M3 : Produits.params() = anciens parametres (pel, av, emprunt, succession)", par_ok, diff)

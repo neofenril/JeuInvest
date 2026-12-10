@@ -32,6 +32,7 @@ var _nb_ecarts := 0
 
 
 func _initialize() -> void:
+	Donnees.restreindre_pour_test(["1984", "1989"])   # lot 12-F : ce test mesure le chemin 1984 -> 1993 ; 1994 et 1999 sont ouverts dans le jeu
 	Donnees.regler_chapitre("1989")
 	_donnees()
 	_gabarits()
