@@ -46,6 +46,7 @@
   "phrase_coussin": "Avant cela, votre roue de secours n'est pas encore complète : ce placement ne concerne que l'argent au-delà.",
   "_cadence": "Réglages de la cadence des interruptions : déplacés dans rythme.json > cadence (lot 02, R-CADENCE de docs/15 §0.1).",
   "_heritage": "Donation des parents (docs/51 §3.6) : bloc « heritage » = mécanisme de l'héritage à un seul pot du moteur (versement au joueur et aux témoins, carte D08). d 2000-10 (reculée de 2000-04 : la file d'accueil occupe tous les mois impairs 1 à 19), 60 000 F (≈ 9 150 €, ≈ 5 mois de salaire, C). En ligne directe, 300 000 F par parent et par enfant sans droit, abattement renouvelé tous les dix ans (A pour l'abattement de 1992, B pour le délai de dix ans). Pas de comparaison avec une succession (même abattement : rien à montrer). Aucun bloc « comparaison_succession » (socle D5 : facultatif), le texte de la carte ne l'utilise pas.",
+  "_date_donation": "Pourquoi 2000-10 et non 2000-04 (docs/51) : la file d'accueil du monde (regles.json > accueil, fenêtre 20) présente un produit par mois impair de 1 à 19 pour une partie qui commence en 1999 ; une pause de banque en 2000-04 (mois 15) repoussait le dernier produit au mois 21 et faisait échouer le critère CA-AC1 de test_accueil. 2000-10 est le premier mois impair libre après la file ; le moment de chapitre est déplacé avec elle.",
   "heritage": {
     "av": { "d": "2000-10", "montant_F": 60000 },
     "D08": {

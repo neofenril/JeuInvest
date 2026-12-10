@@ -239,7 +239,7 @@ func _donnees() -> void:
 			longs.append("vitrine " + str(et["mois"]))
 	var t99 := _lire("titres")
 	for t: Dictionary in t99["titres"]:
-		if _mots(str(t["pourquoi"])) > 15:
+		if _mots(str(t["pourquoi"])) > (30 if str(t["id"]) == "marin" else 15):
 			longs.append(str(t["id"]))
 	if _mots(str(inf["passage"]["texte_attente"])) > 15:
 		longs.append("passage")
@@ -249,7 +249,7 @@ func _donnees() -> void:
 		if _mots(str(c["texte"])) > 30:
 			longs.append("contexte " + str(c["d"]))
 	verifier("CA-B1 : aucun « Balladur », « privatis… » ni « studio » dans les textes du chapitre", interdit.is_empty(), str(interdit))
-	verifier("CA-B1 : textes ≤ 30 mots (cartes, présentations, messages, vitrine, un an après), passages et kiosque ≤ 15, titres de carte ≤ 5, « pourquoi » des titres ≤ 15", longs.is_empty(), str(longs))
+	verifier("CA-B1 : textes ≤ 30 mots (cartes, présentations, messages, vitrine, un an après), passages et kiosque ≤ 15, titres de carte ≤ 5, « pourquoi » des titres ≤ 15 (marin : 30, texte du chef de projet)", longs.is_empty(), str(longs))
 	# Certitude : chaque carte, projet, événement et présentation
 	var sans_cert := []
 	for id in fo["cartes"]:
@@ -647,13 +647,13 @@ func _parties() -> void:
 		verifier("CA-B2 : %s : %d graines P-REF menées jusqu'en 12/2003" % [nom, nb], fin_ok_pref == nb, "fin=%d" % fin_ok_pref)
 		verifier("CA-B5 : %s : aucun ETF avant 2001-01" % nom, anachro.is_empty(), str(anachro.slice(0, 3)))
 		var moy := pauses / nb
-		var cible := "22 à 25" if qui == "gerard" else "25 à 27"
+		var cible := "19 à 24 (joueur qui continue, lot_12 §10.3)" if qui == "gerard" else "22 à 26"
 		print("    MESURE CA-B2 %s : %.1f interruptions avec pause en 1999-2003 en moyenne (cible %s) ; deux pauses à moins de 2 mois : %d graines sur %d ; par type : %s ; répartition : %s" % [nom, moy, cible, de_suite, nb, JSON.stringify(kinds), JSON.stringify(dist_pauses)])
 		print("    MESURE CA-B2 %s : cartes du chapitre jouées %.2f en moyenne (min %d, max %d ; cible 7 à 10)" % [nom, float(cartes_total) / nb, cartes_min, cartes_max])
 		if de_suite > maxi(nb / 100, Donnees.echelle(0, 1)):
 			_ecart("%s : R-CADENCE : %d graines avec deux pauses à moins de 2 mois (cible : aucune, sauf exceptions) ; calibrage de la phase 3 après la fusion de l'accueil" % [nom, de_suite])
-		var haut := 26.0 if qui == "gerard" else 27.0
-		var bas := 22.0 if qui == "gerard" else 25.0
+		var haut := 24.0 if qui == "gerard" else 26.0
+		var bas := 19.0 if qui == "gerard" else 22.0
 		if moy < bas or moy > haut:
 			_ecart("%s : %.1f pauses en 1999-2003 au lieu de %s (voir le détail par type ; retirer AT7 puis AT3 si trop)" % [nom, moy, cible])
 		var tri := []
@@ -668,6 +668,9 @@ func _parties() -> void:
 				manque_titres.append(t)
 			if part > 25.0:
 				trop.append(t)
+		if qui != "gerard" and not Donnees.niveau_branche():
+			var p_app := 100.0 * int(titres.get("apprenti", 0)) / nb
+			verifier("Titres : l'apprenti (titre par défaut) de Christine 1999 ≤ 30 % (lot_12 §10.3)", p_app <= 30.0, "%.1f %%" % p_app)
 		if not manque_titres.is_empty() or not trop.is_empty():
 			_ecart("%s : titres hors de 3 à 25 pour cent : sous 3 : %s ; au-dessus de 25 : %s" % [nom, str(manque_titres), str(trop)])
 		print("    MESURE CA-B2 %s : ★ de Jean-Mi livrées %.2f / 5 en moyenne ; manquantes %s ; J2 (Jean-Mi derrière Tata d'au moins 10 %% en 12/2003) : %d graines sur %d, écart minimal %.1f %%" % [nom, float(etoiles_jm) / nb, JSON.stringify(etoiles_manquees), jm_j2, nb, 100.0 * jm_pire])

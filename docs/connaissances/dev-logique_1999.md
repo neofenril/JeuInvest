@@ -35,3 +35,10 @@
 - Les cartes AT1 à AT4 (mois 4 à 18) n'ont plus de place pour Christine : leurs fenêtres s'allongent jusqu'en 2001 (la carte attend dans la file jusqu'à un mois libre). Résultat : 7,9 cartes au lieu de 5. AT6 et AT7 aussi allongées.
 - Titres : ecart_min -0,01, cc_moyen_min 0,22, on_pere_humeur « calme » (toute valeur autre que « pas_fachee » exige une humeur calme). « marin » est inatteignable pour Christine : il exige d'avoir battu Tata en détenant des actions au krach de 2002-09, or le CAC de 12/2003 est sous celui de 12/1998.
 - Un test lancé par 	ests.ps1 peut sembler bloqué plusieurs dizaines de minutes quand la machine est chargée (test_traversee, test_rue) : vérifier le CPU du processus avant de le tuer.
+
+## Phase 4 (10/12)
+- bon_pere de Gérard 1999 : ecart_min -0,01 -> 0,01 (mesure 200 graines : 28 % -> 23 % ; -0,005 donnait 26 %, 0,02 donne aussi 23 %). Prix : bon_pere de Christine 5 % -> 1 % (écart signalé, structurel : peu de projets + écart positif exigés).
+- marin : « pourquoi » du chef de projet (lot_12 §10.3) ; limite de 15 mots du test portée à 30 pour marin. Le contrat C1 REFUSE la clé marin_ecart_min (champ inconnu) : à ajouter par l'intégrateur avec titres.gd et le contrat, puis à mesurer (marin de Christine = 0 %, structurel).
+- Donation 2000-10 : note _date_donation dans banque.json (file d'accueil : mois impairs 1 à 19).
+- Repères de test : Gérard 19-24 pauses (mesuré 20,1), Christine 22-26 (25,6) ; apprenti de Christine <= 30 % vérifié (29 %, niveau complet seulement). Aucun contenu de pause ajouté.
+- Durée de test_chapitre_1999 au niveau complet : ~6 min ; -Niveau branche : 30 s.
