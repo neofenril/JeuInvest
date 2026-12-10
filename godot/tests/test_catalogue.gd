@@ -18,7 +18,11 @@ func _initialize() -> void:
 	for id in cat:
 		if not str(id).begins_with("_"):
 			ids.append(id)
-	verifier("Catalogue : %d produits (cc, livret, pel, emprunt, av, sicav, 4 actions, BNP, SICAV monétaire, PEA, SCPI, PEP, courtage en ligne, actions génériques, or ; lot 12)" % ids.size(), ids.size() == 18)
+	# Lot 12-F : 19 produits = 18 du monde (cc, livret, pel, emprunt, av, sicav, elf, loreal, peugeot, saintgobain, bnp, sicav_monetaire, pea, scpi, pep, courtage_en_ligne, actions, or) + etf_cac40 (né en 2001, catalogue.json de 1999).
+	var attendus := ["cc", "livret", "pel", "emprunt", "av", "sicav", "elf", "loreal", "peugeot", "saintgobain", "bnp", "sicav_monetaire", "pea", "scpi", "pep", "courtage_en_ligne", "actions", "or", "etf_cac40"]
+	var manquants := attendus.filter(func(x: Variant) -> bool: return not ids.has(x))
+	var en_trop := ids.filter(func(x: Variant) -> bool: return not attendus.has(x))
+	verifier("Catalogue : %d produits (cc, livret, pel, emprunt, av, sicav, 4 actions, BNP, SICAV monétaire, PEA, SCPI, PEP, courtage en ligne, actions génériques, or, ETF CAC 40 ; lot 12)" % ids.size(), ids.size() == 19 and manquants.is_empty() and en_trop.is_empty(), "manquants %s, en trop %s" % [str(manquants), str(en_trop)])
 	var champs_ok := true
 	var detail := ""
 	for id: String in ids:

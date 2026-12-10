@@ -18,7 +18,7 @@ const CHAMPS_MARCHE := ["segment", "depuis", "jusqua", "graine", "produits", "ev
 ## Date de convention « jamais » (temoins.json : plan sans échéance) : jamais comptée comme une date de chapitre.
 const DATE_JAMAIS := "2099-12"
 ## Clés ajoutées par le contrat v2 (lot 12), par fichier : permises même si 1984 et 1989 ne les portent pas.
-const EXTRAS_V2 := {"chapitre": ["relais", "d", "nom", "portrait", "prix_dates"], "evenements_vie": ["periode", "indemnite_mois"],
+const EXTRAS_V2 := {"chapitre": ["relais", "d", "nom", "portrait", "prix_dates"], "evenements_vie": ["periode", "indemnite_mois", "gel_35h"], "titres": ["bon_pere_humeur", "marin_ecart_min"],
 	"vitrine": ["sobre"], "temoins": ["titre", "rearmer"], "catalogue": ["gestion", "courtage", "noms", "courts", "entree", "pea"], "marche": ["cache", "flux_propre"], "banque": ["heritage", "comparaison_succession", "accueil", "sauf"]}
 ## Dates qui racontent un fait ANTÉRIEUR au chapitre (début du remboursement d'une dette de Jean-Mi) : permises avant le début.
 const DATES_PASSEES := ["/jeanmi/plan/remboursement/debut"]
