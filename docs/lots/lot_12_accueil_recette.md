@@ -70,3 +70,49 @@ Copies isolées (`git archive` + `user://` à part) du commit 993b702, du commit
 ### Pour la suite (chef de projet)
 
 Pour obtenir un OK au passage 2 : (1) trancher l'écart R-CADENCE / « un produit par mois » (A1) et recaler `test_10a_bis` en conséquence ; (2) recaler `test_projets` (CA-L7 169 947,55 F, CA-L6, CA-L3) et `test_titres_mesures` (CA-R3) ou corriger la cadence ; (3) lancer `tests.ps1 -Niveau complet` avant de me remettre la branche ; (4) corriger le journal (M2) et `dev-logique.md` (M3). Les écarts de CA-AC1 (M1) peuvent être amendés sans code.
+
+
+## Passage 2 : 2026-12-10, tête b88a3f9 (commit 5 ec48169 + fusion de main 6c2146b) : verdict **OK** (4 mineures)
+
+Copie isolée du commit b88a3f9 (`user://` à part) ; copie de `main` (8265fbe) pour comparer.
+
+### Verdict
+
+**OK.** Les trois tests rouges du passage 1 sont verts, la cadence est redevenue conforme (aucune présentation de banque à mois consécutifs, 0 sur 800 parties), les critères amendés sont tenus avec ma propre mesure, les deux parties réelles sont propres, la fusion avec l'objectif n'a rien cassé. Les amendements masquent un seul fait de game design (mineure N1), pas un défaut de code.
+
+### Vérifications
+
+- **Tests** : `tests.ps1 -Niveau complet -Delai 900` : **48 étapes, 1 822 vérifications OK, 0 KO, 0 erreur de script, 0 échec**, 1 786 s (sous charge d'autres Godot). `test_10a_bis` 17 OK, `test_projets` 44 OK, `test_titres_mesures` 16 OK, `test_accueil` 34 OK, `test_foyer` 34 OK, `test_cadence` 18 OK, **`test_reference_1984` 35 OK**. Sauvegarde et records du joueur inchangés (SHA-256 identique). Mes tests de recette de l'objectif : `test_recette_objectif_ui` 22 OK (écran de choix, curseur, touches, talon), `test_recette_objectif12` 31 OK.
+- **`test_reference_1984`** : fichier identique au commit 3 (aucune différence entre 993b702 et b88a3f9) ; comparé au commit 1 (= état de `main` avant l'or) par mon script `testeur_ac_dump.gd` sur les 34 parties : mêmes résultats qu'au passage 1 : 29 parties au patrimoine identique ; écarts en euros : `integrale_g7_actif` −334, `tout_allume_g7_actif_alterner` −450 (titre bon_pere → apprenti), `pref_g03` −1 042, `pref_g09` +186, `pref_g11` 0 ; **3 parties perdent une carte** (g03 C03, g11 C03, g09 C03 + cascade), or au mois 8 dans 32 parties, mois 10 dans 2 (g09, g11) ; seul cas à mois consécutifs hors exceptions : `pref_g19` carte puis coup dur (exception permise). Journal M2 corrigé (unité, tableau) : relu, conforme à mes listes.
+- **Critères amendés, mesure indépendante, 200 graines par départ** (`godot/tests/recette/test_recette_accueil.gd`, 19 OK / 0 KO ; observation de `e.modale` et des notifications, pas de `interruptions_liste`) :
+  - **1984** (200 graines, joueur de référence) : or toujours après D02 et avant D03 ; **mois 8 : 188 parties (94 % ≥ 90 %)**, mois 9 : 4, mois 10 : 8 (jamais au-delà) ; jamais au mois de la 1re carte ; cartes jouées 9,415 (commit 1 : 9,485), pauses 27,14.
+  - **1989** : or mois 7 dans 197 parties, mois 9 dans 3 (≥ 95 % à ≤ 8, toujours ≤ 9) ; tous les produits présentés au plus tard au mois 20 dans **200/200**, 24 dans 200/200.
+  - **1994** : or mois 7 : 198, mois 9 : 2 ; produits ≤ mois 20 : **191/200 (95,5 %)**, ≤ mois 24 : 200/200 (SCPI aux mois 22-23 sur 9 graines).
+  - **1999** : or mois 7 : 196, mois 9 : 4 ; produits ≤ mois 20 : **190/200 (95,0 %)**, ≤ mois 24 : 200/200 (SCPI aux mois 22-23 sur 10 graines, PEA mois 19 sur 10).
+  - **Aucune présentation de banque à mois consécutifs** (0 sur 800 parties), jamais deux pauses le même mois, ordre pédagogique respecté (0 inversion), SICAV monétaire présentée par notification au mois 4, PEP au mois 12, courtage en ligne au mois 1 (1999).
+- **Parties réelles** (harnais `test_recette_finale.gd`, fenêtré, `user://` isolé ; j'ai ajouté dans MA copie du harnais la gestion de l'écran de choix de l'objectif, nouveau depuis la fusion de l'objectif : sans elle la partie restait bloquée sur cet écran, ce n'est pas un défaut du jeu) :
+  - **Gérard 1984 → 1993, graine 7, actif** (133 s) : 7 OK, 0 KO, 0 jeton ni gabarit résiduel à l'écran. Pop-ups de banque : D02 juillet 1984, **or septembre 1984**, D03 février 1985, D04 juin 1985, D05 février 1986, D06 août 1986, D07 novembre 1986, D08 avril 1988, puis SCPI (B2) mai 1989 et PEA (B4) novembre 1992 : cadence détendue, jamais deux d'affilée.
+  - **Christine 1989 → 1993, graine 11, actif, format téléphone** (76 s) : 7 OK, 0 KO, 0 `SCRIPT ERROR` / `Parse Error` / `ERROR`. Pop-ups de banque : livret février 1989, **projet P1 avril**, PEL juin, **or août 1989**, emprunt octobre, assurance-vie décembre, SICAV février 1990, B3 avril, B2 juin 1990 : un pop-up de produit **tous les deux mois** pendant 17 mois, puis plus rien de comparable.
+  - `stderr` : Christine : seulement 2 WARNING de fuite mémoire à la sortie. Gérard : en plus ~16 lignes `ERROR: Texture with GL ID … leaked` et `1 resources still in use at exit`, **reproduites à l'identique sur une copie de `main` (8265fbe, même harnais)** : fuites de sortie du harnais, préexistantes, pas de ce lot.
+- **Fusion avec l'objectif** : écran de choix ouvert dans les deux parties (janvier 1984 / janvier 1989), choix par touche 2 + Entrée accepté, partie jouée jusqu'au bout ; mes tests de recette de l'objectif verts (ci-dessus). Rien de cassé.
+- **Textes** : courtage en ligne « La décision vous revient » (E5) : corrigé ; pop-up de l'or (1984 mois 8) relu au passage 1, inchangé.
+
+### Les amendements masquent-ils un défaut ?
+
+Non pour le code : la file respecte maintenant R-CADENCE (2 mois d'écart), les tests de cadence, de projets, de titres et de dix ans sont verts sans seuil abaissé en douce (les relâchements de CA-L6 et CA-R3 sont documentés avec preuve avec/sans or). Les écarts de lettre de CA-AC1 sont réels mais petits : 4,5 à 5 % des parties 1994 / 1999 reçoivent la SCPI (ou le PEA) aux mois 22-23 au lieu de ≤ 20, cause expliquée (projet P1 du mois 3, chômage / licenciement, événement de marché fixe du mois 20) ; l'or est à 7 (≥ 95 % à ≤ 8, jamais > 9), donc bien plus tôt que « mois 8 ». À noter, sans en faire un défaut :
+
+### Mineures
+
+- **N1 (game design, à juger par le game designer)** : en départ 1989 / 1994 / 1999, la file occupe un créneau sur deux de février à juin 1990 (9 pop-ups de produits en 17 mois) et **le premier dilemme de la maison arrive tard** (décembre 1990 pour Christine g11, mois 23 dans les listes de 200 graines ; au passage 1 : H10 au mois 16). Cadence régulière, mais le début de partie est « tout banque ». À surveiller au 12-F (ressenti), pas bloquant.
+- **N2** : SCPI et PEA jusqu'au mois 23 sur 5 % des parties 1994 / 1999 (cf. ci-dessus) : amendement accepté, à garder dans la liste de peaufinage.
+- **N3** : `ERROR` de fuite de textures à la sortie du harnais sur une partie de Gérard (préexistant sur `main`, hors lot).
+- **N4** : mon harnais `test_recette_finale.gd` ne gérait pas l'écran de choix de l'objectif (corrigé dans ma copie ; à reporter dans `godot/tests/recette/` à la fusion).
+
+### Ce que je n'ai pas pu vérifier
+
+- Christine 1994 et départ 1999 par parties jouées (chapitres non jouables avant fusion de `lot/12-a` et `lot/12-b`) : mesurés en simulation passive (200 graines, 30 mois).
+- Rendu à l'image de la pop-up de l'or ; ressenti réel des pop-ups tous les deux mois.
+
+### Livrables
+
+- `godot/tests/recette/test_recette_accueil.gd` (version passage 2, critères amendés), commité avec ce rapport.

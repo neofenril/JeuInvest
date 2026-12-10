@@ -1,9 +1,10 @@
 extends SceneTree
-## Recette testeur lot 12-accueil : mesure INDEPENDANTE (observation de e.modale et des notifications, pas de interruptions_liste).
-## Departs 1984, 1989, 1994, 1999 ; N graines (TESTEUR_N, defaut 200) ; 26 mois passifs.
+## Recette testeur lot 12 accueil, passage 2 : mesure INDEPENDANTE (observation de e.modale et des notifications).
+## Departs 1984, 1989, 1994, 1999 ; TESTEUR_N graines (defaut 200) ; 30 mois passifs. Criteres amendes (lot_12.md 10.2).
 
 var _ok := 0
 var _ko := 0
+
 
 func verifier(nom: String, cond: bool, detail := "") -> void:
 	if cond:
@@ -20,7 +21,7 @@ func _initialize() -> void:
 	for dep in ["1984", "1989", "1994", "1999"]:
 		_depart(dep, n)
 	Donnees.fermer_pour_test()
-	print("=== recette accueil : %d OK, %d KO ===" % [_ok, _ko])
+	print("=== recette accueil p2 : %d OK, %d KO ===" % [_ok, _ko])
 	quit(1 if _ko > 0 else 0)
 
 
@@ -30,22 +31,17 @@ func _case(pid: String) -> String:
 
 func _depart(id: String, n: int) -> void:
 	print("--- depart %s (%d graines) ---" % [id, n])
-	var max_mois := {}      # case -> mois relatif max de presentation
-	var manque := {}        # case -> nb de graines sans presentation en 12 mois
-	var tard := {}          # case -> nb de graines presentees apres le mois 12
-	var or_distrib := {}
-	var or_tard6 := 0
-	var or_absent := 0
-	var consec_banque := 0  # presentations banquier a mois consecutifs
-	var consec_banque_ex: Array = []
-	var consec_toutes := 0
-	var memes_mois := 0
-	var ordre_inv := 0
-	var ordre_ref: Array = []
-	var attendus_ref: Array = []
-	var cartes_perdues_vs := 0
-	var err_obs := 0
 	var hist := {}
+	var s20 := 0       # graines dont tous les produits attendus sont presentes au mois <= 20
+	var s24 := 0
+	var manque := {}
+	var or_dist := {}
+	var memes := 0
+	var conseq_banque := 0
+	var conseq_ex: Array = []
+	var inversions := 0
+	var attendus_ref: Array = []
+	var lignes_ex := {}
 	for g in range(1, n + 1):
 		var e := EtatPartie.new()
 		var c := Donnees.config_chapitre(id, g)
@@ -69,25 +65,23 @@ func _depart(id: String, n: int) -> void:
 				if not attendus.has(cs):
 					attendus.append(cs)
 		attendus_ref = attendus
-		var vu_mois := {}     # case -> mois relatif
-		var modales_par_mois := {}
-		var kinds_par_mois := {}
+		var vu := {}
+		var kinds := {}
+		var cnt := {}
+		var ligne: Array = []
 		var garde := 0
-		while e.fin == "" and garde < 26:
+		while e.fin == "" and garde < 30:
 			garde += 1
 			if not e.modale.is_empty():
 				var k := str(e.modale.get("kind", ""))
-				var mm := e.m
-				modales_par_mois[mm] = int(modales_par_mois.get(mm, 0)) + 1
-				kinds_par_mois[mm] = k
+				cnt[e.m] = int(cnt.get(e.m, 0)) + 1
+				kinds[e.m] = k
+				ligne.append("%d:%s:%s" % [e.m - base, k, str(e.modale.get("id", ""))])
 				if k == "banquier":
-					var ct := e.contenu_modale()
-					for pid in ct.get("produits", []):
+					for pid in e.contenu_modale().get("produits", []):
 						var cs := _case(str(pid))
-						if not vu_mois.has(cs):
-							vu_mois[cs] = mm - base
-							hist[cs + " (" + str(e.modale.get("id", "")) + ")"] = hist.get(cs + " (" + str(e.modale.get("id", "")) + ")", {})
-							hist[cs + " (" + str(e.modale.get("id", "")) + ")"][mm - base] = int(hist[cs + " (" + str(e.modale.get("id", "")) + ")"].get(mm - base, 0)) + 1
+						if not vu.has(cs):
+							vu[cs] = e.m - base
 			StrategieTest.jouer_mois(e, false)
 			var essais := 0
 			while not e.modale.is_empty() and essais < 6:
@@ -97,72 +91,74 @@ func _depart(id: String, n: int) -> void:
 			for nt in r.get("notifs", []):
 				if str(nt.get("type", "")) == "message" and str(nt.get("produit", "")) != "":
 					var cs2 := _case(str(nt["produit"]))
-					if not vu_mois.has(cs2):
-						vu_mois[cs2] = e.m - base
-						hist[cs2 + " (NOTIF)"] = hist.get(cs2 + " (NOTIF)", {})
-						hist[cs2 + " (NOTIF)"][e.m - base] = int(hist[cs2 + " (NOTIF)"].get(e.m - base, 0)) + 1
-		for mm in modales_par_mois:
-			if int(modales_par_mois[mm]) > 1:
-				memes_mois += 1
-		var cles := kinds_par_mois.keys()
-		cles.sort()
-		for i in range(1, cles.size()):
-			if int(cles[i]) - int(cles[i - 1]) == 1:
-				consec_toutes += 1
-				if str(kinds_par_mois[cles[i]]) == "banquier" and str(kinds_par_mois[cles[i - 1]]) == "banquier":
-					consec_banque += 1
-					if consec_banque_ex.size() < 3:
-						consec_banque_ex.append("g%d m%d" % [g, int(cles[i]) - base])
-		var dernier := -1
+					if not vu.has(cs2):
+						vu[cs2] = e.m - base
+						ligne.append("%d:NOTIF:%s" % [e.m - base, cs2])
+		if g <= 2 or g == 50:
+			lignes_ex["%s g%d" % [id, g]] = " ".join(PackedStringArray(ligne))
+		for m in cnt:
+			if int(cnt[m]) > 1:
+				memes += 1
+		var ks := kinds.keys()
+		ks.sort()
+		for i in range(1, ks.size()):
+			if int(ks[i]) - int(ks[i - 1]) == 1:
+				var a := str(kinds[ks[i - 1]])
+				var b := str(kinds[ks[i]])
+				if a == "banquier" and b == "banquier":
+					conseq_banque += 1
+					if conseq_ex.size() < 4:
+						conseq_ex.append("g%d m%d" % [g, int(ks[i]) - base])
+		var max_m := 0
+		var absent := false
 		for cs3 in attendus:
-			if not vu_mois.has(cs3) or int(vu_mois[cs3]) > 12:
-				if not vu_mois.has(cs3):
-					manque[cs3] = int(manque.get(cs3, 0)) + 1
-				else:
-					tard[cs3] = int(tard.get(cs3, 0)) + 1
-			if vu_mois.has(cs3):
-				max_mois[cs3] = maxi(int(max_mois.get(cs3, 0)), int(vu_mois[cs3]))
-		if attendus.has("or"):
-			if vu_mois.has("or"):
-				or_distrib[int(vu_mois["or"])] = int(or_distrib.get(int(vu_mois["or"]), 0)) + 1
-				if int(vu_mois["or"]) > 5:
-					or_tard6 += 1
+			if not vu.has(cs3):
+				absent = true
+				manque[cs3] = int(manque.get(cs3, 0)) + 1
 			else:
-				or_absent += 1
-		# ordre pedagogique observe parmi les presentations du monde en pause
-		var o: Array = Banquier.accueil_params().get("ordre", [])
+				max_m = maxi(max_m, int(vu[cs3]))
+				var key := "%s m%d" % [cs3, int(vu[cs3])]
+				hist[key] = int(hist.get(key, 0)) + 1
+		if not absent and max_m <= 20:
+			s20 += 1
+		if not absent and max_m <= 24:
+			s24 += 1
+		if attendus.has("or") and vu.has("or"):
+			or_dist[int(vu["or"])] = int(or_dist.get(int(vu["or"]), 0)) + 1
 		var last := -1
-		for cs4 in o:
-			if vu_mois.has(cs4) and attendus.has(cs4):
-				if int(vu_mois[cs4]) < last:
-					ordre_inv += 1
-				last = maxi(last, int(vu_mois[cs4]))
-	print("    attendus au depart : ", attendus_ref)
-	for hk in hist:
-		print("    HIST ", hk, " ", hist[hk])
-	print("    mois max de presentation par case : ", max_mois)
-	print("    graines sans presentation (26 mois) : ", manque, " ; presentees apres le mois 12 : ", tard)
-	var ck := or_distrib.keys()
+		for cs4 in Banquier.accueil_params().get("ordre", []):
+			if vu.has(cs4) and attendus.has(cs4):
+				if int(vu[cs4]) < last:
+					inversions += 1
+				last = maxi(last, int(vu[cs4]))
+	print("    attendus : ", attendus_ref)
+	var ck := or_dist.keys()
 	ck.sort()
-	print("    or : mois relatif -> graines : ", ck.map(func(k: Variant) -> String: return "%d:%d" % [k, or_distrib[k]]), " ; or absent : ", or_absent, " ; or au-dela du mois 5 : ", or_tard6)
-	print("    deux modales le meme mois : %d ; mois consecutifs (toutes pauses) : %d ; presentations banquier consecutives : %d %s" % [memes_mois, consec_toutes, consec_banque, str(consec_banque_ex)])
-	print("    inversions d'ordre pedagogique : ", ordre_inv)
-	var manque_cases := manque.duplicate()
+	print("    or : ", ck.map(func(k: Variant) -> String: return "m%d:%d" % [k, or_dist[k]]))
+	var hk := hist.keys()
+	hk.sort()
+	print("    HIST ", hk.map(func(k: Variant) -> String: return "%s=%d" % [k, hist[k]]))
+	print("    produits tous presentes <= m20 : %d / %d ; <= m24 : %d / %d ; absents : %s" % [s20, n, s24, n, str(manque)])
+	print("    deux modales le meme mois : %d ; presentations banquier consecutives : %d %s ; inversions d'ordre : %d" % [memes, conseq_banque, str(conseq_ex), inversions])
+	for k in lignes_ex:
+		print("    LIGNE ", k, " : ", lignes_ex[k])
+	var or_tot := 0
+	var or_le8 := 0
+	var or_le9 := 0
+	var or_le10 := 0
+	for k in or_dist:
+		or_tot += int(or_dist[k])
+		if int(k) <= 8:
+			or_le8 += int(or_dist[k])
+		if int(k) <= 9:
+			or_le9 += int(or_dist[k])
+		if int(k) <= 10:
+			or_le10 += int(or_dist[k])
+	verifier("%s : aucune presentation banquier a mois consecutifs" % id, conseq_banque == 0, str(conseq_banque))
+	verifier("%s : jamais deux pauses le meme mois" % id, memes == 0, str(memes))
+	verifier("%s : ordre pedagogique" % id, inversions == 0, str(inversions))
 	if id == "1984":
-		manque_cases.erase("actions")        # suite de Gerard : titres nommes presentes par D07 (mois 34), SCPI et SICAV monetaire ecartees (banque.json > accueil > sauf)
-		manque_cases.erase("sicav_monetaire")
-		manque_cases.erase("scpi")
-	verifier("%s : aucun produit attendu sans presentation (26 mois)" % id, manque_cases.is_empty(), str(manque_cases))
-	# Mesure du testeur (lot 12 accueil) : la lettre de CA-AC1 (12 mois) n est pas tenue a 1 a 3 mois pres (SICAV monetaire B1 au mois 13 en 1994/1999, SCPI/PEA 13-14 sur 1 graine) : plafond mesure 15, a valider par le chef de projet.
-	var plus_tard := 0
-	for k in max_mois:
-		if id == "1984" and not (k in ["livret", "pel", "or", "emprunt"]):
-			continue   # suite D01-D07 de Gerard (AV mois 17, SICAV mois 25) : propre a 1984, inchangee
-		plus_tard = maxi(plus_tard, int(max_mois[k]))
-	verifier("%s : tout produit attendu est presente au plus tard au mois 15 (lettre de CA-AC1 : 12)" % id, plus_tard <= 15, str(max_mois))
-	# Lettre de CA-AC1 : or avant le 6e mois (mois <= 5). Mesure : mois 6 dans 99 % des graines (P1 du mois 3 + cadence), <= 8 partout : plafond 8.
-	var or_max := 0
-	for k in or_distrib:
-		or_max = maxi(or_max, int(k))
-	verifier("%s : or presente au plus tard au mois 8 (lettre de CA-AC1 : 5 ; mesure : mois 6 dans 99 %% des graines)" % id, (or_max <= (10 if id == "1984" else 8) and or_absent == 0) or not attendus_ref.has("or"), "max %d absent %d" % [or_max, or_absent])
-	verifier("%s : aucune presentation le meme mois que une autre" % id, memes_mois == 0, str(memes_mois))
+		verifier("1984 : or presente dans 100 %% des parties, <= mois 8 dans >= 90 %% (%d/%d), <= mois 10 toujours (%d)" % [or_le8, n, or_le10], or_tot == n and or_le8 * 10 >= n * 9 and or_le10 == n, str(or_dist))
+	else:
+		verifier("%s : tout produit <= mois 20 dans >= 95 %% (%d/%d) et 100 %% au mois 24 (%d)" % [id, s20, n, s24], s20 * 100 >= n * 95 and s24 == n, str(manque))
+		verifier("%s : or <= mois 8 dans >= 95 %% (%d/%d), <= mois 9 toujours (%d)" % [id, or_le8, n, or_le9], or_tot == n and or_le8 * 100 >= n * 95 and or_le9 == n, str(or_dist))
