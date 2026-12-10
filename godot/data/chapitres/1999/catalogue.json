@@ -1,0 +1,23 @@
+{
+  "_note": "Produits NÉS dans le chapitre 1999-2003 (fragment de catalogue, même schéma que data/produits.json). etf_cac40 : fonds coté qui copie le CAC 40 (docs/49 §3.2 : premier ETF coté à Paris en janvier 2001, Lyxor ; frais de gestion 0,25 % B ; éligible PEA B) = produit de type « sicav » paramétré (lot 11 J4) : entree 0, gestion 0,25, courtage (courtage du canal à l'achat et à la vente, aucun droit d'entrée), pea. Nom daté (docs/52 Q2 : jamais de marque) : « Tracker CAC 40 » de 2001-01 à 2004-12, puis « ETF CAC 40 » ; `court` suit la même règle (Produits.court(id, a), ajouté par le socle du lot 12). La série de cours est dans marche.json (produit « etf_cac40 », dispo 2001-01).",
+  "etf_cac40": {
+    "nom": [["2001-01", "Tracker CAC 40"], ["2005-01", "ETF CAC 40"]],
+    "court": [["2001-01", "Tracker CAC 40"], ["2005-01", "ETF CAC 40"]],
+    "type": "sicav",
+    "famille": "sicav",
+    "entree": 0,
+    "gestion": 0.25,
+    "courtage": true,
+    "pea": true,
+    "notes": { "rendement": 3, "risque": 2, "dispo": 2, "fisc": 1 },
+    "mots": { "rendement": "celui de l'indice", "risque": "moyen", "dispo": "en 2 jours", "fisc": "sur les gains" },
+    "frais": "0,25 % par an, courtage à l'achat et à la vente",
+    "indice": "Copie le CAC 40",
+    "definition": "Un fonds coté qui copie le CAC 40, à frais réduits. Aucune garantie : il monte et baisse avec l'indice.",
+    "fiche": "Un fonds coté qui copie le CAC 40, à frais réduits. Aucune garantie : il monte et baisse avec l'indice.",
+    "naissance": "2001-01",
+    "mode_defaut": "jouable",
+    "certitude": "B",
+    "_certitude": "B"
+  }
+}

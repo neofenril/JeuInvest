@@ -1,74 +1,27 @@
 {
   "id": "1999",
   "ouvert": false,
-  "version_contenu": 1.0,
-  "_note": "SQUELETTE (lot 11, S6, D8) : copie decalee de 1989 (dates + 120 mois), jouable de bout en bout, jamais visible du joueur (ouvert: false). A remplacer en entier par l'equipe du chapitre. Le contrat : docs/lots/lot_11.md §4.",
-  "config": {
-    "periode": "P1",
-    "profil": "christine",
-    "debut": "1999-01",
-    "fin": "2003-12",
-    "banquier": true,
-    "naissances_aleatoires": false,
-    "sexe": "f",
-    "age": 44,
-    "marie": true,
-    "proche": {
-      "prenom": "Patrick",
-      "sexe": "h",
-      "lien": "conjoint",
-      "annees_ensemble": 10.0
-    },
-    "enfants_initiaux": [
-      {
-        "prenom": "Aurélie",
-        "age": 8.0
-      },
-      {
-        "prenom": "Julien",
-        "age": 5.0
-      }
-    ]
-  },
-  "graine_test": 11.0,
-  "depart_F": {
-    "cc": 9000.0,
-    "livret": 25000.0
-  },
-  "_depart_F": "Christine (docs/39 §3) : 9 000 F sur le compte courant, 25 000 F sur un Livret A déjà ouvert (le Livret A est présenté en rattrapage au mois 1 : produit de base non vu). Les enfants du profil (enfants_initiaux : Aurélie, 8 ans, et Julien, 5 ans) sont lus par le moteur depuis le lot 10a bis ; ils pèsent 2 x 9 % sur le budget : épargne du profil 30 % - 18 % = 12 % possibles.",
-  "vitesse_depart": 1.0,
-  "_naissance": "Jumeaux : 1 naissance ancrée sur 6 (docs/47 §4.2, A7) : paramètre evenements_vie.json > naissance > jumeaux_proba. Pas de bloc « naissance » ici : une naissance scriptée exige une date (aucune au départ de Christine, dont les enfants ne sont pas modélisés par le moteur).",
-  "_moments": "Moments forts : F8 ou triple toucher sur la date saute au mois qui précède le prochain.",
-  "moments": [
-    "1999-10",
-    "2000-08",
-    "2000-09",
-    "2001-09",
-    "2002-09",
-    "2003-06",
-    "2003-12"
-  ],
-  "cadence": {
-    "budgets": {
-      "classiques": 15.0,
-      "cartes": 10.0,
-      "projets": 6.0,
-      "gazette": 1.0
-    }
-  },
-  "banquier": {
-    "nom": "M. LEFRANC"
-  },
-  "journal": {
-    "nom": "LA GAZETTE",
-    "prix": "4,50 F",
-    "bandeau": "SPÉCIAL"
-  },
+  "version_contenu": 1,
+  "_note": "Chapitre 1999-2003 « L'euro et la bulle » (lot 12, équipe B ; docs/51 §3 et lot_12.md §5.3, qui prime : vitrine = l'éclatement de la bulle internet, le 11 septembre n'est qu'une notification sobre). Deux entrées : Gérard (et son conjoint) venus de 1994, ou une nouvelle partie en janvier 1999 avec Christine. Aucun prénom ni genre en dur dans les textes : gabarits de data/ (Gabarits.rendre). ouvert reste faux jusqu'à l'intégration 12-F. Certitude : C sauf mention.",
+  "config": { "periode": "P1", "profil": "christine", "debut": "1999-01", "fin": "2003-12", "banquier": true, "naissances_aleatoires": false, "sexe": "f", "age": 44, "marie": true,
+    "proche": { "prenom": "Patrick", "sexe": "h", "lien": "conjoint", "annees_ensemble": 20 },
+    "enfants_initiaux": [ { "prenom": "Aurélie", "age": 18 }, { "prenom": "Julien", "age": 15 } ] },
+  "graine_test": 11,
+  "depart_F": { "cc": 12000, "livret": 75000 },
+  "_depart_F": "Christine (docs/51 §3.1) : 12 000 F sur le compte courant, 75 000 F sur un Livret A déjà ouvert (départ à égalité avec Tata Livret ; relevé de 60 000 à 75 000 F à la phase 2 : le plafond du Livret A, 100 357 F, est alors atteint par Tata avant la fin du chapitre, ce qui ramène R-MIROIR sous 0,25 point). Le Livret A est présenté en rattrapage au mois 1 (produit de base non vu). Les enfants du profil (Aurélie, 18 ans, et Julien, 15 ans) pèsent 2 x 9 % sur le budget : épargne du profil 30 % - 18 % = 12 % possibles.",
+  "vitesse_depart": 1,
+  "_naissance": "Pas de bloc « naissance » ici : une naissance scriptée exige une date. Jumeaux : evenements_vie.json > naissance > jumeaux_proba ; naissances aléatoires impossibles en pratique (âge de 25 à 40 ans, Gérard a 41 ans en 01/1999).",
+  "_moments": "Moments forts : F8 ou triple toucher sur la date saute au mois qui précède le prochain. 1999-12 : l'an 2000 en fanfare ; 2000-10 : donation ; 2001-01 : ETF ; 2001-09 : 11 septembre ; 2002-09 : la bulle a éclaté ; 2003-09 : un an après ; 2003-12 : fin.",
+  "moments": ["1999-12", "2000-10", "2001-01", "2001-09", "2002-09", "2003-09", "2003-12"],
+  "cadence": { "budgets": { "classiques": 15, "cartes": 10, "projets": 6, "gazette": 1 } },
+  "banquier": { "nom": "M. LEFRANC", "relais": { "d": "2002-03", "nom": "MME MOREL", "portrait": "morel" } },
+  "journal": {  "nom": "LA GAZETTE", "prix": "7 F", "prix_dates": [["2002-01", "1,10 €"]], "bandeau": "SPÉCIAL" },
   "passage": {
-    "texte_attente": "(squelette) Cinq ans de plus avec {conjoint} : mariage, école, projets. Les placements se multiplient."
+    "_note": "Carte de passage de 1994-1998 à 1999-2003. texte_attente ≤ 15 mots, rendu par Gabarits.rendre.",
+    "texte_attente": "L'euro arrive, internet aussi : cinq ans de plus, et un nouveau siècle."
   },
   "titre": {
     "accroche": "Ma rue, de 1978 à aujourd'hui",
-    "sous_titre": "(squelette) Le franc fort · janvier 1989 – décembre 1993"
+    "sous_titre": "L'euro et la bulle · janvier 1999 – décembre 2003"
   }
 }

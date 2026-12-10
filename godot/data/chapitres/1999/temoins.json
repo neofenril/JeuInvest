@@ -22,54 +22,24 @@
     "derriere": "Chapeau ! Vous avez fait mieux que l'indice. Peu de gens y arrivent."
   },
   "jeanmi": {
-    "nom": "Jean-Mi",
-    "initiale": "J",
+    "nom": "Jean-Mi", "initiale": "J",
     "regle": "Garde tout sur son compte, en attendant mieux.",
-    "regle_apres": "Tout dans une seule SCPI, payée comptant.",
-    "devant": "Même avec mon panier unique, je suis devant ? Il s'est passé quoi chez vous ?",
-    "derriere": "Bravo. Moi, toute ma pierre dans un seul panier : ça m'a appris quelque chose.",
-    "_provisoire": "Saison 2 de Jean-Mi (docs/47 §2, arbitrage A10 du lot 10a) : plus jamais de crédit ni de Bourse, tout dans UNE SCPI achetée comptant (même produit que celui de M. Lefranc), puis l'épargne versée chaque trimestre ; V15 : il passe au Livret A. J1 supprimée ; J2 (derrière Tata d'au moins 10 % en 12/1993) mesurée par test_chapitre_1989.",
-    "_moteur": "Quartier.pas_mensuel ne sait lire que le plan « Peugeot à crédit + voiture » de 1984 ; la saison 2 est lue par Quartier.pas_scpi (lot 10a bis) depuis « plan_scpi ». « plan » ci-dessous est donc INERTE (ouverture et liquidation en 2099, aucune voiture) : en 1989-1993 Jean-Mi continue d'honorer sa dette de bourse de 1987 puis garde son argent sur son compte (miroir du joueur). « plan_scpi » est la DONNÉE de la saison 2, prête pour le jour où le moteur la lira (lot suivant, à décider par le chef de projet) ; part_compte et part_epargne_trimestre sont les réglages permis pour atteindre J2 (jamais les chiffres du produit).",
+    "regle_apres": "Tout sur une seule action, en ligne, comptant.",
+    "devant": "Même avec ma France Télécom, je suis devant ? Il s'est passé quoi chez vous ?",
+    "derriere": "Un seul panier, deux fois. Cette fois, j'ai compris.",
+    "_saison4": "Saison 4 de Jean-Mi (docs/51 §3.8, docs/55 §3.5) : courtier en ligne, tout sur UNE action en 03/2000 (comptant, aucun crédit), vendue en 06/2003 pour les études de son enfant ; moteur de 1987 (Quartier.pas_mensuel). plan.titre = « france_telecom » : série cachée de marche.json (docs/53 §4), jamais au carnet ; « rearmer » : le plan de 2000 s'ouvre même si Jean-Mi a déjà liquidé un plan de 1984-1993 (Gérard). J2 : derrière Tata d'au moins 10 % en 12/2003, mesurée par test_chapitre_1999.",
+    "rearmer": true,
     "plan": {
-      "ouverture": "2099-12",
-      "couverture_part": 0.8,
-      "couverture_min": 30000.0,
-      "levier": 5.0,
-      "report_mensuel": 0.007,
-      "renfort": {
-        "mois": "2099-12",
-        "part": 0.0
-      },
-      "liquidation": "2099-12",
-      "voiture": {
-        "achat": "2099-12",
-        "prix": 0.0,
-        "apport": 0.0,
-        "credit": 0.0,
-        "duree_mois": 48.0,
-        "taux": 0.12,
-        "vente": "2099-12",
-        "decote": [
-          [
-            "2099-12",
-            0.0
-          ]
-        ]
-      },
-      "remboursement": {
-        "debut": "1997-12",
-        "mensuel": 1000.0
-      }
-    },
-    "plan_scpi": {
-      "fin_dette": "2000-06",
-      "achat": "2000-10",
-      "part_compte": 0.9,
-      "part_epargne_trimestre": 1.0,
-      "reserve_F": 3000.0,
-      "ordre_vente": "2003-06",
-      "livret": "2003-12",
-      "_cert": "C : calage à mesurer (J2) ; le produit est celui de data/produits.json > scpi"
+      "titre": "france_telecom",
+      "ouverture": "2000-03",
+      "couverture_part": 0.9,
+      "couverture_min": 0,
+      "levier": 1.0,
+      "report_mensuel": 0,
+      "renfort": { "mois": "2099-12", "part": 0.0 },
+      "liquidation": "2003-06",
+      "voiture": { "achat": "2099-12", "prix": 0.0, "apport": 0.0, "credit": 0.0, "duree_mois": 48, "taux": 0.12, "vente": "2099-12", "decote": [["2099-12", 0.0]] },
+      "remboursement": { "debut": "2099-12", "mensuel": 0.0 }
     }
   }
 }
