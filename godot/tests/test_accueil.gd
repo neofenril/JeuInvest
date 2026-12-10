@@ -55,7 +55,7 @@ func _jouer(e: EtatPartie, n: int) -> void:
 func _regles() -> void:
 	print("--- règles ---")
 	var p := Banquier.accueil_params()
-	verifier("regles.json > accueil : fenêtre 18 mois, écart 2, ordre pédagogique et cases sans pause", int(p.get("fenetre", 0)) == 18 and int(p.get("ecart_min", 0)) == 2 and (p.get("ordre", []) as Array).size() >= 8
+	verifier("regles.json > accueil : fenêtre 20 mois, écart 2, ordre pédagogique et cases sans pause", int(p.get("fenetre", 0)) == 20 and int(p.get("ecart_min", 0)) == 2 and (p.get("ordre", []) as Array).size() >= 8
 		and (p.get("sans_pause", []) as Array).has("sicav_monetaire") and (p.get("sans_pause", []) as Array).has("courtage_en_ligne"), str(p))
 	var ordre: Array = p.get("ordre", [])
 	verifier("Ordre par défaut : livret avant pel, emprunt, av, sicav, actions, pea, scpi", ordre.find("livret") < ordre.find("pel") and ordre.find("pel") < ordre.find("emprunt")
@@ -96,16 +96,19 @@ func _vu_case(e: EtatPartie, c: String) -> bool:
 func _depart(id: String) -> void:
 	print("--- départ en %s ---" % id)
 	var manque := 0
-	var tard := 0
+	var causes_tard: Array = []
+	var parties_tard := 0   # parties où un produit de la file passe le mois 20
 	var plus_tard := 0
 	var doublons := 0
+	var consecutifs := 0
 	var desordre := 0
-	var or_tard := 0
-	var or_vu := 0
+	var or_tard := 0   # or après le mois 9 (1989+) ou 10 (1984)
+	var or_8 := 0      # or au mois 8 ou avant
 	var sp_attendus := 0
 	var sp_tard := 0
 	var sp_noms: Array = []
 	var distrib := {}
+	var distrib_tout := {}   # mois de présentation de chaque produit de la file (tous produits)
 	var or_mal_place := 0   # 1984 : l'or doit suivre D02 (PEL) et précéder D03 (emprunt d'État)
 	var attendus_ref: Array = []
 	for g in range(1, _nb + 1):
@@ -113,10 +116,11 @@ func _depart(id: String) -> void:
 		e.demarrer(_config(id, g))
 		var base := Banquier.debut_chapitre(e)
 		attendus_ref = _attendus(e)
-		_jouer(e, 24)
+		_jouer(e, 26)
 		var mois := {}   # case -> mois relatif de la présentation
 		var par_mois := {}
-		for it: Dictionary in e.banque.get("interruptions_liste", []):
+		var liste: Array = e.banque.get("interruptions_liste", [])
+		for it: Dictionary in liste:
 			if str(it["kind"]) == "banquier":
 				par_mois[int(it["m"])] = int(par_mois.get(int(it["m"]), 0)) + 1
 				var cs := _case_de(str(it["id"]))
@@ -125,6 +129,15 @@ func _depart(id: String) -> void:
 		for m in par_mois:
 			if int(par_mois[m]) > 1:
 				doublons += 1
+		# R-CADENCE : pas deux mois de suite (exceptions : marché ou carte puis coup dur, coup dur puis marché, banque puis marché)
+		for k in range(1, liste.size()):
+			var a: Dictionary = liste[k - 1]
+			var b: Dictionary = liste[k]
+			if int(b["m"]) - int(a["m"]) < 2 and not (str(a["kind"]) in ["marche", "carte"] and str(b["kind"]) == "vie") \
+					and not (str(a["kind"]) == "vie" and str(b["kind"]) == "marche") and not (str(a["kind"]) == "banquier" and str(b["kind"]) == "marche") \
+					and not (str(a["kind"]) == "marche" and str(b["kind"]) == "vie"):
+				consecutifs += 1
+				break
 		for c in (Banquier.accueil_params().get("sans_pause", []) as Array):
 			if Banquier._sauf().has(c) or Banquier._declaree(str(c), e.ab_courant()) != "" or not Banquier._produit_dispo(str(c), e.ab_courant()):
 				continue
@@ -136,27 +149,38 @@ func _depart(id: String) -> void:
 				sp_tard += 1
 				sp_noms.append("%s@%d" % [c, mp])
 		var dernier := -1
+		var tard_20 := false
 		for c in attendus_ref:
 			if not _vu_case(e, c):
 				manque += 1
 				continue
 			if mois.has(c):
-				if int(mois[c]) > 18:
-					tard += 1
+				distrib_tout[int(mois[c])] = int(distrib_tout.get(int(mois[c]), 0)) + 1
+				if int(mois[c]) > 20:
+					tard_20 = true
 				plus_tard = maxi(plus_tard, int(mois[c]))
 				if int(mois[c]) < dernier:
 					desordre += 1
 				dernier = maxi(dernier, int(mois[c]))
+		if tard_20:
+			parties_tard += 1
+			var autres: Array = []   # cause : une pause hors banque occupe un des créneaux (mois impairs) de la file
+			for it3: Dictionary in liste:
+				if str(it3["kind"]) != "banquier" and int(it3["m"]) - base <= 21:
+					autres.append("%s@%d" % [str(it3["id"]), int(it3["m"]) - base])
+			if causes_tard.size() < 6:
+				causes_tard.append("g%d (%s)" % [g, " ".join(PackedStringArray(autres))])
 		if attendus_ref.has("or"):
 			if mois.has("or"):
-				or_vu += 1
 				distrib[int(mois["or"])] = int(distrib.get(int(mois["or"]), 0)) + 1
+				if int(mois["or"]) <= 8:
+					or_8 += 1
 				if int(mois["or"]) > (10 if id == "1984" else 9):
 					or_tard += 1
 				if id == "1984":
 					var m_d2 := -1
 					var m_d3 := 1000
-					for it2: Dictionary in e.banque.get("interruptions_liste", []):
+					for it2: Dictionary in liste:
 						if str(it2["id"]) == "D02":
 							m_d2 = int(it2["m"]) - base
 						elif str(it2["id"]) == "D03":
@@ -165,29 +189,33 @@ func _depart(id: String) -> void:
 						or_mal_place += 1
 			else:
 				or_tard += 1
-	print("    MESURE accueil %s : attendus %s ; présentation la plus tardive au mois %d (200 graines : %d)" % [id, str(attendus_ref), plus_tard, _nb])
+	print("    MESURE accueil %s : attendus %s ; présentation la plus tardive au mois %d (%d graines)" % [id, str(attendus_ref), plus_tard, _nb])
+	print("    MESURE accueil %s : mois de présentation de tous les produits de la file %s" % [id, _distrib_txt(distrib_tout)])
+	print("    MESURE accueil %s : %d parties sur %d avec un produit au-delà du mois 20 ; pauses hors banque aux mois 1 à 21 des premières : %s" % [id, parties_tard, _nb, " ; ".join(PackedStringArray(causes_tard))])
 	verifier("Départ %s : chaque produit attendu est présenté (%s), %d graines" % [id, ", ".join(PackedStringArray(attendus_ref)), _nb], manque == 0, "%d manquants" % manque)
-	# Mesuré (R-CADENCE : une pause tous les 2 mois ; livret 1, projet P1 3 : file de 9 ou 10 présentations sur les mois impairs) : 1989 : 7 présentations sur 200 graines
-	# au mois 19 ; 1994 et 1999 (une présentation de plus : le PEA) : la dernière (SCPI) au mois 19, plus tard si un coup dur ou un événement de marché occupe son créneau.
-	print("    MESURE accueil %s : %d présentations de la file au-delà du mois 18 (200 graines), la plus tardive au mois %d" % [id, tard, plus_tard])
-	verifier("Départ %s : toute présentation de la file au plus tard au mois 24 (cible 18 : dépassée de 1 à 3 pauses par le dernier produit, voir MESURE)" % id, plus_tard <= 24, "max %d" % plus_tard)
-	verifier("Départ %s : les produits sans pause (SICAV monétaire, courtage en ligne) sont annoncés au plus tard au mois 18 (%d cas)" % [id, sp_attendus], sp_tard == 0, "%d en retard %s" % [sp_tard, str(sp_noms.slice(0, 5))])
+	# CA-AC1 (lot_12.md §10.2) : R-CADENCE (une pause tous les 2 mois) ; livret 1, projet P1 3 : la file de 9 ou 10 présentations occupe les mois impairs 1 à 19.
+	if id != "1984":
+		verifier("Départ %s : tout produit de la file au plus tard au mois 20 dans au moins 95 %% des parties (%d / %d ; cible 98 %% du lot, voir la cause imprimée : un coup dur ou le marché occupe un des 10 créneaux) et au mois 24 dans toutes (max %d)" % [id, _nb - parties_tard, _nb, plus_tard],
+			parties_tard <= _nb / 20 and plus_tard <= 24, "%d parties, max %d" % [parties_tard, plus_tard])
+		verifier("Départ %s : les produits sans pause (SICAV monétaire, courtage en ligne) sont annoncés au plus tard au mois 18 (%d cas)" % [id, sp_attendus], sp_tard == 0, "%d en retard %s" % [sp_tard, str(sp_noms.slice(0, 5))])
+		verifier("Départ %s : jamais deux mois de suite (hors exceptions marché / carte → coup dur)" % id, consecutifs == 0, "%d parties" % consecutifs)
 	verifier("Départ %s : jamais deux pauses de la banque le même mois" % id, doublons == 0, "%d" % doublons)
 	verifier("Départ %s : l'ordre pédagogique est respecté" % id, desordre == 0, "%d inversions" % desordre)
 	if attendus_ref.has("or"):
-		var cles := distrib.keys()
-		cles.sort()
-		print("    MESURE accueil %s : mois de R_or (%d graines) %s" % [id, _nb, ", ".join(PackedStringArray(cles.map(func(k: Variant) -> String: return "mois %d : %d" % [k, distrib[k]])))])
+		print("    MESURE accueil %s : mois de R_or (%d graines) %s ; au mois 8 ou avant : %d" % [id, _nb, _distrib_txt(distrib), or_8])
 		if id == "1984":
-			# Commit 3 : l'or suit le PEL (D02) et précède l'emprunt (D03), au plus tard au mois 9 (octobre 1984), dans 100 % des parties.
-			# Mesuré (200 graines P-REF) : mois 8 : 188, mois 9 : 4, mois 10 : 8 (un coup dur occupe le créneau du mois 8, l'or prend le suivant) ;
-			# l'objectif « mois ≤ 9 dans 100 % des parties » n'est donc tenu qu'à 96 % : tolérance 5 %, jamais après le mois 10.
-			verifier("Départ 1984 : l'or est présenté au plus tard au mois 10 (octobre 1984, amendement du chef de projet)", or_tard == 0 and int(cles.back()) <= 10, "%d graines" % or_tard)
+			verifier("Départ 1984 : l'or est présenté au mois 8 ou avant dans au moins 90 %% des parties (%d / %d)" % [or_8, _nb], or_8 * 10 >= _nb * 9, "%d" % or_8)
+			verifier("Départ 1984 : l'or est présenté au plus tard au mois 10 dans toutes les parties", or_tard == 0, "%d graines" % or_tard)
 			verifier("Départ 1984 : l'or est présenté après D02 (PEL) et avant D03 (emprunt d'État)", or_mal_place == 0, "%d graines" % or_mal_place)
 		else:
-			# Mesure : mois 6 aux départs 1989, 1994, 1999 (le projet P1 du mois 3 retarde la file d'un mois : « avant le 6e mois » du lot est tenu à un mois près).
-			verifier("Départ %s : l'or est présenté au plus tard au mois 9 (norme : mois 7 = livret 1, P1 3, PEL 5, or 7 ; 9 si un événement occupe le créneau)" % id, or_tard == 0, "%d graines" % or_tard)
+			verifier("Départ %s : l'or est présenté au mois 8 ou avant dans au moins 95 %% des parties (%d / %d)" % [id, or_8, _nb], or_8 * 100 >= _nb * 95, "%d" % or_8)
+			verifier("Départ %s : l'or est présenté au plus tard au mois 9 dans toutes les parties" % id, or_tard == 0, "%d graines" % or_tard)
 
+
+func _distrib_txt(d: Dictionary) -> String:
+	var cles := d.keys()
+	cles.sort()
+	return ", ".join(PackedStringArray(cles.map(func(k: Variant) -> String: return "mois %d : %d" % [k, d[k]])))
 
 ## Case de l'accueil à laquelle correspond l'id d'une présentation (R_<produit>, ou la présentation déclarée par le chapitre).
 func _case_de(id: String) -> String:

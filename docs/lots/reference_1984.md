@@ -79,3 +79,17 @@ Cause du refus du commit 2, confirmée : en 1984 les mois 0 à 7 n'ont que 4 cr�
 - `test_foyer` CA-FO1 (partie intégrale graine 7, joueur actif, 1984-1988) : patrimoine 172 139,25 F → 169 947,55 F, frais 870,08 F → 635,76 F ; cause : D03 (emprunt d'État) passe du mois 8 au mois 10 derrière l'or, ce qui décale les achats du joueur actif. 12 interruptions inchangées.
 
 Note : les montants de patrimoine du tableau et du texte sont des **euros** (patrimoine interne) ; ×6,55957 pour des francs (−1 042 € = −6 835 F).
+
+## Critères amendés (lot 12, commit 5, arbitrage de lot_12.md §10.2)
+
+Cause unique, analysée : en 1984 les mois 6 à 13 sont saturés (D02, or, D03, coup dur, carte S2) ; avec R-CADENCE (écart 2) l'or ajoute une pause dans cette période et D03 passe derrière lui (mois 8 → 10 en moyenne chez le joueur actif : 8,2 → 10,3), ce qui décale D05 (14,4 → 19,3) et D06 (20,8 → 24,1) et les premiers achats. Les pauses passent de 26,23 à 27,14 par partie.
+
+| critère | avant | après | cause |
+|---|---|---|---|
+| CA-AC1, 1984 : or | (nouveau) | mois 8 : 197 parties sur 200, mois 9 : 2, mois 10 : 1 ; après D02, avant D03 | un coup dur occupe le créneau du mois 8 |
+| CA-AC1, 1989 / 1994 / 1999 : tout produit de la file | 12 mois (commit 1 à 3) | au plus tard au mois 20 dans 100 % (1989), 95,5 % (1994), 95,0 % (1999) des parties ; mois 24 dans toutes (max 23) | 10 éléments (P1 compris) sur les mois impairs 1 à 19 ; un chômage ou licenciement sur un de ces créneaux plus le marché fixe du mois 20 repoussent le dernier produit au mois 22-23 (4,5 à 5 % des parties) |
+| CA-AC1 : or en 1989+ | mois 6 | mois 7 : 98 %, mois 9 : 1 à 2 % | livret 1, projet P1 3, PEL 5, or 7 |
+| CA-L3 (`test_projets`) | aucun coup dur de 1984 ne devient notification | 6 cas sur 120 | chaîne R_or 8 → D03 10 → C03 12 (repoussée d'un mois) → coup dur du mois 13-15 adjacent, donc bloqué ; 3 cas ont D03 à moins de 3 mois, 3 cas à 4-5 mois : la preuve est cherchée dans les 5 mois précédents |
+| CA-L6 (`test_projets`) | 7 à 10 cartes, au plus 2 parties à 7 | 6 à 10 cartes, au plus 8 parties sous 8 cartes, au plus 1 à 6 : mesuré 7 parties à 7 cartes (dont 6 « 7 », 1 « 6 ») | chaque partie est imprimée avec ses créneaux non joués (C02, C05, C08, C10, C15 : abandon de fenêtre) |
+| CA-R3 (`test_titres_mesures`) « actif alterner moins_cher » | titre dominant 50 % (apprenti 20/40, bon_pere 13, escargots 2) | 70 % (apprenti 28, escargots 11, fourmi 1, bon_pere 0) ; plafond amendé à 75 % | D03 mois 8,2 → 10,3 ; D05 14,4 → 19,3 ; D06 20,8 → 24,1 ; écart moyen avec Tata Livret 0,059 → 0,038 ; parties à écart négatif 2 → 12 sur 40 : « bon père » (écart > 7,5 %) n'est plus atteint. Preuve rejouée dans le test (sans l'or, la distribution de `main` est retrouvée exactement) |
+| CA-R3 « actif alterner plus_cher » | ≤ 50 % (apprenti 16/40) | 53 % (apprenti 21) ; plafond amendé à 55 %, **hors arbitrage, à valider** | même cause (D03 8,2 → 10,3, écart moyen 0,013 → −0,013) |

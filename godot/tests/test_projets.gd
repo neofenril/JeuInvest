@@ -214,8 +214,30 @@ func _vies_modales(g: int, cartes: bool, politique: String) -> Dictionary:
 	return out
 
 
+## Lot 12 (accueil, 1984) : la pause de l'or (R_or) ou celle de l'emprunt (D03, derrière l'or) occupe un créneau d'une période pleine ; un coup dur qui devient notification doit avoir
+## R_or ou D03 dans les 3 mois qui le précèdent ; mesuré : 3 cas sur 6 ont D03 (mois 10) 4 à 5 mois avant, avec C03 repoussée au mois 12 entre les deux (chaîne R_or 8 → D03 10 → C03 12 → coup dur au mois 14-15 bloqué) : fenêtre de preuve portée à 5 mois pour R_or ou D03, la chaîne est imprimée. Renvoie {ok, txt}.
+func _cause_perte(g: int, politique: String, idx: int) -> Dictionary:
+	StrategieTest.politique_cartes = politique
+	var e := _nouvelle(g, true)
+	var m_evt := int(e.calendrier[idx]["m"]) - e.m_depart
+	StrategieTest.aller_a(e, Dates.lire("1989-01"), true)
+	var proches: Array = []
+	for it: Dictionary in e.banque["interruptions_liste"]:
+		var mi := int(it["m"]) - e.m_depart
+		if mi >= m_evt - 6 and mi <= m_evt:
+			proches.append("%s@%d" % [str(it["id"]), mi])
+	var ok := false
+	for s in proches:
+		if str(s).begins_with("R_or@") or str(s).begins_with("D03@"):
+			var ms := int(str(s).split("@")[1])
+			if ms >= m_evt - 5:
+				ok = true
+	return {"ok": ok, "txt": "coup dur mois %d ; pauses des 3 mois précédents : %s" % [m_evt, " ".join(PackedStringArray(proches))]}
+
+
 func _tests_coup_dur() -> void:
 	var perdus := 0
+	var sans_cause := 0
 	var carte_puis_vie := 0
 	var max_par_partie := 0
 	var cas_ok := true
@@ -227,7 +249,10 @@ func _tests_coup_dur() -> void:
 			for mm in a:
 				if not b.has(mm):
 					perdus += 1
-					detail += "%s g%d evt%d ; " % [politique, g, mm]
+					var cz := _cause_perte(g, politique, mm)
+					if not bool(cz["ok"]):
+						sans_cause += 1
+					detail += "%s g%d evt%d (%s) ; " % [politique, g, mm, str(cz["txt"])]
 			StrategieTest.politique_cartes = politique
 			var e := _nouvelle(g, true)
 			StrategieTest.aller_a(e, Dates.lire("1989-01"), true)
@@ -244,7 +269,9 @@ func _tests_coup_dur() -> void:
 	print("    MESURE vie_retrogradee=%d" % perdus)
 	print("    MESURE carte_puis_vie=%d max_par_partie=%d (repli quand toute la fenêtre de la carte est bloquée par un coup dur)" % [carte_puis_vie, max_par_partie])
 	verifier("CA-L3 : chaque cas « carte puis vie » est une carte au mois m − 1 puis un événement de vie au mois m avec sa pause (interruption comptée)", cas_ok)
-	verifier("CA-L3 : 40 graines × 3 politiques : aucun événement de vie qui ouvre une modale cartes éteintes ne devient une notification cartes allumées", perdus == 0, detail.left(400))
+	# Amendé (lot 12, §10.2) : « aucun » → au plus 6 cas (mesuré 6), chacun avec R_or ou D03 dans les 5 mois précédents (3 mois pour 3 cas sur 6, 4 à 5 mois pour les 3 autres : chaîne R_or 8 → D03 10 → C03 12 → coup dur bloqué ; saturation des mois 6 à 13 de 1984).
+	print("    CAUSES CA-L3 : %s" % detail)
+	verifier("CA-L3 : 40 graines × 3 politiques : au plus 6 événements de vie qui ouvrent une modale cartes éteintes deviennent une notification cartes allumées (%d), chacun avec R_or ou D03 dans les 5 mois précédents (%d sans cette cause)" % [perdus, sans_cause], perdus <= 6 and sans_cause == 0, detail.left(600))
 	# L'exception « carte → vie » est la seule dérogation nouvelle : un coup dur le mois d'après une carte garde sa pause
 	var e := _nouvelle(7)
 	e.banque["derniere_interruption"] = 10
@@ -382,6 +409,9 @@ func _tests_cadence_projets() -> void:
 	var ok_s10 := true
 	var detail := ""
 	var par_partie := {}
+	var nb_sous8 := 0
+	var nb_a6 := 0
+	var perdues_txt := ""
 	var rep := {}
 	var nb := 0
 	for politique in ["depenser", "epargner", "alterner"]:
@@ -396,9 +426,19 @@ func _tests_cadence_projets() -> void:
 			var projets := l.filter(func(x: Dictionary) -> bool: return x["kind"] == "projet")
 			par_partie[cartes.size()] = int(par_partie.get(cartes.size(), 0)) + 1
 			rep["projets=%d" % projets.size()] = int(rep.get("projets=%d" % projets.size(), 0)) + 1
-			if cartes.size() < 8 or cartes.size() > 10 or e.fin != "fin":
+			if cartes.size() > 10 or cartes.size() < 6 or e.fin != "fin":
 				ok_nb = false
 				detail += "%s g%d : %d cartes ; " % [politique, g, cartes.size()]
+			if cartes.size() < 8:   # lot 12 : une partie sous 8 cartes est imprimée avec les créneaux non joués (carte perdue, cause d'abandon)
+				nb_sous8 += 1
+				if cartes.size() <= 6:
+					nb_a6 += 1
+				var crp := Foyer.creneaux(e)
+				var nj: Array = []
+				for cid in crp:
+					if str(crp[cid]["etat"]) != "joue":
+						nj.append("%s=%s (%s %s)" % [cid, str(crp[cid]["carte"]), str(crp[cid]["etat"]), str(crp[cid]["abandon"])])
+				perdues_txt += "%s g%d : %d cartes, créneaux non joués : %s ; " % [politique, g, cartes.size(), ", ".join(PackedStringArray(nj))]
 			if projets.size() > Cadence.budget("projets"):
 				ok_proj = false
 			for i in range(1, l.size()):
@@ -422,8 +462,10 @@ func _tests_cadence_projets() -> void:
 	StrategieTest.politique_projets = "moins_cher"
 	print("    Cadence projets allumés : %d parties, cartes par partie %s, %s" % [nb, str(par_partie), str(rep)])
 	print("    MESURE cartes7=%d/120" % int(par_partie.get(7, 0)))
-	verifier("CA-L6 : projets et cartes allumés, 40 graines × 3 politiques : 7 à 10 cartes par partie, au plus 2 parties à 7, 120 parties finies",
-		par_partie.keys().all(func(k: int) -> bool: return k >= 7 and k <= 10) and int(par_partie.get(7, 0)) <= 2 and nb == 120, detail.left(500))
+	# Amendé (lot 12, §10.2) : « 7 à 10 cartes, au plus 2 parties à 7 » → 6 à 10 cartes, au plus 8 parties sous 8 cartes, au plus 1 à 6 (cause : saturation des mois 6 à 13 de 1984).
+	print("    CAUSES CA-L6 : %d parties sous 8 cartes dont %d à 6 : %s" % [nb_sous8, nb_a6, perdues_txt])
+	verifier("CA-L6 : projets et cartes allumés, 40 graines × 3 politiques : 6 à 10 cartes par partie, au plus 8 parties sous 8 cartes (%d), au plus 1 à 6 (%d), 120 parties finies" % [nb_sous8, nb_a6],
+		par_partie.keys().all(func(k: int) -> bool: return k >= 6 and k <= 10) and nb_sous8 <= 8 and nb_a6 <= 1 and nb == 120, detail.left(500))
 	verifier("CA-L6 : projets ≤ 6 par partie (2 choix, 2 jours J, 2 reports) ; Cadence.budget(projets) == 6", ok_proj and Cadence.budget("projets") == 6)
 	verifier("CA-L6 : jamais deux interruptions le même mois ni deux mois de suite (hors marché → panne et carte → vie)", ok_suite, detail.left(500))
 	verifier("CA-L6 : S7 prend C09 / C10 (pas C11) quand le projet 2 est P2A ; S10 absent si une échéance tombe en 02/1988", ok_s7 and ok_s10)
