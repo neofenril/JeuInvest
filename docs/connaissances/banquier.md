@@ -3,7 +3,7 @@
 > À lire au début de chaque mission et à mettre à jour à la fin. C'est une synthèse opérationnelle : pour le détail, voir `docs/01_enveloppes_france.md` (« 01 §x »).
 > Ordre de priorité des sources : `docs/sources/` (documents de l'utilisateur) > `03_cahier_des_charges.md` (référence produit) > 01 et 02 > recherche web.
 > Certitude : **A** vérifié (texte officiel ou plusieurs sources), **B** probable (une source fiable, ±1 an), **C** reconstitué (ordre de grandeur).
-> Dernière mise à jour : 2026-12-09 (docs/49 : carrière subie, canaux de frais, monde 1994-2003 ; voir « Faits ajoutés » en §5).
+> Dernière mise à jour : 2026-12-10 (docs/56 : vague 2, 1977-1983, 2004-2008, vie complète ; voir « Faits ajoutés » en §5).
 
 ---
 
@@ -336,7 +336,17 @@ Priorité si le client demande une fiabilisation : d'abord les données **utilis
 - Emprunts indexés or : 3,5 % 1952 (Pinay, exonéré, B) ; 3,5 % 1958 indexé sur le napoléon (11/06/1958, B) ; Giscard 7 % 1973 indexé lingot, remboursé 16/01/1988 (27,9 Md F, A). docs/01 « conversion 1973 en 4,5 % » : contradictoire, à vérifier.
 - Textes écrits : famille actions (52 mots), or (54 mots), fiche or (22 mots), sans taux en dur.
 
+### Faits ajoutés le 2026-12-10 (docs/56, vague 2 : 1977-1983, 2004-2008, vie complète)
+- Livret A 2003-2008 (A, JO via MoneyVox) : 2,25 % (08/2003) -> 2,00 % (01/08/2005) -> 2,25 % (01/02/2006) -> 2,75 % (01/08/2006) -> 3,00 % (01/08/2007) -> 3,50 % (01/02/2008) -> 4,00 % (01/08/2008). PEL ouvert 08/2003-01/2015 : 2,50 % fixe ; CEL 1,5 / 1,25 / 1,5 / 1,75 / 2 / 2,25 / 2,75 % (A). LDD = Codevi converti le 01/01/2007 (décret 2007-161 du 06/02/2007), plafond 4 600 -> 6 000 €, taux = Livret A (A). LEP 7 700 €.
+- PS : 10 % (1998-06/2004), 10,3 % (07-12/2004), 11 % (2005-2008), 12,1 % (2009-10) (A). Seuil de cession 15 000 € (2003-2007, A) ; 25 000 € en 2008 ou 01/2009 (IPP et BOFiP divergent). PV 16 % (2005-07), 18 % (2008). Avoir fiscal supprimé 01/01/2005. Écarts avec regles.json : cto 2005-07 = 27 (pas 26), 2008 = 29 (pas 30), pea5 2008 = 11 (pas 13).
+- AV 2004-08 : abattement 4 600/9 200 EUR + PL 7,5 % après 8 ans dès 2006 (B, date non confirmée) ; AFER net 4,36 % (2008, A), marché 4,1 % (2007), 3,9 % (2008) ; AFER net 9,78 % (1977), 10,55 % (1978) (A). salaires.json 2004-2008 correct à +-3 % (INSEE 2008 : 2 069 EUR net temps complet).
+- 1977-83 : emprunts d'État 13,80 % (10/1980, 01/1981, Sénat), **16,75 % 6 ans le 10/09/1981** (8 -> 15 Md F, couvert en un jour, A) ; emprunt obligatoire 1983 = 10 % de l'IR si impôt > 5 000 F, 14 Md F (INSEE, A). Monory : loi 78-741 du 13/07/1978, déduction 5 000 F + 500 F/enfant (1 000 F dès le 3e), achats 06/1978-12/1981 **puis prorogée 1982 (B)**, 800 000 foyers 1978. LEP : loi 82-357 du 27/04/1982, plafonds contradictoires (C), condition d'impôt faible : Gérard probablement exclu (C). Codevi : loi 83-607 du 08/07/1983, décret 83-872 du 30/09/1983, plafond 10 000 F initial (B), 20 000 F (07/1993), 30 000 F (30/09/1994). Nationalisations : loi du 11/02/1982 (JO 13/02), indemnisation en obligations (A). Fin de l'anonymat de l'or annoncée le 30/09/1981 (A). Abattement ligne directe : 175 000 F (1973-74), 250 000 F (01/01/1981), 275 000 F (01/01/1984) (A, dates +-1 an). SMIC 07/1977 9,58 F/h ; 12/1980 14,79 ; 07/1983 21,89 (A secondaire). PEL hors prime : 4 % (05/1977-12/1980), 5,3 % (1981-05/1983), 6,3 % (06/1983) : un PEL < Livret A avant 08/1983 (A).
+- Vie : bonus-malus +25 % (franchise et malus de docs/45 trop élevés : proposé 0,25 M puis 0,01 M/mois x 24, dégât des eaux 0,1 M) ; obsèques ≈ 3 000-3 500 EUR (2007, B) ; PACS 15/11/1999 (régime par défaut : indivision jusqu'au 31/12/2006, séparation de biens dès 01/01/2007, B) ; divorce loi 11/07/1975, réforme 26/05/2004 (en vigueur 01/01/2005) ; loi successions 23/06/2006 (01/01/2007) ; TEPA 21/08/2007 (conjoint et pacsé exonérés, 150 000 EUR).
+- Décisions qui reviennent au joueur / game designer : Monory jouable (remboursement 25 %) ou notion ; LEP notion pour Gérard ; salaire de Gérard à 19 ans (0,55 x technicien) ; ne pas ajouter de ligne salaires entre 1980 et 1985 (casserait test_reference_1984).
+- Incertains : AFER 1979-1983 (interpolé C), taux et plafond du LEP 1982-83, taux Codevi 1983, emprunt d'État 12/1983 (taux), dividendes 1977-83 (abattement), grilles de courtage 2004-2008, prix de détail 1977-83.
+
 ### Erreurs à ne pas refaire
+- Les recherches web de cette mission : le taux du Livret A 2004-2008 de mémoire était faux (2,0 % en 08/2004 inexistant) ; toujours croiser avec la table MoneyVox qui cite le JO. Légifrance renvoie 403 par WebFetch.
 - Les PDF de questions parlementaires et des Annales sont illisibles via WebFetch ; Bercy renvoie 403 (passer par la recherche web ou veracash/achat-or-et-argent).
 - Les pages Unédic en ligne donnent la version codifiée tardive (jours, euros) : ne pas y lire les valeurs de 2001 en francs. Le PDF AFER est illisible via WebFetch.
 - La recherche web ne donne pas de prix de détail français des années 1980 : ne pas prétendre à A pour ces prix.

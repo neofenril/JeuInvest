@@ -33,6 +33,9 @@
 25. **La barre haute est pleine** (docs/52 §2.1) : téléphone 1 280 = marge de 34 px après 2 replis (5 replis en 1991-1993). Tout nouvel indicateur permanent va **hors de la rangée** (talon accroché sous la barre, à gauche, notifications décalées dessous), jamais en plus dans la rangée.
 26. **Comparer sans pousser** : deux options côte à côte, même style, chacune avec son propre chiffre (ex. frais en agence / en ligne) ; pas de « vous économisez », pas d'option présélectionnée autre que la dernière utilisée.
 27. **Jauge de trajectoire** : position + glyphe (`!` `~` `✓`) + mot + couleur ; ✗ des constats en ambre, jamais en rouge ; glyphes distincts de ▲▼ (réservés à l'écart face à Tata Livret).
+28. **Un taux haut n'est pas un gain** (docs/59 §4) : taux en encre ; quand l'inflation ≥ 5 %, on montre la hausse des prix et l'écart en points (▲ au-dessus / ▼ en dessous + mot). Sur papier crème : texte encre gras, seul le glyphe est coloré (ambre et vert vif illisibles sur crème).
+29. **Événements de vie graves = subis, un bouton, pas de fanfare** : faire-part liseré noir, séparation liseré ardoise ; montants reçus en encre (jamais vert), frais en cuivre ; le patrimoine roule sans pièces ; l'hypothèse ne fabrique jamais un écart qui n'existe pas (si les montants sont égaux, montrer le délai).
+30. **Grille plutôt que liste** pour un choix qui grandit (départ : 3 colonnes jusqu'à 9) ; ordre chronologique ; focus sur le dernier choix, aucune carte « principale ».
 
 ---
 
@@ -88,6 +91,9 @@
 
 **Vague 2-3 (17)** : bouton **COURRIER** (icône » + enveloppe) dans le groupe du temps, la baguette quitte la barre PC ; badge ambre chiffré sur HISTORIQUE (non-lus = franchis pendant le saut ou débordés, remis à zéro à l'ouverture) ; dilemme = pense-bête aimanté qui sort de la porte ; pictos d'humeur = tête de Sylvie 16 × 16 ; jauge de projet sous l'étiquette « MA MAISON » ; « Mon foyer » = porte du frigo en 2 colonnes.
 
+**Thèmes d'époque (état au 2026-12-10)** : « 1980 » (1977-1993, variantes 1977-1983 de docs/59 §2.1 toutes finies en 12/1983 : R5 avant la 205, 924 avant la 944, pas de walkman avant 1980, `panneaux_election` réutilisable) ; « 1990 » (1994-2003, docs/52 §6, signature panneau 4 × 3) ; « 2000 » (2004-2013, docs/59 §2.2 : écran plat de la Gazette, 5 affiches 2004-2009, immeuble 1 308 ravalé en `pierre_claire`, supérette, immobilier 2007, fumeurs devant le café 2008, citadine 2000 / ludospace / crossover) ; tous à **0 couleur ajoutée** (les 6 de docs/36 §10.2 restent pour 2020). Les tables ne s'héritent pas : un thème recopie l'état final du précédent. Signes du foyer (`signes_rue`) : voiture cabossée, enveloppes de deuil, valise + rideau tiré après séparation.
+**Formats réels** (`ecran.gd`) : PC 1920 × 1080 cible 48 ; téléphone 1440 × 648 à 240 dpi cible **72** ; 1280 × 720 à 320 dpi cible **84** (un bouton « compact » à 72 y est sous la cible).
+
 Ce qui reste valable de 09 : intention (un lieu par message), ville qui vit (cycle de 60 s réel, saisons, trafic, pause gelée), époque par tables, les 10 effets, mise en page adaptative (base 1 920 × 1 080, facteur 1,7 téléphone, zone 1 410 × 635, F10).
 
 ---
@@ -122,6 +128,8 @@ Ce qui reste valable de 09 : intention (un lieu par message), ville qui vit (cyc
 - **Relire les textes des experts pour l'accord de genre** (« choisir seul », docs/49) : le joueur peut être une joueuse ; tournures neutres.
 - **Placer un indicateur sans compter les replis de la barre** : lire `hud.gd > _replier_barre` et la dernière recette (`marge=`) avant de promettre une place.
 - Les pages itch.io refusent la lecture automatique (403) : licences des packs vérifiées seulement par recherche ; le noter.
+- **Réutiliser un effet sans relire son dessin** : `panneaux_vote` (OUI / NON du référendum) a servi pour des élections en 1995-2002 (docs/52). Vérifier ce que dessine un effet existant avant de le dater ailleurs.
+- **Supposer une cible unique au téléphone** : elle vaut 72 ou 84 selon le dpi ; toujours écrire `max(72, cible_min)`.
 
 ---
 
@@ -141,6 +149,7 @@ Ce qui reste valable de 09 : intention (un lieu par message), ville qui vit (cyc
 | U11 | docs/43 C1-C7 : temps libre (3 crans ou rien), fréquence, 2 ou 3 options, trajet de Gérard dans le lot ou plus tard, réalisme du 4 jours, habillage de la promotion CNAM, couleurs | Game designer, client, chef de projet, banquier |
 | U10 | docs/40 Q1-Q10 : carte de passage A ou B, départ en cours de chapitre hors record, contrat Records v2, titre d'un chapitre interrompu, homonymie des 5 « étoiles » de `Bilan`, marqueur « ? », tuiles par chapitre, textes de succession datés | Chef de projet, game designer, banquier |
 
+| U13 | docs/59 Q1-Q10 : focus du départ, clé `titre.qui`, ligne R-MIROIR de la séparation, hypothèse honnête (délai), `panneaux_election` en 1990, gaspi (C), lettres de l'écran plat, seuil d'inflation 5 %, 924, sortie en habits sombres | Chef de projet, banquier, boursier, game designer, client |
 | U12 | docs/52 Q1-Q6 : talon sous la date (écart à docs/48), nom « TRACKER CAC 40 », fiche du courtage sans « seul », titres achetés en agence et vendus en ligne, écran beige de la maison, dates des affiches | Game designer, client, boursier, banquier |
 
 (O9 « style A, B ou C » est clos : le joueur garde la vue de face, en pixel art. U2 clos : M. Lefranc. U7 appliqué : frais en 5e ligne.)
@@ -159,4 +168,5 @@ Ce qui reste valable de 09 : intention (un lieu par message), ville qui vit (cyc
 | 2026-11-18 | Partie longue 1984-1993 (U4 + décisions du joueur) | `docs/40_ux_1989_1993.md` : frise de toute la partie avec coupure de chapitre (le marqueur nouveauté devient « ? »), carte de passage de janvier 1989 (A sans titre recommandée, B bilan d'étape), bilan final à plaques par chapitre, double record (chapitre de départ = record v1 ; partie « 1984 → 1993 »), départ en cours de chapitre hors record (Q2), 10 tuiles-chapitres + puces d'année + frappe directe PC + ligne de durée, fiche du célibataire (proche nommé), mort (séquence nuit, faire-part, note de transmission à 2 colonnes, droits en cuivre), 6 étoiles (notification + vol vers la maison, aimants du frigo) |
 | 2026-11-18 | Carrière simplifiée (exploration) | `docs/43_ux_carriere.md` : travail hors champ par le bord gauche (Gérard part/rentre, transport = métier, panneau de l'employeur ; pas de 4e bâtiment), carte « lettre à en-tête » sortie de la boîte aux lettres (trombone, liseré bleu de travail, picto mallette), 2-3 colonnes à 4 lignes (salaire, mis de côté / mois, temps libre 3 crans, humeur de Sylvie), tampon « SIGNÉ », bulle « Nouveau salaire », pas de marqueur de frise, « Mon foyer » (Métier, Temps libre, rubrique CARRIÈRE), bilan (ligne + mini-frise des métiers), coûts (2 M + 5 S), variante minimale XS-S sur la carte de dilemme |
 | 2026-12-09 | Objectif, curseur, canaux de frais, ETF, décor 1994-2003 | `docs/52_ux_objectif_canaux_decor.md` : écran de choix à 3 cartes (aucune présélection, CHOISIR), pictos lune / maison / pousse (16 et 32), curseur en **talon** sous la date (picto + barre 56 × 4 texels + aiguille + glyphe, libellé au PC, zone tactile 84 au téléphone), grâce « parapluie », panneau sans pause (touche O), sélecteur EN AGENCE / EN LIGNE avec frais côte à côte (actions et tracker seulement, après 1998-09), fiche tracker + phrase « il copie le CAC 40 », bloc de fin à pastille, thème « 1990 » pour 1994-2003 sans couleur ajoutée, signature = panneau 4 × 3 du pignon (3615 → portable → .com → € → internet), 14 variantes datées, 16 assets |
+| 2026-12-10 | Vague 2 (lot 13) | `docs/59_ux_vague2.md` : départ en grille 3 × 2 aux 3 formats (493 × 196 / 442 × 176 / 389 × 190, ligne de durée, focus sur le dernier départ), 9 variantes 1977-1983, brief du thème « 2000 », signes du foyer dans la rue, faire-part + note de transmission d'un parent (délai obligatoire), carte de séparation AVANT / APRÈS, bloc « hausse des prix » ≥ 5 % |
 | 2026-10-29 | Bible graphique pixel art (style jugé « générique ») | `docs/16_bible_graphique_pixel.md` : lecture des références, grille 640 × 360 à facteur entier, palette de 40 couleurs (jour, nuit, orage), échelle, animations, interface en cadres pixel et polices OFL, comparaison des 3 provenances (recommandation : code d'abord, packs en référence, portraits fournis plus tard), maquettes (rue, classement permanent, carte du banquier, journal du krach), migration PX0 / PX1 / PX2, 3 questions au joueur |
