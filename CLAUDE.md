@@ -107,3 +107,8 @@ Chaque agent a une base de connaissances dans `docs/connaissances/<agent>.md` : 
 - Seuls les produits disponibles à la date jouée sont proposés.
 - Les données chiffrées incertaines portent un niveau de certitude (A vérifié, B probable, C reconstitué).
 - Contenu pédagogique : jamais de conseil d'investissement personnalisé.
+
+## État du projet (2026-12-10) : version 0.8 « vingt ans, de 1984 à 2003 »
+- Lot 12 complet dans main (552c6ff) : chapitres 1994-1998 et 1999-2003 ouverts (euro, courtage en ligne, ETF, bulle internet, 35 h, Mme Morel), or dès 1984, actions en une seule ligne générique, file d'accueil des présentations de produit relative au départ du joueur, objectif de partie + curseur, thème décor « 1990 ». Recette 12-F OK au 2e passage (`docs/lots/lot_12f_recette.md`). 2 333 vérifications (`tests.ps1 -Recette -Delai 700`).
+- Exports 0.8 faits le 2026-12-10 : `export\windows\JeuClaude.exe` (111 Mo) et `export\android\JeuClaude.apk` (59 Mo, debug). Non vérifiés sur un vrai téléphone.
+- Feu vert du joueur : les périodes suivantes (1977-1983, 2004-2008, vie complète) se lancent sans lui redemander ; commiter chaque étape. Mineure ouverte : scénario de capture `depart_4`.
