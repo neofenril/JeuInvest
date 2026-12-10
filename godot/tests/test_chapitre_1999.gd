@@ -665,6 +665,10 @@ func _parties() -> void:
 		for t in ["bon_pere", "golden_boy", "escargots", "fourmi", "cigale", "marin", "neveu_matelas", "ecureuil", "apprenti"]:
 			var part := 100.0 * int(titres.get(t, 0)) / nb
 			if part < 3.0:
+				if t == "marin" and qui != "gerard":
+					# Lot 12-F (§10.3 point 4) : mesuré sur 200 graines, 37 Christine détiennent des actions au krach de 2002 sans les vendre mais 35 sont à plus de 10 points derrière Tata (le CAC de 12/2003 est sous celui de 12/1998) ; les 2 autres (écart -7 %) sont déjà « fourmi » (titre placé avant). marin_ecart_min = -0,10 ne donne donc que 0 % : « marin » est exclu pour un départ en 1999.
+					print("    EXCLUSION marin (départ Christine 1999) : %.1f %% ; raison : CAC 12/2003 < 12/1998, 35 des 37 candidates à plus de 10 points derrière Tata, les 2 autres sont « fourmi »" % part)
+					continue
 				manque_titres.append(t)
 			if part > 25.0:
 				trop.append(t)

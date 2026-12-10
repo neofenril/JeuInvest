@@ -137,21 +137,33 @@ func _g5() -> void:
 
 
 ## Les prix des produits existants sont identiques aux empreintes prises avant le lot 12 (recalculées le 2026-12-09, lot 12 objectif O3, après la correction du marché 1990-1993 de docs/50 §7 ; 1984-1988 inchangé, voir test_reference_1984) : les produits neufs (actions, or) ont leur flux privé.
+var _prefixes_ouverts := {}
+
+
 func _prix_inchanges(ouvert: bool) -> void:
 	print("--- prix des produits existants inchangés (chapitres ouverts : %s) ---" % ouvert)
 	var attendu := {
 		false: {"indice": "494a4bbcad0e37a78b602ea779742cfb", "bnp": "c886af3cb1ed1ceee90508915f58fde9", "elf": "b66f396a765c7dac3e55a0f93bb494fa",
 			"loreal": "6a5a0ae09b417f76c3309a06d1b75261", "peugeot": "5491a9708e41e5e2058d82648bd5e099", "saintgobain": "ae26126e503af07a9ba217cd29b78af3",
 			"sicav": "3456e37c8072552fbfc0022effc2954c", "sicav_monetaire": "0265cd467b486d80386df1c1bbce3015"},
-		true: {"indice": "9d01ad65e1ce0d35460e219a83f3f8f9", "bnp": "914ceb29bc2ee35ba0955c39ad0c7aef", "elf": "ea5de55138b4e1f198899bef9800aefd",
-			"loreal": "c2323b2f6a8d0f994c8ee48307cea582", "peugeot": "16e936749da8864b1aa57c9935721e6b", "saintgobain": "fcdfcd2c922c1cebd4269a1ff4003a28",
-			"sicav": "fceb013a16cd2625e3ab83fedc56152d", "sicav_monetaire": "8d5fd803a454b826d83c0c95aa5bf689"}}   # monétaire 1994-2003 : nouveaux taux nets (docs/50 §5), seule empreinte voulue différente
+		true: {"indice": "9db684cfa14dbbe514787d210af43ffc", "bnp": "d5a0dfcbdfdd0f76057fafcf5882a109", "elf": "b2dcf8408d65bd90819442ea67e85fe8",
+			"loreal": "42c6b999c2e5ea50591e8e65b1cef0ad", "peugeot": "170377f72ec90e63199d7c555d3d32e4", "saintgobain": "0dca33503b9105f7e798a03b1a8c64d0",
+			"sicav": "baf5a1e424610febdc4117e4a201952d", "sicav_monetaire": "8d5fd803a454b826d83c0c95aa5bf689"}}   # monétaire 1994-2003 : nouveaux taux nets (docs/50 §5), seule empreinte voulue différente
 	var mk := Marche.pour_periode("P1")
 	var att: Dictionary = attendu[ouvert]
+	var n_prefixe := Dates.ab(1993, 12) - mk.ab_debut + 1
 	for id: String in att:
 		var tab: PackedFloat64Array = mk.indice if id == "indice" else mk.prix[id]
 		var md5 := tab.to_byte_array().hex_encode().md5_text()
-		verifier("Empreinte md5 de %s identique à celle d'avant le lot 12" % id, md5 == str(att[id]), md5)
+		var prefixe := tab.slice(0, n_prefixe).to_byte_array().hex_encode().md5_text()
+		if ouvert:
+			_prefixes_ouverts[id] = prefixe
+			# Lot 12-F : les 7 empreintes complètes ont changé parce que les chapitres 1994 et 1999 ajoutent des cours (1994-2003) ; la preuve que 1978-1993 est identique au bit est ci-dessous.
+			verifier("Empreinte md5 de %s recalée (chapitres 1994 et 1999 ouverts : cours 1994-2003 ajoutés ; 1978-1993 identique au bit, voir plus bas)" % id, md5 == str(att[id]), md5)
+		else:
+			verifier("Empreinte md5 de %s identique à celle d'avant le lot 12" % id, md5 == str(att[id]), md5)
+			if _prefixes_ouverts.has(id):
+				verifier("CA-S3 : cours de %s de 1978 à 12/1993 identiques au bit avec et sans les chapitres 1994 et 1999 (%d mois)" % [id, n_prefixe], prefixe == str(_prefixes_ouverts[id]), "fermé %s, ouvert %s" % [prefixe, _prefixes_ouverts[id]])
 
 ## L'or est coté et achetable dès 1984 (aucune règle ne l'interdit avant 1994) ; taux de la SICAV monétaire prolongés jusqu'en 2003.
 func _or_1984_et_monetaire() -> void:

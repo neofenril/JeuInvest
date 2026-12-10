@@ -250,7 +250,7 @@ static func _condition(id: String, g: Dictionary, p: Dictionary) -> bool:
 			return depense >= int(p.get("cigale_min", p["cartes_min"])) \
 				and depense - epargne >= int(p.get("cigale_ecart", p["cartes_ecart"])) and humeur == 0
 		"marin":
-			return part >= float(p["part_risquee"]) and not bool(g["a_vendu_krach"]) and ecart > 0.0 \
+			return part >= float(p["part_risquee"]) and not bool(g["a_vendu_krach"]) and ecart > float(p.get("marin_ecart_min", 0.0)) \
 				and float(g.get("ligne_max_krach", 0.0)) <= float(p.get("marin_ligne_max", 1.0)) + 1e-9
 		"neveu_matelas":
 			return float(g["cc_moyen"]) >= float(p["cc_moyen_min"])
