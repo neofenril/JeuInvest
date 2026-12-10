@@ -175,8 +175,8 @@ func _donnees() -> void:
 		and not dates.has("pep") and str(pep[0]["mode"]) == "message" and str(pep[0]["texte_long"]) != "")
 	verifier("A3 : SCPI présentée en 02/1990 (limite 04/1990), toujours avant la vitrine et l'achat de Jean-Mi (10/1990) ; actions avant la SCPI",
 		dates["scpi"] == Dates.lire("1990-02") and base + int(b["presentations"]["B2"]["echeance"]) <= Dates.lire("1990-04") and dates["scpi"] < Dates.lire("1990-08") and dates["elf"] < dates["scpi"])
-	verifier("Rattrapage (docs/46 §2.1) : produits de base livret, PEL, assurance-vie, emprunt, SICAV, un tous les 2 mois sur 24 mois ; aucun bloc « declencheurs » (chemin générique)",
-		b["rattrapage"]["ordre"] == ["livret", "pel", "av", "emprunt", "sicav"] and int(b["rattrapage"]["ecart"]) == 2 and int(b["rattrapage"]["fenetre"]) == 24 and not b.has("declencheurs"))
+	verifier("Accueil (lot 12, §0.6) : plus de bloc « rattrapage » ni « declencheurs » (chemin générique : la file d'accueil du monde présente livret, PEL, emprunt, assurance-vie, SICAV, actions, SCPI, un par mois)",
+		not b.has("rattrapage") and not b.has("declencheurs") and not Banquier.accueil_params().is_empty())
 	# Mots interdits et longueurs
 	var interdit := []
 	var longs := []
@@ -404,6 +404,7 @@ func _jouer(qui: String, g: int, profil: Dictionary, actif := false) -> Dictiona
 	e.demarrer(_config(qui, g))
 	var mois := []
 	var types_mois := []
+	var accueil_mois := []   # lot 12 : la file d'accueil peut enchaîner deux présentations de suite
 	var kinds := {}
 	var garde := 0
 	while e.fin == "" and garde < 400:
@@ -412,6 +413,7 @@ func _jouer(qui: String, g: int, profil: Dictionary, actif := false) -> Dictiona
 			mois.append(e.ab_courant())
 			var k := str(e.modale.get("kind", ""))
 			types_mois.append(k)
+			accueil_mois.append(bool(e.modale.get("accueil", false)))
 			kinds[k] = int(kinds.get(k, 0)) + 1
 		if profil.is_empty():
 			StrategieTest.jouer_mois(e, actif)

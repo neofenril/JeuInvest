@@ -6,6 +6,7 @@ var _ok := 0
 var _ko := 0
 
 ## Référence (graines 1 à 20, Christine 1989-1993, P-REF + produits de 1989) mesurée sur le code du commit J1-J2, avant tout changement de frais.
+## Lot 12 accueil : recalée une dernière fois après la fusion de main (file d'accueil + marché 1990-1993 corrigé).
 ## Lot 12 objectif (O3) : 14 parties sur 20 recalculées le 2026-12-09 (correction du marché 1990-1993, docs/50 §7 ; les 6 autres ne détiennent rien en Bourse).
 const REF_20 := "1:23307.6403:157.8595;2:25120.9655:226.7341;3:27462.2307:174.9096;4:16863.5107:795.8373;5:20686.3035:424.8364;6:27101.4430:1034.1570;7:15847.6765:0.0000;8:24212.9512:88.0681;9:25353.8937:524.9061;10:17725.1014:240.7940;11:19278.3027:0.0000;12:23331.8001:230.9847;13:32837.3782:1044.6048;14:19986.4971:0.0000;15:24697.3345:0.0000;16:15101.5634:67.9000;17:19755.6961:0.0000;18:18430.6366:0.0000;19:25898.1571:141.7072;20:26196.1703:474.9488"
 

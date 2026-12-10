@@ -1,6 +1,8 @@
 {
   "_note": "Catalogue de la banque de la démo V2 (11 §1.7, §2.4, §4.0, §5 ; 12 §2.2 ; 13 §1-3). Textes de M. Lefranc : il informe, il ne conseille jamais (A33), 60 mots au plus par présentation (12 R3). Variables entre accolades, calculées par scripts/logique/banquier.gd avec l'argent du joueur. Montants en francs. Cert. : A vérifié, B probable, C reconstitué.",
 
+  "_accueil": "File d'accueil du monde (regles.json > accueil, lot 12) : Gérard garde sa suite D01-D06 ; la SCPI et la SICAV monétaire, nées en 1984 mais écrites pour 1989, n'entrent pas dans la file de 1984 (lot 11 : SCPI dès 1984).",
+  "accueil": { "sauf": ["scpi", "sicav_monetaire"] },
   "appel_client": "Gérard",
   "conjointe": "Sylvie",
 
