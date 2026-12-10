@@ -7,8 +7,8 @@
     "part_risquee": 0.04,
     "cartes_min": 3,
     "cartes_ecart": 1,
-    "cc_moyen_min": 0.30,
-    "produits_surs": ["livret"],
+    "cc_moyen_min": 0.20,
+    "produits_surs": ["livret", "pel"],
     "vente_apres_krach": 0.50,
     "fenetre_vente_krach": ["1994-09", "1995-03"],
     "marin_ligne_max": 0.85

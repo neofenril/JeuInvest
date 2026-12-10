@@ -17,8 +17,11 @@ Chapitre, intro, foyer (N00-N14, NT1-NT9, NT4 en 1995-11 -> 12), projets, rue (N
 - Jean-Mi : 5 ★ = NP04, NP07, NP08, NP11, NP13 (NP12 et NP14 ordinaires). Raison : un seul « voisin » tous les 2 mois ; NP13 (10/1998) ne passe pas si le mois porte une panne de voiture forcée (coïncidence après un événement de marché négatif) ; un ★ en 11/1998 n'est donc pas livrable (12/1998 est une pause).
 - Test : `PHASE2 := true` ; pauses et cartes sont imprimées « A CALIBRER EN PHASE 3 » (non bloquantes) ; exception de cadence : passage de chapitre suivi d'un événement de vie.
 
-## Phase 3 (à faire après la fusion de `lot/12-accueil`)
-Calibrer les pauses (cible 22 à 26, mesuré 20,8 à 20,9) ; alléger les cartes et le choix de projet des premiers mois si > 26 ; ordre de retrait NT7 puis NT3.
+## Phase 3 (faite le 2026-12-10, accueil fusionné)
+- La file d'accueil (`regles.json > accueil`) occupe les mois IMPAIRS 1 à 19 (10 présentations, P1 comprise) et, avec R-CADENCE (écart 2), aucun autre créneau n'y passe : NT1 à NT3 déplacés après le mois 20 (1996-02/05, 1997-05/09, 1997-11/12), NT4 élargi à 1995-11 -> 1996-01 (sinon la file le perdait : escargots à 0 %), N10 « Vacances 94 » n'est plus tirée.
+- NB1 (actions, né en 1994-01) n'a plus de `quand` (texte seulement, la file la présente) ; NB2/NB3 (nés avant 1994) sont pris en charge par la file ; SICAV monétaire non déclarée (notification de la file) ; `ordre_carnet` termine par actions, or, etf_cac40, courtage_en_ligne.
+- Mesures avant -> après : Christine pauses 20,8 -> 24,5, cartes 8,94 -> 6,65 ; Gérard 20,9 -> 19,6 et 8,73 -> 7,46. POINTS D'ARRET : Gérard < 22 (même avec 9 cartes sur 9 il plafonne à 21,1 : 1 banque + 1 Gazette + 3 marché + 1 passage + 4 projets + 2 vie), Christine cartes 6,65, titres de Christine (la SICAV est présentée au mois 11, le krach est au mois 8 : golden_boy et marin impossibles ; apprenti 34 %), apprenti de Gérard 2 %.
+- Piège : après une fusion qui ajoute des classes (Objectifs...), lancer `godot --headless --path . --import` dans le worktree avant tout test isolé (sinon « Identifier not declared »).
 
 ## Pièges rencontrés
 - Contrat C2 : toute date « AAAA-MM » d'un fichier de chapitre (hors marche) doit être dans [début, fin] (sauf 2099-12) ; les ancrages d'un segment ne peuvent pas précéder son début (pas de 12/1993).

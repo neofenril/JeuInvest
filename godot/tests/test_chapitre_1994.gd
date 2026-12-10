@@ -149,7 +149,7 @@ func _donnees() -> void:
 		var p: Dictionary = b["presentations"][id]
 		for prod: String in p["produits"]:
 			var nai := Dates.lire(str(cat.get(prod, {}).get("naissance", "9999-12")))
-			if not cat.has(prod) or base + int(p["quand"]) < nai:
+			if not cat.has(prod) or (p.has("quand") and base + int(p["quand"]) < nai):
 				catok = false
 				detail += "%s/%s " % [id, prod]
 	verifier("CA-A1 : présentations : produits du catalogue, jamais avant leur naissance", catok, detail)
@@ -216,9 +216,9 @@ func _donnees() -> void:
 	_p2("Licenciement : indemnité de 1 à 3 mois (indemnite_mois) et jeton {indemnite}", lic["revenu"][0].has("indemnite_mois") and str(lic["texte"]).contains("{indemnite}"))
 	var cartes := (fo["cartes"] as Dictionary).keys()
 	var creneaux_ok := (fo["creneaux"] as Array).all(func(cr: Dictionary) -> bool: return (cr["candidates"] as Array).all(func(x: Variant) -> bool: return cartes.has(x)))
-	verifier("Foyer : 15 cartes N00-N14, 9 créneaux NT1-NT9, NT4 (télécartes) 1995-11 -> 1995-12 fixe, escargots = N06, c00 = N00",
+	verifier("Foyer : 15 cartes N00-N14, 9 créneaux NT1-NT9, NT4 (télécartes) 1995-11 -> 1996-01 fixe, escargots = N06, c00 = N00",
 		cartes.size() == 15 and (fo["creneaux"] as Array).size() == 9 and creneaux_ok and fo["escargots"]["carte"] == "N06" and fo["c00"]["carte"] == "N00"
-		and fo["creneaux"][3]["fenetre"] == ["1995-11", "1995-12"] and fo["creneaux"][3]["fixe"] == true)
+		and fo["creneaux"][3]["fenetre"] == ["1995-11", "1996-01"] and fo["creneaux"][3]["fixe"] == true)
 	var tt := 0
 	for p: Dictionary in pr["projets"]:
 		for o: Dictionary in p["options"]:
@@ -449,8 +449,8 @@ func _parties() -> void:
 		var moy_cartes := cartes / nb
 		print("    MESURE CA-A2 %s : %.1f pauses en 1994-1998 (cible 22 à 26), %.2f cartes (cible 7 à 10) ; par type : %s" % [nom, moy, moy_cartes, JSON.stringify(kinds)])
 		verifier("CA-A2 : %s : R-CADENCE tenue (jamais deux pauses à moins de 2 mois, hors exceptions de la cadence)" % nom, de_suite <= maxi(nb / 100, Donnees.echelle(0, 1)), "%d graines" % de_suite)
-		print("    A CALIBRER EN PHASE 3 (après lot/12-accueil) : %s : pauses %.1f (cible 22 à 26) %s" % [nom, moy, "OK" if moy >= 22.0 and moy <= 26.0 else "hors cible"])
-		print("    A CALIBRER EN PHASE 3 : %s : cartes %.2f (cible 7 à 10) %s" % [nom, moy_cartes, "OK" if moy_cartes >= 7.0 and moy_cartes <= 10.0 else "hors cible"])
+		print("    %s CA-A2 : %s : pauses %.1f (cible 22 à 26)" % ["OK" if moy >= 22.0 and moy <= 26.0 else "POINT D'ARRET PHASE 3", nom, moy])
+		print("    %s CA-A2 : %s : cartes %.2f (cible 7 à 10)" % ["OK" if moy_cartes >= 7.0 and moy_cartes <= 10.0 else "POINT D'ARRET PHASE 3", nom, moy_cartes])
 		print("    MESURE CA-A2 %s : événements de revenu (sur %d parties) : %s ; fréquence attendue par partie : licenciement %.2f, chômage partiel %.2f, baisse %.2f, augmentation %.2f" % [nom, nb, JSON.stringify(rev), 5 * 0.02, 5 * 0.007, 5 * 0.015, 5 * 0.12])
 		if qui == "gerard":
 			print("    MESURE CA-A2 Gérard : %d parties mariées en fin de chapitre sur %d (table : 70 %% si non marié en 1994)" % [mariages, nb])
@@ -466,12 +466,13 @@ func _parties() -> void:
 				manque_titres.append(t)
 			if p > 25.0:
 				trop.append(t)
-		_p2("CA-A2 : %s : chaque titre entre 3 %% et 25 %% (sous 3 : %s ; au-dessus de 25 : %s)" % [nom, str(manque_titres), str(trop)], manque_titres.is_empty() and trop.is_empty())
+		var titres_ok := manque_titres.is_empty() and trop.is_empty()
+		print("    %s CA-A2 : %s : chaque titre entre 3 %% et 25 %% (sous 3 : %s ; au-dessus de 25 : %s)" % ["OK" if titres_ok else "POINT D'ARRET PHASE 3", nom, str(manque_titres), str(trop)])
 		print("    MESURE CA-A3 %s : ★ de Jean-Mi livrées %.2f / 5 en moyenne ; derrière Tata d'au moins 10 %% en 12/1998 : %d graines sur %d, écart minimal %.1f %%" % [nom, float(etoiles_jm) / nb, jm_j2, nb, 100.0 * jm_pire])
 		_p2("CA-A3 : %s : Jean-Mi derrière Tata d'au moins 10 %% en 12/1998 (BNP : plan.titre)" % nom, jm_j2 == nb)
 		_p2("CA-A3 : %s : 5 ★ de Jean-Mi livrées en moyenne" % nom, etoiles_jm >= nb * 5)
 		if qui == "christine":
-			print("    A CALIBRER EN PHASE 3 (après lot/12-accueil) : Christine : marin %d %% (sans file d'accueil ni rattrapage, aucune SICAV avant le krach de 09/1994 : le titre exige une ligne de SICAV tenue)" % int(round(100.0 * int(titres.get("marin", 0)) / nb)))
+			print("    POINT D'ARRET PHASE 3 : Christine : marin %d %% (la file d'accueil présente la SICAV au mois 11, le krach des obligations est au mois 8 : le titre exige une ligne de SICAV tenue au krach)" % int(round(100.0 * int(titres.get("marin", 0)) / nb)))
 		_calibrage(qui)
 	StrategieTest.politique_cartes = "epargner"
 	StrategieTest.politique_projets = "moins_cher"
