@@ -3,6 +3,11 @@
 > À lire au début de chaque mission (après `CLAUDE.md`, avec le socle `developpeur.md`). À mettre à jour à la fin. Concise.
 > Dernière mise à jour : 2026-12-09 (feuille de route v4 « équipes parallèles », lot 11 écrit).
 
+## 0000. Lot 13 « vague 2 » (2026-12-10, `lot_13.md`) : 0.8 livrée (552c6ff), feu vert du joueur pour enchaîner
+
+- Experts d'abord en parallèle : docs/56 banquier, 57 boursier, 58 game designer, 59 UX. Chaîne du dev-logique principal : 13-socle (1977 de 84 mois, 2004, marché vers l'arrière à graine propre, fin 12/2008) → 13-generique (docs/55 §8 + SCPI dans la file de 1984, re-gel n° 1) → 13-vie (docs/45 révisée, re-gel n° 2) → 13-F. A' 1977 et B' 2004 = données seules (instances `dev-logique_1977/2004`). Interface : départ à 6 chapitres + `depart_n` (remplace `depart_4`). Décor : variantes 1980 pour 1977-83, thème « 2000 » dès 2004. ≈ 48 dev-j, export 0.9.
+- Questions au joueur (défauts) : Q-J1 Gérard 19 ans en couple en 1977 ; Q-J2 fin de plage au creux de 12/2008 gardée.
+
 ## 000. Lot 12 (2026-12-09, `lot_12.md`, prime sur 00 pour la vague 1)
 
 - Lot 11 fusionné (b17f6fe, 1 610 vérif. au niveau complet). Lot 12 = 6 branches : `lot/12-socle` (demandes D1-D11 de docs/51, actions génériques, or, contrat v2) ∥ `lot/12-a` (1994) ∥ `lot/12-b` (1999) tout de suite ; après fusion du socle : `lot/12-objectif` (objectif-L puis objectif-I, même branche), `lot/12-interface` (canal, tracker, actions, or, Morel, noms datés ; dev-interface, avant objectif-I), `lot/12-decor` (thème 1990, Morel, `sobre`). A/B en 2 phases (phase 2 après `git merge main`). 12-F puis export 0.8. ≈ 39,5 dev-j, ≈ 21 lancements, ≈ 5-6 fenêtres.
