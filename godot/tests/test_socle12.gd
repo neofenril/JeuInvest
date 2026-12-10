@@ -18,6 +18,7 @@ func _initialize() -> void:
 	_moteur_d()
 	_krach_sans_or()
 	_or_1984_et_monetaire()
+	_rachat_av_1990()
 	_prix_inchanges(true)
 	Donnees.fermer_pour_test()
 	_prix_inchanges(false)
@@ -174,6 +175,24 @@ func _or_1984_et_monetaire() -> void:
 	verifier("Or : cours de 12/1983 et 12/1992 définis (series.json > or : 469 et 269 €/once)", mk.cours("or", Dates.ab(1983, 12)) > 0.0 and mk.cours("or", Dates.ab(1992, 12)) > 0.0)
 	var taux: Dictionary = Donnees.charger("periode_p1")["produits"].filter(func(p: Dictionary) -> bool: return str(p["id"]) == "sicav_monetaire")[0]["taux_nets"]
 	verifier("Monétaire : taux nets 1994-2003 présents (5,1 / 5,9 / 3,2 / 2,8 / 2,8 / 2,3 / 3,7 / 3,6 / 2,6 / 1,6)", taux.size() == 20 and float(taux["1994"]) == 5.1 and float(taux["2003"]) == 1.6, str(taux))
+
+func _rachat_av_1990() -> void:
+	print("--- rachat de l'assurance-vie : table des contrats de 1990 (8 ans) ---")
+	var a89 := Dates.ab(1989, 12)
+	var a90 := Dates.ab(1990, 1)
+	verifier("AV : contrat de 12/1989 = table 1983-1989 (45 / 25 / 15 / 0 % ; 0 % dès 6 ans)",
+		Produits.taux_rachat_av(0, a89) == 45.0 and Produits.taux_rachat_av(30, a89) == 25.0 and Produits.taux_rachat_av(60, a89) == 15.0 and Produits.taux_rachat_av(72, a89) == 0.0)
+	verifier("AV : sans date d'ouverture, table 1983-1989 (appel historique inchangé)", Produits.taux_rachat_av(30) == 25.0)
+	verifier("AV : contrat de 01/1990 : 35 % avant 4 ans (mois 0 et 47), 15 % de 4 à 8 ans (48 et 95), 0 % à 8 ans (96)",
+		Produits.taux_rachat_av(0, a90) == 35.0 and Produits.taux_rachat_av(47, a90) == 35.0 and Produits.taux_rachat_av(48, a90) == 15.0
+		and Produits.taux_rachat_av(95, a90) == 15.0 and Produits.taux_rachat_av(96, a90) == 0.0)
+	var e := _depart("1989", 3)
+	var w := e.joueur
+	w.av = {"valeur": 11000.0, "courus": 0.0, "primes": 10000.0, "ombre": 11000.0, "ombre_courus": 0.0, "ouvert_m": Dates.lire("1990-06")}
+	e.m = Dates.lire("1990-06") + 60
+	var d := Produits.devis_rachat_av(e, w, 0.0, true)
+	verifier("AV : devis d'un contrat de 06/1990 à 5 ans = 15 % des gains (150), exonération en 06/1998",
+		float(d["taux"]) == 15.0 and absf(float(d["impot"]) - 150.0) < 0.01 and int(d["exoneration_ab"]) == e.ab_de(Dates.lire("1990-06") + 96), str(d))
 
 ## Remplace en mémoire un fichier d'un chapitre (cache de Donnees) par une version modifiée ; renvoie la clé pour la retirer.
 func _injecter(id: String, nom: String, modif: Callable) -> String:

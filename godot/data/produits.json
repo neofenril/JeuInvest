@@ -100,6 +100,9 @@
         "entree": 4,
         "_rachat": "Prélèvement sur les gains d'un retrait selon l'âge du contrat (contrats 1983-1989, A42) : [mois d'ancienneté minimum, taux %].",
         "rachat": [[0, 45], [24, 25], [48, 15], [72, 0]],
+        "_rachat_1990": "Contrats ouverts à partir du 01/01/1990 : exonération après 8 ans, prélèvement 35 % avant 4 ans, 15 % de 4 à 8 ans (docs/11 §1.7.2 ligne du 01/01/1990 ; docs/38 §2 : certitude A). Le prélèvement forfaitaire de 7,5 % après 8 ans (réforme de 1997) n'est pas modélisé.",
+        "rachat_1990_depuis": "1990-01",
+        "rachat_1990": [[0, 35], [48, 15], [96, 0]],
         "_cert": "C (taux réseau), A/B (fiscalité)"
       },
       "succession": { "abattement_ligne_directe_F": 275000, "concubin_pct": 60, "neveu_pct": 55 }

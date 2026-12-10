@@ -125,12 +125,21 @@ static func taux_emprunt(annee: int) -> float:
 
 
 ## Prélèvement (%) sur les gains d'un rachat d'assurance-vie pour un contrat de « age » mois.
-static func taux_rachat_av(age: int) -> float:
+static func taux_rachat_av(age: int, ouverture_ab := -1) -> float:
 	var t := 0.0
-	for x in params()["av"]["rachat"]:
+	for x in table_rachat_av(ouverture_ab):
 		if age >= int(x[0]):
 			t = float(x[1])
 	return t
+
+
+## Table de rachat applicable : celle des contrats ouverts depuis le 01/01/1990 (8 ans, produits.json > av.parametres.av.rachat_1990)
+## quand la date d'ouverture est connue et postérieure, sinon celle des contrats 1983-1989.
+static func table_rachat_av(ouverture_ab := -1) -> Array:
+	var av: Dictionary = params()["av"]
+	if ouverture_ab >= 0 and av.has("rachat_1990") and ouverture_ab >= Dates.lire(str(av.get("rachat_1990_depuis", "1990-01"))):
+		return av["rachat_1990"]
+	return av["rachat"]
 
 
 # =====================================================================
@@ -278,10 +287,12 @@ static func devis_rachat_av(e: EtatPartie, w: Portefeuille, montant: float, tout
 	var age := e.m - int(w.av["ouvert_m"])
 	var gains_total := maxf(0.0, dispo - float(w.av["primes"]))
 	var gains := montant * gains_total / dispo if dispo > 0.0 else 0.0
-	var taux := taux_rachat_av(age)
+	var ouv_ab := e.ab_de(int(w.av["ouvert_m"]))
+	var table := table_rachat_av(ouv_ab)
+	var taux := taux_rachat_av(age, ouv_ab)
 	var impot := gains * taux / 100.0
 	var exo := 0
-	for x in params()["av"]["rachat"]:
+	for x in table:
 		if float(x[1]) == 0.0:
 			exo = int(x[0])
 	return {"ok": true, "montant": montant, "dispo": dispo, "gains": gains, "taux": taux, "impot": impot, "recu": montant - impot,
