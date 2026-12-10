@@ -104,8 +104,8 @@ func _donnees() -> void:
 	for c: Dictionary in Donnees.chapitres(true):
 		if str(c["id"]) == "1999":
 			c99 = c
-	verifier("Index : chapitre 1999 (1999-01 -> 2003-12), fermé pour le joueur (chapitre.json > ouvert faux), ouvert par le test : derniere_annee() = 2003",
-		not c99.is_empty() and c99["debut"] == DEBUT and c99["fin"] == FIN and not bool(_brut("chapitre")["ouvert"]) and Donnees.derniere_annee() == 2003)
+	verifier("Index : chapitre 1999 (1999-01 -> 2003-12), ouvert pour le joueur depuis le lot 12-F (chapitre.json > ouvert vrai) : derniere_annee() = 2003",
+		not c99.is_empty() and c99["debut"] == DEBUT and c99["fin"] == FIN and bool(_brut("chapitre")["ouvert"]) and Donnees.derniere_annee() == 2003)
 	verifier("Chapitre : version_contenu 1 ; passage ; config Christine (44 ans, mariée, Patrick, Aurélie 18 ans, Julien 15 ans) ; journal à 7 F ; moments de §5.3",
 		int(inf["version_contenu"]) == 1 and inf["passage"] is Dictionary and str(inf["config"]["profil"]) == "christine" and int(inf["config"]["age"]) == 44
 		and bool(inf["config"]["marie"]) and str(inf["config"]["proche"]["prenom"]) == "Patrick" and int(inf["config"]["enfants_initiaux"][0]["age"]) == 18

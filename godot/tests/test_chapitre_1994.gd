@@ -28,7 +28,7 @@ var _nb_ecarts := 0
 
 
 func _initialize() -> void:
-	Donnees.ouvrir_pour_test(["1994"])
+	Donnees.restreindre_pour_test(["1984", "1989", "1994"])   # lot 12-F : 1999 est ouvert dans le jeu ; ce test s'arrête fin 1998
 	Donnees.regler_chapitre("1994")
 	_donnees()
 	_gabarits()
@@ -95,8 +95,8 @@ func _donnees() -> void:
 			manquants.append(f)
 	verifier("CA-A1 : les 12 fichiers du chapitre 1994 existent", manquants.is_empty(), str(manquants))
 	var inf := _lire("chapitre")
-	verifier("chapitre.json : id 1994, ouvert false jusqu'à 12-F, début 1994-01, fin 1998-12, Christine 39 ans, deux enfants, passage présent",
-		str(inf["id"]) == "1994" and inf["ouvert"] == false and inf["config"]["debut"] == DEBUT and inf["config"]["fin"] == FIN and int(inf["config"]["age"]) == 39
+	verifier("chapitre.json : id 1994, ouvert (depuis 12-F), début 1994-01, fin 1998-12, Christine 39 ans, deux enfants, passage présent",
+		str(inf["id"]) == "1994" and inf["ouvert"] == true and inf["config"]["debut"] == DEBUT and inf["config"]["fin"] == FIN and int(inf["config"]["age"]) == 39
 		and (inf["config"]["enfants_initiaux"] as Array).size() == 2 and inf["passage"] is Dictionary and not inf.has("naissance"))
 	verifier("chapitre.json : 7 moments, départ 10 000 F / Livret A 55 000 F",
 		(inf["moments"] as Array).size() == 7 and float(inf["depart_F"]["cc"]) == 10000.0 and float(inf["depart_F"]["livret"]) == 55000.0)

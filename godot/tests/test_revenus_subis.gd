@@ -10,6 +10,7 @@ var NB_PARTIES := Donnees.echelle(200, 12)   # niveau branche (tests.ps1 -Niveau
 
 
 func _initialize() -> void:
+	Donnees.restreindre_pour_test(["1984", "1989"])   # lot 12-F : mesure du chemin 1984 -> 1993 ; 1994 et 1999 sont ouverts dans le jeu
 	Donnees.regler_chapitre("")
 	_donnees()
 	_phase("promotion", _promotion)
