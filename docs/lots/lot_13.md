@@ -12,7 +12,8 @@
 | 1. Socle | `lot/13-socle` | dev-logique (principal) | rien (valeurs C) | ≈ 3 |
 | 2a. Chapitre 1977-1983 (A') | `lot/13-1977` | dev-logique A' (base `dev-logique_1977.md`) | docs/56-58 ; phase 2 après le socle | ≈ 8 |
 | 2b. Chapitre 2004-2008 (B') | `lot/13-2004` | dev-logique B' (base `dev-logique_2004.md`) | docs/56-58 ; phase 2 après le socle | ≈ 7,5 |
-| 2c. Actions génériques avant 1994 + re-gel n° 1 | `lot/13-generique` | dev-logique (principal) | socle fusionné | ≈ 3,5 |
+| 1 bis. Demandes au moteur (§9.3) | `lot/13-moteur` | dev-logique (principal) | socle fusionné ; débloque la phase 2 de A' et B' | ≈ 3 |
+| 2c. Actions génériques avant 1994 + re-gel n° 1 | `lot/13-generique` | dev-logique (principal) | moteur fusionné | ≈ 3,7 |
 | 3. Vie complète + re-gel n° 2 | `lot/13-vie` | dev-logique (principal) | générique fusionné, docs/58 §vie, docs/56 §vie | ≈ 8 |
 | 3'. Interface | `lot/13-interface` | dev-interface | docs/59 (étape 1) ; vie-L remise (étape 2) | ≈ 3 + 3 |
 | 3''. Décor | `lot/13-decor` | dev-ville | docs/59 | ≈ 2,5 + 6 |
@@ -82,7 +83,7 @@ Un besoin hors colonne = « demande au moteur » dans le compte rendu ; je l'arb
 **13-1977 (A') et 13-2004 (B')** : comme `lot_12.md` §5.2-5.3 (données et test de leur chapitre seulement ; phase 1 sans les clés du socle, phase 2 après `git merge main` avec le socle ; contenu = docs/58, valeurs docs/56-57, écarts éventuels écrits ici par moi avant la phase 2).
 - **CA-A'1 / B'1** : `test_contrat_chapitres` vert ; textes dans les longueurs, aucun prénom en dur, `_certitude` partout.
 - **CA-A'2 / B'2** (200 graines P-REF, départ du chapitre et Gérard en continuité) : repères de docs/58 (par défaut : cartes 7 à 10 par tranche de 60 mois, soit 10 à 14 pour 84 mois ; pauses 22-26 par 60 mois au départ, 19-24 pour un joueur qui continue ; chaque titre 3-25 % ou exclusion motivée imprimée ; R-MIROIR ≤ 0,25 point ; Jean-Mi derrière Tata d'au moins 10 % en fin de chapitre ; jamais deux pauses de suite hors exceptions).
-- **CA-A'3** : or présenté dans les 9 premiers mois d'un départ 1977 ; LEP et CODEVI présentés après leur naissance ; nationalisations sans leçon ; aucun cours 1984+ changé. **CA-B'3** : vitrine 2008 au signe conforme ; LDD en 2007 ; fin de partie en 12/2008 avec bilan.
+- **CA-A'3** : or présenté au plus tard en 1977-09 ; LEP et CODEVI annoncés (messages, §9.1) après leur naissance ; nationalisations sans leçon ; aucun cours 1984+ changé. **CA-B'3** : vitrine 2008 au signe conforme ; LDD en 2007 ; fin de partie en 12/2008 avec bilan.
 - **CA-A'4 / B'4** : `test_reference_1984` identique (hors re-gels de 2c et 3, qui arrivent par `main`) ; `-Niveau branche -Chapitre <id>` vert.
 
 **13-generique (dev-logique principal, après la fusion du socle, ≈ 3,5 dev-j)** : docs/55 §8 en entier (corrigé par docs/58 s'il le fait) + SCPI et SICAV monétaire dans la file de 1984 (§1.1). Procédure du re-gel (feuille_de_route_v3 §4) : commit 1 mécanique sans effet sur la référence ; commit 2 allumage, référence régénérée, journal `reference_1984.md` (section « Vague 2, re-gel n° 1 »).
@@ -135,6 +136,69 @@ Constat (recette 12-F, passages 1 et 2) : le scénario de capture `depart_4` fab
 ## 7. Points d'arrêt
 
 1. Un cours de 1984-2003 change hors re-gel. 2. `test_reference_1984` bouge hors des deux commits d'allumage. 3. Une carte de dilemme est perdue par le seul effet d'un re-gel. 4. Un chapitre a besoin d'une clé que le contrat refuse. 5. Repères hors tolérance sans cause analysée. 6. docs/56-58 contredit une décision du §1 au point de changer du code.
+
+## 9. Arbitrages après docs/56 à 59 (2026-12-10) : priment sur §1 à §3 en cas de contradiction
+
+### 9.1 Questions tranchées
+- **Joueur (sans réponse, défauts appliqués)** : Q-J1 Gérard en couple dès 1977 ; Q-J2 fin en 12/2008 avec les **4 garde-fous de docs/58 §4.6** (`golden_boy` éteint en 2004 : `vente_apres_krach` 0 ; `marin` avec `marin_ecart_min` et « pourquoi » neutre ; épilogue `sans_suite` au bilan ; l'objectif ne lit aucun cours).
+- **Game designer** : Q-GD1 séparation indépendante de l'humeur (lien dans le texte seulement) : oui. Q-GD2 vitrine de l'or 1980 (courbe sur la série de l'or, M1) **et** mai 1981 (krach du chapitre, pause sobre, « un an après » 05/1982) : oui ; si M1 échoue au moteur, mai 1981 seule (recommandation du boursier). Q-GD3 Christine 49 ans en 2004 : oui. Q-GD4 service militaire (≈ 75 %, −40 % pendant 12 mois, R-MIROIR) : oui. **Q-GD5 : non** : la banque de Jean-Mi n'est **pas nommée** (série cachée `banque_cachee` de docs/57 §5.2, textes « l'action de sa banque ») : une histoire négative sur une entreprise réelle identifiable n'apporte rien au jeu.
+- **UX (docs/59 §7)** : Q1 oui (focus sur le dernier départ, sinon 1984). Q2 oui (`titre.qui`, ligne masquée si absente). Q3 oui (R-MIROIR s'applique à tous les événements de vie). Q4 oui (délais de docs/56). Q5 oui. Q6 `chasse_au_gaspi` gardée (campagne de 1979, A ; dates de l'affiche C). Q7 `lumiere`. Q8 5 % sur 12 mois. Q9 **non** (Jean-Mi n'a pas de voiture en 1977-1983 : sa saison 0 est l'or). Q10 non.
+- **Banquier (docs/56 §0)** : Monory = **notion** (message daté 1978-07 de docs/58 ; fenêtre des achats 06/1978 → 12/1982, B). LEP = **message** « réservé aux revenus modestes » (EB2 bis) : Gérard n'y a pas droit ; pas de produit. CODEVI = **message** (EB3), LDD = nom daté dans le message 2007 de 2004 (pas de produit : M6 refusée, §9.2). **Salaire de Gérard en 1977** : 0,55 × `technicien` en 01/1977, rampe linéaire mensuelle jusqu'à **1,00 exactement en 01/1984** (clé de chapitre, M-S1) ; 1983 −6 % accepté (aucune ligne ajoutée à `salaires.json`). **PEL 1977-1983** : présenté par la file avec un texte du chapitre qui le vend pour son **droit au prêt**, pas pour son taux (il rapporte moins que le Livret A avant 06/1983). Héritage : aucun bloc `heritage` en 1977 (D6) ; décès d'un parent seulement par la vie complète. Franchises de docs/45 : valeurs de docs/56 §3.4 (13-vie).
+
+### 9.2 Demandes au moteur (docs/58 §8 ; il n'y a pas de M3) et écarts des experts
+| # | Décision | Branche |
+|---|---|---|
+| M1 vitrine sur la série de l'or | acceptée | moteur |
+| M2 `plan.titre: "or"` | acceptée | moteur |
+| M4 `rejouer_si_vu` + `texte_deja_vu` (D04 pour un départ 1977), `passage.texte_attente` de 1984 | acceptée (sans effet sur la référence : CA) | moteur |
+| M5 `mois_un_an_apres` facultatif, bloc `sans_suite`, instantané sauvegardé | acceptée | moteur |
+| M6 livret paramétré (LEP, CODEVI) | **refusée** pour la vague 2 (repli : messages ; ≈ 1,5 dev-j gagnés) | — |
+| M7 naissance et héritage en fenêtre, `relatif_naissance`, `{aine}` | acceptée | vie |
+| M8 `deces_parent` (variantes, note), `separation`, `sobre` sur un événement | acceptée ; si 13-vie dépasse 9 dev-j : séparation reportée (repli de docs/58), point d'arrêt | vie |
+| M9 `enfants_initiaux[i].a_charge` | acceptée | moteur |
+| M10 `evenements_vie.json` du monde + fragment | acceptée | vie |
+| M11 `{donateur}` | acceptée | vie |
+| M12 `{inflation}`, `{taux_livret}`, `{taux_emprunt}` dans les messages datés | acceptée | moteur |
+| M13 accroche « Ma rue, de 1977 à aujourd'hui » | acceptée (chapitres 1984-1999 par le moteur ; 1977, 2004 par A', B') | moteur |
+| M-S1 rampe de salaire de chapitre (0,55 → 1,00 en 01/1984), témoins compris | acceptée | moteur |
+| M-UX `titre.qui` dans le contrat ; inflation sur 12 mois lisible par l'interface (docs/59 §4.2) | acceptée | moteur |
+| M-UX `note_transmission`, `separation`, `signes_rue(ab)` (docs/59 §3.7, §2.3) | acceptée | vie |
+| docs/56 : `regles.json > impots` `{2005 : cto 27, pea5 11}`, `{2008 : cto 29, pea5 11}` | **acceptée sans re-gel** : seules des dates ≥ 2005 changent (chapitre 2004 neuf) ; CA : tests de 1999 identiques | moteur |
+| docs/56 : lignes 1977 (`impots` `{1977, cto 16, pea5 null}`, `frais` réseau dès 01/1977) ; `frais_en_ligne` `{2008-01 : 0,30 %, min 3 €}` | acceptées | moteur |
+| docs/57 : récessions 1981, 1983, 2008 (`series.json`) | acceptée **si** la preuve d'identité ci-dessous tient | moteur |
+| docs/57 : fins de mois 1977-1983 (dont 1981-05 = 275,6 et 1981-09 = 365) | **dans `1977/marche.json` (A')**, pas dans `periode_p1.json` ; le moteur garantit que le segment du chapitre prime pour 1977-1983 et que **rien de 1984 et après ne bouge**. `periode_p1.json` n'est corrigé que si la preuve tient aussi pour lui (sinon ses points de 1981 restent, invisibles depuis 1984) | A' (valeurs) + moteur (preuve) |
+| docs/57 : série `actions` ancrée en 12/1976 (26), 12/1977, 12/1983, 12/1988, raccordée à 1993-12 = 300 ; titres nommés `fin` **1976-12** ; `exemples` « Peugeot, L'Oréal, Michelin » (docs/58 §7) | acceptée | générique |
+
+**Preuve d'identité exigée (moteur et générique)** : empreinte (md5) des cours de fin de mois de **toutes les séries** de 1984-01 à 2003-12, identique à main ; `test_reference_1984` identique (hors commit d'allumage du générique) ; tests des chapitres 1989, 1994, 1999 identiques. Si une ligne ne passe pas : elle est retirée ou cantonnée au chapitre 1977, et je suis prévenu (point d'arrêt).
+
+### 9.3 `lot/13-moteur` (dev-logique principal, ≈ 3 dev-j, après la fusion du socle)
+Toutes les lignes « moteur » du §9.2, avec `test_contrat_chapitres` à jour (clés `serie` de vitrine, `plan.titre` or, `rejouer_si_vu`, `texte_deja_vu`, `sans_suite`, `mois_un_an_apres` facultatif, `a_charge`, rampe de salaire, `titre.qui`, `passage.texte_attente`). **CA-M1** : preuve d'identité du §9.2 ; **CA-M2** : chaque clé neuve testée sur un chapitre d'essai (valide / mal formée) ; **CA-M3** : `-Niveau branche -Chapitre 1989` vert. Le générique ne démarre qu'après la fusion du moteur.
+
+### 9.4 Écarts pour A' (1977), qui priment sur docs/58
+- Contenu = docs/58 §2 et §3 (calendrier §2.12, repères §6 : pauses 29-34, cartes 10-13), valeurs de docs/56 §1 et docs/57 §1, §3.1 (ancrages `actions` : seulement si le générique les met dans le monde ; sinon rien), §4 (or), §5.1 (Jean-Mi : Peugeot pour ses passages, plan sur l'or par M2).
+- LEP et CODEVI : **messages** (EB2 bis, EB3), pas de `catalogue.json` pour eux ; `ordre_carnet` sans `lep` ni `codevi`.
+- PEL : présentation propre au chapitre (texte « droit au prêt », ≤ 60 mots, prime sur le monde).
+- Salaire : rampe 0,55 → 1,00 (clé M-S1) ; `depart_F` en M de 01/1977 après rampe.
+- Marché : les 84 fins de mois de docs/57 §1.2 dans `1977/marche.json`, 1983-12 = 552,9 ; `moisCrise` de docs/57 §1.2.
+- Vitrine : or 1980 (M1) + mai 1981 (`krach.json`, un an après 05/1982) ; Jean-Mi « tout en or » 01/1980 (M2) ; pas de Porsche.
+- `titre.qui` rempli ; accroche M13 ; `golden_boy`/`marin` : règle de docs/58 §6 (exclusion imprimée si la série ne le permet pas), `apprenti` ≤ 35 %.
+- Fichiers de 1984 (D04 `texte_deja_vu`, `passage.texte_attente`) : **pas A'** (moteur).
+- Phase 1 maintenant (clés existantes) ; phase 2 après `git merge main` avec le moteur.
+
+### 9.5 Écarts pour B' (2004), qui priment sur docs/58
+- Contenu = docs/58 §4 (Christine 49 ans, `enfants_initiaux` avec `a_charge` M9), repères §6 (Christine 22-27, continuité 18-23, cartes 6,5-10), valeurs de docs/56 §2 et docs/57 §2, §4, §5.2, §7.
+- Jean-Mi : série **`banque_cachee`** (docs/57 §5.2), **jamais nommée** : textes « l'action de sa banque » (Q-GD5).
+- `krach.json` : `mois_krach` 2008-10, **sans** `mois_un_an_apres`, bloc `sans_suite` (M5) ; `golden_boy` éteint, `marin_ecart_min` mesuré.
+- LDD : message daté 2007 (le CODEVI change de nom), pas de produit. PERP : notion. Livret A : table de docs/56 §2.1 (`series.json` : moteur si une ligne manque ; sinon rien).
+- `titre.qui`, accroche M13.
+- Phase 1 maintenant ; phase 2 après `git merge main` avec le moteur.
+
+### 9.6 Socle (`lot/13-socle`, en cours)
+Périmètre inchangé (§3.2). Son compte rendu doit dire : clés du contrat touchées, traversée 1977 → 2008, priorité du segment de chapitre sur P1 pour 1977-1983, empreinte des cours 1984-2003. Tout ce qui est au §9.2 part dans `lot/13-moteur`, pas dans le socle (pas de rallonge d'une branche en cours). Validation du socle : sur son compte rendu.
+
+### 9.7 Démarrage sans attendre la fusion du socle
+- **Maintenant** : A' phase 1 et B' phase 1 (données seulement ; ils créent `data/chapitres/1977|2004/**` et leur test ; à la fusion du squelette du socle, leur version prime). Avec le socle en cours : 3 actifs (le plafond).
+- **Dès que le socle est remis** (il libère sa place) : dev-ville `lot/13-decor` (variantes 1977-1983 puis thème « 2000 » ; seule ligne de `index.json` permise : `themes`) et dev-interface `lot/13-interface` étape 1 (grille 3 × 2 ; captures finales après `git merge main` une fois le socle fusionné, pour avoir les 6 vrais chapitres). Le moteur passe avant eux s'il faut choisir : c'est le chemin critique de A' et B'.
 
 ## 8. Validation (rempli par le chef de projet)
 

@@ -7,6 +7,7 @@
 
 - Experts d'abord en parallèle : docs/56 banquier, 57 boursier, 58 game designer, 59 UX. Chaîne du dev-logique principal : 13-socle (1977 de 84 mois, 2004, marché vers l'arrière à graine propre, fin 12/2008) → 13-generique (docs/55 §8 + SCPI dans la file de 1984, re-gel n° 1) → 13-vie (docs/45 révisée, re-gel n° 2) → 13-F. A' 1977 et B' 2004 = données seules (instances `dev-logique_1977/2004`). Interface : départ à 6 chapitres + `depart_n` (remplace `depart_4`). Décor : variantes 1980 pour 1977-83, thème « 2000 » dès 2004. ≈ 48 dev-j, export 0.9.
 - Questions au joueur (défauts) : Q-J1 Gérard 19 ans en couple en 1977 ; Q-J2 fin de plage au creux de 12/2008 gardée.
+- Après docs/56-59 (`lot_13.md` §9) : branche neuve `lot/13-moteur` (M1, M2, M4, M5, M9, M12, M13, rampe de salaire 0,55 → 1,00, `titre.qui`, impôts 2005-2008 sans re-gel, lignes 1977, récessions) entre socle et générique ; M6 (LEP/CODEVI jouables) refusée → messages ; Natixis non nommée (`banque_cachee`) ; fins de mois 1977-1983 dans `1977/marche.json`, pas dans `periode_p1.json` sauf preuve d'identité 1984-2003 ; titres nommés `fin` 1976-12.
 
 ## 000. Lot 12 (2026-12-09, `lot_12.md`, prime sur 00 pour la vague 1)
 
