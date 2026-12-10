@@ -29,7 +29,7 @@
   "_creneaux": "Fenêtres de docs/51 §2.4 (calendrier de référence §2.11 ; aucun créneau un mois de pause ni le mois avant une interruption datée). prefere : mois visé ; candidates : une est tirée au démarrage, les autres sont remplaçantes ; fixe : jamais remplacé par N00. Phase 3 : la file d'accueil du monde occupe les mois impairs 1 à 19 (10 présentations) et, avec R-CADENCE, interdit tout autre créneau ces mois-là : NT1 à NT3 sont donc déplacés après le mois 20 et la fenêtre de NT4 est élargie (N10 « Vacances 94 » n'est plus tirée). Ordre de retrait si la mesure dépasse 9 cartes ou 26 pauses : NT7, puis NT3.",
   "creneaux": [
     { "id": "NT1", "fenetre": ["1996-02", "1996-05"], "prefere": "1996-02", "candidates": ["N09", "N08"] },
-    { "id": "NT2", "fenetre": ["1997-05", "1997-09"], "prefere": "1997-06", "candidates": ["N14", "N11"] },
+    { "id": "NT2", "fenetre": ["1998-03", "1998-05"], "prefere": "1998-04", "candidates": ["N14", "N11", "N08"] },
     { "id": "NT3", "fenetre": ["1997-11", "1997-12"], "prefere": "1997-12", "candidates": ["N08", "N09"] },
     { "id": "NT4", "fenetre": ["1995-11", "1996-01"], "prefere": "1995-11", "candidates": ["N06"], "fixe": true },
     { "id": "NT5", "fenetre": ["1996-06", "1996-09"], "prefere": "1996-07", "candidates": ["N03", "N07"] },

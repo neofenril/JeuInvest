@@ -32,3 +32,9 @@ Chapitre, intro, foyer (N00-N14, NT1-NT9, NT4 en 1995-11 -> 12), projets, rue (N
 - Passages de rue : 1 voisin tous les 2 mois, aucun les mois de pause, `rang` passe avant les ★ ; les pauses de marché (09/1998) et la panne de voiture forcée du mois suivant (10/1998) bloquent des créneaux : vérifier la livraison des ★ par mesure (passages_vus), pas seulement les dates.
 - Les fichiers du scratchpad portent des noms partagés avec d'autres agents : préfixer les sorties de test (`dla_1994_...`).
 - Demandes au moteur restantes : taux nets de la SICAV monétaire 1994-1998 (monde) ; table de rachat de l'assurance-vie à 8 ans après 1990 (monde, `produits.json > av.rachat`).
+
+## Phase 4 (2026-12-10, décisions lot_12.md §10.3)
+- Cartes de Christine : le créneau NT2 était mort (fenêtre 1997-05/09 : les mois 41 à 44 sont pris par N12, P2A et l'avant-Asie). NT2 déplacé à 1998-03/05 (mois 51, libre), candidates [N14, N11, N08] : cartes 6,65 -> 7,65. Pour trouver les mois libres : lister les pauses d'une partie (kind:id par mois relatif) avec un script de diagnostic, pas deviner.
+- Repères du test : Gérard 19 à 24 pauses, Christine 22 à 26, cartes 7 à 10 ; titres de Christine sans golden_boy ni marin (rien de risqué avant le mois 8), apprenti <= 35 % ; Gérard sans plancher pour apprenti ; `cc_moyen_min` 0,15 (neveu_matelas de Christine 2,5 % -> 7 %). Au niveau branche (12 graines) : marge de bruit 1 pause / 0,6 carte, règle des titres non bloquante.
+- Mesures 200 graines avant -> après : Gérard 19,6 -> 20,5 pauses, 7,46 -> 8,38 cartes ; Christine 24,5 -> 25,5 pauses, 6,65 -> 7,65 cartes ; apprenti de Christine 34 -> 26 %.
+- Piège d'attente : un motif de fin `TOUT EST` insensible à la casse correspond à une ligne de test (« tout est versé ») ; utiliser `-cmatch 'TOUT EST PROPRE|ÉCHEC DES TESTS'`.

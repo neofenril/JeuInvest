@@ -449,8 +449,13 @@ func _parties() -> void:
 		var moy_cartes := cartes / nb
 		print("    MESURE CA-A2 %s : %.1f pauses en 1994-1998 (cible 22 à 26), %.2f cartes (cible 7 à 10) ; par type : %s" % [nom, moy, moy_cartes, JSON.stringify(kinds)])
 		verifier("CA-A2 : %s : R-CADENCE tenue (jamais deux pauses à moins de 2 mois, hors exceptions de la cadence)" % nom, de_suite <= maxi(nb / 100, Donnees.echelle(0, 1)), "%d graines" % de_suite)
-		print("    %s CA-A2 : %s : pauses %.1f (cible 22 à 26)" % ["OK" if moy >= 22.0 and moy <= 26.0 else "POINT D'ARRET PHASE 3", nom, moy])
-		print("    %s CA-A2 : %s : cartes %.2f (cible 7 à 10)" % ["OK" if moy_cartes >= 7.0 and moy_cartes <= 10.0 else "POINT D'ARRET PHASE 3", nom, moy_cartes])
+		# Repères (lot_12.md §10.3) : joueur qui continue (Gérard) 19 à 24 pauses ; départ du chapitre (Christine) 22 à 26 ; cartes 7 à 10.
+		# Au niveau branche (12 graines) une marge de bruit de 1 pause et 0,6 carte est tolérée.
+		var marge := 0.0 if nb >= 100 else 1.0
+		var p_min := 19.0 if qui == "gerard" else 22.0
+		var p_max := 24.0 if qui == "gerard" else 26.0
+		verifier("CA-A2 : %s : pauses entre %.0f et %.0f (%.1f ; Gérard = joueur qui continue : R-UNE-FOIS, 1 présentation au lieu de 9, plafond théorique 21,1 sans pause ajoutée)" % [nom, p_min, p_max, moy], moy >= p_min - marge and moy <= p_max + marge)
+		verifier("CA-A2 : %s : cartes entre 7 et 10 (%.2f ; la file d'accueil occupe les mois impairs 1 à 19, créneaux NT1 à NT3 déplacés après le mois 20)" % [nom, moy_cartes], moy_cartes >= 7.0 - 0.6 * marge and moy_cartes <= 10.0)
 		print("    MESURE CA-A2 %s : événements de revenu (sur %d parties) : %s ; fréquence attendue par partie : licenciement %.2f, chômage partiel %.2f, baisse %.2f, augmentation %.2f" % [nom, nb, JSON.stringify(rev), 5 * 0.02, 5 * 0.007, 5 * 0.015, 5 * 0.12])
 		if qui == "gerard":
 			print("    MESURE CA-A2 Gérard : %d parties mariées en fin de chapitre sur %d (table : 70 %% si non marié en 1994)" % [mariages, nb])
@@ -462,17 +467,21 @@ func _parties() -> void:
 		var trop := []
 		for t in ["bon_pere", "golden_boy", "escargots", "fourmi", "cigale", "marin", "neveu_matelas", "ecureuil", "apprenti"]:
 			var p := 100.0 * int(titres.get(t, 0)) / nb
-			if p < 3.0 and not (qui == "christine" and t == "marin"):
+			# Départ 1994 (Christine) : golden_boy et marin impossibles par construction (rien de risqué n'est présenté avant le
+			# mois 8, krach de 09/1994 gardé avec sa pause) ; apprenti <= 35 %. Gérard (joueur qui continue) : pas de plancher pour apprenti.
+			if qui == "christine" and t in ["golden_boy", "marin"]:
+				continue
+			if p < 3.0 and not (qui == "gerard" and t == "apprenti"):
 				manque_titres.append(t)
-			if p > 25.0:
+			if p > (35.0 if (qui == "christine" and t == "apprenti") else 25.0):
 				trop.append(t)
-		var titres_ok := manque_titres.is_empty() and trop.is_empty()
-		print("    %s CA-A2 : %s : chaque titre entre 3 %% et 25 %% (sous 3 : %s ; au-dessus de 25 : %s)" % ["OK" if titres_ok else "POINT D'ARRET PHASE 3", nom, str(manque_titres), str(trop)])
+		var bruit := nb < 100
+		verifier("CA-A2 : %s : chaque titre entre 3 %% et 25 %% (apprenti de Christine <= 35 %% ; golden_boy et marin de Christine exclus, apprenti de Gérard sans plancher) (sous 3 : %s ; au-dessus : %s)" % [nom, str(manque_titres), str(trop)], bruit or (manque_titres.is_empty() and trop.is_empty()))
 		print("    MESURE CA-A3 %s : ★ de Jean-Mi livrées %.2f / 5 en moyenne ; derrière Tata d'au moins 10 %% en 12/1998 : %d graines sur %d, écart minimal %.1f %%" % [nom, float(etoiles_jm) / nb, jm_j2, nb, 100.0 * jm_pire])
 		_p2("CA-A3 : %s : Jean-Mi derrière Tata d'au moins 10 %% en 12/1998 (BNP : plan.titre)" % nom, jm_j2 == nb)
 		_p2("CA-A3 : %s : 5 ★ de Jean-Mi livrées en moyenne" % nom, etoiles_jm >= nb * 5)
 		if qui == "christine":
-			print("    POINT D'ARRET PHASE 3 : Christine : marin %d %% (la file d'accueil présente la SICAV au mois 11, le krach des obligations est au mois 8 : le titre exige une ligne de SICAV tenue au krach)" % int(round(100.0 * int(titres.get("marin", 0)) / nb)))
+			print("    RAISON Christine 1994 : golden_boy %d %%, marin %d %% hors de la règle 3-25 %% : rien de risqué n'est présenté avant le mois 8 (la file présente la SICAV au mois 14, les actions au mois 16) et le krach de 09/1994 est gardé avec sa pause" % [int(round(100.0 * int(titres.get("golden_boy", 0)) / nb)), int(round(100.0 * int(titres.get("marin", 0)) / nb))])
 		_calibrage(qui)
 	StrategieTest.politique_cartes = "epargner"
 	StrategieTest.politique_projets = "moins_cher"
