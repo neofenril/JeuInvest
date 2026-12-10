@@ -20,7 +20,7 @@ const DATE_JAMAIS := "2099-12"
 ## Clés ajoutées par le contrat v2 (lot 12), par fichier : permises même si 1984 et 1989 ne les portent pas.
 ## Contrat v3 (lot 13) : titre.qui, rampe_salaire {depart, fin}, enfants_initiaux[i].a_charge, evenements_vie.<type>.une_fois, banque.presentations.<id>.rejouer_si_vu / texte_deja_vu,
 ## vitrine.etapes[i].serie, krach.sans_suite {titre, texte}.
-const EXTRAS_V2 := {"chapitre": ["relais", "d", "nom", "portrait", "prix_dates", "qui", "rampe_salaire", "depart", "a_charge"], "evenements_vie": ["periode", "indemnite_mois", "gel_35h", "une_fois"], "titres": ["bon_pere_humeur", "marin_ecart_min", "golden_boy_eteint"], "rue": ["sobre"],
+const EXTRAS_V2 := {"chapitre": ["relais", "d", "nom", "portrait", "prix_dates", "qui", "rampe_salaire", "depart", "a_charge"], "evenements_vie": ["periode", "indemnite_mois", "gel_35h", "une_fois", "service_militaire"], "titres": ["bon_pere_humeur", "marin_ecart_min", "golden_boy_eteint"], "rue": ["sobre"],
 	"vitrine": ["sobre", "serie"], "temoins": ["titre", "rearmer"], "catalogue": ["gestion", "courtage", "noms", "courts", "entree", "pea"], "marche": ["cache", "flux_propre"], "banque": ["heritage", "comparaison_succession", "accueil", "sauf", "rejouer_si_vu", "texte_deja_vu"], "krach": ["sans_suite", "titre", "texte"]}
 ## Dates qui racontent un fait ANTÉRIEUR au chapitre (début du remboursement d'une dette de Jean-Mi) : permises avant le début.
 const DATES_PASSEES := ["/jeanmi/plan/remboursement/debut"]
@@ -973,7 +973,9 @@ func _cas_avant() -> void:
 		var seg: Dictionary = copie["marche"]["segment"]
 		for k: String in (c[2] as Dictionary):
 			if k == "ancrage":
-				copie["marche"]["produits"]["elf"]["ancrages"] = [c[2][k]]
+				if not (copie["marche"] as Dictionary).has("produits"):
+					copie["marche"]["produits"] = {}
+				copie["marche"]["produits"]["elf"] = {"ancrages": [c[2][k]]}
 			else:
 				seg[k] = c[2][k]
 		var msgs := controler(meta, copie, EXEMPTIONS["1977"])

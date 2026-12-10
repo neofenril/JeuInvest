@@ -2502,7 +2502,7 @@ func _instantane_si_krach() -> void:
 	if ev.is_empty() or not _est_krach(ev):
 		return
 	var inst := Krach.instantane(self)
-	if (inst["lignes"] as Array).is_empty():
+	if (inst["lignes"] as Array).is_empty() and Krach.donnees().has("un_an_apres"):   # lot 13 : sans « un an après » (2004), pas d'exemple à comparer
 		var sicav := _fonds_indiciel()
 		inst = Krach.instantane_exemple(sicav, cours(sicav), float(Krach.donnees().get("un_an_apres", {}).get("exemple", {}).get("montant_f", 10000.0)) / Format.TAUX_EURO, ab_courant())
 	inst["patrimoine"] = patrimoine(joueur)   # patrimoine du joueur au même moment (part risquée, titres)

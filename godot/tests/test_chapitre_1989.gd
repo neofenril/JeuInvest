@@ -14,7 +14,7 @@ const FICHIERS := ["chapitre", "banque", "foyer", "projets", "rue", "krach", "vi
 const NOMS := ["Sylvie", "Gérard", "Patrick", "Christine", "Aurélie", "Julien"]
 const INTERDITS := ["balladur", "privatis", "studio"]
 ## Jetons de genre et de prénom rendus par Gabarits.
-const JETONS_GABARIT := ["prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p"]
+const JETONS_GABARIT := ["age", "prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p"]
 ## Jeton de l'indemnité de licenciement (lot 12 D10) : rempli par le moteur (Format.gabarit des événements de revenu).
 const JETON_INDEMNITE := "indemnite"
 ## Jetons remplis par le moteur (Format.gabarit) : toute autre accolade serait une faute de frappe.

@@ -56,6 +56,15 @@ func _initialize() -> void:
 			actuel = (actuel as Dictionary).duplicate()
 			for extra in ["_rachat_1990", "rachat_1990", "rachat_1990_depuis"]:
 				(actuel as Dictionary).erase(extra)
+		if k == "av" and actuel is Dictionary:   # lot 13 : les lignes 1977-1982 et la règle de rachat d'avant 1983 s'AJOUTENT, 1983 et après restent identiques
+			actuel = (actuel as Dictionary).duplicate(true)
+			for extra in ["_taux_avant_1983", "_rachat_avant_1983", "rachat_avant_1983", "rachat_avant_1983_depuis"]:
+				(actuel as Dictionary).erase(extra)
+			for an in ["1977", "1978", "1979", "1980", "1981", "1982"]:
+				((actuel as Dictionary)["taux"] as Dictionary).erase(an)
+		if k == "pel" and actuel is Dictionary:   # lot 13 : les 4 lignes de taux antérieures à 1984 s'AJOUTENT
+			actuel = (actuel as Dictionary).duplicate(true)
+			actuel["taux"] = ((actuel["taux"] as Array).filter(func(r: Array) -> bool: return str(r[0]) >= "1984-01"))
 		if JSON.stringify(actuel) != JSON.stringify(ancien["parametres"][k]):
 			par_ok = false
 			diff += "param " + k
