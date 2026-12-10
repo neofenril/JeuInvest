@@ -293,6 +293,12 @@ static func inflation(annee: int) -> float:
 	return float(Donnees.series()["inflation"].get(str(annee), 0.0))
 
 
+## Hausse des prix « sur 12 mois » lisible par l'interface (lot 13, docs/59 §4.2) : le taux d'inflation de l'année de la date a
+## (series.json > inflation, moyenne annuelle), en %, comme le relevé de décembre (« les prix ont monté de 13,6 % »).
+static func inflation_12_mois(a: int) -> float:
+	return inflation(Dates.annee(a))
+
+
 ## IPC annuel, base 100 en 2025 (valeur placée en janvier).
 static func ipc_annee(y: int) -> float:
 	if _ipc_an.is_empty():

@@ -43,7 +43,7 @@
     "certitude": "A",
     "parametres": {
       "pel": {
-        "taux": [["1984-01", 8.25, 6.3], ["1984-08", 7, 5.3], ["1985-07", 6, 4.75], ["1986-06", 6, 4.62]],
+        "taux": [["1975-01", 5.9, 4.5], ["1977-05", 5.24, 4.0], ["1981-01", 6.94, 5.3], ["1983-06", 8.25, 6.3], ["1984-01", 8.25, 6.3], ["1984-08", 7, 5.3], ["1985-07", 6, 4.75], ["1986-06", 6, 4.62]],
         "duree_mois": 48,
         "taux_cloture_anticipee": 2.75,
         "mensuel_min_F": 300,
@@ -96,10 +96,14 @@
     "certitude": "A",
     "parametres": {
       "av": {
-        "taux": { "1983": 15.5, "1984": 12.5, "1985": 11.5, "1986": 11, "1987": 9.75, "1988": 9.5, "1989": 9 },
+        "_taux_avant_1983": "1977-1982 (lot 13, docs/56 §1.5) : AFER 9,78 % (1977, A) et 10,55 % (1978, A), puis interpolation C (10,9 / 11,4 / 11,9 / 12,4 %), moins 0,5 point (fonds réseau du jeu). Avant 1977 : la valeur de 1977.",
+        "taux": { "1977": 9.28, "1978": 10.05, "1979": 10.4, "1980": 10.9, "1981": 11.4, "1982": 11.9, "1983": 15.5, "1984": 12.5, "1985": 11.5, "1986": 11, "1987": 9.75, "1988": 9.5, "1989": 9 },
         "entree": 4,
         "_rachat": "Prélèvement sur les gains d'un retrait selon l'âge du contrat (contrats 1983-1989, A42) : [mois d'ancienneté minimum, taux %].",
         "rachat": [[0, 45], [24, 25], [48, 15], [72, 0]],
+        "_rachat_avant_1983": "Contrats ouverts avant le 01/01/1983 : gains exonérés d'impôt (lot 13, docs/56 §1.5, B).",
+        "rachat_avant_1983_depuis": "1983-01",
+        "rachat_avant_1983": [[0, 0]],
         "_rachat_1990": "Contrats ouverts à partir du 01/01/1990 : exonération après 8 ans, prélèvement 35 % avant 4 ans, 15 % de 4 à 8 ans (docs/11 §1.7.2 ligne du 01/01/1990 ; docs/38 §2 : certitude A). Le prélèvement forfaitaire de 7,5 % après 8 ans (réforme de 1997) n'est pas modélisé.",
         "rachat_1990_depuis": "1990-01",
         "rachat_1990": [[0, 35], [48, 15], [96, 0]],
