@@ -78,11 +78,16 @@ func jouer(etape: String) -> void:
 			var vendre := modales.courant.find_child("BoutonVendre", true, false) as Button if is_instance_valid(modales.courant) else null
 			print("UI lot12 titre_retire acheter=%s vendre=%s chaque_mois=%s message=%s" % [_oui(modales.courant, "BoutonAcheter"), "oui" if vendre != null and not vendre.disabled else "non", _oui(modales.courant, "BoutonChaqueMois"), _texte(modales.courant, "VenteSeule")])
 		"banquier_2002":
+			# Relais de Mme Morel : si le chapitre 1999 ne pose pas encore banquier.relais (équipe B), le simuler en mémoire, sans écrire dans data/
+			var bq: Dictionary = Donnees.infos_chapitre("1999").get("banquier", {})
+			if bq.is_empty() or not bq.has("relais"):
+				bq["relais"] = {"d": "2002-03", "nom": "MME MOREL", "portrait": "morel"}
+				Donnees.infos_chapitre("1999")["banquier"] = bq
 			var id := str((Banquier.donnees()["presentations"] as Dictionary).keys()[0])
 			var c := Banquier.contenu(e, id)
 			modales.presentation(c, Vector2(-1, -1), true)
 			await sc.delai(2.5)
-			print("UI lot12 banquier date=%s nom=« %s » identite=%s" % [Dates.texte(a), Noms.banquier(a), str(Banquier.identite(a))])
+			print("UI lot12 banquier date=%s nom=« %s » identite=%s prefixe=%s" % [Dates.texte(a), Noms.banquier(a), str(Banquier.identite(a)), Portrait.prefixe(a)])
 		"journal_2002":
 			var c2 := {"kind": "journal", "ab": a, "date_journal": Dates.texte(a), "titre": "La bulle a éclaté", "sobre": true,
 				"texte": "Internet, télécoms, médias : la nouvelle économie a fondu. Fin septembre, l'indice est à 2 780 points, moins de la moitié de son niveau de l'été 2000.",
