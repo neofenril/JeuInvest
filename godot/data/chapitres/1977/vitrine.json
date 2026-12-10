@@ -1,0 +1,23 @@
+{
+  "_note": "Vitrine du chapitre 1977-1983 (docs/58 §2.8, docs/57 §1.4-1.5). AUCUNE donnée journalière : seulement des fins de mois de la série du jeu (ancrages de marche.json, C sauf 05/1981 B). Les chiffres des textes sont CALCULÉS sur la série ({indice}, {indice_avant}, {variation} = écart ABSOLU en % avec le mois précédent : le verbe du texte porte le sens ; test_chapitre_1977 vérifie chaque signe). pause : false = notification sans pause ; true = modale « marche ». PHASE 1 : trois étapes sur l'indice (1978-03 hausse, 1981-05 « le krach du chapitre », sobre, 1982-06 dévaluation). La vitrine de l'or (1980-01 notification, 1980-03 pause avec courbe, série « or ») s'ajoute en phase 2 (demande M1). Mai 1981 : étape sobre (aucune bulle de voisin ce mois-là et le suivant), texte factuel SANS leçon sur les nationalisations ; sa leçon rappelle que la Bourse avait bondi après les législatives de 1978 (les deux sens, aucun parti pris).",
+  "etapes": [
+    {
+      "mois": "1978-03", "pause": false, "source": "media", "date_journal": "mars 1978", "gravite": "hausse", "_certitude": "B",
+      "titre": "La Bourse s'envole",
+      "texte": "Après les élections législatives, la Bourse de Paris gagne {variation} % en mars."
+    },
+    {
+      "mois": "1981-05", "pause": true, "sobre": true, "source": "media", "date_journal": "mai 1981", "gravite": "baisse", "_certitude": "B",
+      "titre": "Une élection, une secousse",
+      "texte": "Après l'élection présidentielle, la Bourse de Paris recule de {variation} % en mai, l'une des plus fortes baisses mensuelles de son histoire.",
+      "courbe": ["1981-03", "1981-04", "1981-05"],
+      "mention": "Fins de mois seulement : le 11 mai, plusieurs grandes valeurs sont restées sans cotation.",
+      "lecon": "Une élection peut secouer la Bourse dans un sens comme dans l'autre : en 1978, elle avait bondi."
+    },
+    {
+      "mois": "1982-06", "pause": false, "source": "media", "date_journal": "juin 1982", "gravite": "baisse", "_certitude": "A",
+      "titre": "Le franc dévalué",
+      "texte": "Le franc est dévalué, prix et salaires sont bloqués. La Bourse de Paris recule de {variation} % en juin."
+    }
+  ]
+}

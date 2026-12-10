@@ -1,0 +1,18 @@
+{
+  "_note": "« Mai 1981, un an après » (docs/58 §2.8, docs/57 §1.5) : même mécanique que « Le krach des obligations, un an après » de 1994 (modale à 3 barres, scripts/logique/krach.gd lu par EtatPartie) ; mois_krach = mois de l'étape à pause de la vitrine (05/1981, vitrine.json), mois_un_an_apres = 05/1982. Pas de tableau de 7 jours : « jours » est vide. Avec la série (05/1982 : 360,0 contre 275,6 en 05/1981, soit +30,6 %, C), la Bourse est repassée au-dessus de son niveau de mai 1981 ; test_chapitre_1977 vérifie le signe et choisit le texte en conséquence. Texte SANS CHIFFRE ; jamais de « vous auriez dû ».",
+  "indice_nom": "Indice de la Bourse de Paris",
+  "arrondi_points": 5,
+  "jours": [],
+  "mois_krach": "1981-05",
+  "mois_un_an_apres": "1982-05",
+  "un_an_apres": {
+    "titre": "MAI 1981, UN AN APRÈS",
+    "texte": "Un an après, la Bourse est repassée au-dessus de son niveau de mai 1981. Personne ne le savait d'avance : un an, c'est court pour des actions.",
+    "garde_fou": "Un seul exemple, pas une règle.",
+    "legende_renforce": "{mise} de plus engagés",
+    "mention": "Exemple : vous n'aviez ni actions ni SICAV en mai 1981.",
+    "bouton": "J'AI COMPRIS",
+    "titres_barres": { "vendu": "TOUT VENDU", "rien": "RIEN FAIT", "renforce": "RENFORCÉ" },
+    "exemple": { "montant_f": 3000.0, "renfort_part": 0.5 }
+  }
+}

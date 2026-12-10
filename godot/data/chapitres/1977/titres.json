@@ -1,0 +1,43 @@
+{
+  "_note": "Chapitre 1977-1983 (lot 13, instance A' ; docs/58 §2.11) : mêmes id, ordre et conditions que les chapitres précédents ; nom_f = forme féminine ; fenetre_vente_krach = mai 1981 à novembre 1981 (même événement que krach.json). Lu par scripts/logique/titres.gd. Les titres sont évalués une fois, à la fin, DANS L'ORDRE de la liste « titres » : le premier dont la condition est vraie l'emporte ; « apprenti » est le titre par défaut. Conditions écrites dans titres.gd (Titres.evaluer), seuils ici. « pourquoi » de 15 mots au plus, au vous, sans « achetez », « vendez », « c'est le moment », « auriez dû ». golden_boy : l'indice de 12/1983 (552,9) dépasse tous les cours de la fenêtre de vente (275,6 à 365), la baisse de mai 1981 a donc bien été rattrapée : le titre ne blâme pas à tort.",
+
+  "_parametres": "ecart_min : écart nominal minimal avec Tata Livret pour « bon père ». part_risquee : part du patrimoine en actions et SICAV au krach (golden_boy, marin). cartes_min / cartes_ecart : nombre minimal de choix de la nature voulue et avance sur l'autre nature (fourmi, cigale). cc_moyen_min : part moyenne du compte courant dans le patrimoine (neveu de Tonton Matelas). marin_ligne_max : « marin » exige que la plus grosse ligne d'action au krach pèse au plus cette part des lignes risquées. produits_surs : si tous les produits détenus sont dans cette liste, « écureuil ». vente_apres_krach : part de la valeur des actions et SICAV au krach vendue par ordre du joueur entre fenetre_vente_krach (inclus) pour compter comme « a vendu au krach » ; 0 = éteint. Valeurs de DÉPART (phase 1, à calibrer par la mesure en phase 2).",
+  "parametres": {
+    "ecart_min": 0.075,
+    "part_risquee": 0.30,
+    "cartes_min": 5,
+    "cartes_ecart": 3,
+    "cc_moyen_min": 0.60,
+    "produits_surs": ["livret", "pel"],
+    "vente_apres_krach": 0.50,
+    "fenetre_vente_krach": ["1981-05", "1981-11"],
+    "marin_ligne_max": 0.60
+  },
+
+  "titres": [
+    { "id": "bon_pere", "nom": "Le pionnier de l'épargne", "nom_f": "La pionnière de l'épargne",
+      "pourquoi": "Inflation, chocs, dévaluations : votre argent a travaillé, sans coup de tête." },
+    { "id": "golden_boy", "nom": "Le déserteur de 1981", "nom_f": "La déserteuse de 1981",
+      "pourquoi": "Vendu dans la baisse de 1981 : la reprise s'est faite sans vous." },
+    { "id": "escargots", "nom": "L'éleveur de chinchillas", "nom_f": "L'éleveuse de chinchillas",
+      "pourquoi": "« Petits rachetés », promettait-on : personne n'a racheté." },
+    { "id": "fourmi", "nom": "La fourmi de la chasse au gaspi", "nom_f": "La fourmi de la chasse au gaspi",
+      "pourquoi": "Bien épargner, c'est aussi savoir dépenser pour les siens." },
+    { "id": "cigale", "nom": "La cigale des Bronzés", "nom_f": "La cigale des Bronzés",
+      "pourquoi": "Vous avez profité de chaque saison ; votre épargne, elle, a moins grossi." },
+    { "id": "marin", "nom": "Le flegmatique de 1981", "nom_f": "La flegmatique de 1981",
+      "pourquoi": "Vous avez gardé vos actions dans la baisse de 1981." },
+    { "id": "neveu_matelas", "nom": "Le neveu de Tonton Matelas", "nom_f": "La nièce de Tonton Matelas",
+      "pourquoi": "Avec l'inflation de ces années-là, vos billets ont fondu." },
+    { "id": "ecureuil", "nom": "L'écureuil des années inflation", "nom_f": "L'écureuil des années inflation",
+      "pourquoi": "Sûr et sans frais ; mais les prix montaient plus vite que le Livret A." },
+    { "id": "apprenti", "nom": "L'apprenti épargnant", "nom_f": "L'apprentie épargnante",
+      "pourquoi": "Aucun style marqué cette fois : rejouez pour tenter une autre voie." }
+  ],
+
+  "_objectif": "Phrase factuelle sur l'inflation de l'écran de fin (docs/28 §5), sans étoile : bilan[\"objectif\"][\"phrase\"]. Deux cas : objectif atteint ou non.",
+  "objectif": {
+    "atteint": "Votre patrimoine vaut plus de baguettes que vous n'en avez mis de côté : vous avez fait mieux que l'inflation.",
+    "non_atteint": "Votre patrimoine vaut moins de baguettes que vous n'en avez mis de côté : l'inflation a mangé une part de votre épargne."
+  }
+}
