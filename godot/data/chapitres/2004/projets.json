@@ -1,0 +1,94 @@
+{
+  "_note": "Chapitre 2004-2008 (lot 13, équipe B' ; docs/58 §4.5) : ids P1 / P2 (le moteur range ceux des chapitres précédents sous « 1984:P1 », « 1989:P1 »…). Montants en francs = euros ronds × 6,55957 arrondis au franc (l'écran affiche des euros) : M de Christine ≈ 1 865 € en 2004 (P1 : 2 M = 3 700 €, 3 M = 5 600 €, 4 M = 7 500 €) et 1 960 € en 2007 (P2 : 2 M = 3 900 €, 4 M = 7 800 €, 12 M = 23 500 €). P2B est le premier projet qui TRANSMET (donation). P2C (23 500 €, 12 M) porte « objectif » : « toit » (docs/48, C7 du contrat) : repère de calibrage de docs/58 §4.5 (réalisable sans la voiture et sans laisser l'apport en actions ; avec l'apport en actions, la crise d'octobre 2008 peut le faire manquer). Lu par scripts/logique/projets.gd. Certitude : C (valeurs de jeu plausibles).",
+  "_actif": "Moteur éteint par défaut : une partie lit config.projets au démarrage et garde ce réglage dans sa sauvegarde.",
+  "actif": false,
+  "_regles": "humeur : effet sur l'humeur du proche. report_mois : un report déplace l'échéance de ce nombre de mois, ou au premier mois libre suivant, une seule fois par projet. rappel_mois : notification sans pause de la maison ce nombre de mois avant l'échéance (une par projet). p2c_dans_patrimoine : l'apport réalisé reste compté dans le patrimoine (joueur et témoins) au lieu d'être dépensé.",
+  "humeur": { "realise": 2, "realise_apres_report": 1, "reporte": -1, "abandonne": -2 },
+  "report_mois": 4,
+  "rappel_mois": 3,
+  "p2c_dans_patrimoine": true,
+  "_ordre_vente": "Décision du joueur du 13/11 (lot_04.md, fin) : compte courant d'abord, puis le Livret A, puis le reste par ordre de rentabilité : la ligne qui a le moins rapporté part la première. Rentabilité d'une ligne = (ce qu'elle rapporterait vendue en entier ce mois-ci, frais, impôts et pénalités déduits − sommes versées) / sommes versées. À égalité : la plus grosse ligne d'abord. Rentabilité non annualisée. On vend juste ce qu'il faut : la dernière ligne en partie (actions par titres entiers, le surplus reste sur le compte courant), le PEL toujours en entier (une clôture).",
+  "_projets": "fenetre [début, fin] du choix, prefere : mois où la carte de choix entre en file ; elle devient datée au dernier mois de sa fenêtre. options : 3 par projet, montant_F, echeance, icone (id pour l'interface), court (ligne du guichet, rappel, phrases), sous (ligne sous le nom), detail (facultatif : phrase complète affichée au jour J), replique_realise (le proche au jour J), reportable (P2C : non). CA-R6 : aucun « c'est le moment ».",
+  "projets": [
+    {
+      "id": "P1",
+      "fenetre": ["2004-02", "2004-04"],
+      "prefere": "2004-03",
+      "titre": "Le projet du foyer",
+      "texte": "Pour {echeance}, vous voulez vous offrir quelque chose, à deux. Un seul projet à la fois : lequel ?",
+      "options": [
+        { "id": "P1A", "nom": "La croisière", "court": "la croisière", "montant_F": 24270, "echeance": "2006-04", "icone": "club_med",
+          "sous": "Une semaine en Méditerranée, escales comprises", "replique_realise": "Six pays en sept jours !", "_certitude": "C" },
+        { "id": "P1B", "nom": "New York", "court": "New York", "montant_F": 36734, "echeance": "2006-04", "icone": "grece",
+          "sous": "Dix jours entre les gratte-ciel", "replique_realise": "Manhattan, enfin !", "_certitude": "C" },
+        { "id": "P1C", "nom": "Une voiture neuve à petit prix", "court": "la voiture", "montant_F": 49197, "echeance": "2006-04", "icone": "voiture",
+          "sous": "Apport comptant ; l'ancienne est reprise", "replique_realise": "Neuve, et pas ruineuse !", "_certitude": "C" }
+      ]
+    },
+    {
+      "id": "P2",
+      "fenetre": ["2007-01", "2007-02"],
+      "prefere": "2007-02",
+      "titre": "Le projet suivant",
+      "texte": "Avec les années, les envies changent. Trois projets, trois dates : lequel ?",
+      "options": [
+        { "id": "P2A", "nom": "L'Italie en train", "court": "l'Italie", "montant_F": 25582, "echeance": "2007-07", "icone": "club_med",
+          "sous": "Deux semaines, de Venise à Naples", "replique_realise": "La dolce vita !", "_certitude": "C" },
+        { "id": "P2B", "nom": "Un coup de pouce pour {prenoms}", "court": "le coup de pouce", "montant_F": 51164, "echeance": "2008-03", "icone": "break",
+          "sous": "Caution, meubles et premiers loyers",
+          "detail": "Aider un enfant, c'est lui faire une donation : en ligne directe, un abattement évite tout droit.",
+          "replique_realise": "Merci, on viendra dîner !", "_certitude": "C" },
+        { "id": "P2C", "nom": "La maison au bord de la mer : l'apport", "court": "l'apport de la maison", "montant_F": 154150, "echeance": "2008-12", "icone": "maison",
+          "sous": "Apport comptant ; un PEL de 4 ans y aide",
+          "detail": "Un PEL ouvert quatre ans plus tôt ouvre droit à un prêt à taux fixé dès l'ouverture. L'argent d'un achat proche se garde à l'abri des secousses.",
+          "replique_realise": "Les vacances, et un jour la retraite, ici !", "reportable": false, "dans_patrimoine": true, "ligne_patrimoine": "Apport de la maison",
+          "objectif": "toit", "_certitude": "C" }
+      ]
+    }
+  ],
+  "_textes": "Gabarits : {nom}, {court}, {montant}, {echeance} (« avril 1986 »), {mois} (« avril »), {disponible}, {prenoms}, {manque}, {dans}, {replique}. echeance_texte_manque / echeance_texte_suffisant : selon que le disponible couvre ou non la somme. rappel_texte_atteint : si le disponible couvre déjà la somme. Textes recopiés de 1989.",
+  "textes": {
+    "echeance_titre": "Le jour J : {court}",
+    "echeance_texte_suffisant": "Nous y sommes : {court}, {montant}. Voici ce qui est de côté.",
+    "echeance_texte_manque": "Nous y sommes : {court}, {montant}. Voici ce qui est de côté : {disponible}. Il manque {manque}.",
+    "rappel_titre": "{Proche} compte les mois",
+    "rappel_texte": "{Proche} : « {court}, c'est en {mois} ! » Sans rien vendre : {disponible} sur {montant}.",
+    "rappel_texte_atteint": "{Proche} : « {court}, c'est en {mois} ! » Tout est déjà de côté.",
+    "consequence_choix": "C'est décidé : {court}, pour {echeance}. Le compteur est sur la maison.",
+    "consequence_realise": "C'est fait : {court} ! « {replique} »",
+    "consequence_realise_sans_replique": "C'est fait : {court} !",
+    "consequence_reporte": "Reporté à {echeance}. « Quatre mois de plus… on patientera. »",
+    "consequence_abandonne": "Projet abandonné ; l'argent reste de côté. « Tant pis, ce sera pour une autre fois. »",
+    "consequence_abandonne_p2c": "L'argent reste de côté. « La maison attendra encore un peu. »",
+    "guichet": "Projet : {court}, {echeance} ({dans}) · {montant}",
+    "guichet_reporte": "Projet : {court}, reporté à {echeance} ({dans}) · {montant}",
+    "dans_mois": "dans {n} mois",
+    "dans_mois_un": "dans 1 mois",
+    "ce_mois": "ce mois-ci",
+    "ordre_vente": "Ordre des ventes : compte courant, Livret A, puis ce qui a le moins rapporté jusqu'ici.",
+    "ordre_vente_aide": "« Rapporté » = ce que la ligne vaudrait vendue aujourd'hui, frais, impôts et pénalités déduits, moins vos versements.",
+    "confirmation_titre": "Ce qui serait vendu",
+    "confirmation_intro": "Rien n'est vendu avant votre confirmation. Le surplus éventuel reste sur le compte courant.",
+    "ligne_livret": "Livret A : {net}. Retrait sans frais ni impôt.",
+    "simplifie": "Simplifié : à l'époque, les petites ventes étaient souvent exonérées."
+  },
+  "boutons": {
+    "realiser": { "titre": "RÉALISER", "sous": "Pris sur le compte courant, puis le Livret A · {Proche} ravi{e_p}" },
+    "realiser_en_vendant": { "titre": "RÉALISER EN VENDANT", "sous": "Vendre des placements pour {manque} · {Proche} ravi{e_p}", "sous_impossible": "Même en vendant tout, il manque {manque}" },
+    "reporter": { "titre": "REPORTER DE 4 MOIS", "sous": "Nouvelle date : {echeance} · {Proche} déçu{e_p}" },
+    "renoncer": { "titre": "RENONCER", "titre_sans_report": "RENONCER POUR L'INSTANT", "sous": "Projet abandonné · {Proche} très déçu{e_p}" }
+  },
+  "_penalites": "Textes de vente (docs/25 §3.5, banquier). {frais}, {impot}, {x} : montants ; {courtage} : barème du moment ; {taux} : taux du prélèvement du rachat ; {produit} : nom court ; {net}, {ecart} : montants. pel : clôture avant 4 ans ; pel_apres : après 4 ans ; action_perte : vente à perte. Recopiés de 1989.",
+  "penalites": {
+    "pel": "Prime d'État perdue : {x}. Le PEL est clos avant 4 ans : seuls les intérêts du taux de base sont versés.",
+    "pel_apres": "PEL clos après 4 ans : intérêts et prime d'État conservés. Le droit au prêt immobilier est abandonné.",
+    "av": "Rachat avant 8 ans : prélèvement de {taux} sur les intérêts : {x}.",
+    "action": "Frais de vente : {frais} ({courtage}). Impôt sur la plus-value : {impot} (règle simplifiée du jeu).",
+    "action_perte": "Frais de vente : {frais} ({courtage}). Pas d'impôt : la vente est à perte.",
+    "sicav": "Vente sans frais. Impôt sur la plus-value : {impot} (règle simplifiée du jeu).",
+    "emprunt": "Vendu au nominal, sans frais : simplification du jeu ; en vrai, le prix dépendait des taux.",
+    "ecart_moins": "{produit} : {net}, soit {ecart} de moins que vos versements.",
+    "ecart_plus": "{produit} : {net}, soit {ecart} de plus que vos versements.",
+    "ecart_egal": "{produit} : {net}, autant que vos versements."
+  }
+}

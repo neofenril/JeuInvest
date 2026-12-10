@@ -1,0 +1,45 @@
+{
+  "_note": "Les témoins du bilan (03 §7.8) et leurs répliques selon leur rang (04 §1 Q4). devant : le témoin est devant le joueur ; derriere : le joueur est premier et ce témoin est deuxième.",
+  "matelas": {
+    "nom": "Tonton Matelas",
+    "initiale": "M",
+    "regle": "Garde tout sur son compte courant.",
+    "devant": "Au moins, mes billets, je peux les toucher !",
+    "derriere": "Bah… sous le matelas, au moins, je dors tranquille."
+  },
+  "livret": {
+    "nom": "Tata Livret",
+    "initiale": "L",
+    "regle": "Met tout sur le Livret A, dans la limite du plafond.",
+    "devant": "Le Livret A, mon petit, ça ne fait jamais de mauvaise surprise.",
+    "derriere": "Vous avez pris des risques… et ça a payé. Bravo !"
+  },
+  "indice": {
+    "nom": "Cousin Indice",
+    "initiale": "C",
+    "regle": "Garde 3 mois de dépenses sur le livret, puis place tout le reste chaque mois dans un fonds indiciel, sans jamais paniquer.",
+    "devant": "J'ai tout mis dans l'indice chaque mois, sans jamais regarder les cours. Ennuyeux, mais efficace !",
+    "derriere": "Chapeau ! Vous avez fait mieux que l'indice. Peu de gens y arrivent."
+  },
+  "jeanmi": {
+    "nom": "Jean-Mi", "initiale": "J",
+    "regle": "Livret A, rien d'autre. Plus jamais la Bourse.",
+    "regle_apres": "Tout sur l'action de sa banque, comptant.",
+    "devant": "Même avec l'action de ma banque, je suis devant ? Il s'est passé quoi chez vous ?",
+    "derriere": "Trois fois un seul panier. La prochaine fois, j'écoute Tata.",
+    "_saison5": "Saison 5 de Jean-Mi (docs/58 §4.7, lot_13.md §9.5 qui prime) : ruiné deux fois par une seule action, il jure « Livret A, rien d'autre », voit tout le monde acheter à crédit, puis sa banque lui vend son action : tout dessus en 12/2006, comptant ; 2008 la fait fondre (113,8 € → 31,2 €, −72 %). plan.titre = « banque_cachee » : série cachée de marche.json (docs/57 §5.2), jamais au carnet, JAMAIS NOMMÉE (« l'action de sa banque », Q-GD5 : aucune entreprise réelle identifiable) ; « rearmer » : le plan de 2006 s'ouvre même si Jean-Mi a déjà liquidé un plan antérieur. Leçon : concentration et moment d'achat, pas « les banques sont dangereuses ». J2 : derrière Tata d'au moins 10 % en 12/2008, mesurée par test_chapitre_2004.",
+    "rearmer": true,
+    "plan": {
+      "titre": "banque_cachee",
+      "ouverture": "2006-12",
+      "couverture_part": 0.9,
+      "couverture_min": 0,
+      "levier": 1.0,
+      "report_mensuel": 0,
+      "renfort": { "mois": "2099-12", "part": 0.0 },
+      "liquidation": "2008-11",
+      "voiture": { "achat": "2099-12", "prix": 0.0, "apport": 0.0, "credit": 0.0, "duree_mois": 48, "taux": 0.12, "vente": "2099-12", "decote": [["2099-12", 0.0]] },
+      "remboursement": { "debut": "2099-12", "mensuel": 0.0 }
+    }
+  }
+}

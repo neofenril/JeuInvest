@@ -1,0 +1,72 @@
+{
+  "_revenus": "Événements de revenu SUBIS (effet « revenu », tirés dans un flux propre, aucun choix du joueur ; lot 11 J2). freq / freq_recession : probabilité par an (années de series.json > recessions : 2008 dans ce chapitre, ajoutée par le moteur, lot 13 §9.2) ; revenu : [{ pct (nombre ou [min, max]), duree [min, max] mois | permanent }] ; conditions « salarie » ; courrier : true = toujours une modale, false = toujours une notification, absent = modale si la perte d'un an dépasse 1 mois de salaire ou si le compte ne la couvre pas ; texte_fin : notification au retour du salaire. Gabarits : {pct}, {duree}, {montant} (écart mensuel). Valeurs de docs/49 §1.6 et docs/58 §4.8 (certitude C) : ceux de 1999 sans gel_35h, prime à 15 %. Au plus un effet négatif à durée actif à la fois ; R-MIROIR (Tata Livret et Tonton Matelas reçoivent le même revenu). Le licenciement est une seule phase à −30 % (« option simple » de docs/49 : l'allocation était dégressive jusqu'en 06/2001, constante ensuite ; allocation constante depuis 2001-07).",
+  "_note": "Événements de vie du chapitre 2004-2008. M = mois de salaire normal. freq = probabilité par an. effet : cout | gain. courrier : true = toujours en modale courrier (sinon : courrier si le montant dépasse seuilCourrierM ou si le compte ne suffit pas). source : bâtiment de la ville qui porte l'événement (maison | banque | media). Dans les textes : {montant}.",
+  "parAn": { "min": 1, "max": 3 },
+  "_pool": "Si aucun type n'est tiré pour une année, on en prend un au hasard dans cette liste (au moins 1 événement par an).",
+  "pool": ["prime", "voiture", "medical"],
+  "_coincidence": "Une panne de voiture est forcée le mois suivant un événement de marché « - » survenant après ce nombre de mois (03 §6.2, A22).",
+  "coincidenceApresMois": 12,
+  "_ecartRepetitionMois": "Un même événement de vie aléatoire ne revient pas moins de ce nombre de mois après le précédent du même type. Les événements forcés ou scriptés sont toujours gardés. 0 = pas de règle.",
+  "ecartRepetitionMois": 24,
+  "types": {
+    "voiture": { "freq": 0.15, "effet": "cout", "coutM": [0.6, 1.2], "picto": "voiture", "source": "maison", "courrier": true,
+      "titre": "La voiture rend l'âme", "texte": "Le garagiste est formel : embrayage et courroie. La facture s'élève à {montant}.", "_certitude": "C" },
+    "medical": { "freq": 0.1, "effet": "cout", "coutM": [0.2, 0.6], "picto": "coeur", "source": "maison",
+      "titre": "Frais de dentiste", "texte": "Une couronne, deux plombages : après la Sécurité sociale et la mutuelle, il reste {montant} à payer.", "_certitude": "C" },
+    "prime": { "freq": 0.15, "effet": "gain", "gainM": [0.5, 2.0], "picto": "billet", "source": "maison",
+      "titre": "Prime exceptionnelle", "texte": "Bonne année pour votre entreprise : une prime de {montant} est versée sur votre compte courant.", "_certitude": "C" },
+    "licenciement": { "effet": "revenu", "freq": 0.012, "freq_recession": 0.04, "conditions": ["salarie"], "courrier": true, "picto": "billet", "source": "maison", "_certitude": "C",
+      "revenu": [ { "pct": -30, "duree": [5, 12], "indemnite_mois": [1, 3] } ],
+      "titre": "Licenciement", "texte": "L'entreprise supprime votre poste et vous verse {indemnite} d'indemnité. Allocations comprises, votre revenu baisse ensuite de {pct} pendant {duree} : {montant} de moins chaque mois.",
+      "titre_fin": "Un nouvel emploi", "texte_fin": "Vous avez retrouvé un emploi : votre salaire d'avant est de retour." },
+    "chomage_partiel": { "effet": "revenu", "freq": 0.007, "freq_recession": 0.03, "conditions": ["salarie"], "courrier": true, "picto": "billet", "source": "maison", "_certitude": "C",
+      "revenu": [ { "pct": [-20, -15], "duree": [2, 6] } ],
+      "titre": "Chômage partiel", "texte": "L'atelier tourne au ralenti : chômage partiel. Votre revenu baisse de {pct} pendant {duree}, soit {montant} de moins chaque mois.",
+      "titre_fin": "L'activité reprend", "texte_fin": "L'activité est repartie : vous retrouvez votre salaire complet." },
+    "baisse_salaires": { "effet": "revenu", "freq": 0.015, "freq_recession": 0.03, "conditions": ["salarie"], "picto": "billet", "source": "maison", "_certitude": "C",
+      "revenu": [ { "pct": [-5, -3], "permanent": true } ],
+      "titre": "Baisse des salaires", "texte": "Primes supprimées, heures supplémentaires arrêtées : votre revenu baisse de {pct}, soit {montant} de moins chaque mois, sans limite de durée." },
+    "augmentation": { "effet": "revenu", "freq": 0.14, "freq_recession": 0.1, "conditions": ["salarie"], "courrier": false, "picto": "billet", "source": "maison", "_certitude": "C",
+      "revenu": [ { "pct": [2, 5], "permanent": true } ],
+      "titre": "Une augmentation", "texte": "Bonne nouvelle : votre salaire augmente de {pct}, soit {montant} de plus chaque mois." }
+  },
+  "_naissance": "Naissance (03 §6.2 : dépenses de vie courante + 9 % du salaire par enfant, définitivement ; 2 enfants au plus). Bloc présent mais inerte en 2004-2008 : l'âge de 25 à 40 ans exclut Christine (49 ans) et Gérard (46 ans). jumeaux_proba = 1 naissance sur 6.",
+  "naissance": {
+    "freq": 0.08,
+    "age": [25, 40],
+    "max_enfants": 2,
+    "jumeaux_proba": 0.1667,
+    "cout_mensuel_par_enfant": 0.09,
+    "budget_positif_requis": true,
+    "effet": "naissance",
+    "picto": "bebe",
+    "source": "maison",
+    "courrier": true,
+    "titre": "Une naissance !",
+    "titre_jumeaux": "Des jumeaux !",
+    "texte": "Bienvenue à {prenoms} ! Couches, garde, vêtements : vos dépenses de vie courante augmentent de {cout} par mois, allocations déduites.",
+    "texte_jumeaux": "Deux berceaux d'un coup : bienvenue à {prenoms} ! Couches, garde, vêtements, tout est en double : vos dépenses de vie courante augmentent de {cout} par mois, allocations déduites.",
+    "prenoms": {
+      "F": ["Léa", "Manon", "Chloé", "Emma", "Inès", "Camille", "Sarah", "Lola", "Jade", "Océane"],
+      "G": ["Lucas", "Théo", "Hugo", "Thomas", "Enzo", "Nathan", "Maxime", "Louis", "Antoine", "Clément"]
+    }
+  },
+  "_mariage": "Mariage selon l'âge et la situation : couple non marié au départ ; probabilité sur le chapitre selon l'âge du joueur (40-49 ans : 40 %, Gérard a 46 ans), tirée sur un flux propre ; fenêtre en mois depuis le début de la partie (M9 à M42) ; jamais dans les 9 mois après une naissance ; au plus un mariage. Jamais pour un joueur marié (Christine). Probabilités C (table de 1999).",
+  "mariage": {
+    "table": [
+      { "age_max": 29, "proba": 0.6 },
+      { "age_max": 39, "proba": 0.7 },
+      { "age_max": 49, "proba": 0.4 },
+      { "age_max": 999, "proba": 0.2 }
+    ],
+    "fenetre": [9, 42],
+    "vie_commune_ans": 2,
+    "apres_naissance_mois": 9,
+    "effet": "mariage",
+    "picto": "mariage",
+    "source": "maison",
+    "titre": "Le grand jour",
+    "bouton": "OUI",
+    "texte": "Après {annees} ans ensemble, {conjoint} et vous avez dit oui. La mairie, la famille, un bon restaurant : un jour dont on se souviendra."
+  }
+}

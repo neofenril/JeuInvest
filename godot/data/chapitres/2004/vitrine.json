@@ -1,0 +1,44 @@
+{
+  "_note": "Vitrine du chapitre 2004-2008 : LA CRISE FINANCIÈRE (lot 13, équipe B' ; docs/58 §4.6, docs/57 §2.2 et §2.4). Trois notifications sans pause (fonds gelés 08/2007, janvier noir 01/2008, Lehman Brothers 09/2008) et UNE étape à pause : 10/2008, « La crise financière », avec la courbe de trois fins de mois (05/2007, 09/2008, 10/2008 : 6 104 / 4 032 / 3 487, A, docs/57 §2.1). AUCUNE donnée journalière : seulement des fins de mois. Les chiffres des textes sont CALCULÉS sur la série du jeu ({indice} fin de mois, {variation} = écart ABSOLU en % avec le mois précédent : le verbe du texte porte le sens ; test_chapitre_2004 vérifie chaque signe : 08/2007 −1,5 %, 01/2008 −13,3 %, 09/2008 −10,1 %, 10/2008 −13,5 %). Les deux banques des notifications ne sont pas nommées. pause : false = notification sans pause ; true = modale « marche » avec choix. courbe : mois dont la fin de mois est tracée ; mention : sous la courbe ; lecon : rappel affiché avec la courbe. Le chapitre finit en 12/2008 : pas de « un an après » (krach.json > sans_suite).",
+  "etapes": [
+    {
+      "mois": "2007-08",
+      "pause": false,
+      "source": "media",
+      "date_journal": "août 2007",
+      "gravite": "baisse",
+      "titre": "Des fonds gelés",
+      "texte": "Le 9 août, une grande banque française gèle trois fonds exposés aux crédits immobiliers américains à risque. La Bourse de Paris recule de {variation} % en août."
+    },
+    {
+      "mois": "2008-01",
+      "pause": false,
+      "source": "media",
+      "date_journal": "janvier 2008",
+      "gravite": "baisse",
+      "titre": "Janvier noir",
+      "texte": "Les Bourses du monde chutent, et une banque française découvre des pertes géantes cachées par un de ses traders. Paris perd {variation} % en janvier."
+    },
+    {
+      "mois": "2008-09",
+      "pause": false,
+      "source": "media",
+      "date_journal": "septembre 2008",
+      "gravite": "baisse",
+      "titre": "Lehman Brothers",
+      "texte": "Le 15 septembre, la banque américaine Lehman Brothers fait faillite. La Bourse de Paris recule de {variation} % en septembre."
+    },
+    {
+      "mois": "2008-10",
+      "pause": true,
+      "source": "media",
+      "date_journal": "octobre 2008",
+      "gravite": "baisse",
+      "titre": "La crise financière",
+      "texte": "Les banques ne se prêtent plus entre elles ; les États les sauvent une à une. Fin octobre, l'indice est à {indice} points, loin sous son sommet de 2007.",
+      "courbe": ["2007-05", "2008-09", "2008-10"],
+      "mention": "Fins de mois seulement : entre deux, la Bourse a fait des allers-retours.",
+      "lecon": "Une crise partie d'un recoin du crédit peut toucher toutes les Bourses : on ne place en actions que l'argent qui peut attendre des années."
+    }
+  ]
+}

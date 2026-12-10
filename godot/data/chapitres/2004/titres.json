@@ -1,0 +1,42 @@
+{
+  "_note": "Chapitre 2004-2008 (lot 13, équipe B' ; docs/58 §4.8 et lot_13.md §9.1 : Q-J2, fin en 12/2008 au creux de la crise) : mêmes id, ordre et conditions que les autres chapitres ; nom_f = forme féminine. GARDE-FOUS DE LA FIN AU CREUX : (1) golden_boy ÉTEINT (vente_apres_krach 0 : vendre en octobre 2008 paraît malin en décembre, le blâmer serait faux, le féliciter récompenserait le timing) ; (2) marin avec marin_ecart_min (écart plancher négatif, jamais plus de 10 points derrière Tata) et un « pourquoi » qui ne prétend rien ; (3) épilogue krach.json > sans_suite ; (4) l'objectif ne lit aucun cours. Chaque titre est visé entre 3 % et 25 % des parties (golden_boy exclu : éteint ; apprenti ≤ 35 %). Titre d'époque de fin de partie (docs/28 §1 à §3). Lu par scripts/logique/titres.gd. Les titres sont évalués une fois, à la fin, DANS L'ORDRE de la liste « titres » : le premier dont la condition est vraie l'emporte ; « apprenti » est le titre par défaut. « pourquoi » de 15 mots au plus, au vous, sans « achetez », « vendez », « c'est le moment », « auriez dû » (contrôlé par test_titres).",
+  "_parametres": "ecart_min : écart nominal minimal avec Tata Livret pour « bon père ». part_risquee : part du patrimoine en actions et SICAV au krach (marin). cartes_min / cartes_ecart : nombre minimal de choix de la nature voulue et avance sur l'autre nature (fourmi, cigale). cc_moyen_min : part moyenne du compte courant dans le patrimoine (neveu de Tonton Matelas). marin_ligne_max : « marin » exige que la plus grosse ligne d'action au krach pèse au plus cette part des lignes risquées (une SICAV ne compte pas). marin_ecart_min : écart plancher de « marin » (défaut 0 : devant Tata) ; ici négatif, car fin 2008 le patrimoine en actions n'a pas regagné ses pertes. produits_surs : si tous les produits détenus sont dans cette liste, « écureuil ». vente_apres_krach : 0 = éteint (golden_boy impossible).",
+  "parametres": {
+    "ecart_min": -0.01,
+    "part_risquee": 0.3,
+    "cartes_min": 4,
+    "cartes_ecart": 2,
+    "cc_moyen_min": 0.22,
+    "bon_pere_humeur": "calme",
+    "produits_surs": ["livret", "pel"],
+    "vente_apres_krach": 0,
+    "fenetre_vente_krach": ["2008-10", "2008-12"],
+    "marin_ligne_max": 0.6,
+    "marin_ecart_min": -0.10
+  },
+  "titres": [
+    { "id": "bon_pere", "nom": "Le sage des années crédit", "nom_f": "La sage des années crédit",
+      "pourquoi": "Crédit facile, crise mondiale : le foyer a tenu le cap, sans coup de tête." },
+    { "id": "golden_boy", "nom": "Le déserteur de 2008", "nom_f": "La déserteuse de 2008",
+      "pourquoi": "Vous avez vendu vos actions pendant la crise de 2008." },
+    { "id": "escargots", "nom": "Le trader du dimanche", "nom_f": "La trader du dimanche",
+      "pourquoi": "« Sans risque », promettait le site : il a fermé." },
+    { "id": "fourmi", "nom": "La fourmi du low cost", "nom_f": "La fourmi du low cost",
+      "pourquoi": "Bien épargner, c'est aussi savoir dépenser pour les siens." },
+    { "id": "cigale", "nom": "La cigale de l'écran plat", "nom_f": "La cigale de l'écran plat",
+      "pourquoi": "Vous avez profité de chaque saison ; votre épargne, elle, a moins grossi." },
+    { "id": "marin", "nom": "Le flegmatique de 2008", "nom_f": "La flegmatique de 2008",
+      "pourquoi": "Vous avez gardé vos actions dans la crise : la suite reste à écrire." },
+    { "id": "neveu_matelas", "nom": "Le neveu de Tonton Matelas", "nom_f": "La nièce de Tonton Matelas",
+      "pourquoi": "Sur votre compte courant, vos euros n'ont rien rapporté en cinq ans." },
+    { "id": "ecureuil", "nom": "Le fidèle du Livret A", "nom_f": "La fidèle du Livret A",
+      "pourquoi": "Sûr et sans frais : sans risque, et sans mauvaise surprise en 2008." },
+    { "id": "apprenti", "nom": "L'investisseur en rodage", "nom_f": "L'investisseuse en rodage",
+      "pourquoi": "Aucun style marqué cette fois : rejouez pour tenter une autre voie." }
+  ],
+  "_objectif": "Phrase factuelle sur l'inflation de l'écran de fin (docs/28 §5), sans étoile : bilan[\"objectif\"][\"phrase\"]. Deux cas : objectif atteint ou non.",
+  "objectif": {
+    "atteint": "Votre patrimoine vaut plus de baguettes que vous n'en avez mis de côté : vous avez fait mieux que l'inflation.",
+    "non_atteint": "Votre patrimoine vaut moins de baguettes que vous n'en avez mis de côté : l'inflation a mangé une part de votre épargne."
+  }
+}

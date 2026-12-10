@@ -1,0 +1,25 @@
+{
+  "_note": "Pop-up de début de partie en janvier 2004 (Christine ; docs/58 §4.1). Gabarits : {salaire}, {depart}, {date} puis Gabarits.rendre ({prenom}, {conjoint}, {e}…). Le bloc VOTRE OBJECTIF est celui de docs/48 §1 (objectif choisi à l'écran suivant). Texte modifiable sans code.",
+  "titre": "{DATE}",
+  "sous_titre": "Votre vie d'épargne continue",
+  "bouton": "COMMENCER",
+  "titre_historique": "{date} : votre situation",
+  "blocs": [
+    {
+      "titre": "QUI VOUS ÊTES",
+      "texte": "Vous êtes {prenom}, 49 ans, secrétaire de direction, marié{e} à {conjoint}. Votre aînée travaille, le cadet fait ses études. Vous gagnez {salaire} par mois et démarrez avec {depart} sur votre compte, plus un Livret A garni."
+    },
+    {
+      "titre": "CE QUI VOUS ATTEND",
+      "texte": "Cinq ans de vie, de 2004 à 2008 : des enfants qui s'envolent, des parents qui vieillissent, des projets pour l'après. Mme Morel vous présentera ses placements. Les marchés auront leurs secousses."
+    },
+    {
+      "titre": "VOTRE OBJECTIF",
+      "texte": "Vous le choisissez à l'écran suivant. Faire mieux que Tata Livret reste le record, et un titre vous attend à la fin."
+    },
+    {
+      "titre": "COMMENT JOUER",
+      "texte": "Le temps passe seul. COURRIER (touche N) avance jusqu'au prochain événement ; à vous de décider quand on vous le demande."
+    }
+  ]
+}

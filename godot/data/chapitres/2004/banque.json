@@ -1,0 +1,207 @@
+{
+  "_note": "Catalogue de la banque du chapitre 2004-2008 (lot 13, équipe B' ; docs/58 §4.3, docs/56 §2, lot_13.md §9.5). Textes de Mme Morel (le relais de M. Lefranc a eu lieu en 03/2002) : elle informe, elle ne conseille jamais. Variables entre accolades, calculées par scripts/logique/banquier.gd. Montants en francs (× 6,55957 des euros), écran en euros. Cert. : A vérifié, B probable, C reconstitué. Aucune présentation, aucun héritage : seulement des messages datés (taux du Livret A, prélèvements sociaux, PERP, LDD, succession, garantie des dépôts) ; la file d'accueil du monde présente les produits à Christine.",
+  "conjointe": "Sylvie",
+  "_conjointe": "Prénom du conjoint par défaut d'une partie venue de 1984 (continuité de Gérard) ; une partie de Christine porte son proche (Patrick) dans sa configuration. Aucun texte du chapitre ne l'écrit : gabarits {conjoint}, {proche}.",
+  "_ordre_carnet": "Ordre d'affichage du carnet : produits de base, puis nouveautés (SICAV monétaire, SCPI, PEA, tracker CAC 40). Les titres nommés (elf, loreal, peugeot, saintgobain, bnp) ne sont plus présentés mais restent au carnet (détenus). Aucun produit neuf en 2004-2008 : « pas de nouveauté de produit pour les actions entre 2004 et 2008 » (docs/56 §2.5).",
+  "ordre_carnet": ["livret", "pel", "or", "emprunt", "sicav_monetaire", "av", "sicav", "actions", "pea", "scpi", "etf_cac40", "courtage_en_ligne", "elf", "loreal", "peugeot", "saintgobain", "bnp"],
+  "familles": {
+    "cc": "8c96a8",
+    "livret": "4ea8de",
+    "pel": "8f8cf2",
+    "emprunt": "d9b44a",
+    "av": "c48bd6",
+    "sicav": "5cc8a0",
+    "action": "ff8a65"
+  },
+  "libelles": {
+    "journal_heritage": "Héritage de l'oncle Raymond (assurance-vie)",
+    "titre_heritage": "Oncle Raymond : l'assurance-vie",
+    "presente": "M. Lefranc présente : ",
+    "pas_presente": "M. Lefranc ne vous a pas encore présenté ce produit."
+  },
+  "_produits": "Les fiches et paramètres datés de tous les produits sont dans le catalogue du monde data/produits.json (SICAV monétaire, SCPI, PEA, PEP, BNP compris).",
+  "_presentations": "Aucune présentation propre au chapitre 2004-2008 (docs/58 §4.3) : Christine reçoit ses produits par la file d'accueil du monde (regles.json > accueil, présentations génériques du monde, comme en 1999) ; Gérard, venu de 1999, les a déjà vus (R-UNE-FOIS). Le LDD n'est pas un produit : c'est le nom daté du CODEVI (message de 2007-01). Aucun bloc « rattrapage ».",
+  "presentations": [],
+  "_garde_fou_coussin": "Phrase ajoutée quand une présentation de produit risqué arrive alors que le coussin fait moins de 3 mois de dépenses (11 §2.5).",
+  "phrase_coussin": "Avant cela, votre roue de secours n'est pas encore complète : ce placement ne concerne que l'argent au-delà.",
+  "_cadence": "Réglages de la cadence des interruptions : déplacés dans rythme.json > cadence (lot 02, R-CADENCE de docs/15 §0.1).",
+  "_heritage": "Aucun bloc « heritage » dans ce chapitre (docs/58 §4.3) : la donation de 1999-2003 est déjà reçue (2000-10) ; une transmission ne vient que de la vie complète (décès d'un parent, lot 13-vie). Le projet P2B (un coup de pouce aux enfants) est le premier projet qui transmet (donation en ligne directe, abattement sans droit).",
+  "_versements": "Versements automatiques mensuels (11 §8) : règles VP1-VP11, textes VP-A à VP-C. Exécutés au début du mois, après le salaire et le versement du PEL, dans l'ordre de création ; tout ou rien, seulement si le compte reste positif ; 3 refus de suite = plan suspendu ; Livret A : versement réduit au plafond, suspendu à 0. Frais d'entrée prélevés sur chaque versement. Le PEL garde son versement obligatoire (45 € au moins, 540 € par an, A).",
+  "versements": {
+    "eligibles": {
+      "livret": {
+        "min_F": 98.0,
+        "frais_pct": 0.0
+      },
+      "av": {
+        "min_F": 295.0,
+        "frais_pct": 4.0
+      },
+      "sicav": {
+        "min_F": 295.0,
+        "frais_pct": 2.0
+      }
+    },
+    "montants_F": [
+      98.0,
+      197.0,
+      295.0,
+      492.0,
+      984.0
+    ],
+    "pel_montants_F": [
+      295.0,
+      492.0,
+      984.0
+    ],
+    "pel_min_annuel_F": 3542.0,
+    "refus_max": 3.0,
+    "vpa_apres_mois": 3.0,
+    "non_eligibles": {
+      "pel": "Le versement mensuel du PEL est obligatoire : au moins 45 € par mois, 540 € par an. Vous pouvez changer son montant (effet le mois suivant).",
+      "emprunt": "Pas de versement automatique sur l'emprunt d'État : l'État n'emprunte qu'à dates fixes, et chaque achat ouvrirait une nouvelle ligne de 10 ans.",
+      "action": "Pas de versement automatique en actions : chaque ordre a un coût minimum. Pour investir un peu chaque mois en Bourse, on passait par une SICAV."
+    },
+    "simplifie_sicav": "Simplifié : à l'époque, une SICAV s'achetait souvent par parts entières ; le jeu achète des fractions de part.",
+    "VPA": {
+      "titre": "Épargner sans y penser",
+      "texte": "{prenom}, la banque peut virer automatiquement une somme le 1er de chaque mois, juste après votre paye. Avec {v} par mois, vous aurez {v12} de côté dans un an, sans y penser : l'épargne passe avant les dépenses, pas après. Montant et placement à votre choix ; vous arrêtez quand vous voulez."
+    },
+    "VPB": "Avec un versement fixe chaque mois, vous achetez plus de parts quand la SICAV baisse, moins quand elle monte. Exemple : 500 € par mois à 100, 80 puis 125 € la part : 15,25 parts, payées 98,36 € en moyenne, contre 101,67 € de prix moyen. Aucune garantie de gain, mais on évite de tout acheter au plus haut.",
+    "VPC": "Rappel : {e_pct} % de frais d'entrée sur chaque versement, soit {frais_v} sur vos {v} chaque mois, {frais_an} par an.",
+    "programme": {
+      "titre": "Versement automatique programmé",
+      "texte": "{v} par mois vers {produit}, le 1er du mois, juste après la paye, à partir de {debut}."
+    },
+    "modifie": {
+      "titre": "Versement automatique modifié",
+      "texte": "{v} par mois vers {produit}, à partir de {debut}."
+    },
+    "arrete": {
+      "titre": "Versement automatique arrêté",
+      "texte": "Plus de versement automatique vers {produit}. L'argent reste sur votre compte courant."
+    },
+    "reactive": {
+      "titre": "Versement automatique réactivé",
+      "texte": "{v} par mois vers {produit}, de nouveau, à partir de {debut}."
+    },
+    "refus": {
+      "titre": "Versement non effectué",
+      "texte": "Versement de {v} vers {produit} non effectué : compte insuffisant."
+    },
+    "suspendu_refus": {
+      "titre": "Versement automatique suspendu",
+      "texte": "Trois mois de suite, votre compte ne suffisait pas pour verser {v} vers {produit} : le versement est suspendu. Vous pouvez le réactiver depuis sa fiche, à la banque."
+    },
+    "suspendu_plafond": {
+      "titre": "Livret A plein",
+      "texte": "Votre Livret A est plein ({plafond}) : le versement est suspendu, l'argent reste sur votre compte courant."
+    },
+    "plafond_releve": {
+      "titre": "Livret A : versement à réactiver",
+      "texte": "Le plafond du Livret A passe à {plafond} : vous pouvez réactiver votre versement automatique depuis sa fiche, à la banque."
+    },
+    "pel_regularise": {
+      "titre": "PEL : versement annuel complété",
+      "texte": "Votre PEL demande 540 € de versements par an. Il manquait {manque} : je les ai prélevés sur votre compte courant pour garder votre plan."
+    },
+    "pel_clos": {
+      "titre": "PEL clos",
+      "texte": "Votre PEL demande 540 € de versements par an ; il manquait {manque} et le compte ne suffisait pas : le plan est clos. Vous récupérez {recu}."
+    },
+    "releve": " Versements automatiques de l'année : {total} ({detail})."
+  },
+  "_messages": "Notifications de la banque sans pause (13 §5.1). persistant : reste à l'écran jusqu'au toucher et se range dans le carnet (Messages).",
+  "messages": {
+    "_datees": "Messages datés sans pause du chapitre 2004-2008 (docs/58 §4.3, valeurs de docs/56 §2, A sauf mention) : { d, titre, texte, source }. Le Livret A baisse une seule fois (2005-08, baisses_livret : message du moteur avec ses chiffres) et remonte cinq fois (messages ci-dessous, taux de series.json > taux_livret_a). « LDD » n'est écrit qu'à partir de 2007-01 (« CODEVI » avant), le Livret A n'est distribué que par la Caisse d'épargne, La Poste et le Crédit Mutuel jusqu'à fin 2008 (message du 2008-12). Prélèvements sociaux : 10,3 % de 07/2004 à 12/2004 (non écrit), 11 % dès 2005-01. Abattement de la succession en ligne directe : 150 000 € dès le 22/08/2007 (loi TEPA), message daté 2007-09 (et non 2007-08 : le mois des fonds gelés et de la hausse du Livret A). Dépôts garantis (2008-10) : docs/56 ne donne pas le plafond de la garantie en 2008 : le texte n'en cite aucun. Le PERP est une notion (docs/56 §2.2 : aucun produit, le jeu ne simule pas l'impôt sur le revenu).",
+    "datees": [
+      { "d": "2004-03", "source": "banque", "titre": "Le PERP", "texte": "Le PERP est un placement retraite bloqué : vous déduisez vos versements de vos revenus, et récupérez plus tard, en rente. Pour mémoire : le jeu ne le simule pas.", "_certitude": "A" },
+      { "d": "2005-01", "source": "banque", "titre": "Prélèvements sociaux", "texte": "Les prélèvements sociaux sur les gains de l'épargne passent à 11 %. Le Livret A et le CODEVI restent exonérés.", "_certitude": "A" },
+      { "d": "2006-02", "source": "banque", "titre": "Le Livret A remonte", "texte": "Depuis le 1er février, le Livret A passe de 2 % à 2,25 %. Un taux réglementé suit les taux du marché, à la hausse comme à la baisse.", "_certitude": "A" },
+      { "d": "2006-08", "source": "banque", "titre": "Le Livret A remonte", "texte": "Depuis le 1er août, le Livret A passe de 2,25 % à 2,75 %. Il dépasse désormais le taux des PEL ouverts depuis août 2003 (2,5 %).", "_certitude": "A" },
+      { "d": "2007-01", "source": "banque", "titre": "Le CODEVI devient le LDD", "texte": "Le CODEVI s'appelle désormais Livret de développement durable. Son plafond sera de 6 000 € dès février. Rien ne change pour l'argent déjà placé.", "_certitude": "A" },
+      { "d": "2007-08", "source": "banque", "titre": "Le Livret A remonte", "texte": "Depuis le 1er août, le Livret A passe de 2,75 % à 3 %. Il suit toujours les taux du marché.", "_certitude": "A" },
+      { "d": "2007-09", "source": "banque", "titre": "Succession : le conjoint exonéré", "texte": "Depuis le 22 août, le conjoint ou le partenaire de PACS ne paie plus de droits de succession. Abattement par enfant : 150 000 €. Un concubin reste très taxé.", "_certitude": "A" },
+      { "d": "2008-02", "source": "banque", "titre": "Le Livret A remonte", "texte": "Depuis le 1er février, le Livret A passe de 3 % à 3,5 %.", "_certitude": "A" },
+      { "d": "2008-08", "source": "banque", "titre": "Le Livret A remonte", "texte": "Depuis le 1er août, le Livret A passe de 3,5 % à 4 %. Son taux suit celui du marché, comme les prix.", "_certitude": "A" },
+      { "d": "2008-10", "source": "banque", "titre": "Vos dépôts sont garantis", "texte": "Vos dépôts sont garantis jusqu'à un plafond, par banque et par personne. Vos actions et vos fonds restent à vous, même si la banque fait faillite.", "_certitude": "B" },
+      { "d": "2008-12", "source": "banque", "titre": "Le Livret A partout", "texte": "Au 1er janvier 2009, toutes les banques pourront distribuer le Livret A.", "_certitude": "A" }
+    ],
+    "_messages_contexte": "Messages de docs/41 §4 pour l'emprunt d'État (n° 2) et le bilan final (n° 6) : 2 « Les actions peuvent beaucoup monter ou baisser. Un emprunt d'État rapporte un intérêt connu à l'avance. Les deux ne réagissent pas de la même façon. » ; 6 « Diversifier ne supprime pas le risque, et ne garantit ni gain ni absence de perte : cela évite qu'un seul incident pèse sur tout votre patrimoine. »",
+    "baisses_livret": [
+      { "d": "2005-08", "ancien": 2.25, "nouveau": 2.0, "depuis": "1er août" }
+    ],
+    "baisse_titre": "Le Livret A baisse",
+    "baisse_texte": "Depuis le {depuis}, le Livret A passe de {ancien} % à {nouveau} %, quand les prix montent d'environ {inflation} % par an. Sur {base}, c'est {perte} d'intérêts en moins par an.",
+    "baisse_fixe": " Votre {produit_fixe}, lui, garde son taux de {taux_fixe} % : c'est tout l'intérêt d'un taux fixe.",
+    "_plafond": "Le plafond du Livret A (15 300 €) ne change pas de 2002 à 2012 : le message du moteur est gardé à une date « jamais » (2099-12) et ne s'affiche pas. Le message de plafond du LDD (6 000 €) est dans messages.datees (2007-01).",
+    "plafond": { "d": "2099-12", "titre": "Plafond inchangé",
+      "texte": "Le plafond du Livret A reste fixé à 15 300 €." },
+    "D04bis": {
+      "titre": "L'assurance-vie, pour les grosses sommes",
+      "texte": "Pour un enfant, l'assurance-vie compte surtout pour les grosses sommes : sous l'abattement en ligne directe, une succession ne coûte rien. Mais c'est un placement fait pour durer : avant 8 ans, les gains retirés sont imposés."
+    },
+    "L17": {
+      "titre": "Un mot après le krach",
+      "texte": "{prenom}, vous avez vu les journaux. Je ne sais pas plus que vous ce que fera la Bourse demain, et je me méfie de ceux qui prétendent le savoir. Votre coussin sur le Livret A, lui, n'a pas bougé d'un centime ; vos actions et SICAV ont perdu {x} %. Vendre aujourd'hui, c'est encaisser cette baisse ; garder, c'est accepter de ne pas savoir quand elle sera rattrapée : c'est à vous de décider."
+    },
+    "releve_titre": "Relevé {annee}",
+    "releve_interets": "Votre épargne vous a rapporté {interets} d'intérêts cette année.",
+    "releve_sans_interets": "Aucun intérêt cette année : votre argent est resté sur le compte courant, qui ne rapporte rien.",
+    "releve_dividendes_sans_interets": "Pas d'intérêts cette année, mais {dividendes} de dividendes versés par vos actions, après impôt.",
+    "releve_frais": " Frais de l'année : {frais_annee}. Depuis le début : {frais_total} payés + {manque} de gains qui n'ont jamais existé.",
+    "releve_sans_frais": " Aucun frais payé cette année.",
+    "_dividendes": "Lot 03 (D4), textes du banquier (docs/21 K2) : {montant} net total, {detail} « Elf 840 F, L'Oréal 120 F et 1 autre » (2 titres nommés au plus), {taux} = impôt du compte-titres (regles.json), {mois} = mois du versement, {dividendes} = net de l'année. releve_avoir_fiscal : ajoutée au relevé la première année avec dividendes (docs/21 K1, 22 mots ; trop longue pour la notification du 1er dividende). dividendes_nul : année listée dans divNul d'un titre détenu (Peugeot 1984-1986, docs/20 B2), quand aucun autre titre ne verse ce mois-là ; sinon dividendes_nul_ajout ({noms} joints par « et ») termine la notification du dividende (03-R, D1 ; texte du chef de projet, à relire par le banquier). Relevé (03-R, D2, docs/22 §2) : releve_sans_interets (ni intérêt ni dividende), releve_dividendes_sans_interets (une seule phrase, sans intérêt mais avec dividendes), sinon releve_interets puis releve_dividendes. Fiche d'une action (03-R, D4, docs/22 §1) : fiche_dividende ({mois}) tant que rien n'a été reçu, puis fiche_dividendes_recus ({montant}) ; jamais « chaque année », « régulier », « toujours ».",
+    "dividendes_titre": "Vos actions vous versent un dividende",
+    "dividendes_premier": "Un dividende, c'est la part des bénéfices que l'entreprise reverse à ses actionnaires, en général une fois par an. Vous touchez {montant} ({detail}), après {taux} % d'impôt. Il n'est pas garanti d'une année sur l'autre, et le cours de l'action continue de bouger.",
+    "dividendes": "Dividendes de {mois} : {montant} versés ({detail}), après {taux} % d'impôt.",
+    "dividendes_et_autre": " et 1 autre",
+    "dividendes_et_autres": " et {n} autres",
+    "dividendes_nul_titre": "Pas de dividende cette année",
+    "dividendes_nul": "{nom} n'a pas versé de dividende cette année : l'entreprise gardait ses bénéfices pour se redresser.",
+    "dividendes_nul_ajout": " {noms} : rien cette année.",
+    "fiche_dividende": "Dividende : versé en {mois}, si l'entreprise en distribue cette année-là.",
+    "fiche_dividendes_recus": "Dividendes reçus : {montant}",
+    "releve_dividendes": " Vos actions vous ont versé {dividendes} de dividendes cette année, après impôt.",
+    "releve_avoir_fiscal": " Simplifié : le jeu applique {taux} %. En réalité, l'avoir fiscal, un crédit d'impôt de 50 % du dividende, réduisait l'impôt des actionnaires."
+  },
+  "_frais_pedagogie": "Encart F01 (13 §3.3) : 3 piles sur 20 ans, V = C × (1 − e) × (1 + r − f)^20, r = 7 % (une hypothèse, pas une promesse). Pile 3 « plus chargé » : SICAV « maison » de 11 §5.3 C (4,5 % + 2,5 %/an) ; pour l'assurance-vie et les actions, 11 §5 ne donne pas de produit plus chargé : frais du produit + 1,5 point par an (arbitrage du coordinateur). Courtage des actions payé à l'achat et à la revente.",
+  "frais_pedagogie": {
+    "r": 0.07,
+    "annees": 20.0,
+    "sicav": {
+      "e": 0.02,
+      "f": 0.015,
+      "e3": 0.045,
+      "f3": 0.025,
+      "nom3": "SICAV PLUS CHARGÉE",
+      "detail3": "4,5 % + 2,5 %/an"
+    },
+    "av": {
+      "e": 0.04,
+      "f": 0.0,
+      "e3": 0.04,
+      "f3": 0.015,
+      "nom3": "CONTRAT PLUS CHARGÉ",
+      "detail3": "4 % + 1,5 %/an"
+    },
+    "action": {
+      "f": 0.0,
+      "f3": 0.015,
+      "nom3": "PLUS CHARGÉ",
+      "detail3": "courtage + 1,5 %/an"
+    },
+    "seuil_alerte": 0.02,
+    "exemple_F": 9839.0
+  },
+  "_references": "Repères hors démo (silhouettes possibles plus tard, jamais achetables) : SICAV monétaire nette de frais (Euribor 3 mois moins 0,7 point, docs/57 §7, C).",
+  "references": {
+    "sicav_monetaire_nette": {
+      "2004": 1.4,
+      "2005": 1.5,
+      "2006": 2.4,
+      "2007": 3.6,
+      "2008": 3.9
+    }
+  }
+}
