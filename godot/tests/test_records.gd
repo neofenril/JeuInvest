@@ -224,7 +224,7 @@ func _tests_partie() -> void:
 		"écart %.2f %%, rang %d" % [float(rec1["ecart_pct"]), int(rec1["rang"])])
 	verifier("bilan : titre, écart en %, prénom, humeur, projets, retours, record_possible, phrase de l'inflation",
 		b1["titre"]["id"] == "bon_pere" and b1["prenom"] != "" and b1["humeur_fin"] in [0, 1, 2] and b1["humeur_phrase"] != "" and b1["projets"]["total"] == 2
-		and b1["projets"]["realises"] == 2 and b1["retours"] == 0 and b1["record_possible"] == true and str(b1["objectif"]["phrase"]) != ""
+		and b1["projets"]["realises"] == 2 and b1["retours"] == 0 and b1["record_possible"] == true and str(b1["inflation"]["phrase"]) != "" and not b1.has("objectif")
 		and is_equal_approx(float(b1["ecart_tata_pct"]), 100.0 * Titres.ecart_tata(Partie.etat)))
 	var avant := _texte(c)
 	Partie._emettre_fin()

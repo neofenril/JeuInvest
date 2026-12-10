@@ -7,7 +7,7 @@
   "blocs": [
     { "titre": "QUI VOUS ÊTES", "texte": "Vous êtes {prenom}, 34 ans, secrétaire de direction, marié{e} à {conjoint}, avec deux enfants. Vous gagnez {salaire} par mois et vous démarrez avec {depart} sur votre compte, plus un Livret A garni." },
     { "titre": "CE QUI VOUS ATTEND", "texte": "Cinq ans de vie, de 1989 à 1993 : des imprévus, des projets, des surprises. M. Lefranc, votre banquier, vous présentera ses placements. Les marchés auront leurs secousses." },
-    { "titre": "VOTRE OBJECTIF", "texte": "Faire mieux que Tata Livret, qui laisse tout sur son Livret A. Mener vos projets à bien. Deux salaires, deux enfants : tenir le cap, et finir avec un titre." },
+    { "titre": "VOTRE OBJECTIF", "texte": "Vous le choisissez à l'écran suivant. Faire mieux que Tata Livret reste le record, et un titre vous attend à la fin." },
     { "titre": "COMMENT JOUER", "texte": "Le temps passe seul. COURRIER (touche N) avance jusqu'au prochain événement ; à vous de décider quand on vous le demande." }
   ]
 }

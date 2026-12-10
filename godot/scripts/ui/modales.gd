@@ -43,6 +43,7 @@ var _titres: ModaleTitres
 var _intro: ModaleIntro
 var _passage: ModalePassage
 var _depart: ChoixDepart
+var _objectif: ChoixObjectif
 var dernier_bilan: Dictionary = {}   # bilan de la dernière fin de partie (Partie.partie_finie), lu par l'écran de fin
 
 
@@ -61,6 +62,7 @@ func _init() -> void:
 	_intro = ModaleIntro.new(self)
 	_passage = ModalePassage.new(self)
 	_depart = ChoixDepart.new(self)
+	_objectif = ChoixObjectif.new(self)
 
 
 func _ready() -> void:
@@ -256,6 +258,15 @@ func choix_depart(cartes: Array) -> void:
 
 func etat_depart() -> ChoixDepart:
 	return _depart
+
+
+## Écran de choix de l'objectif (lot 12, objectif-I ; docs/52 §1) : trois cartes, CHOISIR. Émet choix_fait("objectif", id) ; ni Échap ni clic extérieur.
+func objectif(e: EtatPartie) -> void:
+	await _objectif.ouvrir(e)
+
+
+func etat_objectif() -> ChoixObjectif:
+	return _objectif
 
 
 ## Collection des titres d'époque (lecture seule ; Échap, clic extérieur et FERMER la ferment).
@@ -472,6 +483,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if genre_courant == "passage":
 		if k.keycode == KEY_1 or k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER or k.keycode == KEY_SPACE:
 			fermer("continuer")
+			get_viewport().set_input_as_handled()
+		return
+	if genre_courant == "objectif":
+		if _objectif.touche(k.keycode):
 			get_viewport().set_input_as_handled()
 		return
 	if genre_courant == "depart":
