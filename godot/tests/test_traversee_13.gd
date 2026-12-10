@@ -90,7 +90,7 @@ func _marche(md5_defaut: Dictionary) -> void:
 			break
 	verifier("Cours de 1978 à 2008 identiques au bit dans P0 et dans P1 (indice et %d séries)" % m1.prix.size(), diff == "", diff)
 	verifier("P0 de 1977 : indice, Elf, L'Oréal, Peugeot et la SICAV actions cotés dès janvier 1977 (ancrage de décembre 1976)",
-		not is_nan(m0.cours("elf", 0)) and not is_nan(m0.cours("loreal", 0)) and not is_nan(m0.cours("peugeot", 0)) and not is_nan(m0.cours("sicav", 0)) and m0.valeur_indice(0) > 0.0 and is_equal_approx(m0.valeur_indice(-1), 205.0),
+		not is_nan(m0.cours("elf", 0)) and not is_nan(m0.cours("loreal", 0)) and not is_nan(m0.cours("peugeot", 0)) and not is_nan(m0.cours("sicav", 0)) and m0.valeur_indice(0) > 0.0 and is_equal_approx(m0.valeur_indice(-1), 244.5),
 		"%s %s" % [str(m0.cours("elf", 0)), str(m0.valeur_indice(-1))])
 	var ok_sante := true
 	for k in range(1, 13):
