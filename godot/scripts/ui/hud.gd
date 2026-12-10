@@ -16,6 +16,7 @@ signal frais_demandes
 signal notif_touchee(n: Dictionary)
 signal historique_demande
 signal courrier_demande          # bouton COURRIER (lot 02) : lancer ou arrêter le saut « jusqu'au prochain courrier »
+signal objectif_demande           # lot 12 : toucher le talon du curseur d'objectif (ouvre ou ferme le panneau d'explication)
 
 const HAUT := 102.0             # 34 texels : boutons de 84 px (28 texels) et marges du cadre
 const BAS := 96.0               # 32 texels (lot_px2 §9.1) : bouton HISTORIQUE de 90 px à l'intérieur
@@ -101,6 +102,9 @@ var _rue_affichee := false
 var _style_languette: StyleBox
 var _style_languette_rue: StyleBox
 var notifs: Control
+var talon: TalonObjectif          # lot 12 (objectif-I) : curseur d'objectif sous la barre haute
+var panneau_obj: PanneauObjectif   # son panneau d'explication (null si fermé)
+var _calque_obj: Control
 var etiquettes: Dictionary = {}
 var cadre_gel: Control
 var _gel := 0.0
@@ -121,6 +125,7 @@ func _ready() -> void:
 	add_child(cadre_gel)
 	_creer_etiquettes()
 	_creer_barre()
+	_creer_talon()
 	_creer_bas()
 	_creer_panneau()
 	notifs = Control.new()
@@ -143,6 +148,15 @@ func _ready() -> void:
 # =====================================================================
 # Construction
 # =====================================================================
+
+## Le talon du curseur d'objectif (docs/52 §2) : accroché sous la barre, DERRIÈRE elle dans l'ordre de dessin (la barre masque son bord haut).
+func _creer_talon() -> void:
+	talon = TalonObjectif.new()
+	add_child(talon)
+	move_child(talon, barre.get_index())
+	talon.position = Vector2(15.0, HAUT - TalonObjectif.CACHE)
+	talon.demande.connect(func() -> void: objectif_demande.emit())
+
 
 func _creer_barre() -> void:
 	barre = PanelContainer.new()
@@ -1196,9 +1210,13 @@ func _disposer() -> void:
 	courbe.custom_minimum_size = Vector2(0, 64 if compact else 110)
 	_trouver_replier().visible = compact
 	panneau_ouvert = not compact
+	talon.disposer(compact)
 	bloc_rue.compact = compact
 	_loger_rue(_rue_affichee)
 	_placer_panneau()
+	_visibilite_talon()
+	if panneau_obj != null:
+		fermer_panneau_objectif()
 	placer_etiquettes.call_deferred()
 	_replier_barre()
 	_placer_badge.call_deferred()
@@ -1212,6 +1230,7 @@ func _trouver_replier() -> Button:
 func basculer_panneau(ouvrir: bool) -> void:
 	panneau_ouvert = ouvrir
 	_placer_panneau()
+	_visibilite_talon()
 	if ouvrir and compact and not Juice.animations_reduites:
 		panneau.pivot_offset = Vector2(panneau.size.x, panneau.size.y / 2.0)
 		panneau.scale = Vector2(0.6, 0.6)
@@ -1534,13 +1553,16 @@ func maj(e: EtatPartie, anime := true, duree_roule := 0.6) -> void:
 	# Répartition
 	var actions := 0.0
 	var sicav := 0.0
+	var l_or := 0.0   # lot 12 (I4) : l'or a sa part (ni SICAV ni action)
 	for id in e.joueur.lignes:
-		if e.produit(id).get("type", "") == "action":
+		if Produits.est_or(str(id)):
+			l_or += e.valeur_ligne(e.joueur, id)
+		elif e.produit(id).get("type", "") == "action":
 			actions += e.valeur_ligne(e.joueur, id)
 		else:
 			sicav += e.valeur_ligne(e.joueur, id)
 	repart.regler({"cc": maxf(0.0, cc), "livret": e.joueur.livret, "pel": e.joueur.valeur_pel(), "emprunt": e.joueur.valeur_emprunts(),
-		"av": e.joueur.valeur_av(), "sicav": sicav, "action": actions}, anime)
+		"av": e.joueur.valeur_av(), "sicav": sicav, "action": actions, "or": l_or}, anime)
 	# Frais payés depuis le début
 	var frais := e.frais_payes()
 	Juice.rouler(l_frais, _frais_affiches, frais, func(x: float) -> String: return Format.entier(x, a), d, Style.CUIVRE)
@@ -1668,7 +1690,113 @@ func _dessiner_jauge() -> void:
 # =====================================================================
 
 ## depart : position d'écran d'où la notification s'envole (bâtiment source), ou (-1, -1).
+# =====================================================================
+# Curseur d'objectif (lot 12, objectif-I ; docs/52 §2) : talon sous la barre, panneau d'explication, notification
+# =====================================================================
+
+## Bas du talon visible dans le repère du HUD ; les notifications descendent sous lui (docs/52 §2.2).
+func talon_bas() -> float:
+	return HAUT + TalonObjectif.VISIBLE
+
+
+func _placer_notifs() -> void:
+	notifs.position = Vector2(16, HAUT + 16 + (68.0 if talon != null and talon.visible else 0.0))
+
+
+## Talon caché sans objectif, et au téléphone quand « Mon argent » est déplié (le panneau couvre la gauche en mode 3 colonnes).
+func _visibilite_talon() -> void:
+	if talon == null:
+		return
+	talon.visible = not talon.etat.is_empty() and not (compact and panneau_ouvert and panneau_a_trois_colonnes())
+	_placer_notifs()
+
+
+## Nouvel état du curseur (signal Partie.objectif_change, ou Objectifs.etat(e) à la mise en place) ; {} cache le talon.
+func maj_objectif(s: Dictionary, anime := true) -> void:
+	if talon == null:
+		return
+	talon.regler(s, anime)
+	_visibilite_talon()
+	if panneau_obj != null:
+		if s.is_empty():
+			fermer_panneau_objectif()
+		else:
+			_construire_panneau_objectif(s)
+
+
+## Apparition après CHOISIR : le picto vole de la carte au talon (0,5 s), le talon se déplie en 3 images, l'aiguille glisse (docs/52 §2.5).
+func apparition_objectif(depart: Vector2, nom_picto: String) -> void:
+	if talon == null or talon.etat.is_empty():
+		return
+	_visibilite_talon()
+	if Juice.animations_reduites or nom_picto == "" or depart == Vector2.ZERO:
+		talon.deplier(false)
+		return
+	talon.deplier(true)
+	var vol := CadresPixel.icone(nom_picto, {}, 3)
+	vol.name = "PictoObjectifEnVol"
+	vol.position = depart - Vector2(24, 24)
+	add_child(vol)
+	var arrivee := talon.global_position + Vector2(15.0, TalonObjectif.CACHE + 6.0)
+	var t := vol.create_tween()
+	t.tween_property(vol, "position", arrivee, 0.5).set_trans(Tween.TRANS_QUAD)
+	t.tween_callback(vol.queue_free)
+
+
+func panneau_objectif_ouvert() -> bool:
+	return panneau_obj != null and is_instance_valid(panneau_obj)
+
+
+## Ouvre ou ferme le panneau d'explication (touche O, toucher du talon) ; `ouvert_seulement` : ne ferme pas (toucher d'une notification).
+func basculer_panneau_objectif(ouvert_seulement := false) -> void:
+	if talon == null or talon.etat.is_empty() or not talon.visible:
+		return
+	if panneau_objectif_ouvert():
+		if not ouvert_seulement:
+			fermer_panneau_objectif()
+		return
+	_construire_panneau_objectif(talon.etat)
+
+
+func fermer_panneau_objectif() -> void:
+	if panneau_obj != null and is_instance_valid(panneau_obj):
+		panneau_obj.queue_free()
+	if _calque_obj != null and is_instance_valid(_calque_obj):
+		_calque_obj.queue_free()
+	panneau_obj = null
+	_calque_obj = null
+
+
+func _construire_panneau_objectif(s: Dictionary) -> void:
+	var etait_ouvert := panneau_objectif_ouvert()
+	fermer_panneau_objectif()
+	# Calque transparent : un toucher ailleurs ferme le panneau
+	_calque_obj = Control.new()
+	_calque_obj.name = "CalqueObjectif"
+	_calque_obj.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_calque_obj.mouse_filter = Control.MOUSE_FILTER_STOP
+	_calque_obj.gui_input.connect(func(ev: InputEvent) -> void:
+		var b := ev as InputEventMouseButton
+		if b != null and b.pressed:
+			_calque_obj.accept_event()
+			fermer_panneau_objectif())
+	add_child(_calque_obj)
+	panneau_obj = PanneauObjectif.new()
+	panneau_obj.construire(s, compact)
+	panneau_obj.ferme.connect(fermer_panneau_objectif)
+	panneau_obj.position = Vector2(15.0, HAUT + 78.0)
+	add_child(panneau_obj)
+	var vue := get_viewport_rect().size
+	var dispo := vue.y - (HAUT + 78.0) - BAS - 8.0
+	dispo = minf(dispo, 400.0 if compact else 800.0)
+	panneau_obj.ajuster.call_deferred(dispo)
+	if not etait_ouvert and not Juice.animations_reduites:
+		panneau_obj.modulate.a = 0.0
+		panneau_obj.create_tween().tween_property(panneau_obj, "modulate:a", 1.0, 0.12)
+
 func notifier(n: Dictionary, a: int, depart := Vector2(-1, -1)) -> void:
+	if bool(n.get("sobre", false)):   # lot 12 (D11) : pas d'envol depuis le bâtiment, simple glissement (aucune secousse nulle part)
+		depart = Vector2(-1, -1)
 	if n.get("pendant_saut", false):
 		_notifier_compacte(n)
 		return
@@ -1680,6 +1808,11 @@ func notifier(n: Dictionary, a: int, depart := Vector2(-1, -1)) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	p.add_child(h)
+	if str(n.get("type", "")) == "objectif":   # lot 12 : le picto de l'objectif à la place du picto de source (docs/52 §2.7)
+		var po := ObjectifUi.picto(str(n.get("objectif", "")), false, 2)
+		po.name = "PictoObjectif"
+		po.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(po)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1718,7 +1851,7 @@ func notifier(n: Dictionary, a: int, depart := Vector2(-1, -1)) -> void:
 	var persistant: bool = n.get("persistant", false)
 	if persistant:
 		# m1 : l'indication passe à la ligne et tient dans le cadre de la notification
-		var ind := Style.label("Message de " + Noms.banquier() + " · touchez pour le fermer (rangé dans l'historique)" if source != "rue" else "Touchez pour fermer (rangé dans l'historique)", 20, Style.ui(), Style.SOURCES["rue"] if source == "rue" else Style.SOURCES["banque"])
+		var ind := Style.label("Message de " + Noms.banquier(a) + " · touchez pour le fermer (rangé dans l'historique)" if source != "rue" else "Touchez pour fermer (rangé dans l'historique)", 20, Style.ui(), Style.SOURCES["rue"] if source == "rue" else Style.SOURCES["banque"])
 		ind.name = "IndicationPersistante"
 		ind.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ind.custom_minimum_size = Vector2(320, 0)
@@ -1773,7 +1906,7 @@ func point_banque(oui: bool) -> void:
 
 func _empiler(nouvelle: Control, depart: Vector2) -> void:
 	# Les notifications restent dans le rectangle libre, au-dessus de la frise : les plus anciennes partent
-	var place := rect_libre().size.y - 32.0
+	var place := rect_libre().size.y - 32.0 - (68.0 if talon != null and talon.visible else 0.0)   # lot 12 : sous le talon du curseur
 	var total := 0.0
 	for c: Control in _liste_notifs:
 		if is_instance_valid(c):

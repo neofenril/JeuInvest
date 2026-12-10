@@ -39,7 +39,8 @@ static func textes(c: Dictionary) -> Dictionary:
 		promesse = "Votre titre d'époque %s vous attend au bilan final." % Noms.annees_chapitre(prec)
 	var fin := Dates.texte(Dates.lire(str(c.get("fin_partie", "1993-12"))))
 	return {"titre": str(c.get("date", "")).to_upper(), "sous_titre": str(c.get("nom_chapitre", "")), "vignettes": vign, "promesse": promesse,
-		"attente": str(c.get("texte_attente", "")), "objectif": "Jusqu'en %s : continuez à faire mieux que Tata Livret." % fin}
+		"attente": str(c.get("texte_attente", "")), "objectif": "Jusqu'en %s : continuez à faire mieux que Tata Livret." % fin,
+		"objectif_ligne": str(c.get("objectif_ligne", ""))}   # lot 12 (objectif-I) : « Votre objectif : bonne direction » ; "" sans objectif
 
 
 func ouvrir(c: Dictionary, depart: Vector2) -> void:
@@ -93,6 +94,21 @@ func ouvrir(c: Dictionary, depart: Vector2) -> void:
 	to.name = "Objectif"
 	to.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	zone.add_child(to)
+	# Lot 12 (objectif-I, docs/52 §5.2) : la ligne de l'objectif, glyphe (forme) + mots, sans pause en plus
+	if str(t["objectif_ligne"]) != "":
+		var lo := HBoxContainer.new()
+		lo.name = "LigneObjectif"
+		lo.add_theme_constant_override("separation", 10)
+		var go_ := ObjectifUi.glyphe(ObjectifUi.zone_de_ligne(str(t["objectif_ligne"])), 3, "encre")
+		if go_ != null:
+			go_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			lo.add_child(go_)
+		var tl := Style.label(str(t["objectif_ligne"]), 22 if compact else 24, Style.ui_gras(), Style.ENCRE)
+		tl.name = "TexteObjectifLigne"
+		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lo.add_child(tl)
+		zone.add_child(lo)
 	v.add_child(zone)
 	var go := ModaleOutils.bouton_papier("CONTINUER ›", "", compact)
 	go.name = "Continuer"

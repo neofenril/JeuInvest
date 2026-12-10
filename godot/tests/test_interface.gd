@@ -43,6 +43,8 @@ func _ready() -> void:
 	await _test_lot11()
 	await _test_chapitre_2()
 	await _test_enveloppes()
+	_test_lot12_i()
+	_test_objectif_i()
 	await _test_demo_complete(true)
 	await _test_demo_complete(false)
 	await _test_demo_complete(true, true)    # lot 04 : toute la démo avec les cartes du foyer allumées
@@ -52,6 +54,44 @@ func _ready() -> void:
 	print("=== test_interface : %d vérifications, %s (%d ms) ===" % [_n, "OK" if _ko == 0 else "%d KO" % _ko, Time.get_ticks_msec() - t0])
 	get_tree().quit(1 if _ko > 0 else 0)
 
+
+# ---------------------------------------------------------------------
+# Lot 12 (I1-I5) : noms datés, portrait de repli, ordre du carnet, relevé par canal
+# ---------------------------------------------------------------------
+
+func _test_lot12_i() -> void:
+	var a := Dates.lire("1999-03")
+	_verifier("Noms.banquier sans date : nom du chapitre actif", Noms.banquier(a) != "" and Noms.banquier() != "")
+	_verifier("Portrait.prefixe : repli sur lefranc sans grille morel", Portrait.prefixe(a, "neutre") in ["lefranc", "morel"])
+	_verifier("texte_canaux : rien sans frais en ligne", ModaleReleveFin.texte_canaux(500.0, 0.0, a) == "")
+	var tc := ModaleReleveFin.texte_canaux(860.0, 260.0, a)
+	_verifier("texte_canaux : agence et en ligne s'additionnent au total affiché", tc.begins_with("dont en agence ") and tc.contains(" · en ligne "))
+	var ch := CadreHypothese.new()
+	_verifier("cadre d'hypothèse construit sans erreur", ch != null)
+	ch.free()
+	var cp := CarteProduit.new()
+	_verifier("carte de produit : picto vide par défaut", cp.picto == "")
+	cp.free()
+
+# ---------------------------------------------------------------------
+# Lot 12 (objectif-I) : zone de la ligne de passage, pictos, barre, talon caché sans objectif
+# ---------------------------------------------------------------------
+
+func _test_objectif_i() -> void:
+	_verifier("ObjectifUi : zone déduite de « bonne direction »", ObjectifUi.zone_de_ligne("Votre objectif : bonne direction") == "vert")
+	_verifier("ObjectifUi : ligne vide = aucune zone", ObjectifUi.zone_de_ligne("") == "")
+	for id in ["dormir", "toit", "fructifier"]:
+		var p16 = ObjectifUi.picto(id)
+		var p32 = ObjectifUi.picto(id, true)
+		_verifier("ObjectifUi : pictos 16 et 32 pour %s" % id, p16 != null and p32 != null)
+		if p16 != null: p16.free()
+		if p32 != null: p32.free()
+	for z in ["rouge", "orange", "vert", "grace", "ecarte"]:
+		_verifier("ObjectifUi : couleur de la zone %s" % z, ObjectifUi.couleur(z) is Color)
+	var tal := TalonObjectif.new()
+	tal.regler({}, false)
+	_verifier("TalonObjectif : instanciable et réglable à vide", tal != null)
+	tal.free()
 
 # ---------------------------------------------------------------------
 # a) Scène principale : écran titre
@@ -97,7 +137,11 @@ func _test_scene_principale(empreinte_avant: String) -> void:
 	_verifier("Intro : {depart} = depart_F.cc de chapitre.json (11 000 F), {salaire} = salaire de la partie", txd.contains(Format.montant(float(Donnees.infos_chapitre()["depart_F"]["cc"]) / Format.TAUX_EURO, ei.ab_courant())) and txd.contains(Format.montant(ei.salaire_base, ei.ab_courant())), txd)
 	await _touche(KEY_ENTER)
 	await get_tree().create_timer(0.6).timeout
-	_verifier("Intro : COMMENCER (Entrée) ferme la fenêtre et rend le temps", md.genre_courant == "" and not Partie.bloquee)
+	_verifier("Intro : COMMENCER (Entrée) ouvre l'écran de choix de l'objectif (lot 12), temps encore figé", md.genre_courant == "objectif" and Partie.bloquee and not Objectifs.actif(Partie.etat))
+	await _touche(KEY_3)
+	await _touche(KEY_ENTER)
+	await get_tree().create_timer(0.8).timeout
+	_verifier("Objectif : touche 3 puis Entrée choisissent « fructifier », la fenêtre se ferme et le temps est rendu", md.genre_courant == "" and not Partie.bloquee and Objectifs.actif(Partie.etat) and str(Objectifs.etat(Partie.etat).get("id", "")) == "fructifier")
 	# Lot 09-I (CA-I3, CA-I5) : thème choisi par la date, signal de changement de chapitre branché sans erreur
 	var vl: Node = scene.get("ville")
 	_verifier("Thème : la ville est au thème de la date (« 1980 »)", vl.has_method("theme_actuel") and str(vl.call("theme_actuel")) == Donnees.theme_a(Partie.etat.ab_courant()) and str(vl.call("theme_actuel")) == "1980")

@@ -15,6 +15,7 @@ var ligne2 := ""
 var indice := ""
 var cadenas := false
 var calendrier := false   # versement automatique actif (11 §8, VP11)
+var picto := ""           # lot 12 (I2-I4) : pictogramme 16 × 16 de icones.txt dessiné ×2 en haut à droite (lingot, tracker, courtage en ligne) ; "" = aucun
 var choisie := false
 var compacte := false
 var remplissage := 1.0   # déblocage animé : la couleur monte de bas en haut
@@ -97,7 +98,9 @@ func _draw() -> void:
 		# Calendrier dans le coin haut droit (le nom lui laisse la place, quitte à rapetisser), cadenas en bas à
 		# droite (la 2e ligne lui laisse la place) : jamais sur un chiffre ni coupé (m2)
 		var icones := 30.0 if calendrier and etat != "nouveau" else 0.0
-		var place := r.size.x - 22.0 - icones
+		var tp: Texture2D = CadresPixel.texture(picto, 2) if picto != "" else null
+		var largeur_picto := 38.0 if tp != null else 0.0
+		var place := r.size.x - 22.0 - icones - largeur_picto
 		var lignes_nom := _lignes(gras, nom.to_upper(), place, fs, 2)
 		if "…" in "".join(lignes_nom) and ABREGES.has(nom.to_upper()):
 			lignes_nom = _lignes(gras, ABREGES[nom.to_upper()], place, fs, 2)   # « ASS.-VIE » comme la légende de « Mon argent »
@@ -115,6 +118,8 @@ func _draw() -> void:
 			_cadenas(Vector2(r.size.x - 18, r.size.y - 22))
 		if calendrier and etat != "nouveau":
 			_calendrier(Vector2(r.size.x - 21, 21))
+		if tp != null:
+			draw_texture(tp, Vector2(r.size.x - 8.0 - tp.get_width() - icones, 8.0).round())
 		if etat == "nouveau":
 			_badge(Vector2(14, r.size.y - 36))
 			# Reflet qui passe toutes les 4 s

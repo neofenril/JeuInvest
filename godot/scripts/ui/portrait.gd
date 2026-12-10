@@ -7,6 +7,8 @@ extends Control
 
 var bouche := 0.0
 var expression := "affable"     # « affable » ou « grave » (décès, krach)
+static var _existe: Dictionary = {}
+var ab := -1                   # date du portrait (lot 12, D8) : choisit le banquier du moment (Banquier.identite) ; -1 = Lefranc
 
 
 func _init() -> void:
@@ -21,6 +23,17 @@ static func _texture(nom: String) -> Texture2D:
 	return GrillePixel.texture("ville/" + nom) if GrillePixel.existe("ville/" + nom) else null
 
 
+## Préfixe des grilles du banquier à la date a : « morel » (relais de 03/2002) s'il existe des grilles `morel_*`, sinon « lefranc ».
+static func prefixe(a: int, expression_voulue := "affable") -> String:
+	var voulu := str(Banquier.identite(a).get("portrait", "lefranc")) if a >= 0 else "lefranc"
+	if voulu == "lefranc":
+		return "lefranc"
+	var cle := voulu + "_" + expression_voulue
+	if not _existe.has(cle):   # une grille absente ne relance pas la lecture du dossier à chaque image
+		_existe[cle] = _texture(cle) != null
+	return voulu if _existe[cle] else "lefranc"
+
+
 func _draw() -> void:
 	var cote := minf(size.x, size.y)
 	var k := maxf(1.0, floorf(cote / 52.0))           # texels entiers ; 2 texels de cadre de chaque côté
@@ -28,9 +41,12 @@ func _draw() -> void:
 	draw_rect(cadre, PalettePixel.couleur("encre"))
 	draw_rect(cadre.grow(-k), PalettePixel.couleur("pierre_claire"))
 	draw_rect(cadre.grow(-2.0 * k), PalettePixel.couleur("creme"))
-	var nom := "lefranc_" + expression
+	var pre := prefixe(ab, expression)
+	var nom := pre + "_" + expression
 	if bouche > 0.0 and fmod(Time.get_ticks_msec() / 1000.0, 2.4) < 0.12:
-		nom = "lefranc_yeux_fermes"
+		nom = pre + "_yeux_fermes"
+		if _texture(nom) == null:
+			nom = "lefranc_yeux_fermes"
 	var t := _texture(nom)
 	if t == null:
 		return

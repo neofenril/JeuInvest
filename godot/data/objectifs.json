@@ -1,0 +1,140 @@
+{
+  "_note": "Objectif de partie et curseur (lot 12, objectif-L ; docs/48 révisé, docs/55 §5). Lu par scripts/logique/objectifs.gd. Le curseur juge les CHOIX, pas la chance : il ne lit que des grandeurs que le marché ne bouge pas (soldes des produits sans cours, sommes versées). Tout nombre ci-dessous est une hypothèse du jeu (certitude C), remplaçable sans toucher au code. Textes : vouvoiement, aucun prénom, aucun nom de produit à acheter (le Livret A et le compte courant sont la référence, pas une recommandation).",
+
+  "_parametres": "mois_rodage : mois de mise en route (aiguille visible, aucun message, mois non comptés). hysteresis : points de position à dépasser pour changer de zone. espacement_notif : écart minimal en mois entre deux messages. grace_mois : durée maximale du « coup dur encaissé ». reel_* : rendement réel de long terme (points au-dessus de l'inflation de l'année précédente, dividendes compris) ; reel_concentre : une action qui pèse plus de seuil_concentration du versé risqué. etalement_* : années sur lesquelles on étale les frais d'entrée. franchise_cc_mois : mois de salaire laissés sur le compte courant sans compter comme « argent qui dort » (compte de roulement : 2 mois, pour qu'une prime ou un salaire qui tombe avant que le joueur ait agi ne fasse pas basculer la zone ; docs/48 §2.1 comptait tout le compte). res_cible : mois de salaire de réserve visés (compte courant + Livret A). pr_bas / pr_largeur : part risquée tolérée, puis largeur de la pente (dormir). coef_horizon : [mois avant l'échéance, coefficient des placements en Bourse] (toit). seuil_ok : rapport PRÊT / ATTENDU à partir duquel le constat est positif (toit).",
+  "parametres": {
+    "mois_rodage": 3,
+    "hysteresis": 3,
+    "espacement_notif": 3,
+    "grace_mois": 6,
+    "reel_actions": 5,
+    "reel_concentre": 3.5,
+    "reel_fonds": 5,
+    "reel_or": 0,
+    "seuil_concentration": 0.5,
+    "etalement_entree_ans": 5,
+    "etalement_av_ans": 8,
+    "etalement_scpi_ans": 10,
+    "taux_arnaque": -20,
+    "franchise_cc_mois": 2,
+    "res_cible": 3,
+    "pr_bas": 0.25,
+    "pr_largeur": 0.25,
+    "dormir_poids": { "reserve": 50, "inflation": 25, "risque": 25 },
+    "dormir_pente_inflation": 2,
+    "coef_horizon": [[60, 1.0], [24, 0.75], [0, 0.5]],
+    "part_scpi": 0.8,
+    "seuil_ok": 0.95,
+    "fructifier_res_min": 1,
+    "fructifier_dort_part": 0.2
+  },
+
+  "_bornes": "[min, seuil rouge, seuil vert, max] de la valeur v de chaque objectif ; l'aiguille est linéaire par morceaux : min -> 0, rouge -> 33, vert -> 67, max -> 100.",
+  "bornes": {
+    "dormir": [0, 50, 80, 100],
+    "toit": [0.5, 0.75, 0.95, 1.1],
+    "fructifier": [-2, 0, 1, 3]
+  },
+
+  "choix_titre": "QUEL EST VOTRE OBJECTIF ?",
+  "choix_sous_titre": "Un curseur vous dira, mois après mois, si vous allez dans la bonne direction.",
+  "choix_bouton": "CHOISIR",
+  "objectifs": [
+    { "id": "dormir", "nom": "Dormir tranquille", "picto": "lune",
+      "texte": "Une réserve pour les coups durs, une épargne qui ne fond pas avec les prix, et peu de montagnes russes.",
+      "regarde": "Votre réserve, l'inflation, la part de placements qui montent et descendent." },
+    { "id": "toit", "nom": "Un toit à vous", "picto": "maison",
+      "texte": "Réunir l'apport d'un logement : {montant} en {date}.",
+      "texte_sans_cible": "Réunir l'apport d'un logement, à la date prévue par le projet du foyer.",
+      "regarde": "L'argent que vous pourrez sortir à temps, face au calendrier." },
+    { "id": "fructifier", "nom": "Faire fructifier", "picto": "pousse",
+      "texte": "Que votre argent travaille mieux que celui de Tata Livret, sur la durée.",
+      "regarde": "Ce que vos placements devraient rapporter, frais compris, face au Livret A." }
+  ],
+
+  "zones": {
+    "rouge": "Vous vous plantez",
+    "orange": "À surveiller",
+    "vert": "Bonne direction",
+    "grace": "Coup dur encaissé",
+    "ecarte": "Objectif écarté pour ce chapitre",
+    "rodage": "Mise en route",
+    "atteint": "Apport réuni",
+    "manque": "Apport manqué"
+  },
+  "phrase_permanente": "Le curseur juge vos choix, pas les humeurs de la Bourse. Le résultat, lui, se lit à la fin.",
+  "mention_hypotheses": "Hypothèses du jeu, avant impôts, sur longue période : sur 5 ans, l'écart réel peut être bien plus grand, ou négatif.",
+  "hypotheses": {
+    "dormir": [
+      "Actions en direct : inflation + 5 points par an, dividendes compris, moins les frais ; 3,5 points si elles font plus de la moitié de vos placements risqués.",
+      "Fonds et trackers : inflation + 5 points par an, moins les frais de gestion et les frais d'entrée étalés sur 5 ans.",
+      "Or : l'inflation, sans plus, moins la prime d'achat étalée sur 5 ans. Ni intérêt ni dividende."
+    ],
+    "toit": [
+      "Vos placements en Bourse comptent en entier à plus de 5 ans de l'échéance, pour les trois quarts entre 2 et 5 ans, pour moitié à moins de 2 ans : ils peuvent perdre un tiers en quelques semaines.",
+      "Le calendrier est linéaire : à mi-parcours, la moitié de l'apport est attendue."
+    ],
+    "fructifier": [
+      "Actions en direct : inflation + 5 points par an, dividendes compris, moins les frais ; 3,5 points si elles font plus de la moitié de vos placements risqués.",
+      "Fonds et trackers : inflation + 5 points par an, moins les frais de gestion et les frais d'entrée étalés sur 5 ans.",
+      "Or : l'inflation, sans plus, moins la prime d'achat étalée sur 5 ans. Ni intérêt ni dividende."
+    ]
+  },
+
+  "_messages": "Constats et messages de changement de zone (docs/48 §4.2) : descriptifs, jamais un produit à acheter ni un verbe d'achat. Clé « x.y » = constat « y » de l'objectif x ; « x.y_ok » = le même critère quand il est tenu (ligne cochée du panneau). Jetons : {n} mois de réserve visés, {inf} inflation, {pret} et {att} apport mobilisable et attendu, {court} projet qui passe avant, {montant} recul de l'apport, {part} part de l'argent qui dort, {liv} taux du Livret A, {ecart} écart visé, {reserve} mois de réserve.",
+  "messages": {
+    "dormir.reserve": "Moins de {n} mois de salaire sur le compte et le Livret A : un coup dur vous obligerait à vendre.",
+    "dormir.reserve_ok": "{n} mois de salaire ou plus sur le compte et le Livret A : un coup dur ne vous ferait pas vendre.",
+    "dormir.inflation": "Votre épargne devrait rapporter moins que la hausse des prix ({inf}) : elle fond doucement.",
+    "dormir.inflation_ok": "Votre épargne devrait au moins suivre la hausse des prix ({inf}).",
+    "dormir.risque": "Plus d'un quart de votre épargne monte et descend avec la Bourse : le sommeil s'en ressent.",
+    "dormir.risque_ok": "Moins d'un quart de votre épargne monte et descend avec la Bourse.",
+    "dormir.vert": "Réserve, inflation, risque : tout est en place.",
+    "toit.retard": "Mobilisable à temps : {pret} sur {att} attendus à cette date.",
+    "toit.horizon": "À moins de 2 ans du but, les placements en Bourse ne comptent que pour moitié : ils peuvent perdre un tiers en quelques semaines.",
+    "toit.horizon_ok": "Aucun placement en Bourse ne pèse sur l'apport.",
+    "toit.projet": "{court} passe avant : l'apport recule de {montant}.",
+    "toit.projet_ok": "Aucun autre projet ne passe avant l'apport.",
+    "toit.vert": "L'apport suit le calendrier.",
+    "toit.atteint": "L'apport est réuni : le logement peut se préparer.",
+    "fructifier.dort": "{part} de votre argent dort sur le compte courant : il ne rapporte rien.",
+    "fructifier.dort_ok": "Votre argent ne dort pas sur le compte courant.",
+    "fructifier.rouge": "Vos placements devraient rapporter moins que le Livret A ({liv}), frais compris.",
+    "fructifier.orange": "Vos placements devraient rapporter à peu près comme le Livret A : Tata Livret n'est pas loin.",
+    "fructifier.reserve": "Sans un mois de salaire de côté, un coup dur vous ferait vendre au mauvais moment.",
+    "fructifier.reserve_ok": "Au moins un mois de salaire de côté pour les coups durs.",
+    "fructifier.vert": "Vos placements visent {ecart} de plus par an que le Livret A, frais compris. Reste à tenir dans la durée.",
+    "subi.vie": "Coup dur : la réserve a servi, c'est son rôle.",
+    "subi.taux": "Nouvelle année, nouveaux taux : votre trajectoire a bougé sans vous.",
+    "ecarte": "Vous avez choisi {court} : l'apport du logement attendra.",
+    "titre": "Objectif : {zone}",
+    "titre_grace": "Objectif : coup dur encaissé",
+    "titre_ecarte": "Objectif : écarté"
+  },
+
+  "_bilan": "Phrases du bloc VOTRE OBJECTIF de l'écran de fin (docs/48 §4.3). {E} : écart visé, {ecart_reel} : écart réel face à Tata Livret.",
+  "bilan": {
+    "dormir.atteint": "Réserve, inflation, risque : vous avez tenu le cap presque tout le long.",
+    "dormir.en_partie": "Le cap a été tenu une partie du temps : la réserve, l'inflation ou le risque ont parfois pesé.",
+    "dormir.manque": "Le cap a rarement été tenu : réserve trop mince, épargne qui fond ou trop de montagnes russes.",
+    "toit.atteint": "L'apport du logement était réuni à la date prévue.",
+    "toit.en_partie": "L'apport a été réuni pour une étape, pas pour les autres.",
+    "toit.manque": "L'apport du logement n'a pas été réuni à temps.",
+    "fructifier.general": "Vos choix visaient {E} de plus par an que le Livret A. Résultat réel face à Tata Livret : {ecart_reel}. Le marché a fait le reste, en bien ou en mal.",
+    "fructifier.bourse_moins": "Vos choix visaient {E} de plus par an que le Livret A ; sur cette période, la Bourse a fait moins que l'hypothèse. Une prime se juge sur quinze ans et plus.",
+    "fructifier.sans_prime": "Vos choix ne visaient pas mieux que le Livret A. Résultat réel face à Tata Livret : {ecart_reel}."
+  },
+
+  "_passage": "Ligne de la carte de passage de chapitre (docs/48 §4.3) : « Votre objectif : … ».",
+  "passage": {
+    "gabarit": "Votre objectif : {zone}",
+    "toit": "{court} : {etat}",
+    "toit_etats": { "atteinte": "atteint", "manquee": "manqué", "ecartee": "écarté", "en_cours": "en cours" }
+  },
+
+  "_unites": "point(s) : « 1,9 point », « 2,3 points » (pluriel à partir de 2).",
+  "libelle_point": "point",
+  "libelle_points": "points",
+
+  "historique": { "titre": "Votre objectif : {nom}", "type": "objectif" }
+}

@@ -240,8 +240,8 @@ func _donnees() -> void:
 	verifier("Foyer : 14 cartes (H00 à H17 sauf H03, H07, H08, H16 ; plus de carte de carrière, lot 11), 9 créneaux (ids propres au chapitre ; T12 = seconde chance, conditionnelle à la formation de 1984-1988), candidates existantes, escargots (diamants) = H06, c00 = H00", cartes.size() == 14 and (fo["creneaux"] as Array).size() == 9
 		and creneaux_ok and fo["escargots"]["carte"] == "H06" and fo["c00"]["carte"] == "H00" and fo["creneaux"][2]["fixe"] == true and fo["creneaux"][8]["sauf_jouee"]["carte"] == "C07")
 	var vit_ok: bool = vi["etapes"][0]["pause"] == false and vi["etapes"][1]["pause"] == true and vi["etapes"][1]["mois"] == "1990-09" and vi["etapes"][1]["courbe"] == ["1990-07", "1990-08", "1990-09"] and str(vi["etapes"][1]["mention"]).contains("Fins de mois")
-	verifier("A1 : vitrine du Golfe en deux étapes réelles (08/1990 sans pause, 09/1990 avec pause, courbe de 3 fins de mois, mention fixe), puis Maastricht 09/1992 ; krach.json : 09/1990 et un an après 09/1991", vit_ok
-		and vi["etapes"][2]["mois"] == "1992-09" and kr["mois_krach"] == "1990-09" and kr["mois_un_an_apres"] == "1991-09")
+	verifier("A1 : vitrine du Golfe en deux étapes réelles (08/1990 sans pause, 09/1990 avec pause, courbe de 3 fins de mois, mention fixe), puis puis le SME 08/1992 (avec pause) et le oui à Maastricht 09/1992 (sans pause) ; krach.json : 09/1990 et un an après 09/1991", vit_ok
+		and vi["etapes"][2]["mois"] == "1992-08" and vi["etapes"][2]["pause"] == true and vi["etapes"][3]["mois"] == "1992-09" and vi["etapes"][3]["pause"] == false and kr["mois_krach"] == "1990-09" and kr["mois_un_an_apres"] == "1991-09")
 
 
 # =====================================================================
@@ -328,14 +328,17 @@ func _mois_et_catalogue() -> void:
 	var v1 := {}
 	var v2 := {}
 	var v3 := {}
+	var v4 := {}
 	for x: Dictionary in evs:
 		match str(x["d"]):
 			"1990-08":
 				v1 = x
 			"1990-09":
 				v2 = x
-			"1992-09":
+			"1992-08":
 				v3 = x
+			"1992-09":
+				v4 = x
 	var i7 := e.mk.valeur_indice(Dates.lire("1990-07") - e.mk.ab_debut)
 	var i8 := e.mk.valeur_indice(Dates.lire("1990-08") - e.mk.ab_debut)
 	var i9 := e.mk.valeur_indice(Dates.lire("1990-09") - e.mk.ab_debut)
@@ -346,15 +349,23 @@ func _mois_et_catalogue() -> void:
 	verifier("CA-N5 : étape 2 (09/1990) = modale « marche » avec courbe de 3 fins de mois (juillet, août, septembre) et la mention fixe",
 		not v2.is_empty() and str(v2["type"]) == "-" and v2["courbe"].size() == 3 and is_equal_approx(float(v2["courbe"][0]["valeur"]), i7) and is_equal_approx(float(v2["courbe"][2]["valeur"]), i9)
 		and str(v2["mention"]).begins_with("Fins de mois seulement"), str(v2.get("courbe", "")))
-	verifier("Séries : fins de mois 07/1990 ≈ 1 950, 08/1990 ≈ 1 640 (C), 09/1990 ≈ 1 472 (A) ; 09/1991 ≈ 1 830 (C) ; 12/1993 ≈ 2 268 (A)",
-		absf(i7 - 1950.0) < 40.0 and absf(i8 - 1640.0) < 40.0 and absf(i9 - 1472.0) < 20.0 and absf(i91 - 1830.0) < 60.0 and absf(e.mk.valeur_indice(Dates.lire("1993-12") - e.mk.ab_debut) - 2268.0) < 30.0,
+	verifier("Séries (docs/50 §7, lot 12 O3) : fins de mois 07/1990 ≈ 1 965, 08/1990 ≈ 1 690, 09/1990 ≈ 1 472 (A) ; 09/1991 ≈ 1 880,6 ; 12/1993 ≈ 2 268 (A)",
+		absf(i7 - 1965.0) < 40.0 and absf(i8 - 1690.0) < 40.0 and absf(i9 - 1472.0) < 20.0 and absf(i91 - 1880.6) < 60.0 and absf(e.mk.valeur_indice(Dates.lire("1993-12") - e.mk.ab_debut) - 2268.0) < 30.0,
 		"%.0f %.0f %.0f %.0f" % [i7, i8, i9, i91])
 	var rebond := (i91 / i9 - 1.0) * 100.0
 	var ecart := (i91 / i7 - 1.0) * 100.0
 	print("    MESURE un an après (09/1991) : rebond = %+.1f %% depuis septembre 1990, écart = %+.1f %% face à juillet 1990" % [rebond, ecart])
 	verifier("CA-N5 : « un an après » : la série est dans le cas « encore sous juillet 1990 » que le texte fixe décrit (sinon changer le texte de krach.json)", ecart < 0.0 and rebond > 0.0
 		and str(_lire("krach")["un_an_apres"]["texte"]).contains("reste sous son niveau de juillet 1990"), "%.1f %.1f" % [rebond, ecart])
-	verifier("Maastricht (09/1992) : modale « marche » à pause, texte du boursier", not v3.is_empty() and str(v3["type"]) == "-" and str(v3["texte"]).begins_with("Référendum sur Maastricht"))
+	var i5_92 := e.mk.valeur_indice(Dates.lire("1992-05") - e.mk.ab_debut)
+	var i7_92 := e.mk.valeur_indice(Dates.lire("1992-07") - e.mk.ab_debut)
+	var i8_92 := e.mk.valeur_indice(Dates.lire("1992-08") - e.mk.ab_debut)
+	var i9_92 := e.mk.valeur_indice(Dates.lire("1992-09") - e.mk.ab_debut)
+	verifier("SME (08/1992) : modale « marche » à pause, courbe de 3 fins de mois (mai, juillet, août) ; fins de mois ≈ 2 033 / 1 755 / 1 685 (docs/50 §7)",
+		not v3.is_empty() and str(v3["type"]) == "-" and v3["courbe"].size() == 3 and str(v3["texte"]).contains("Maastricht")
+		and absf(i5_92 - 2033.3) < 40.0 and absf(i7_92 - 1754.7) < 40.0 and absf(i8_92 - 1684.9) < 40.0, "%.0f %.0f %.0f" % [i5_92, i7_92, i8_92])
+	verifier("Maastricht (09/1992) : notification SANS pause « Le oui l'emporte à 51 %% », bulle de gain, la Bourse rebondit (+%.1f %%)" % ((i9_92 / i8_92 - 1.0) * 100.0),
+		not v4.is_empty() and str(v4["type"]) == "-silencieux" and str(v4["titre"]).begins_with("Le oui l'emporte") and i9_92 > i8_92 and str(v4["texte"]).begins_with("Référendum sur Maastricht"), str(v4.get("titre", "")))
 	Donnees.regler_chapitre("1989")
 
 
@@ -413,7 +424,7 @@ func _jouer(qui: String, g: int, profil: Dictionary, actif := false) -> Dictiona
 		e.avancer()
 	var de_suite := false
 	for i in range(1, mois.size()):
-		if mois[i] - mois[i - 1] < 2 and not (types_mois[i - 1] in ["marche", "carte"] and types_mois[i] == "vie") and not (types_mois[i - 1] == "vie" and types_mois[i] == "marche") and not (types_mois[i - 1] == "passage" and types_mois[i] == "projet") and not (types_mois[i - 1] == "banquier" and types_mois[i] == "marche"):   # exception de la cadence : panne forcée après un événement de marché (ou repli carte puis vie, test_cadence)
+		if mois[i] - mois[i - 1] < 2 and not (types_mois[i - 1] in ["marche", "carte"] and types_mois[i] == "vie") and not (types_mois[i - 1] == "vie" and types_mois[i] == "marche") and not (types_mois[i - 1] == "passage" and types_mois[i] == "projet") and not (types_mois[i - 1] == "banquier" and types_mois[i] == "marche") and not (types_mois[i - 1] == "projet" and types_mois[i] == "marche"):   # exception de la cadence : panne forcée après un événement de marché (ou repli carte puis vie, test_cadence)
 			de_suite = true
 	return {"e": e, "pauses": mois.size(), "kinds": kinds, "de_suite": de_suite}
 

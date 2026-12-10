@@ -32,7 +32,7 @@
           "sous": "Une semaine en juillet, tous ensemble", "replique_realise": "Des vacances où je ne cuisine pas !", "_certitude": "C" },
         { "id": "P2B", "nom": "Un break familial", "court": "le break", "montant_F": 35000, "_montant": "35 000 F : calibrage CA-L5 (chef de projet, 13/11) ; docs/18 §2 donnait 40 000 F. ≈ 40 % d'un break neuf 1988 (80-95 000 F). Certitude C.", "echeance": "1988-02", "icone": "break",
           "sous": "Apport comptant ; le reste serait à crédit", "replique_realise": "Enfin de la place pour tout le monde !", "_certitude": "C" },
-        { "id": "P2C", "nom": "L'apport pour un T3", "court": "l'apport du T3", "montant_F": 90000, "echeance": "1988-12", "icone": "maison",
+        { "id": "P2C", "objectif": "toit", "nom": "L'apport pour un T3", "court": "l'apport du T3", "montant_F": 90000, "echeance": "1988-12", "icone": "maison",
           "sous": "Apport comptant ; un PEL de 4 ans y aide",
           "detail": "Un PEL ouvert en 1984 verse chaque année une prime d'État (jusqu'à 10 000 F) et ouvre droit à un prêt immobilier à un taux fixé dès l'ouverture, utilisable après 4 ans (en 01/1988 au plus tôt).",
           "replique_realise": "Une chambre d'enfant, une vraie !",

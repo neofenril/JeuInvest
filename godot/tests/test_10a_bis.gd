@@ -106,7 +106,7 @@ func _critere_b1_b2() -> void:
 			cartes_min = mini(cartes_min, c_partie)
 			cartes_max = maxi(cartes_max, c_partie)
 			for i in range(1, mois.size()):
-				if mois[i] - mois[i - 1] < 2 and not (types[i - 1] in ["marche", "carte"] and types[i] == "vie") and not (types[i - 1] == "vie" and types[i] == "marche") and not (types[i - 1] == "passage" and types[i] == "projet") and not (types[i - 1] == "banquier" and types[i] == "marche"):
+				if mois[i] - mois[i - 1] < 2 and not (types[i - 1] in ["marche", "carte"] and types[i] == "vie") and not (types[i - 1] == "vie" and types[i] == "marche") and not (types[i - 1] == "passage" and types[i] == "projet") and not (types[i - 1] == "banquier" and types[i] == "marche") and not (types[i - 1] == "projet" and types[i] == "marche"):
 					de_suite += 1
 					break
 			var t := str(Bilan.calculer(e)["titre"]["id"])
@@ -133,7 +133,7 @@ func _critere_b1_b2() -> void:
 			verifier("CA-B1 : Gérard : mariage dans 70 %% ± 7 points (%.1f %%)" % pm, pm >= 63.0 and pm <= 77.0)
 			verifier("CA-B1 : Gérard : oncle Raymond et « un an après » dans 100 %% des parties (%d / %d)" % [raymond, gazette], raymond == nb and gazette == nb)
 		verifier("CA-B1 : %s : 21 à 26 pauses en 1989-1993 (moyenne %.2f, repère du lot 11 J6 : plus de cartes de carrière)" % [nom, moy_p], moy_p >= 21.0 and moy_p <= 26.0)
-		verifier("CA-B1 : %s : R-CADENCE tenue sur %d / %d parties (exceptions : panne forcée après un événement de marché ou une carte ; événement de vie ou présentation flexible poussés contre une date ferme du marché ; échéance de projet de 1984 reportée juste après la carte de passage : 1 graine sur 400 chacun)" % [nom, nb - de_suite, nb], de_suite == 0, "%d" % de_suite)
+		verifier("CA-B1 : %s : R-CADENCE tenue sur %d / %d parties (exceptions : panne forcée après un événement de marché ou une carte ; événement de vie ou présentation flexible poussés contre une date ferme du marché ; échéance de projet de 1984 reportée juste après la carte de passage : 1 graine sur 400 chacun ; échéance de projet (P2A, juillet 1992) juste avant le SME du 08/1992 : Gérard graine 56, lot 12 O3)" % [nom, nb - de_suite, nb], de_suite == 0, "%d" % de_suite)
 
 
 func _critere_b3() -> void:

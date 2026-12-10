@@ -3,11 +3,11 @@ extends Control
 ## Barre de répartition du patrimoine (A1) : segments par catégorie, avec motifs (jamais la couleur seule)
 ## et étiquettes en clair sous la barre. Les parts se recalculent en douceur (0,4 s).
 
-const LIBELLES := {"cc": "Compte", "livret": "Livret A", "pel": "PEL", "emprunt": "Emprunt", "av": "Ass.-vie", "sicav": "SICAV", "action": "Actions"}
-const ORDRE := ["cc", "livret", "pel", "emprunt", "av", "sicav", "action"]
+const LIBELLES := {"cc": "Compte", "livret": "Livret A", "pel": "PEL", "emprunt": "Emprunt", "av": "Ass.-vie", "sicav": "SICAV", "action": "Actions", "or": "Or"}
+const ORDRE := ["cc", "livret", "pel", "emprunt", "av", "sicav", "action", "or"]
 
-var parts := {"cc": 1.0, "livret": 0.0, "pel": 0.0, "emprunt": 0.0, "av": 0.0, "sicav": 0.0, "action": 0.0}
-var _affiche := {"cc": 1.0, "livret": 0.0, "pel": 0.0, "emprunt": 0.0, "av": 0.0, "sicav": 0.0, "action": 0.0}
+var parts := {"cc": 1.0, "livret": 0.0, "pel": 0.0, "emprunt": 0.0, "av": 0.0, "sicav": 0.0, "action": 0.0, "or": 0.0}
+var _affiche := {"cc": 1.0, "livret": 0.0, "pel": 0.0, "emprunt": 0.0, "av": 0.0, "sicav": 0.0, "action": 0.0, "or": 0.0}
 var legende := true:               # le HUD la replie si le panneau manque de hauteur (lot_px2 §9.1)
 	set(v):
 		legende = v
@@ -94,6 +94,11 @@ func _draw() -> void:
 			while hx < r.end.x:
 				draw_line(Vector2(hx, 0), Vector2(hx, 28), Color(Style.ENCRE, 0.15), 3.0)
 				hx += 8.0
+		elif k == "or":
+			var oy := 6.0   # lingots : traits horizontaux (motif distinct de l'emprunt, couleur voisine)
+			while oy < 28.0:
+				draw_line(Vector2(r.position.x, oy), Vector2(r.end.x, oy), Color(Style.ENCRE, 0.22), 2.0)
+				oy += 8.0
 		draw_rect(Rect2(r.end.x - 2, 0, 2, 28), Color(Style.PANNEAU_OPAQUE, 0.9))
 		x += w
 	# Légende : pastilles et pourcentages
