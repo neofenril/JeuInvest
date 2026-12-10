@@ -315,7 +315,7 @@ func _partie(ch: String, graine: int, actif: bool, reprise: bool) -> Dictionary:
 				if kind == "passage":
 					await get_tree().create_timer(1.5).timeout
 					await _photo("passage")
-					if reprise and not repris:
+					if reprise and not repris and (OS.get_environment("TESTEUR_REPRISE_A") == "" or Dates.texte(e.ab_courant()) == OS.get_environment("TESTEUR_REPRISE_A")):
 						repris = true
 						await _reprise_au_passage()
 						traite = ""
@@ -413,6 +413,7 @@ func _reprise_au_passage() -> void:
 	print("RECETTE reprise avant=%s apres=%s" % [str(avant), str(apres)])
 	verifier("reprise : meme date, patrimoine, compte, livret, modale (passage), historique", avant == apres, "%s | %s" % [str(avant), str(apres)])
 	verifier("reprise : la carte de passage est rouverte", modales.genre_courant == "passage" and modales.ouverte(), modales.genre_courant)
+	print("REPRISE theme apres chargement = %s (date %s, modale %s, porte %s)" % [str(scene.get("ville").call("theme_actuel")), Dates.texte(e.ab_courant()), modales.genre_courant, str(scene.get("ville").get("maison").get("porte_ouverte"))])
 	await _photo("passage_reprise")
 
 

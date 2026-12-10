@@ -41,3 +41,16 @@ Vrai telephone ; ressenti en mouvement ; exe/APK (non exportes) ; Morel a la fen
 
 ### Pour la suite
 Un passage 2 devra rejouer : `fin_1993` / `fin_1993_long` a 1080, `banquier_2002 -Format tel2`, `planche_personnages`, une partie `TESTEUR_CH=1984` en `--fullscreen --resolution 1920x1080` (A1), la photo/sonde du theme (A5), et `tests.ps1 -Recette -Delai 700`.
+## Passage 2 (commit teste 600d9d7) : verdict **OK**
+
+Durees : tests 2 490 s ; captures ciblees (fin, banquier, tracker, depart x 3 formats) 181 s ; partie 1984 plein ecran 1080p 232 s ; partie 1984 avec rechargement a la carte de passage 1994 ~ 4 min ; `passage_theme` 44 s ; `capture_ville.ps1 -Serie` 1 222 s. Aucun Godot ni tache de fond restant.
+
+- `tests.ps1 -Recette -Delai 700` : 68 etapes, **2 333 verifications OK, 0 KO, 0 erreur de script**, propre.
+- **A1 corrige** : `fin_1993` et `fin_1993_long` aux 3 formats sans FAUTE ; images relues : 4 titres + foyer tiennent a 1920x1080 (colonne droite et records defilent, REJOUER AUTREMENT / QUITTER visibles) ; telephone : une zone defilante, boutons visibles. Partie reelle Gerard 1984 -> 2003 en `--fullscreen --resolution 1920x1080` : 7 OK, 0 KO (« panneau de fin dans l'ecran »). Cas a 3 titres (Christine 1989) : deja tenait (non regresse, 1080p non rejoue).
+- **A2 corrige** : `banquier_2002` tel2 (1280x720) : croix, colonne « Livret A » (pareil / moins / plus d'impot), FERMER et En savoir plus dans l'ecran. Pas d'etape dediee Christine 1999 : meme carte, memes donnees.
+- **A3 corrige** : « Frais : 0,70 % par ordre, puis 0,50 % dès 2000 » (image relue) ; plus d'identifiant entre parentheses dans `data/` hors champs `_note` (test de balayage ajoute par l'integrateur, vert).
+- **A4 corrige** : exclusions et tolerance 5 % dans `test_chapitre_1999` (vert, 45+ verifications).
+- **A5 corrige** : `passage_theme -Controle` : theme 1980 jusqu'a porte 3, puis 1990 (t = 24,69 s) sous la carte (ouverte a 24,72 s) ; partie reelle 1984 -> 1994 : `THEMECHG 1980 -> 1990 ... kind=passage` quand `ouverte=true porte=3` (avant : 0,7 s plus tot, porte 0) ; partie sauvegardee puis rechargee sur la carte de 01/1994 : theme 1990 immediat, carte rouverte, rien de differe (patrimoine, compte, livret, historique identiques). 1989 -> 1994 verifie au passage 1.
+- **A6 corrige** : `capture_ville.ps1 -Serie` : 90 lancements, « PX1 : tout est vert », code 0.
+- Mineures corrigees : `fiche_tracker` aux 3 formats sans FAUTE ; carte 1984 « Les années fric · janvier 1984 – décembre 1988 » (image `choix_depart` relue aux 3 formats). Restent mineures : scenario `depart_4` perime (cartes fabriquees) ; les autres mineures du passage 1 inchangees.
+- Harnais : variable `TESTEUR_REPRISE_A` (rechargement a une date de carte de passage) et sonde `REPRISE theme` ajoutees.
