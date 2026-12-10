@@ -17,6 +17,7 @@ const Vehicules := preload("res://scripts/pixel/vehicules.gd")
 const Personnages := preload("res://scripts/pixel/personnages.gd")
 const Voisins := preload("res://scripts/pixel/voisins.gd")
 const Edifices := preload("res://scripts/pixel/edifices.gd")
+const Decor := preload("res://scripts/pixel/decor_1990.gd")
 
 const SOL := 402
 const TROTTOIR := 26
@@ -123,7 +124,6 @@ static var _taches: Array = []      # [identifiant WorkerThreadPool, résultats 
 static var _arret := false          # vrai pendant attendre_taches (sortie)
 var _fond: Couche
 var _couche_batiments: Couche
-var _batiments_theme := {}            # index des bâtiments dont la façade est remplacée par le thème
 var _fond_pret := false
 var mode_titre := false            # écran titre : l'arbre de premier plan est retiré (il cachait l'enseigne)
 
@@ -273,6 +273,8 @@ static func generer() -> int:
 	var t0 := Time.get_ticks_msec()
 	if GrillePixel.existe("rue/maison"):
 		return 0
+	_sig_bat.clear()           # lot 12 : tout le catalogue est régénéré d'origine
+	_sig_banque = ""
 	PalettePixel.couleur("encre")      # palette préparée sur le fil principal avant toute tâche de fond
 	# Tâches de fond lancées d'abord (elles tournent pendant la génération ci-dessous) : arbres avec leurs
 	# 4 saisons (≈ 0,3 à 1 s chacun), arbre de premier plan, skyline et cumulus, façades de fond
@@ -757,11 +759,11 @@ func regler_joueur(cle: String) -> void:
 	gerard.call("regler_qui", cle)
 
 
-# --- Variantes datées (lot 10b-ville, V2 ; docs/40 §1.3) ---------------------------------------------------------
+# --- Variantes datées (lot 10b-ville, V2 ; docs/40 §1.3 ; lot 12 : thème « 1990 », docs/52 §6.3) ----------------------
 
 const Y_DECOR_DATE := 409
 var _vd_actives := PackedStringArray()
-var _vd_noeuds := {}                  # jeton -> [nœuds] (accessoires ou voitures ajoutés par la variante)
+var _vd_noeuds := {}                  # jeton -> [nœuds] (accessoires, voitures ou passants ajoutés par la variante)
 const VD_ACCESSOIRES := {
 	"bicentenaire": [["objet/colonne_bicentenaire", 410]],
 	"panneaux_vote": [["objet/panneau_oui", 452], ["objet/panneau_non", 492]],
@@ -769,12 +771,33 @@ const VD_ACCESSOIRES := {
 const VD_VOITURES := {
 	"citadine_1990": ["citadine", 300.0, 0, 58.0, -1],              # voie du fond, vers la gauche
 	"citadine_1993": ["citadine_ronde", -700.0, 1, 66.0, 1],        # voie proche, vers la droite
+	"monospace": ["monospace", -500.0, 0, 54.0, -1],                # lot 12 (V1)
+	"compacte_1996": ["compacte_1996", 500.0, 1, 70.0, 1],          # lot 12 (V2)
+	"smart": ["smart", 1500.0, 0, 62.0, -1],                        # lot 12 (V4) : octobre 1998
 }
+## Variantes qui changent la façade d'un bâtiment (x gauche de BATIMENTS -> champs de Facades.batiment) : appliquées
+## par-dessus la table du thème.
+const VD_BATIMENTS := {
+	"telephonie": {"-375": {"enseigne": "TELEPHONIE", "lettres": "bleu_vif", "vitrine": "telephonie"}},
+	"cybercafe": {"-1155": {"rdc": "boutique", "enseigne": "CYBER CAFE", "caisson": true, "lettres": "sarcelle", "vitrine": "cyber",
+		"devanture": "bleu_nuit", "auvent": "sarcelle"}},
+}
+const VD_AFFICHES := ["pub_3615", "pub_portable", "pub_point_com", "pub_euro", "pub_internet"]
+const FILE_DISTRIBUTEUR := [767.0, 740.0, 713.0]                    # x des trois passants devant le distributeur (01/2002)
+const FANIONS := [[-1080, -560], [1060, 1600]]                      # paires de lampadaires reliées par une guirlande (07/1998)
+const VOITURES_BASE := ["r5", "4l", "205", "fourgonnette"]          # les quatre premières voitures de `voitures`
+static var _sig_bat := {}             # statique comme le catalogue d'images : index -> signature de la façade construite ("" = d'origine)
+static var _sig_banque := ""
+var _theme_table := {}
+var _date_bat := {}                   # x gauche (texte) -> champs imposés par les variantes datées
+var _objets_theme := {}               # « distributeur », « combine » -> nom d'image du thème (absent : image d'origine)
 
 
 ## Applique les variantes datées actives (jetons de VariantesDatees.actives : « bonne_annee:1990 », « bicentenaire »,
-## « citadine_1990 », « panneaux_vote », « citadine_1993 »). Idempotent ; aucune variante : la rue d'origine (aucun
-## nœud ajouté, aucune image enregistrée).
+## « citadine_1990 », « panneaux_vote », « citadine_1993 », puis, thème « 1990 » : « pub_* », « coupe_du_monde »,
+## « smart », « double_affichage », « cybercafe », « telephonie », « euro_arrivee », « file_distributeur »,
+## « ligne_3615 », « ligne_fr », « parabole »…). Idempotent ; aucune variante : la rue d'origine (aucun nœud ajouté,
+## aucune image enregistrée).
 func appliquer_variantes(actives: PackedStringArray) -> void:
 	if actives == _vd_actives:
 		return
@@ -788,6 +811,15 @@ func appliquer_variantes(actives: PackedStringArray) -> void:
 			voulus[j] = true
 	if media != null and str(media.get("annonce")) != annonce:
 		media.set("annonce", annonce)
+	# Façades qui changent selon la date (téléphonie, cybercafé) : avant les accessoires, qui lisent leurs fenêtres
+	var bat := {}
+	for j in VD_BATIMENTS:
+		if voulus.has(j):
+			for cle in VD_BATIMENTS[j]:
+				bat[cle] = (bat.get(cle, {}) as Dictionary).merged(VD_BATIMENTS[j][cle])
+	if bat != _date_bat:
+		_date_bat = bat
+		_reconstruire_batiments()
 	for j in _vd_noeuds.keys():
 		if not voulus.has(j):
 			for n in _vd_noeuds[j]:
@@ -810,15 +842,141 @@ func appliquer_variantes(actives: PackedStringArray) -> void:
 			var v := _voiture(c[0], c[1], Y_VOIE_PROCHE if c[2] == 1 else Y_VOIE_LOIN, c[3], c[4])
 			voitures.append(v)
 			l.append(v)
+		elif j in VD_AFFICHES:
+			l = _poser_affiche(j)
+		elif j == "coupe_du_monde":
+			l = _poser_drapeaux()
+		elif j == "double_affichage":
+			l = _poser_etiquettes_euro()
+		elif j == "euro_arrivee":
+			l = _poser_affiche_tabac()
+		elif j == "file_distributeur":
+			l = _poser_file_distributeur()
 		_vd_noeuds[j] = l
+	# Gazette : ligne néon et parabole
+	if media != null:
+		var ligne := ""
+		if voulus.has("ligne_fr"):
+			ligne = "GAZETTE.FR"
+		elif voulus.has("ligne_3615"):
+			ligne = "3615 GAZETTE"
+		if ligne != "":
+			_enregistrer_decor("decor/ligne_" + ligne.to_lower().replace(" ", "_").replace(".", "_"), Decor.ligne_neon(ligne), Vector2i.ZERO)
+		if voulus.has("parabole"):
+			_enregistrer_decor("objet/parabole", Decor.parabole(), Vector2i(6, 11))
+		media.set("ligne_neon", "" if ligne == "" else "decor/ligne_" + ligne.to_lower().replace(" ", "_").replace(".", "_"))
+		media.set("parabole", voulus.has("parabole"))
 
 
 func variantes_actives() -> PackedStringArray:
 	return _vd_actives
 
 
+## Enregistre une image du thème (idempotent) et lance ses variantes nuit / orage en tâche de fond (A11 : pas de
+## conversion à la première nuit) ; le préchauffage des textures la prend en charge.
+func _enregistrer_decor(nom: String, img: Image, origine: Vector2i) -> void:
+	if GrillePixel.existe(nom):
+		return
+	GrillePixel.enregistrer(nom, img, origine)
+	_taches_variantes([[nom, GrillePixel.image(nom)]])
+	_mettre_en_prechauffe()
+
+
+## Dimensions de la façade du bâtiment i (rectangle du monde) ; (bx, haut) = coin haut gauche de l'image.
+func _coin_batiment(i: int) -> Vector2i:
+	return Vector2i(int(BATIMENTS[i][0]), SOL - GrillePixel.taille("rue/batiment_%d" % i).y)
+
+
+## Affiche du panneau 4 × 3 du pignon (thème « 1990 ») : un accessoire posé sur le cadre vide.
+func _poser_affiche(id: String) -> Array:
+	var ib := -1
+	for i in BATIMENTS.size():
+		if bool(BATIMENTS[i][1].get("aveugle", false)) and bool(_cfg_batiment(i).get("panneau", false)):
+			ib = i
+	if ib < 0:
+		return []
+	_enregistrer_decor("decor/" + id, Decor.affiche(id), Vector2i.ZERO)
+	var cfg := _cfg_batiment(ib)
+	var h_toit: int = int(cfg.get("h_toit", 54 if str(cfg.get("toit", "ardoise")) in ["ardoise", "tuiles"] else (24 if str(cfg.get("toit", "")) == "plat" else 66)))
+	var p: Vector2i = _coin_batiment(ib) + Facades.affiche_dans_image(cfg, h_toit)
+	return [ajouter(["decor/" + id], Vector2(p), 0.0, true)]
+
+
+## Coupe du monde (07/1998) : petits drapeaux tricolores sur le rebord d'une fenêtre par immeuble, guirlandes de
+## fanions entre deux paires de lampadaires.
+func _poser_drapeaux() -> Array:
+	_enregistrer_decor("objet/drapeau", Decor.drapeau(), Vector2i(0, 11))
+	var l: Array = []
+	for i in [1, 3, 5, 7, 9, 11, 12]:
+		var nom := "rue/batiment_%d" % i
+		for r: Rect2i in fenetres(nom):
+			if r.size == Facades.FEN:
+				var c := _coin_batiment(i)
+				l.append(ajouter(["objet/drapeau"], Vector2(c.x + r.position.x + r.size.x - 9, c.y + r.position.y + r.size.y - 6), 0.0, true))
+				break
+	for paire in FANIONS:
+		var largeur: int = int(paire[1]) - int(paire[0])
+		var nom_f := "decor/fanions_%d" % largeur
+		_enregistrer_decor(nom_f, Decor.fanions(largeur), Vector2i.ZERO)
+		l.append(ajouter([nom_f], Vector2(int(paire[0]), SOL - 86), 0.0, true))
+	return l
+
+
+## Double affichage F / € (1999-2001) : une étiquette dans la vitrine de chaque boutique.
+func _poser_etiquettes_euro() -> Array:
+	_enregistrer_decor("objet/etiquette_euro", Decor.etiquette_euro(), Vector2i.ZERO)
+	var l: Array = []
+	for i in BATIMENTS.size():
+		if str(_cfg_batiment(i).get("rdc", "")) != "boutique":
+			continue
+		for r: Rect2i in fenetres("rue/batiment_%d" % i):
+			if r.size.y == 38:
+				var c := _coin_batiment(i)
+				l.append(ajouter(["objet/etiquette_euro"], Vector2(c.x + r.position.x + r.size.x - 9, c.y + r.position.y + 5), 0.0, true))
+				break
+	return l
+
+
+## 12/2001 : l'affiche « € » (sachets de pièces) dans la vitrine du tabac.
+func _poser_affiche_tabac() -> Array:
+	_enregistrer_decor("objet/affiche_tabac_euro", Decor.affiche_tabac_euro(), Vector2i.ZERO)
+	for i in BATIMENTS.size():
+		if str(BATIMENTS[i][1].get("enseigne", "")) != "TABAC":
+			continue
+		for r: Rect2i in fenetres("rue/batiment_%d" % i):
+			if r.size.y == 38:
+				var c := _coin_batiment(i)
+				return [ajouter(["objet/affiche_tabac_euro"], Vector2(c.x + r.position.x + 6, c.y + r.position.y + 8), 0.0, true)]
+	return []
+
+
+## 01/2002 : une file de trois passants immobiles devant le distributeur de la banque.
+func _poser_file_distributeur() -> Array:
+	var l: Array = []
+	var qui := ["passant_2", "passant_1", "passant_3"]
+	for k in FILE_DISTRIBUTEUR.size():
+		var p := ajouter_passant(qui[k], FILE_DISTRIBUTEUR[k], 1, 0.0, PIEDS + k)
+		p.set("arrete", true)
+		l.append(p)
+	return l
+
+
+## Configuration finale du bâtiment i : celle de BATIMENTS, puis les champs du thème, puis ceux des variantes datées.
+func _cfg_batiment(i: int) -> Dictionary:
+	var cfg: Dictionary = (BATIMENTS[i][1] as Dictionary).duplicate()
+	var cle := str(BATIMENTS[i][0])
+	for src: Dictionary in [_theme_table.get("batiments", {}), _date_bat]:
+		if src.has(cle):
+			for k in src[cle]:
+				if src[cle][k] == null:
+					cfg.erase(k)
+				else:
+					cfg[k] = src[cle][k]
+	return cfg
+
+
 ## Opérations de la couche « Batiments » (façades, neige, fenêtres allumées la nuit) : refaites à neuf par
-## appliquer_theme quand une façade change. Mêmes opérations, même ordre qu'avant le lot 09 (thème « 1980 »).
+## _reconstruire_batiments quand une façade change. Mêmes opérations, même ordre qu'avant le lot 09 (thème « 1980 »).
 func _remplir_batiments() -> void:
 	_couche_batiments.ops.clear()
 	var ordre: Array = []
@@ -836,31 +994,32 @@ func _remplir_batiments() -> void:
 		_allumer(_couche_batiments, fenetres(nom2), Vector2i(bx, SOL - GrillePixel.taille(nom2).y), 0.35, 700 + i)
 
 
-## Lot 09-V : habille la rue selon une table de thème (ThemeDecor.table). Clé lue : « batiments », par x gauche de
-## BATIMENTS, remplacements de champs de la configuration de Facades.batiment (valeur null = champ retiré).
-## Table vide (thème « 1980 ») : la rue d'origine, régénérée à l'identique (graines fixes). Les ombres d'auvent
-## du sol, posées à la construction, ne suivent pas un changement d'auvent (non utilisé à ce jour).
+## Lot 09-V : habille la rue selon une table de thème (ThemeDecor.table). Clés lues : « batiments » (par x gauche de
+## BATIMENTS, remplacements de champs de la configuration de Facades.batiment ; null = champ retiré), et, lot 12,
+## « banque » ({"porte": "vitree", "caisson": true}), « distributeur » (« gris »), « combine » (« sans_fil »),
+## « voitures » ({modèle d'origine: modèle du thème}). Table vide (thème « 1980 ») : la rue d'origine, régénérée à
+## l'identique (graines fixes). Les ombres d'auvent du sol, posées à la construction, ne suivent pas un changement
+## d'auvent (non utilisé à ce jour).
 func appliquer_theme(table: Dictionary) -> void:
-	var champs: Dictionary = table.get("batiments", {})
-	var cibles := {}
-	for i in BATIMENTS.size():
-		if champs.has(str(BATIMENTS[i][0])):
-			cibles[i] = true
-	var a_refaire := cibles.duplicate()
-	for i in _batiments_theme:
-		a_refaire[i] = true
-	_batiments_theme = cibles
-	if a_refaire.is_empty():
-		return
+	_theme_table = table
+	_reconstruire_batiments()
+	_regenerer_banque(table.get("banque", {}))
+	_regler_objets_theme(table)
+	_regler_voitures_theme(table.get("voitures", {}))
+
+
+## Refait les façades dont la configuration finale (thème + variantes datées) a changé depuis la dernière construction.
+func _reconstruire_batiments() -> void:
 	var nouvelles: Array = []
-	for i in a_refaire:
-		var cfg: Dictionary = (BATIMENTS[i][1] as Dictionary).duplicate()
-		var remplace: Dictionary = champs.get(str(BATIMENTS[i][0]), {})
-		for k in remplace:
-			if remplace[k] == null:
-				cfg.erase(k)
-			else:
-				cfg[k] = remplace[k]
+	var refait := false
+	for i in BATIMENTS.size():
+		var cfg := _cfg_batiment(i)
+		var change: bool = cfg != (BATIMENTS[i][1] as Dictionary)
+		var sig := str(cfg) if change else ""
+		if sig == str(_sig_bat.get(i, "")):
+			continue
+		refait = true
+		_sig_bat[i] = sig
 		var nom := "rue/batiment_%d" % i
 		var r: Dictionary = Facades.batiment(cfg)
 		var img: Image = r["image"]
@@ -872,11 +1031,57 @@ func appliquer_theme(table: Dictionary) -> void:
 		nouvelles.append(["neige/" + nom, GrillePixel.image("neige/" + nom)])
 		_prechauffe_vu.erase(nom)
 		_prechauffe_vu.erase("neige/" + nom)
+	if not refait:
+		return
 	_taches_variantes(nouvelles)
 	_mettre_en_prechauffe()
 	_remplir_batiments()
 	redessiner_tout()
 
+
+## La banque du thème (porte vitrée, enseigne en caisson) ; mêmes dimensions et mêmes ancres que celle de 1984.
+func _regenerer_banque(opts: Dictionary) -> void:
+	var sig := str(opts) if not opts.is_empty() else ""
+	if sig == _sig_banque:
+		return
+	_sig_banque = sig
+	var r: Dictionary = Edifices.banque(91, opts)
+	var img: Image = r["image"]
+	var o := Vector2i(Edifices.BANQUE.x / 2, Edifices.BANQUE.y - 1)
+	_poser("rue/banque", r, o)
+	GrillePixel.enregistrer("neige/rue/banque", neige_sur(img), o)
+	_taches_variantes([["rue/banque", img], ["neige/rue/banque", GrillePixel.image("neige/rue/banque")]])
+	_prechauffe_vu.erase("rue/banque")
+	_prechauffe_vu.erase("neige/rue/banque")
+	_mettre_en_prechauffe()
+	redessiner_tout()
+
+
+## Distributeur gris et combiné sans fil du thème (la banque lit objet_theme).
+func _regler_objets_theme(table: Dictionary) -> void:
+	_objets_theme = {}
+	if str(table.get("distributeur", "")) == "gris":
+		_enregistrer_decor("edifice/distributeur_gris", Decor.distributeur_gris(), Vector2i.ZERO)
+		_objets_theme["distributeur"] = "edifice/distributeur_gris"
+	if str(table.get("combine", "")) == "sans_fil":
+		_enregistrer_decor("objet/combine_sans_fil", Decor.combine_sans_fil(), Vector2i(3, 13))
+		_objets_theme["combine"] = "objet/combine_sans_fil"
+	redessiner_tout()
+
+
+## Nom d'image d'un objet selon le thème (« distributeur », « combine ») ; defaut si le thème n'en change pas.
+func objet_theme(cle: String, defaut: String) -> String:
+	return str(_objets_theme.get(cle, defaut))
+
+
+## Modèles des voitures de base (index 0 à 3 de `voitures`) selon le thème : {"4l": "berline_1995"}.
+func _regler_voitures_theme(carte: Dictionary) -> void:
+	for i in mini(VOITURES_BASE.size(), voitures.size()):
+		var m := str(carte.get(VOITURES_BASE[i], VOITURES_BASE[i]))
+		if str(voitures[i].get("modele")) != m:
+			_enregistrer_voiture(m)
+			voitures[i].set("modele", m)
+			voitures[i].queue_redraw()
 
 ## Ajoute à la file de préchauffage les textures (jour, nuit, orage) des images apparues depuis le dernier appel.
 func _mettre_en_prechauffe() -> void:
@@ -1241,4 +1446,4 @@ func preparer_capture() -> void:
 
 
 func figurines_planche() -> Array:
-	return ["gerard", "tata", "matelas", "jeanmi", "lopez", "lefranc", "passant_1", "passant_2", "passant_3"]
+	return ["gerard", "tata", "matelas", "jeanmi", "lopez", "lefranc", "morel", "passant_1", "passant_2", "passant_3"]

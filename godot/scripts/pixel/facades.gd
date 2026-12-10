@@ -11,10 +11,20 @@ extends RefCounted
 ## Échelle : 1 m ≈ 36 px ; étage 75, rez-de-chaussée 90, fenêtre 36 × 48, porte 33 × 66.
 
 const M := preload("res://scripts/pixel/matieres.gd")
+const D := preload("res://scripts/pixel/decor_1990.gd")
 
 const H_RDC := 90
 const H_ETAGE := 75
 const FEN := Vector2i(36, 48)
+const PANNEAU_X := 10                      # lot 12 : panneau 4 x 3 d'un pignon aveugle (cfg "panneau"), dans la façade
+const PANNEAU_Y := 39                      # sous le bas du toit (y_murs)
+
+
+## Coin haut gauche de l'affiche du panneau 4 x 3, dans l'image d'un bâtiment à pignon aveugle et panneau (cfg).
+static func affiche_dans_image(cfg: Dictionary, h_toit: int) -> Vector2i:
+	var cote: int = cfg.get("cote", 16) if str(cfg.get("retour", "")) != "" else 0
+	var fx := cote if str(cfg.get("retour", "")) == "gauche" else 0
+	return Vector2i(fx + PANNEAU_X + 3, h_toit + PANNEAU_Y + 3)
 ## Portes : [corps, ombre, éclat].
 const PORTES := {
 	"sarcelle": ["sarcelle", "vert_sombre", "ciel"],
@@ -521,7 +531,9 @@ static func batiment(cfg: Dictionary) -> Dictionary:
 			if rng.randf() < 0.2:
 				_jardiniere(fac, xs[i] - 3, y0 + 61, 42, graine + i)
 	if aveugle and cfg.has("pub"):
-		_pub_peinte(fac, 8, y_murs + 18, mini(l - 16, 90), etages * H_ETAGE - 40, String(cfg["pub"]), graine)
+		_pub_peinte(fac, 8, y_murs + 18, mini(l - 16, 90), etages * H_ETAGE - 40, String(cfg["pub"]), graine, cfg.get("panneau", false))
+		if cfg.get("panneau", false):
+			D.panneau(fac, PANNEAU_X, y_murs + PANNEAU_Y)       # lot 12 : panneau 4 x 3 (thème « 1990 »), l'affiche est posée par la rue
 	var y_rdc := h - H_RDC
 	_bandeau(fac, 0, y_rdc - 6, l, ombre)
 	var auvent := Vector2i(-1, -1)
@@ -650,15 +662,20 @@ static func _boutique(img: Image, y: int, l: int, cfg: Dictionary, fen: Array, r
 	M.rect(img, 4, y + 2, l - 8, H_RDC - 2, peinture)
 	M.rect(img, 4, y + 2, 2, H_RDC - 2, "ciel" if peinture == "sarcelle" else "blanc_chaud")
 	M.rect(img, l - 6, y + 2, 2, H_RDC - 2, "nuit")
-	# Enseigne
-	M.rect(img, 7, y + 4, l - 14, 17, "bleu_nuit")
-	M.cadre(img, 7, y + 4, l - 14, 17, "or")
-	M.rect(img, 7, y + 20, l - 14, 1, "nuit")
-	if enseigne != "":
+	# Enseigne (lot 12 : « caisson » = caisson lumineux de 1994, lettres émissives)
+	if cfg.get("caisson", false):
+		D.caisson(img, 7, y + 4, l - 14, 17, enseigne, String(cfg.get("lettres", "ambre")), 2)
+	else:
+		M.rect(img, 7, y + 4, l - 14, 17, "bleu_nuit")
+		M.cadre(img, 7, y + 4, l - 14, 17, "or")
+		M.rect(img, 7, y + 20, l - 14, 1, "nuit")
+	if enseigne != "" and not cfg.get("caisson", false):
 		var e := 3 if M.largeur_texte(enseigne, 3) <= l - 26 else 2
 		var tw := M.largeur_texte(enseigne, e)
 		M.texte(img, (l - tw) / 2 + 1, y + 6 + (15 - 5 * e) / 2 + 1, enseigne, "bois_sombre", e)
 		M.texte(img, (l - tw) / 2, y + 6 + (15 - 5 * e) / 2, enseigne, "or", e)
+	if cfg.get("loto", false):
+		D.loto(img, l - 7 - 36 - 8, y + 5)
 	# Vitrine en retrait
 	var vx := 13
 	var vl := l - 68
@@ -674,7 +691,14 @@ static func _boutique(img: Image, y: int, l: int, cfg: Dictionary, fen: Array, r
 		M.px(img, vx + vl - 7 - i, vy + 4 + i, "ciel")
 	fen.append(Rect2i(vx, vy, vl, vh))
 	var couleurs := ["orange", "feuille_vive", "rouge_auvent", "or", "feuille", "tuile"]
-	for i in range(vx + 3, vx + vl - 12, 13):
+	var garni: String = cfg.get("vitrine", "")
+	if garni == "video":
+		D.vitrine_video(img, vx, vy, vl, vh)
+	elif garni == "telephonie":
+		D.vitrine_telephonie(img, vx, vy, vl, vh)
+	elif garni == "cyber":
+		D.vitrine_cyber(img, vx, vy, vl, vh)
+	for i in (range(vx + 3, vx + vl - 12, 13) if garni == "" else range(0)):
 		var c: String = couleurs[rng.randi_range(0, couleurs.size() - 1)]
 		M.rect(img, i, vy + vh - 11, 12, 5, c)
 		M.rect(img, i, vy + vh - 11, 12, 1, "blanc_chaud" if c == "or" else ("feuille_eclat" if c.begins_with("feuille") else "terre_cuite_claire"))
@@ -745,7 +769,7 @@ static func _garage(img: Image, y: int, l: int, cfg: Dictionary, fen: Array) -> 
 
 ## Publicité peinte d'époque (sans marque réelle) sur un pignon aveugle : fond crème passé, lettres brique
 ## et bleu, une tasse fumante ; la peinture s'écaille (la brique réapparaît).
-static func _pub_peinte(img: Image, x: int, y: int, l: int, h: int, texte: String, graine: int) -> void:
+static func _pub_peinte(img: Image, x: int, y: int, l: int, h: int, texte: String, graine: int, delavee := false) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = graine + 77
 	var pub := M.vide(l, h)
@@ -771,7 +795,7 @@ static func _pub_peinte(img: Image, x: int, y: int, l: int, h: int, texte: Strin
 		for v in [-5, 1]:
 			for j in 9:
 				M.px(pub, cx + v + (j / 3) % 2, cy - 3 - j, "pierre")
-	for i in l * h / 60:
+	for i in l * h / (22 if delavee else 60):        # délavée : le panneau 4 x 3 la recouvre, elle s'efface
 		var ex := rng.randi_range(0, l - 3)
 		var ey := rng.randi_range(0, h - 2)
 		pub.fill_rect(Rect2i(ex, ey, rng.randi_range(1, 4), 1), Color.TRANSPARENT)
