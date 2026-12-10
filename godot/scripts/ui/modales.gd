@@ -398,6 +398,12 @@ func centrer(p: Control) -> void:
 			if not is_instance_valid(p):
 				return
 			p.reset_size()
+			# Les libellés se sont resserrés une fois la largeur fixée : la fenêtre est maintenant plus basse que l'écran, la zone qui défile reprend la place libre
+			var libre := dispo - p.size.y
+			var manque := z.get_combined_minimum_size().y - defile.custom_minimum_size.y
+			if libre > 8.0 and manque > 0.0:
+				defile.custom_minimum_size.y += minf(libre, manque)
+				p.reset_size()
 	p.position = ((t - p.size) / 2.0).max(Vector2(0, 6))
 	p.pivot_offset = p.size / 2.0
 
