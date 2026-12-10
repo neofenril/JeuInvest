@@ -18,6 +18,7 @@ var residus_ecran := 0
 var audit_fait := false
 var t_scan := 0
 var theme_vu := ""
+var appel_vu: Dictionary = {}
 var morel_vu: Dictionary = {}
 
 
@@ -57,7 +58,10 @@ func _ready() -> void:
 		var re := RegEx.new()
 		re.compile(p)
 		motifs.append(re)
-	if OS.get_environment("TESTEUR_FMT") == "tel":
+	if OS.get_environment("TESTEUR_FMT") == "tel2":
+		Ecran.basculer_telephone("169")
+		await get_tree().create_timer(0.5).timeout
+	elif OS.get_environment("TESTEUR_FMT") == "tel":
 		Ecran.basculer_telephone()
 		await get_tree().create_timer(0.5).timeout
 	var pid := OS.get_process_id()
@@ -245,6 +249,18 @@ func _partie(ch: String, graine: int, actif: bool, reprise: bool) -> Dictionary:
 			await _images(10)
 			print("MOREL %s : portrait.ab=%s prefixe=%s identite=%s Noms=%s banque.ville=%s" % [Dates.texte(e.ab_courant()), str(modales.portrait.ab), Portrait.prefixe(modales.portrait.ab), str(Banquier.identite(e.ab_courant())), Noms.banquier(e.ab_courant()), str(scene.get("ville").get("banque").get("banquier"))])
 			await _photo("morel_appel_" + Dates.texte(e.ab_courant()).replace(" ", "_"))
+		if modales.ouverte() and modales.genre_courant == "appel" and modales.courant != null and not appel_vu.has(e.ab_courant()) and appel_vu.size() < 14:
+			appel_vu[e.ab_courant()] = true
+			await _images(25)
+			if modales.genre_courant == "appel" and modales.courant != null:
+				var vpr := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size).grow(1.0)
+				var rc := modales.courant.get_global_rect()
+				var hors := 0
+				for b: Node in modales.courant.find_children("*", "Button", true, false):
+					if (b as Button).is_visible_in_tree() and not vpr.encloses((b as Button).get_global_rect()):
+						hors += 1
+				print("APPEL %s dans_ecran=%s boutons_hors_ecran=%d rect=%s vue=%s" % [Dates.texte(e.ab_courant()), str(vpr.encloses(rc)), hors, str(rc), str(vpr.size)])
+				await _photo("appel_" + Dates.texte(e.ab_courant()).replace(" ", "_"))
 		# Lot 12-F : ecran de choix de l'objectif (apres COMMENCER). TESTEUR_OBJ = rang 0 | 1 | 2 (defaut 1).
 		if modales.ouverte() and modales.genre_courant == "objectif" and modales.courant != null:
 			await get_tree().create_timer(1.2).timeout
