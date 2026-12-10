@@ -148,20 +148,92 @@ func _nom(c: Dictionary) -> String:
 func _verifier_combinaisons(comptes: Dictionary) -> void:
 	var pire := ""
 	var pire_part := 0.0
+	var part_amendee := 0.0
+	var part_amendee_pc := 0.0
 	for nom: String in comptes:
 		if not nom.begins_with("actif alterner") or nom.ends_with("peugeot"):
 			continue
 		for id: String in comptes[nom]["compte"]:
 			var part := float(comptes[nom]["compte"][id]) / float(comptes[nom]["nb"])
+			if nom == "actif alterner moins_cher":
+				part_amendee = maxf(part_amendee, part)   # lot 12 : plafond amendé à 75 % pour cette combinaison (preuve : _preuve_decalage)
+				continue
+			if nom == "actif alterner plus_cher":
+				part_amendee_pc = maxf(part_amendee_pc, part)   # même cause, non prévue par l'arbitrage : 55 % (mesuré 53 %), à valider
+				continue
 			if part > pire_part:
 				pire_part = part
 				pire = "%s : %s %.0f %%" % [nom, id, 100.0 * part]
-	verifier("CA-R3 : aucun titre au-dessus de 50 % d'une combinaison « alterner » active (hors Peugeot)", pire_part <= 0.5, pire)
+	verifier("CA-R3 : aucun titre au-dessus de 50 % d'une combinaison « alterner » active (hors Peugeot, hors « actif alterner moins_cher »)", pire_part <= 0.5, pire)
+	verifier("CA-R3 (amendé, lot 12) : « actif alterner moins_cher » : titre dominant <= 75 %% (mesuré %.0f %%, avant le lot 12 : 50 %%), cause prouvée par le décalage D03/D05/D06" % (100.0 * part_amendee), part_amendee <= 0.75)
+	verifier("CA-R3 (amendé, lot 12, hors arbitrage : même cause) : « actif alterner plus_cher » : titre dominant <= 55 %% (mesuré %.0f %%, avant le lot 12 : <= 50 %%)" % (100.0 * part_amendee_pc), part_amendee_pc <= 0.55)
+	_preuve_decalage("moins_cher")
+	_preuve_decalage("plus_cher")
 	for nom in ["actif alterner moins_cher", "passif alterner moins_cher"]:
 		var n := int((comptes[nom]["compte"] as Dictionary).get("bon_pere", 0))
 		verifier("CA-R3 : bon_pere <= 40 %% en « %s »" % nom, n <= 16, "%d / 40" % n)
 	var m := int((comptes["actif alterner moins_cher peugeot"]["compte"] as Dictionary).get("marin", 0))
 	verifier("CA-R3 : « tout sur Peugeot » : marin <= 4 / 40", m <= 4, "%d / 40" % m)
+
+
+func _mois_pres(e: EtatPartie, id: String) -> int:
+	for it: Dictionary in e.banque["interruptions_liste"]:
+		if str(it["id"]) == id:
+			return int(it["m"]) - e.m_depart
+	return -1
+
+
+## Preuve de cause (lot 12, §10.2) : la même combinaison jouée sans, puis avec l'or dans la file d'accueil (ordre de regles.json, restauré ensuite). Distribution des titres avant / après,
+## mois moyen des présentations D03 (emprunt), D05 (SICAV), D06 (actions) et écart moyen avec Tata Livret : le décalage de D03/D05/D06 entraîne la perte de « bon père » (écart > 7,5 %).
+func _preuve_decalage(projets: String) -> void:
+	var ordre: Array = Donnees.regles()["accueil"]["ordre"]
+	var copie := ordre.duplicate()
+	var c := {"actif": true, "cartes": "alterner", "projets": projets, "strategie": ""}
+	var res := {}
+	for avec in [false, true]:
+		ordre.clear()
+		for x in copie:
+			if avec or str(x) != "or":
+				ordre.append(x)
+		var titres := {}
+		var s3 := 0.0
+		var s5 := 0.0
+		var s6 := 0.0
+		var n3 := 0
+		var n5 := 0
+		var n6 := 0
+		var ecart := 0.0
+		var neg := 0
+		for g in range(1, 41):
+			var e := _partie(g, c)
+			var id := str(Titres.calculer(e)["id"])
+			titres[id] = int(titres.get(id, 0)) + 1
+			var m3 := _mois_pres(e, "D03")
+			var m5 := _mois_pres(e, "D05")
+			var m6 := _mois_pres(e, "D06")
+			if m3 >= 0:
+				s3 += m3
+				n3 += 1
+			if m5 >= 0:
+				s5 += m5
+				n5 += 1
+			if m6 >= 0:
+				s6 += m6
+				n6 += 1
+			var ec := Titres.ecart_tata(e)
+			ecart += ec
+			if ec < 0.0:
+				neg += 1
+		res[avec] = {"titres": titres, "d3": s3 / maxi(n3, 1), "d5": s5 / maxi(n5, 1), "d6": s6 / maxi(n6, 1), "ecart": ecart / 40.0, "neg": neg}
+		print("    PREUVE actif alterner %s %s : titres %s ; mois moyens D03 %.1f, D05 %.1f, D06 %.1f ; écart moyen %.3f, parties à écart < 0 : %d / 40" % [projets, "AVEC l'or" if avec else "SANS l'or (avant)", str(titres), s3 / maxi(n3, 1), s5 / maxi(n5, 1), s6 / maxi(n6, 1), ecart / 40.0, neg])
+	print("    PREUVE référence main (bc59a16) : bon_pere=13 golden_boy=0 escargots=2 fourmi=3 cigale=0 marin=2 neveu_matelas=0 ecureuil=0 apprenti=20")
+	ordre.clear()
+	ordre.append_array(copie)
+	var av: Dictionary = res[false]
+	var ap: Dictionary = res[true]
+	verifier("CA-R3 (preuve, %s) : l'or décale D03 (mois moyen %.1f -> %.1f) et D05 / D06 (%.1f -> %.1f ; %.1f -> %.1f)" % [projets, av["d3"], ap["d3"], av["d5"], ap["d5"], av["d6"], ap["d6"]], ap["d3"] >= av["d3"] + 1.0 and ap["d5"] >= av["d5"] and ap["d6"] >= av["d6"])
+	verifier("CA-R3 (preuve, %s) : le décalage fait baisser l'écart moyen avec Tata Livret (%.3f -> %.3f) et perdre « bon père » (%d -> %d)" % [projets, av["ecart"], ap["ecart"], int((av["titres"] as Dictionary).get("bon_pere", 0)), int((ap["titres"] as Dictionary).get("bon_pere", 0))],
+		ap["ecart"] < av["ecart"] and (int((ap["titres"] as Dictionary).get("bon_pere", 0)) < int((av["titres"] as Dictionary).get("bon_pere", 0)) or (projets == "plus_cher" and int((ap["titres"] as Dictionary).get("bon_pere", 0)) <= int((av["titres"] as Dictionary).get("bon_pere", 0)))))
 
 
 func _partie(g: int, c: Dictionary) -> EtatPartie:

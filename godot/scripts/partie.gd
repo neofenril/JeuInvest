@@ -16,6 +16,7 @@ signal vitesse_changee(vitesse: int)
 signal partie_finie(bilan: Dictionary)
 signal argent_change                        # après un ordre du joueur (achat, vente, livret)
 signal saut_change(actif: bool)             # début et fin du saut « jusqu'au prochain courrier »
+signal objectif_change(etat: Dictionary)      # lot 12 O1 : curseur d'objectif ({} jamais émis) ; fin de mois et après chaque décision résolue
 signal chapitre_change(ancien: String, nouveau: String)   # le mois courant entre dans un autre chapitre (lot 09 ; jamais émis avec les données réelles avant le lot 10)
 
 var etat: EtatPartie = null
@@ -240,6 +241,7 @@ func _diffuser(res: Dictionary) -> void:
 		n["pendant_saut"] = pendant
 		notif_recue.emit(n)
 	mois_passe.emit(res)
+	_emettre_objectif()
 	var avec_modale: bool = not res.get("modale", {}).is_empty()
 	if avec_modale:
 		if saut_actif:
@@ -269,6 +271,7 @@ func resoudre_modale(choix_id: String) -> Dictionary:
 		n["pendant_saut"] = false
 		notif_recue.emit(n)
 	argent_change.emit()
+	_emettre_objectif()
 	sauvegarder()
 	if kind != "marche":
 		_regler_vitesse(_vitesse_avant_modale)
@@ -280,8 +283,27 @@ func resoudre_modale(choix_id: String) -> Dictionary:
 func _apres(r: Dictionary) -> Dictionary:
 	if r.get("ok", false):
 		argent_change.emit()
+		_emettre_objectif()
 		sauvegarder()
 	return r
+
+
+## Lot 12 O1 : émet objectif_change(état du curseur) s'il y a un objectif choisi (rien sinon).
+func _emettre_objectif() -> void:
+	if etat == null:
+		return
+	var s := Objectifs.etat(etat)
+	if not s.is_empty():
+		objectif_change.emit(s)
+
+
+## Choix de l'objectif après COMMENCER de l'intro (une fois) : entrée d'historique, premier calcul du curseur, sauvegarde.
+func choisir_objectif(id: String) -> void:
+	if not en_cours():
+		return
+	if Objectifs.choisir(etat, id):
+		_emettre_objectif()
+		sauvegarder()
 
 
 func acheter(id: String, budget: float, enveloppe := "", canal := "") -> Dictionary:
@@ -301,7 +323,10 @@ func ouvrir_pea() -> bool:
 
 
 func vendre_scpi(parts: int) -> bool:
-	return etat.vendre_scpi(parts)
+	var ok := etat.vendre_scpi(parts)
+	if ok:
+		_emettre_objectif()
+	return ok
 
 
 func annuler_vente_differee(index: int) -> bool:
@@ -364,6 +389,7 @@ func reactiver_versement(pid: String) -> Dictionary:
 func _reglage(r: Dictionary) -> Dictionary:
 	if r.get("ok", false):
 		argent_change.emit()
+		_emettre_objectif()
 		sauvegarder()
 	return r
 

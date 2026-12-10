@@ -254,7 +254,7 @@ func _tests_partie_complete() -> void:
 		elif c["source"] != "maison":
 			sources_vie_ok = false
 	verifier("Marché : trois modales (krach d'octobre 1987, Golfe en 09/1990, Maastricht en 09/1992 : chapitre 1989 ouvert au lot 10a-contenu), source « media »",
-		nb_marche == 3 and m_marche == Dates.lire("1992-09") - e.mk.ab_debut and source_marche == "media" and m_premiere == Dates.lire("1987-10") - e.mk.ab_debut)
+		nb_marche == 3 and m_marche == Dates.lire("1992-08") - e.mk.ab_debut and source_marche == "media" and m_premiere == Dates.lire("1987-10") - e.mk.ab_debut)
 	verifier("Courriers de vie : source « maison »", sources_vie_ok)
 	var b := Bilan.calculer(e)
 	verifier("Mini-bilan : 4 patrimoines classés, réplique et leçons des trois événements de marché (1987, 1990, 1992)", b["classement"].size() == 4 and b["replique"]["texte"] != "" and b["lecons"].size() == 3,

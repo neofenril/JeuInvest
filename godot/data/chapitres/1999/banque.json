@@ -41,9 +41,9 @@
       "produit": "sicav_monetaire",
       "quand": 4.0,
       "echeance": 5.0,
-      "mode": "jouable",
+      "mode": "message",
       "titre": "SICAV MONÉTAIRE",
-      "bouton": "OUVRIR",
+      "bouton": "VOIR LA FICHE",
       "compare": [
         "livret"
       ],

@@ -12,6 +12,7 @@ const RUE := preload("res://scripts/ville/rue.gd")
 const PIECE_COTE := 24.0                 # pièce 8 × 8 texels de 3 px virtuels
 const ARCS_PIECES := [120.0, 180.0, 240.0, 300.0, 360.0, 420.0, 480.0, 60.0, 0.0]   # essayés dans cet ordre (arc_pieces)
 const ECART_FLOTTANTS := 6.0             # entre deux cartouches empilés (px virtuels)
+const DUREE_SOBRE_S := 6.0               # Gazette éteinte pendant une notification sobre (D11)
 const PORTE_IMAGE_S := 0.08              # porte de la maison : 3 images (carte du foyer)
 
 var _piles: Array = []                   # piles de cartouches à l'écran : [rectangle balayé, fin (s)] (m3 de 03-V)
@@ -312,7 +313,8 @@ func clignoter_maison() -> void:
 func _sequence_journal(c: Dictionary) -> void:
 	var e := Partie.etat
 	var media: Node2D = ville.get("media")
-	var krach: bool = c.get("gravite", "") == "majeure" and c.get("type", "") == "-"
+	var sobre := bool(c.get("sobre", false))                  # D11 : jamais de krach ni d'onde pour une étape sobre
+	var krach: bool = c.get("gravite", "") == "majeure" and c.get("type", "") == "-" and not sobre
 	var t0 := _maintenant()
 	var cam0 := _camera()
 	_debut_animation(media, 0.45)
@@ -337,7 +339,8 @@ func _sequence_journal(c: Dictionary) -> void:
 		await _attendre(0.5)
 	else:
 		await _attendre(0.45)
-		media.call("ondes", Color.WHITE, 2)
+		if not sobre:
+			media.call("ondes", Color.WHITE, 2)
 		await _attendre(0.55)
 		ecran_media = _depart(media, Vector2(0, -300))
 	_fin_animation("journal_krach" if krach else "journal", t0, "%s->%s" % [cam0, _camera()])
@@ -638,7 +641,13 @@ func petite_news(n: Dictionary) -> void:
 	var cam := _camera()
 	if int(n.get("vitrine_etape", 0)) == 1 and ville.has_method("montrer_tele"):
 		ville.call("montrer_tele", "golfe")          # étape 1 de la vitrine du Golfe : la télé de la maison, sans pause (lot 10b-ville, V3)
-	media.call("ondes", Color.WHITE, 1)
+	var sobre := bool(n.get("sobre", false))
+	if sobre:
+		# D11 (lot 12) : étape « sobre » (docs/51, 11 septembre) : ni onde ni animation ; la Gazette s'éteint en noir le temps
+		# de la notification, puis se rallume seule
+		media.call("eteindre_sobre", DUREE_SOBRE_S)
+	else:
+		media.call("ondes", Color.WHITE, 1)
 	media.set("ticker", str(n.get("titre", "")).to_upper() + " · " + str(n.get("texte", "")).to_upper() + " · ")
 	hud.notifier(n, Partie.etat.ab_courant(), _depart(media, Vector2(0, -300)))
 	derniere = {"nom": "petite_news", "duree": 0.0, "camera": "%s->%s" % [cam, cam]}

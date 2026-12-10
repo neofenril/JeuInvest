@@ -19,7 +19,7 @@ const CHAMPS_MARCHE := ["segment", "depuis", "jusqua", "graine", "produits", "ev
 const DATE_JAMAIS := "2099-12"
 ## Clés ajoutées par le contrat v2 (lot 12), par fichier : permises même si 1984 et 1989 ne les portent pas.
 const EXTRAS_V2 := {"chapitre": ["relais", "d", "nom", "portrait", "prix_dates"], "evenements_vie": ["periode", "indemnite_mois"],
-	"vitrine": ["sobre"], "temoins": ["titre", "rearmer"], "catalogue": ["gestion", "courtage", "noms", "courts", "entree", "pea"], "marche": ["cache", "flux_propre"], "banque": ["heritage", "comparaison_succession"]}
+	"vitrine": ["sobre"], "temoins": ["titre", "rearmer"], "catalogue": ["gestion", "courtage", "noms", "courts", "entree", "pea"], "marche": ["cache", "flux_propre"], "banque": ["heritage", "comparaison_succession", "accueil", "sauf"]}
 ## Dates qui racontent un fait ANTÉRIEUR au chapitre (début du remboursement d'une dette de Jean-Mi) : permises avant le début.
 const DATES_PASSEES := ["/jeanmi/plan/remboursement/debut"]
 const TYPES_PRODUITS := ["cc", "livret", "pel", "emprunt", "av", "sicav", "action", "pea", "scpi", "message", "canal"]
@@ -28,7 +28,7 @@ const TYPES_PRODUITS := ["cc", "livret", "pel", "emprunt", "av", "sicav", "actio
 ##  en dur dans les textes, certitudes non portées ;
 ##  1989 : certitude des présentations de la banque et des événements non portée (cartes et options de projets, oui).
 ## C4fin (lot 12) : 1994 et 1999 sont encore des squelettes copiés de 1989, qui présentent des titres nommés après leur « fin » : levé par les équipes A et B.
-const EXEMPTIONS := {"1984": ["C1v", "C5", "C6"], "1989": ["C6p"], "1994": ["C4fin"], "1999": ["C4fin"]}
+const EXEMPTIONS := {"1984": ["C1v", "C5", "C6"], "1989": ["C6p"], "1994": ["C4fin", "C9rat"], "1999": ["C4fin", "C9rat"]}
 ## Jetons remplis par Gabarits (genre, prénoms) et par le moteur (Format.gabarit) : toute autre accolade serait une faute de frappe.
 const JETONS := ["prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p",
 	"Prenom", "Proche", "Conjoint", "Le", "La", "Il", "Elle", "Civilite", "De_proche", "De_conjoint",
@@ -193,6 +193,10 @@ func controler(meta: Dictionary, fichiers: Dictionary, exemptions: Array = []) -
 	var msgs: Array = []
 	var debut := Dates.lire(str(meta["debut"]))
 	var fin := Dates.lire(str(meta["fin"]))
+	if exemptions.has("C9rat") and fichiers.get("banque", null) is Dictionary:   # squelette encore porteur de l'ancien bloc « rattrapage » (remplacé par la file d'accueil du monde)
+		fichiers = fichiers.duplicate()
+		fichiers["banque"] = (fichiers["banque"] as Dictionary).duplicate()
+		(fichiers["banque"] as Dictionary).erase("rattrapage")
 	# C1 fichiers, JSON, champs inconnus
 	var requis: Array = OBLIGATOIRES.duplicate()
 	if debut > Dates.ab(1993, 12):
@@ -501,6 +505,12 @@ func _v2(meta: Dictionary, d: Dictionary, debut: int, fin: int) -> Array:
 						msgs.append("C9 : événement %s : indemnite_mois doit être [min, max] en mois de salaire (0 à 12, min <= max)" % id)
 					elif not str(t.get("texte", "")).contains("{indemnite}"):
 						msgs.append("C9 : événement %s : indemnite_mois sans {indemnite} dans le texte" % id)
+	if d.has("banque") and (d["banque"] as Dictionary).has("rattrapage"):
+		msgs.append("C9 : banque.json : le bloc « rattrapage » n'existe plus (file d'accueil du monde : regles.json > accueil)")
+	if d.has("banque") and (d["banque"] as Dictionary).has("accueil"):
+		var sauf: Variant = ((d["banque"] as Dictionary)["accueil"] as Dictionary).get("sauf", [])
+		if not (sauf is Array) or (sauf as Array).any(func(x: Variant) -> bool: return Donnees.produit(str(x)).is_empty()):
+			msgs.append("C9 : banque.json accueil.sauf doit être une liste d'ids de produits du catalogue")
 	if d.has("vitrine"):
 		for et: Variant in (d["vitrine"] as Dictionary).get("etapes", []):
 			if et is Dictionary and (et as Dictionary).has("sobre") and not ((et as Dictionary)["sobre"] is bool):
@@ -802,6 +812,9 @@ func _cas_v2() -> void:
 		["OK", "relais, prix_dates, periode bien formés", {"ajouter": {"chapitre": {"banquier": {"nom": "M. LEFRANC", "relais": {"d": "1991-03", "nom": "MME MOREL", "portrait": "morel"}}, "journal.prix_dates": [["1991-01", "4,50 F"]]},
 			"evenements_vie": {lic + ".periode": ["1989-02", "1991-12"]}}}],
 		["OK", "série cachée neuve suivie par Jean-Mi", {"marche": marche_cache, "ajouter": {"temoins": {"jeanmi.plan.titre": "fantome"}}}],
+		["C9", "bloc rattrapage (disparu)", {"ajouter": {"banque": {"rattrapage": {"ordre": ["livret"], "fenetre": 24}}}}],
+		["OK", "accueil.sauf bien formé", {"ajouter": {"banque": {"accueil": {"sauf": ["scpi"]}}}}],
+		["C9", "accueil.sauf : produit inconnu", {"ajouter": {"banque": {"accueil": {"sauf": ["inconnu"]}}}}],
 		["C9", "relais sans portrait", {"ajouter": {"chapitre": {"banquier": {"nom": "M. LEFRANC", "relais": {"d": "1991-03", "nom": "MME MOREL"}}}}}],
 		["C9", "relais hors du chapitre", {"ajouter": {"chapitre": {"banquier": {"nom": "M. LEFRANC", "relais": {"d": "1999-03", "nom": "X", "portrait": "x"}}}}}],
 		["C9", "prix_dates mal formé", {"ajouter": {"chapitre": {"journal.prix_dates": ["1991-01"]}}}],

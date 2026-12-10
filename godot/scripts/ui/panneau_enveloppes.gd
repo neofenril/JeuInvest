@@ -144,7 +144,7 @@ static func _pea(p: PanneauBanque, d: Control, pid: String) -> void:
 	lv_liste.custom_minimum_size.x = p._largeur_droite - 14.0
 	liste.add_child(lv_liste)
 	var n_titres := 0
-	for tid: String in Banquier.ordre_carnet():
+	for tid: String in p.ordre_courant():   # lot 12 : sans titre caché, avec le titre retiré de la vente qu'on détient encore
 		if not Banquier.presente(e, tid) or not Enveloppes.eligible_pea(e, tid):
 			continue
 		var l: Dictionary = (w.pea["lignes"] as Dictionary).get(tid, {})
@@ -152,13 +152,14 @@ static func _pea(p: PanneauBanque, d: Control, pid: String) -> void:
 		var h := HBoxContainer.new()
 		h.name = "TitrePea_%s" % tid
 		h.add_theme_constant_override("separation", 10)
-		var nom := Style.label("%s · %s" % [str(Banquier.info_produit(tid).get("court", tid)), Format.montant(valeur, a) if not l.is_empty() else "aucun"], 20 if compact else 22, Style.ui_gras())
+		var nom := Style.label("%s · %s" % [Produits.court(tid, a), Format.montant(valeur, a) if not l.is_empty() else "aucun"], 20 if compact else 22, Style.ui_gras())
 		nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		nom.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(nom)
 		var ba := Style.bouton("ACHETER %s" % Format.entier(Produits.f(1000.0), a), true, 64 if compact else 72)
 		ba.name = "AcheterPea"
-		ba.disabled = float(w.pea["cc"]) < Produits.f(100.0)
+		ba.disabled = float(w.pea["cc"]) < Produits.f(100.0) or not Produits.achetable(tid, a)
+		ba.visible = Produits.achetable(tid, a)   # titre retiré de la vente : VENDRE TOUT seul
 		ba.pressed.connect(_acheter_pea.bind(p, pid, tid))
 		h.add_child(ba)
 		var bv := Style.bouton("VENDRE TOUT", false, 64 if compact else 72)

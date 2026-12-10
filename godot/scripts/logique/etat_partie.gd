@@ -78,6 +78,8 @@ var instantane_k: Dictionary = {}
 var stats_titre: Dictionary = {}
 ## Lot 11 J3 : frais payés par le joueur selon le canal de courtage ({reseau, en_ligne}, en euros), sauvegardé.
 var frais_par_canal: Dictionary = {}
+## Lot 12 O1 : état du curseur d'objectif (Objectifs.etat_initial) ; {} sans objectif choisi. L'objectif lui-même est config_depart["objectif"].
+var objectif_etat: Dictionary = {}
 var retours := 0
 ## Lot 10a (M3) : bilan de chaque chapitre déjà terminé { id : { titre: {id, nom, pourquoi, ordre}, ecart_pct, rang, annee_fin, patrimoine } },
 ## pris au changement de chapitre (avec les données et les paramètres du chapitre qui se termine). Sauvegardé.
@@ -122,6 +124,7 @@ func demarrer(config: Dictionary = {}) -> Dictionary:
 	frais_par_canal = {Frais.RESEAU: 0.0, Frais.EN_LIGNE: 0.0}
 	chapitres_bilan = {}
 	retours = 0
+	objectif_etat = Objectifs.etat_initial(self) if Objectifs.actif(self) else {}   # objectif fourni par la configuration (tests) : sans entrée d'historique
 	# État de départ garni (démonstration) : le joueur a un compte et un livret ; les témoins reçoivent
 	# le même capital en argent (03 §7.8) et le placent selon leur règle. Compté comme épargne.
 	var cc0 := float(config.get("cc_depart", 0.0))
@@ -331,6 +334,17 @@ func valeur_risquee(w: Portefeuille, mois: int = -999) -> float:
 	return s
 
 
+## Valeur de la bourse du joueur pour le krach et le Sang-froid (lot 12, M3/M4) : valeur_risquee SANS l'or (qui n'est ni une action ni une SICAV
+## pour la modale du krach, la vente « tout vendre » et les ventes de panique ; l'or reste dans valeur_risquee et le patrimoine).
+func valeur_bourse(w: Portefeuille, mois: int = -999) -> float:
+	var s := 0.0
+	for id in w.lignes:
+		if produit(id).get("monetaire", false) or Produits.est_or(str(id)):
+			continue
+		s += valeur_ligne(w, id, mois)
+	return s
+
+
 func patrimoine(w: Portefeuille, mois: int = -999) -> float:
 	var enveloppes := 0.0
 	if not w.pea.is_empty() or not w.scpi.is_empty():   # lot 10a : PEA (espèces et titres) et parts de SCPI à leur valeur de revente
@@ -353,7 +367,7 @@ func ouvrir_pea() -> bool:
 
 
 func vendre_scpi(parts: int) -> bool:
-	return bool(Enveloppes.vendre_scpi(self, joueur, parts)["ok"])
+	return bool(_decision(Enveloppes.vendre_scpi(self, joueur, parts))["ok"])
 
 
 func annuler_vente_differee(index: int) -> bool:
@@ -575,9 +589,9 @@ func acheter(w: Portefeuille, id: String, budget: float, enveloppe := "", canal 
 	if not refus.is_empty():
 		return refus
 	if enveloppe == "pea":
-		return Enveloppes.acheter_pea(self, w, id, budget, canal)
+		return _decision(Enveloppes.acheter_pea(self, w, id, budget, canal), w)
 	if id == "scpi":
-		return Enveloppes.acheter_scpi(self, w, budget)
+		return _decision(Enveloppes.acheter_scpi(self, w, budget), w)
 	var d := devis_achat(id, budget, canal)
 	if not d["ok"]:
 		return d
@@ -596,6 +610,7 @@ func acheter(w: Portefeuille, id: String, budget: float, enveloppe := "", canal 
 			quartier["achat_action_vu"] = true
 			noter_evt_rue("achat_action")
 		_enregistrer_hist()
+		_decision(d)
 	return d
 
 
@@ -659,7 +674,8 @@ func vendre(w: Portefeuille, id: String, montant: float, tout := false, forcee :
 	if not refus.is_empty():
 		return refus
 	if enveloppe == "pea":
-		return Enveloppes.vendre_pea(self, w, id, montant, tout, canal)
+		var rp := Enveloppes.vendre_pea(self, w, id, montant, tout, canal)
+		return rp if forcee else _decision(rp, w)
 	var d := devis_vente(w, id, montant, tout, canal)
 	if not d["ok"]:
 		return d
@@ -687,6 +703,8 @@ func vendre(w: Portefeuille, id: String, montant: float, tout := false, forcee :
 			_noter_vente_panique(float(d["brut"]))
 			Titres.noter_vente(self, id, float(d["brut"]))
 		_enregistrer_hist()
+		if not forcee:
+			_decision(d)
 	return d
 
 
@@ -733,6 +751,7 @@ func deposer_livret(w: Portefeuille, montant: float) -> Dictionary:
 	if w == joueur:
 		_noter_utilise("livret")
 		_enregistrer_hist()
+		_decision({"ok": true})
 	return {"ok": true, "montant": montant}
 
 
@@ -744,6 +763,7 @@ func retirer_livret(w: Portefeuille, montant: float) -> Dictionary:
 	w.cc += montant
 	if w == joueur:
 		_enregistrer_hist()
+		_decision({"ok": true})
 	return {"ok": true, "montant": montant}
 
 
@@ -807,6 +827,18 @@ func _apres_ordre(r: Dictionary, utilise: String) -> Dictionary:
 		if utilise != "":
 			_noter_utilise(utilise)
 		_enregistrer_hist()
+		_decision(r)
+	return r
+
+
+## Lot 12 O1 : décision du joueur (ordre accepté) = le curseur d'objectif se recalcule tout de suite. Sans effet sans objectif,
+## pendant un changement de mois (versements automatiques) ou une vente forcée (_silence_objectif).
+var _silence_objectif := 0
+
+
+func _decision(r: Dictionary, w: Portefeuille = null) -> Dictionary:
+	if bool(r.get("ok", false)) and _silence_objectif == 0 and (w == null or w == joueur):
+		Objectifs.apres_decision(self)
 	return r
 
 
@@ -947,7 +979,9 @@ static func _rendre_v(v: Variant, ctx: Dictionary) -> Variant:
 
 
 func _entrer_mois(initial: bool) -> Dictionary:
+	_silence_objectif += 1   # versements automatiques et autres ordres internes du mois : pas des décisions du joueur
 	var res := _entrer_mois_brut(initial)
+	_silence_objectif -= 1
 	res["notifs"] = rendre(res["notifs"])
 	return res
 
@@ -1026,7 +1060,7 @@ func _entrer_mois_brut(initial: bool) -> Dictionary:
 		_journaliser(ev["titre"])
 		var source: String = ev.get("source", "media")
 		if ev["type"] == "-silencieux":
-			var ns := {"type": "silencieux", "source": source, "cls": "perte", "titre": ev["titre"], "texte": ev["texte"]}
+			var ns := {"type": "silencieux", "source": source, "cls": "gain" if str(ev.get("gravite", "")) == "hausse" else "perte", "titre": ev["titre"], "texte": ev["texte"]}
 			if ev.has("vitrine_etape"):
 				ns["vitrine_etape"] = 1   # étape de vitrine sans pause (lot 10a)
 			if bool(ev.get("sobre", false)):
@@ -1034,7 +1068,7 @@ func _entrer_mois_brut(initial: bool) -> Dictionary:
 			notifs.append(ns)
 			continue
 		if ev["type"] == "-":
-			panique.append({"id": ev["id"], "m0": m, "fin": m + 2, "v0": valeur_risquee(joueur), "vendu": 0.0, "panique": false})
+			panique.append({"id": ev["id"], "m0": m, "fin": m + 2, "v0": valeur_bourse(joueur), "vendu": 0.0, "panique": false})
 		file.append({"kind": "marche", "id": ev["id"], "m": m, "prio": 0, "source": source})
 	for c in per.get("contexte", []):
 		if Dates.lire(c["d"]) == a:
@@ -1083,6 +1117,7 @@ func _entrer_mois_brut(initial: bool) -> Dictionary:
 	_instantane_si_krach()   # lot 07-L : pris même rue éteinte (titres) ; instantane_krach() reste vide pour l'interface
 	if rue_active():
 		_notifs_rue(notifs, not modale.is_empty())
+	Objectifs.fin_de_mois(self, notifs)   # lot 12 O1 : curseur d'objectif (rien sans objectif choisi)
 	return res
 
 
@@ -1645,6 +1680,8 @@ func _declencher_vie(idx: int, notifs: Array) -> void:
 	else:
 		courrier = montant > seuil + EPS
 	e["declenche"] = true
+	if signe < 0.0:
+		Objectifs.noter_coup_dur(self, "vie")
 	if courrier:
 		file.append({"kind": "vie", "idx": idx, "m": m, "prio": 1, "source": t.get("source", "maison"),
 			"force": bool(e.get("force", false)), "decision": t["effet"] == "cout" and joueur.cc < montant})
@@ -1668,7 +1705,9 @@ func _declencher_revenu(idx: int, notifs: Array) -> void:
 		e["ignore"] = true
 		return
 	e["impact"] = salaire_base * pct / 100.0
-	var eff := {"pct": pct, "des_rel": 1, "id": str(e["type"])}
+	if pct < 0.0:
+		Objectifs.noter_coup_dur(self, "vie")
+	var eff :={"pct": pct, "des_rel": 1, "id": str(e["type"])}
 	if duree >= 0:
 		eff["jusqua_rel"] = duree
 		eff["texte_fin"] = str(t.get("texte_fin", ""))
@@ -1782,7 +1821,7 @@ func impact_marche(ev: Dictionary) -> Dictionary:
 
 ## Choix proposés (03 §6.1) : [{ id, titre, sous, desactive? }].
 func choix_marche(ev: Dictionary) -> Array:
-	var detient := valeur_risquee(joueur) > EPS
+	var detient := valeur_bourse(joueur) > EPS
 	if ev["type"] == "-":
 		if not detient:
 			return [{"id": "ecart", "titre": "Rester à l'écart", "sous": "Garder mon argent"},
@@ -1858,7 +1897,7 @@ func _contenu_modale_brut() -> Dictionary:
 		var c_marche := {"kind": "marche", "source": modale["source"], "date": Dates.texte(a, true), "ab": a,
 			"date_journal": ev.get("date_journal", Dates.texte(a)), "produit": ev.get("produit", ""),
 			"titre": ev["titre"], "texte": ev["texte"], "gravite": ev.get("gravite", ""), "type": ev["type"],
-			"impact": impact_marche(ev), "detient": valeur_risquee(joueur) > EPS, "choix": choix_marche(ev),
+			"impact": impact_marche(ev), "detient": valeur_bourse(joueur) > EPS, "choix": choix_marche(ev),
 			"ecart_livret": ecart_livret(), "ecart_livret_avant": ecart_livret(m_avant), "ab_avant": ab_de(m_avant)}
 		if bool(ev.get("sobre", false)):
 			c_marche["sobre"] = true
@@ -1955,6 +1994,7 @@ func resoudre_modale(choix_id: String) -> Dictionary:
 	modale = {}
 	_historiser_modale(vu, choix_id)
 	_historiser_notifs(r.get("notifs", []), m)   # carte : bulle d'humeur éventuelle, après la carte
+	Objectifs.apres_resolution(self, str(item["kind"]))   # lot 12 O1 : carte et projet = décisions ; courrier de vie = coup dur encaissé
 	return r
 
 
@@ -1983,6 +2023,12 @@ func resolution_auto() -> Dictionary:
 func _liberer_liquidites(besoin: float) -> void:
 	if besoin <= EPS:
 		return
+	_silence_objectif += 1   # vente forcée : pas une décision du joueur pour le curseur
+	_liberer_liquidites_brut(besoin)
+	_silence_objectif -= 1
+
+
+func _liberer_liquidites_brut(besoin: float) -> void:
 	var r := minf(joueur.livret, besoin)
 	if r > 0.0:
 		retirer_livret(joueur, r)
@@ -2223,17 +2269,17 @@ func marquer_lues(source := "") -> void:
 func programmer_versement(pid: String, montant: float) -> Dictionary:
 	if ordres_bloques():
 		return Foyer.refus_ordre()
-	return Versements.programmer(self, pid, montant)
+	return _decision(Versements.programmer(self, pid, montant))
 
 
 func arreter_versement(pid: String) -> Dictionary:
-	return Versements.arreter(self, pid)
+	return _decision(Versements.arreter(self, pid))
 
 
 func reactiver_versement(pid: String) -> Dictionary:
 	if ordres_bloques():
 		return Foyer.refus_ordre()
-	return Versements.reactiver(self, pid)
+	return _decision(Versements.reactiver(self, pid))
 
 
 ## Entrée d'historique sans pop-up (réglage d'un versement automatique, par exemple).
@@ -2492,7 +2538,8 @@ func ctx_gazette(inst: Dictionary) -> Dictionary:
 
 const CHAMPS_ETAT := ["m", "m_depart", "m_fin", "salaire_base", "calendrier", "file", "modale", "choix", "panique",
 	"epargne_nette", "bag_mis", "decouvert_mois", "enfants", "fin", "hist", "stats", "journal", "banque", "historique",
-	"flux_mois", "foyer", "projets", "jeanmi", "quartier", "instantane_k", "retours", "stats_titre", "chapitres_bilan", "frais_par_canal"]
+	"flux_mois", "foyer", "projets", "jeanmi", "quartier", "instantane_k", "retours", "stats_titre", "chapitres_bilan", "frais_par_canal",
+	"objectif_etat"]
 
 
 func vers_dict() -> Dictionary:
@@ -2556,6 +2603,8 @@ static func depuis_dict(d: Dictionary) -> EtatPartie:
 				complet.merge(defaut[k], false)
 				v = complet
 		e.set(k, v.duplicate(true) if (v is Dictionary or v is Array) else v)
+	if Objectifs.actif(e) and e.objectif_etat.is_empty():
+		e.objectif_etat = Objectifs.etat_initial(e)   # sauvegarde d'avant le lot 12 O1 ou état absent : curseur en mise en route
 	if not (d.get("frais_par_canal", null) is Dictionary):
 		e.frais_par_canal = {Frais.RESEAU: float(e.stats.get("frais", 0.0)), Frais.EN_LIGNE: 0.0}   # sauvegarde d'avant le lot 11 : tout au réseau
 	Foyer.apres_chargement(e, d.get("foyer", null) is Dictionary)
@@ -2637,6 +2686,7 @@ func chapitres_traverses() -> Array:
 ## Bilan du chapitre qui se termine (appelé juste avant le changement de données) : titre calculé sur les mois du chapitre
 ## avec ses paramètres, écart face à Tata Livret, rang dans la rue. Les mesures du titre repartent à zéro pour le chapitre suivant.
 func _bilan_de_chapitre(id: String) -> void:
+	Objectifs.fin_de_chapitre(self, id)   # lot 12 O1 : étape « toit » du chapitre, avant le changement de données
 	var g := Titres.grandeurs(self)
 	chapitres_bilan[id] = {"titre": Titres.pour_joueur(Titres.evaluer(g), self), "ecart_pct": 100.0 * Titres.ecart_tata(self),
 		"rang": Quartier.rang_de(classement_rue()) if rue_active() else 0, "annee_fin": Dates.annee(ab_de(m - 1)),
@@ -2693,6 +2743,7 @@ func _contenu_passage() -> Dictionary:
 		"titre": nom, "texte": Gabarits.rendre(str(p.get("texte_attente", "")), Gabarits.contexte(self)), "texte_attente": Gabarits.rendre(str(p.get("texte_attente", "")), Gabarits.contexte(self)),
 		"patrimoine": patrimoine(joueur), "ecart_tata_pct": 100.0 * Titres.ecart_tata(self),
 		"rang": Quartier.rang_de(classement_rue()) if rue_active() else 0, "fin_partie": "%d-12" % Donnees.derniere_annee(),
+		"objectif_ligne": Objectifs.ligne_passage(self),
 		"choix": [{"id": "continuer", "titre": "CONTINUER"}]}
 
 
