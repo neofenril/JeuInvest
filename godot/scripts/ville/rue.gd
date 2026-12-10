@@ -779,7 +779,7 @@ const VD_VOITURES := {
 ## par-dessus la table du thème.
 const VD_BATIMENTS := {
 	"telephonie": {"-375": {"enseigne": "TELEPHONIE", "lettres": "bleu_vif", "vitrine": "telephonie"}},
-	"cybercafe": {"-1155": {"rdc": "boutique", "enseigne": "CYBER CAFE", "caisson": true, "lettres": "sarcelle", "vitrine": "cyber",
+	"cybercafe": {"-1155": {"rdc": "boutique", "enseigne": "CYBER CAFE", "caisson": true, "lettres": "sarcelle", "vitrine": "cyber", "texte_dx": -12,
 		"devanture": "bleu_nuit", "auvent": "sarcelle"}},
 }
 const VD_AFFICHES := ["pub_3615", "pub_portable", "pub_point_com", "pub_euro", "pub_internet"]

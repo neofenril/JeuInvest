@@ -106,7 +106,7 @@ func _ready() -> void:
 # =====================================================================
 
 func _process(delta: float) -> void:
-	if _theme_voulu != "" and not _sequence_animee():
+	if _theme_voulu != "" and not _sequence_animee() and not _passage_en_attente():
 		regler_theme(_theme_voulu)
 	if anime and not mode_titre:
 		phase = fmod(phase + delta / CYCLE, 1.0)
@@ -193,7 +193,7 @@ static func _jour_couchant(p: float) -> Vector2:
 func regler_theme(id: String) -> void:
 	if id == _theme and _theme_voulu == "":
 		return
-	if _sequence_animee():
+	if _sequence_animee() or _passage_en_attente():
 		_theme_voulu = id
 		return
 	_theme_voulu = ""
@@ -204,6 +204,14 @@ func regler_theme(id: String) -> void:
 	_maj_variantes()
 	if _controle:
 		print("THEME %s" % id)
+
+
+## Lot 12-F (A1) : une carte de passage de chapitre est attendue (modale « passage » du moteur) et pas encore ouverte : la
+## porte de la maison s'ouvre (porte_ouverte 3) juste avant la carte, le décor change alors, sous le voile de la carte.
+func _passage_en_attente() -> bool:
+	if Partie.etat == null or Partie.etat.modale.is_empty() or str(Partie.etat.modale.get("kind", "")) != "passage":
+		return false
+	return maison == null or int(maison.get("porte_ouverte")) < 3
 
 
 func theme_actuel() -> String:

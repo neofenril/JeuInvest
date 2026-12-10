@@ -5,7 +5,7 @@
 		"-375": {"enseigne": "VIDEO CLUB", "caisson": true, "lettres": "neon_rose", "vitrine": "video"},
 		"354": {"caisson": true, "lettres": "ambre"},
 		"546": {"panneau": true},
-		"1488": {"loto": true}
+		"1488": {"loto": true, "texte_dx": -14}
 	},
 	"banque": {"porte": "vitree", "caisson": true},
 	"distributeur": "gris",
