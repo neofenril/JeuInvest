@@ -24,6 +24,7 @@ var _ko := 0
 
 
 func _initialize() -> void:
+	Donnees.restreindre_pour_test(["1984", "1989"])   # lot 12-F : ce test mesure le chemin 1984 -> 1993 ; 1994 et 1999 sont ouverts dans le jeu
 	var t0 := Time.get_ticks_msec()
 	_tests_hasard_et_format()
 	_tests_marche()

@@ -99,6 +99,7 @@ func _ready() -> void:
 		p.connect("partie_commencee", _foyer_change)
 		p.connect("mois_passe", _foyer_change_res)
 		p.connect("modale_fermee", _foyer_change_res)
+		p.connect("modale_fermee", _passage_ferme)
 
 
 # =====================================================================
@@ -106,7 +107,8 @@ func _ready() -> void:
 # =====================================================================
 
 func _process(delta: float) -> void:
-	if _theme_voulu != "" and not _sequence_animee():
+	_passage_en_attente()                     # amorce `_chap_ref` dès la première image d'une partie (A5)
+	if _theme_voulu != "" and not _sequence_animee() and not _passage_en_attente():
 		regler_theme(_theme_voulu)
 	if anime and not mode_titre:
 		phase = fmod(phase + delta / CYCLE, 1.0)
@@ -192,11 +194,13 @@ static func _jour_couchant(p: float) -> Vector2:
 ## thème actuel ; la rue n'est refaite que si le thème change, et jamais pendant une séquence animée (appliqué à sa fin).
 func regler_theme(id: String) -> void:
 	if id == _theme and _theme_voulu == "":
+		_noter_chapitre()
 		return
-	if _sequence_animee():
+	if _sequence_animee() or _passage_en_attente():
 		_theme_voulu = id
 		return
 	_theme_voulu = ""
+	_noter_chapitre()
 	if id == _theme:
 		return
 	_theme = id
@@ -205,6 +209,43 @@ func regler_theme(id: String) -> void:
 	if _controle:
 		print("THEME %s" % id)
 
+
+## Lot 12-F (A1, A5) : une carte de passage de chapitre est attendue et pas encore ouverte : le décor ne change pas ; il change
+## quand la porte de la maison est ouverte (la carte s'ouvre), sous son voile. Le moteur change de chapitre (`etat.chapitre`)
+## AVANT de poser la modale « passage » : on ne lit donc pas la modale, on compare le chapitre de la partie à celui du dernier
+## décor appliqué (`_chap_ref`). Une partie nouvelle ou chargée (autre objet `etat`) ne diffère jamais ; un chapitre sans bloc
+## « passage » (bascule silencieuse) non plus ; une carte déjà fermée (`_passage_clos`) non plus.
+var _etat_ref: Object = null
+var _chap_ref := ""
+var _passage_clos := false
+
+
+func _passage_en_attente() -> bool:
+	var e: EtatPartie = Partie.etat
+	if e == null:
+		return false
+	if e != _etat_ref:
+		_etat_ref = e
+		_chap_ref = e.chapitre
+		_passage_clos = false
+		return false
+	if e.chapitre == _chap_ref:
+		return false
+	if not (Donnees.infos_chapitre(e.chapitre).get("passage", null) is Dictionary) or _passage_clos:
+		return false
+	return maison == null or int(maison.get("porte_ouverte")) < 3
+
+
+## Le décor du chapitre en cours est en place : plus de carte de passage à attendre.
+func _noter_chapitre() -> void:
+	if Partie.etat != null and Partie.etat == _etat_ref:
+		_chap_ref = Partie.etat.chapitre
+		_passage_clos = false
+
+
+func _passage_ferme(_r: Dictionary) -> void:
+	if Partie.etat != null and Partie.etat == _etat_ref and Partie.etat.chapitre != _chap_ref:
+		_passage_clos = true
 
 func theme_actuel() -> String:
 	return _theme

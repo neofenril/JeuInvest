@@ -85,9 +85,9 @@ static func banque(graine := 91, theme := {}) -> Dictionary:
 	M.rect(img, (l - tw) / 2 - 8, 154, tw + 16, 19, "bleu_nuit")
 	M.cadre(img, (l - tw) / 2 - 8, 154, tw + 16, 19, "or")
 	M.texte(img, (l - tw) / 2 + 1, 157, "BANQUE", "bois_sombre", 3)
-	M.texte(img, (l - tw) / 2, 156, "BANQUE", "or", 3)
+	M.texte(img, (l - tw) / 2, 156, "BANQUE", "ambre", 3)
 	if theme.get("caisson", false):
-		D.caisson(img, (l - tw) / 2 - 8, 154, tw + 16, 19, "BANQUE", "or", 3)
+		D.caisson(img, (l - tw) / 2 - 8, 154, tw + 16, 19, "BANQUE", "ambre", 3)
 	F.ombre_portee(img, 16, 176, l - 32, 4, "brique")
 	# Rez-de-chaussée : fenêtre du guichet, porte à deux battants sous arc, fenêtre du banquier
 	F.fenetre(img, 30, 200, 44, 56, fen, "vive", "voilage")

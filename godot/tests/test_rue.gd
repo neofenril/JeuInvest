@@ -352,7 +352,27 @@ func _tester_theme_1990(ville: Node2D) -> void:
 	var fuites := _noeuds(ville) - n0
 	print("RUE theme=1990->1980 retour_exact=%s noeuds_fuites=%d" % ["oui" if retour else "non", fuites])
 	_verifier(retour and fuites <= 0, "thème 1990 puis 1980 : retour exact aux images et couches de 1980, 0 nœud fuité", "fuites=%d" % fuites)
-
+	# Lot 12-F (A1, A5) : tant qu'une carte de passage est attendue (nouveau chapitre à bloc « passage », porte pas encore ouverte),
+	# le thème ne change pas ; il change quand la porte est ouverte (la carte s'ouvre).
+	var partie: Node = root.get_node("Partie")
+	var etat_avant: Variant = partie.get("etat")
+	var e_pass := EtatPartie.new()
+	e_pass.chapitre = "1984"
+	partie.set("etat", e_pass)
+	await _images(2)                                       # la ville amorce son chapitre de référence
+	e_pass.chapitre = "1989"                               # le moteur change de chapitre AVANT de poser la modale (A5)
+	ville.get("maison").set("porte_ouverte", 0)
+	ville.call("regler_theme", "1990")
+	await _images(3)
+	var attend: bool = ville.call("theme_actuel") == "1980"
+	ville.get("maison").set("porte_ouverte", 3)
+	await _images(3)
+	var change: bool = ville.call("theme_actuel") == "1990"
+	ville.get("maison").set("porte_ouverte", 0)
+	partie.set("etat", etat_avant)
+	ville.call("regler_theme", "1980")
+	await _images(3)
+	_verifier(attend and change and ville.call("theme_actuel") == "1980", "A1 : le thème attend l'ouverture de la carte de passage (porte ouverte), puis change", "attend=%s change=%s" % [str(attend), str(change)])
 
 func _initialize() -> void:
 	var debut := Time.get_ticks_msec()

@@ -51,6 +51,8 @@ static func _charger_dans(id: String, nom: String) -> Dictionary:
 
 ## Chapitres dont l'ouverture est forcée par les tests (ouvrir_pour_test) ; vide dans le jeu.
 static var _ouverts_test: Array = []
+## Chapitres ouverts EXCLUSIVEMENT (restreindre_pour_test) ; vide dans le jeu.
+static var _seuls_test: Array = []
 
 
 ## Lit un fragment facultatif d'un chapitre (data/chapitres/<id>/<nom>.json) ; {} s'il n'existe pas.
@@ -162,6 +164,8 @@ static func _avec_fragments(nom: String, d: Dictionary) -> Dictionary:
 ## en ouvrir d'autres (ouvrir_pour_test).
 static func _est_ouvert(c: Dictionary) -> bool:
 	var id := str(c["id"])
+	if not _seuls_test.is_empty():
+		return _seuls_test.has(id)
 	if _ouverts_test.has(id):
 		return true
 	if FileAccess.file_exists("%s/%s/chapitre.json" % [racine_chapitres, id]):
@@ -182,8 +186,20 @@ static func ouvrir_pour_test(ids: Array) -> void:
 	Marche.vider_cache()
 
 
+## Lot 12-F (1994 et 1999 ouverts) : un test qui mesure un chemin « 1984 -> 1993 » fixe EXACTEMENT les chapitres ouverts
+## (ex. ["1984", "1989"]) pour que la partie s'arrête fin 1993 ; même garde que ouvrir_pour_test.
+static func restreindre_pour_test(ids: Array) -> void:
+	if not Reglages.raccourcis_test():
+		push_error("Donnees.restreindre_pour_test refusé : version du joueur")
+		return
+	_seuls_test = ids.duplicate()
+	vider_cache()
+	Marche.vider_cache()
+
+
 static func fermer_pour_test() -> void:
 	_ouverts_test = []
+	_seuls_test = []
 	vider_cache()
 	Marche.vider_cache()
 

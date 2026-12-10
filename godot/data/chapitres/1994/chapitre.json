@@ -1,74 +1,26 @@
 {
   "id": "1994",
-  "ouvert": false,
-  "version_contenu": 1.0,
-  "_note": "SQUELETTE (lot 11, S6, D8) : copie decalee de 1989 (dates + 60 mois), jouable de bout en bout, jamais visible du joueur (ouvert: false). A remplacer en entier par l'equipe du chapitre. Le contrat : docs/lots/lot_11.md §4.",
-  "config": {
-    "periode": "P1",
-    "profil": "christine",
-    "debut": "1994-01",
-    "fin": "1998-12",
-    "banquier": true,
-    "naissances_aleatoires": false,
-    "sexe": "f",
-    "age": 39,
-    "marie": true,
-    "proche": {
-      "prenom": "Patrick",
-      "sexe": "h",
-      "lien": "conjoint",
-      "annees_ensemble": 10.0
-    },
-    "enfants_initiaux": [
-      {
-        "prenom": "Aurélie",
-        "age": 8.0
-      },
-      {
-        "prenom": "Julien",
-        "age": 5.0
-      }
-    ]
-  },
-  "graine_test": 11.0,
-  "depart_F": {
-    "cc": 9000.0,
-    "livret": 25000.0
-  },
-  "_depart_F": "Christine (docs/39 §3) : 9 000 F sur le compte courant, 25 000 F sur un Livret A déjà ouvert (le Livret A est présenté en rattrapage au mois 1 : produit de base non vu). Les enfants du profil (enfants_initiaux : Aurélie, 8 ans, et Julien, 5 ans) sont lus par le moteur depuis le lot 10a bis ; ils pèsent 2 x 9 % sur le budget : épargne du profil 30 % - 18 % = 12 % possibles.",
-  "vitesse_depart": 1.0,
-  "_naissance": "Jumeaux : 1 naissance ancrée sur 6 (docs/47 §4.2, A7) : paramètre evenements_vie.json > naissance > jumeaux_proba. Pas de bloc « naissance » ici : une naissance scriptée exige une date (aucune au départ de Christine, dont les enfants ne sont pas modélisés par le moteur).",
-  "_moments": "Moments forts : F8 ou triple toucher sur la date saute au mois qui précède le prochain.",
-  "moments": [
-    "1994-10",
-    "1995-08",
-    "1995-09",
-    "1996-09",
-    "1997-09",
-    "1998-06",
-    "1998-12"
-  ],
-  "cadence": {
-    "budgets": {
-      "classiques": 15.0,
-      "cartes": 10.0,
-      "projets": 6.0,
-      "gazette": 1.0
-    }
-  },
-  "banquier": {
-    "nom": "M. LEFRANC"
-  },
-  "journal": {
-    "nom": "LA GAZETTE",
-    "prix": "4,50 F",
-    "bandeau": "SPÉCIAL"
-  },
+  "ouvert": true,
+  "version_contenu": 1,
+  "_note": "Chapitre 1994-1998 « La Bourse pour tous » (lot 12, équipe A ; docs/51 §2, docs/50 marché, docs/49 banquier). Deux entrées : Gérard (et son conjoint) venus de 1989, ou une nouvelle partie en janvier 1994 avec Christine. Aucun prénom ni genre en dur dans les textes : gabarits de data/ (Gabarits.rendre). Certitude : C sauf mention. ouvert reste false jusqu'à l'intégration 12-F.",
+  "config": { "periode": "P1", "profil": "christine", "debut": "1994-01", "fin": "1998-12", "banquier": true, "naissances_aleatoires": false, "sexe": "f", "age": 39, "marie": true,
+    "proche": { "prenom": "Patrick", "sexe": "h", "lien": "conjoint", "annees_ensemble": 15 },
+    "enfants_initiaux": [ { "prenom": "Aurélie", "age": 13 }, { "prenom": "Julien", "age": 10 } ] },
+  "graine_test": 11,
+  "depart_F": { "cc": 10000, "livret": 55000 },
+  "_depart_F": "Christine en 1994 : 10 000 F sur le compte courant et 40 000 F sur un Livret A déjà ouvert (départ à égalité avec Tata Livret, R-DÉPART ; le Livret A est présenté en rattrapage au mois 1). Enfants du profil (Aurélie, 13 ans, Julien, 10 ans) : lus par le moteur ; épargne du profil 30 % - 18 % = 12 % possibles (environ 1 250 F par mois).",
+  "vitesse_depart": 1,
+  "_moments": "Moments forts : F8 ou triple toucher sur la date saute au mois qui précède le prochain. Krach des obligations, un an après, Asie, Russie et vitrine, fin de chapitre.",
+  "moments": ["1994-09", "1995-09", "1996-04", "1997-10", "1998-08", "1998-09", "1998-12"],
+  "cadence": { "budgets": { "classiques": 15, "cartes": 10, "projets": 6, "gazette": 1 } },
+  "banquier": { "nom": "M. LEFRANC" },
+  "journal": { "nom": "LA GAZETTE", "prix": "5 F", "bandeau": "SPÉCIAL" },
   "passage": {
-    "texte_attente": "(squelette) Cinq ans de plus avec {conjoint} : mariage, école, projets. Les placements se multiplient."
+    "_note": "Carte de passage de 1989-1993 à 1994-1998. texte_attente ≤ 15 mots, rendu par Gabarits.rendre.",
+    "texte_attente": "Le franc vit ses dernières années, à la banque, les actions deviennent une seule famille."
   },
   "titre": {
     "accroche": "Ma rue, de 1978 à aujourd'hui",
-    "sous_titre": "(squelette) Le franc fort · janvier 1989 – décembre 1993"
+    "sous_titre": "La Bourse pour tous · janvier 1994 – décembre 1998"
   }
 }

@@ -51,6 +51,7 @@ func verifier(nom: String, condition: bool, detail := "") -> void:
 
 func _restaurer() -> void:
 	Donnees.racine_chapitres = RACINE_REELLE
+	Donnees.fermer_pour_test()
 	Donnees.regler_chapitre("")
 	Donnees.vider_cache()
 	StrategieTest.politique_cartes = "epargner"
@@ -64,6 +65,7 @@ func _essai() -> void:
 
 func _reel() -> void:
 	_restaurer()
+	Donnees.restreindre_pour_test(["1984", "1989"])   # lot 12-F : ces tests mesurent le chemin 1984 -> 1993 ; 1994 et 1999 sont ouverts dans le jeu (voir _tests_index)
 
 
 func _json(chemin: String) -> Dictionary:
@@ -106,13 +108,15 @@ func _tests_cache() -> void:
 
 
 func _tests_index() -> void:
-	_reel()
+	_restaurer()   # les quatre chapitres du jeu
 	var tous := Donnees.chapitres(true)
-	verifier("chapitres() : deux chapitres ouverts (1984 et 1989) ; chapitres(true) en compte 4 (squelettes 1994 et 1999 fermés, lot 11) ; « ouvert » lu dans chapitre.json", Donnees.chapitres().size() == 2 and tous.size() == 4 and not bool(tous[2]["ouvert"]) and not bool(tous[3]["ouvert"]) and str(Donnees.chapitres()[0]["id"]) == "1984" and str(Donnees.chapitres()[1]["id"]) == "1989" and str(Donnees.chapitres()[1]["marche"]) == "P1")
-	verifier("premiere_annee = 1977 ; derniere_annee = 1993 (1989 ouvert au lot 10a-contenu)", Donnees.premiere_annee() == 1977 and Donnees.derniere_annee() == 1993)
-	verifier("chapitre_de aux bornes : 1983-12 vide, 1984-01 et 1988-12 = 1984, 1989-01 et 1993-12 = 1989, 1994-01 vide",
+	verifier("chapitres() : quatre chapitres ouverts (1984, 1989, 1994 et 1999 depuis le lot 12-F) ; chapitres(true) en compte 4 ; « ouvert » lu dans chapitre.json", Donnees.chapitres().size() == 4 and tous.size() == 4 and bool(tous[2]["ouvert"]) and bool(tous[3]["ouvert"]) and str(Donnees.chapitres()[0]["id"]) == "1984" and str(Donnees.chapitres()[1]["id"]) == "1989" and str(Donnees.chapitres()[3]["id"]) == "1999" and str(Donnees.chapitres()[1]["marche"]) == "P1")
+	verifier("premiere_annee = 1977 ; derniere_annee = 2003 (1994 et 1999 ouverts au lot 12-F)", Donnees.premiere_annee() == 1977 and Donnees.derniere_annee() == 2003)
+	verifier("chapitre_de aux bornes : 1983-12 vide, 1984-01 et 1988-12 = 1984, 1989-01 et 1993-12 = 1989, 1994-01 et 1998-12 = 1994, 1999-01 et 2003-12 = 1999, 2004-01 vide",
 		Donnees.chapitre_de(Dates.lire("1983-12")) == "" and Donnees.chapitre_de(Dates.lire("1984-01")) == "1984"
-		and Donnees.chapitre_de(Dates.lire("1988-12")) == "1984" and Donnees.chapitre_de(Dates.lire("1989-01")) == "1989" and Donnees.chapitre_de(Dates.lire("1993-12")) == "1989" and Donnees.chapitre_de(Dates.lire("1994-01")) == "")
+		and Donnees.chapitre_de(Dates.lire("1988-12")) == "1984" and Donnees.chapitre_de(Dates.lire("1989-01")) == "1989" and Donnees.chapitre_de(Dates.lire("1993-12")) == "1989"
+		and Donnees.chapitre_de(Dates.lire("1994-01")) == "1994" and Donnees.chapitre_de(Dates.lire("1998-12")) == "1994" and Donnees.chapitre_de(Dates.lire("1999-01")) == "1999"
+		and Donnees.chapitre_de(Dates.lire("2003-12")) == "1999" and Donnees.chapitre_de(Dates.lire("2004-01")) == "")
 	verifier("theme_a : « 1980 » à toute date (1977-01, 1984-01, 1988-12, 1989-01)",
 		Donnees.theme_a(Dates.lire("1977-01")) == "1980" and Donnees.theme_a(Dates.lire("1984-01")) == "1980"
 		and Donnees.theme_a(Dates.lire("1988-12")) == "1980" and Donnees.theme_a(Dates.lire("1989-01")) == "1980")

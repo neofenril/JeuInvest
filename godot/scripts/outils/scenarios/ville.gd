@@ -25,7 +25,7 @@ const ETAPES := ["rue", "rue_nuit", "trafic", "crash_anim", "crash_fin", "crash_
 	"pieces_or", "pieces_fleche", "pieces_cuivre", "pieces_dividende", "pieces_glisse", "pieces_x3", "pieces_saut", "pieces_hors_champ",
 	"pieces_sous_seuil", "camera_retour", "pieces_jeu", "jouer_rapide", "pieces_bascule", "pieces_dividende_jeu",
 	"pieces_or_cuivre", "sylvie_humeurs", "traces_foyer", "carte_sortie",
-	"foyer_christine", "foyer_gerard_1993", "rue_1991", "tele_golfe", "rue_decor", "sobre_media"]
+	"foyer_christine", "foyer_gerard_1993", "rue_1991", "tele_golfe", "rue_decor", "sobre_media", "passage_theme"]
 const RUE := preload("res://scripts/ville/rue.gd")
 const VILLE := preload("res://scripts/ville/ville.gd")
 
@@ -216,6 +216,8 @@ func jouer(etape: String) -> void:
 			await _rue_decor(ville)
 		"sobre_media":
 			await _sobre_media(ville)
+		"passage_theme":
+			await _passage_theme(ville)
 		"carte_sortie":
 			await _carte_sortie(ville)
 		"camera_retour":
@@ -1158,7 +1160,7 @@ func _planche(ville: Node2D) -> void:
 	p.z_index = 100
 	var o := vue.position + Vector2(12, 10)
 	var noms := {"gerard": "GERARD", "tata": "TATA LIVRET", "matelas": "TONTON MATELAS", "jeanmi": "JEAN-MI", "lopez": "MME LOPEZ",
-		"lefranc": "M. LEFRANC", "passant_1": "PASSANT 1", "passant_2": "PASSANTE 2", "passant_3": "PASSANT 3"}
+		"lefranc": "M. LEFRANC", "morel": "MME MOREL", "passant_1": "PASSANT 1", "passant_2": "PASSANTE 2", "passant_3": "PASSANT 3"}
 	var x := 0.0
 	for n in VILLE.PERSONNAGES:
 		p.elements.append(["ville/%s_marche_1" % n, o + Vector2(x, 0), 2, noms[n]])
@@ -1266,3 +1268,54 @@ func _sobre_media(ville: Node2D) -> void:
 	await sc.delai(0.4)
 	if _controle:
 		print("RUE sobre media_eteinte=%s ondes=%d" % ["oui" if bool(media.get("sobre")) else "non", int(rue.get("effets").get_child_count()) - ondes0])
+
+## Lot 12-F (A5) : preuve en jeu réel. Partie du chapitre 1989 jouée à ×1 de 11/1993 à la carte de passage de 01/1994 : journal
+## des instants (s) du changement de thème, de la pose de la modale « passage », de la porte de la maison et de l'ouverture de la carte.
+func _passage_theme(ville: Node2D) -> void:
+	Donnees.ouvrir_pour_test(["1994", "1999"])
+	sc.partir_de_la_rue("passage_theme")
+	var jeu: Node = sc.jeu
+	jeu.set("_ignorer_modales", true)
+	var cfg := Donnees.config_chapitre("1989", 5)
+	Partie.nouvelle_partie(cfg)
+	jeu.set("_ignorer_modales", false)
+	Donnees.regler_chapitre("1989")
+	jeu.modales.donnees_demo = Donnees.infos_chapitre()
+	var e := Partie.etat
+	StrategieTest.aller_a(e, Dates.lire("1993-10"), true)
+	while not e.modale.is_empty():
+		e.resolution_auto()
+	e.file.clear()
+	sc.rafraichir_apres_saut()
+	Partie.bloquee = false
+	Partie.changer_vitesse(1)
+	var t0 := Time.get_ticks_msec()
+	var theme0: String = ville.call("theme_actuel")
+	var modale0 := false
+	var carte0 := false
+	var porte0 := 0
+	var fin := false
+	while not fin and (Time.get_ticks_msec() - t0) < 90000:
+		await sc.get_tree().process_frame
+		var s := "%.2f" % ((Time.get_ticks_msec() - t0) / 1000.0)
+		var th: String = ville.call("theme_actuel")
+		if th != theme0:
+			theme0 = th
+			print("RUE passage_theme t=%s theme=%s mois=%s porte=%d modale=%s carte_ouverte=%s" % [s, th, Dates.texte(e.ab_courant()), int(ville.get("maison").get("porte_ouverte")), str(e.modale.get("kind", "")), str(jeu.modales.ouverte())])
+		if not modale0 and str(e.modale.get("kind", "")) == "passage":
+			modale0 = true
+			print("RUE passage_theme t=%s modale passage posee, theme=%s porte=%d" % [s, th, int(ville.get("maison").get("porte_ouverte"))])
+		var po := int(ville.get("maison").get("porte_ouverte"))
+		if po != porte0:
+			porte0 = po
+			if modale0:
+				print("RUE passage_theme t=%s porte=%d theme=%s" % [s, po, th])
+		if modale0 and not carte0 and jeu.modales.ouverte():
+			carte0 = true
+			print("RUE passage_theme t=%s carte ouverte, theme=%s" % [s, th])
+			await sc.delai(1.0)
+			fin = true
+		elif not e.modale.is_empty() and str(e.modale.get("kind", "")) != "passage" and jeu.modales.ouverte():
+			e.resolution_auto()
+	if _controle:
+		print("RUE passage_theme fin theme=%s carte=%s" % [ville.call("theme_actuel"), str(carte0)])

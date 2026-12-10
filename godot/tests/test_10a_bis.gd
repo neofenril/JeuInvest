@@ -13,6 +13,7 @@ var _rx := RegEx.create_from_string("\\{[A-Za-zÀ-ÿ_0-9]+\\}")
 
 
 func _initialize() -> void:
+	Donnees.restreindre_pour_test(["1984", "1989"])   # lot 12-F : ce test mesure le chemin 1984 -> 1993 ; 1994 et 1999 sont ouverts dans le jeu
 	_critere_b1_b2()
 	_critere_b3()
 	_critere_b4()

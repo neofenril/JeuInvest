@@ -1,22 +1,10 @@
 {
-  "_note": "Les dilemmes du foyer 1989-1993 (docs/39 §4 avec le calendrier de docs/47 §7 ; moteur scripts/logique/foyer.gd, même structure que 1984). Prix en francs : multiples de M de docs/39 convertis sur un salaire d'environ 8 800 F, arrondis aux 50 F (certitude C). Ids propres au chapitre : cartes H00 à H15 et créneaux T1 à T10 (ceux de 1984, C et S, sont déjà tirés ou joués dans une partie venue de 1984). Aucun prénom ni genre en dur : {Proche}, {proche}, {e_p}, {prenoms} (Gabarits.rendre). Lot 11 : plus aucun choix de carrière (retour du joueur du 07/12) : les cartes K4, K5 et H16 et les créneaux T2, T5 et T11 sont supprimés ; H03, H07 et H08 l'étaient déjà. La promotion CNAM conditionnelle (docs/47 §6) est un événement subi (chapitre.json > continuite.promotion) ; les écarts de revenu subis sont dans evenements_vie.json (effet « revenu »). Les cartes de formation (H17, et C07 de 1984) restent : c'est une dépense de formation, pas de la gestion de carrière.",
+  "_note": "Les dilemmes du foyer 1999-2003 (docs/51 §3.4 et §1 ; moteur scripts/logique/foyer.gd, même structure que 1984 et 1989). Prix stockés en francs (prix_F) ; à partir de 01/2002 l'écran affiche des euros : les prix des cartes de 2002-2003 sont des euros ronds × 6,55957 arrondis au franc. Certitude C (prix de jeu plausibles, M ≈ 11 300 F en 1999). Ids propres au chapitre : cartes A00 à A13 et créneaux AT1 à AT10 (ceux de 1984, 1989 et 1994 sont déjà tirés ou joués dans une partie venue d'avant). Aucun prénom ni genre en dur : {Proche}, {proche}, {e_p}, {prenoms} (Gabarits.rendre). Aucune carte de carrière ni de formation (retour du joueur du 07/12) ; humeur basique, aucun déclencheur de séparation (docs/51 §1).",
   "actif": false,
+
   "_humeur": "Valeur cachée entière de min à max, départ 0 ; contente si ≥ contente, fâchée si ≤ fachee. Usure du 1er janvier sur le positif seulement (D15 du lot 03). Humeur continue à travers la bascule de chapitre.",
-  "humeur": {
-    "min": -3.0,
-    "max": 3.0,
-    "depart": 0.0,
-    "contente": 2.0,
-    "fachee": -2.0,
-    "naissance": 1.0,
-    "erosion_positive": 1.0,
-    "erosion_negative": 0.0
-  },
-  "phrases": {
-    "contente": "{Proche} est content{e_p}",
-    "neutre": "{Proche} va bien",
-    "fachee": "{Proche} fait la tête"
-  },
+  "humeur": { "min": -3, "max": 3, "depart": 0, "contente": 2, "fachee": -2, "naissance": 1, "erosion_positive": 1, "erosion_negative": 0 },
+  "phrases": { "contente": "{Proche} est content{e_p}", "neutre": "{Proche} va bien", "fachee": "{Proche} fait la tête" },
   "notif_humeur": {
     "contente": "{Proche} est ravi{e_p}",
     "neutre": "{Proche} se radoucit",
@@ -24,473 +12,106 @@
     "fachee": "{Proche} fait la tête"
   },
   "cause_naissance": "Un bébé à la maison !",
-  "consequence_depense": "Placés au Livret A au taux d'aujourd'hui ({taux} %), ces {montant} feraient environ {vf} fin {annee}.",
+
+  "consequence_depense": "Placés au Livret A au taux d'aujourd'hui ({taux} %), ces {montant} feraient environ {vf} fin {annee}.",
   "manque": "Il manque {x} sur votre compte et votre Livret A",
-  "gabarits": {
-    "consequence_revenu": "+ {montant} sur votre compte. « {replique} »"
-  },
+  "gabarits": { "consequence_revenu": "+ {montant} sur votre compte. « {replique} »" },
   "ordre_refuse": "Réglez d'abord la carte du foyer.",
   "pas_les_moyens": "Pas les moyens ce mois-ci.",
-  "c00": {
-    "carte": "H00",
-    "max": 2.0
-  },
-  "_escargots": "Mécanisme des « escargots » de 1984 réutilisé pour les diamants (H06, docs/39 §4) : choix a (placer) → notification persistante 8 mois plus tard (07/1991 si la carte tombe en 11/1990) ; la perte est TOUJOURS la même (70 % de la mise, certitude C) : rendu_F = 30 % de 10 500 F. Non recopié chez les témoins.",
-  "escargots": {
-    "carte": "H06",
-    "choix": "a",
-    "delai": 8.0,
-    "rendu_F": 3150.0,
-    "titre": "Des nouvelles des diamants",
-    "texte": "Le démarcheur ne répond plus. Un bijoutier ne rachète vos diamants que {rendu} sur {prete}. « Revendable à tout moment » ne veut rien dire si personne ne rachète."
-  },
-  "_creneaux": "Fenêtres de docs/47 §7 (calendrier de référence). prefere : mois visé ; candidates : une est tirée au démarrage, les autres sont remplaçantes ; fixe : jamais remplacé par H00.",
+
+  "c00": { "carte": "A00", "max": 2 },
+
+  "_escargots": "Mécanisme des « escargots » de 1984 réutilisé pour la start-up (A06, docs/51 §3.4) : choix a (placer) → notification persistante 8 mois plus tard (02/2001 si la carte tombe en 06/2000) ; la perte est TOUJOURS la même (90 % de la mise, certitude C) : rendu_F = 10 % de 15 000 F. Non recopié chez les témoins.",
+  "escargots": { "carte": "A06", "choix": "a", "delai": 8, "rendu_F": 1500,
+    "titre": "Des nouvelles de la start-up",
+    "texte": "La start-up a déposé le bilan. Le liquidateur vous rend {rendu} sur {prete}. Une promesse de Bourse n'est pas une Bourse." },
+
+  "_creneaux": "Fenêtres de docs/51 §3.4 (calendrier de référence §3.11), AT10 ramené à 2003-04 → 2003-07 (lot_12.md §5.3 : pas le mois avant le « un an après » de 2003-09). prefere : mois visé ; candidates : une est tirée au démarrage, les autres sont remplaçantes ; fixe : jamais remplacé par A00. Ordre de retrait si la mesure dépasse 10 cartes ou 26 pauses : AT7, puis AT3.",
   "creneaux": [
-    {
-      "id": "T1",
-      "fenetre": [
-        "1999-05",
-        "1999-08"
-      ],
-      "prefere": "1999-07",
-      "candidates": [
-        "H01",
-        "H02"
-      ]
-    },
-    {
-      "id": "T3",
-      "fenetre": [
-        "2000-02",
-        "2000-06"
-      ],
-      "prefere": "2000-05",
-      "candidates": [
-        "H10"
-      ]
-    },
-    {
-      "id": "T4",
-      "fenetre": [
-        "2000-11",
-        "2001-02"
-      ],
-      "prefere": "2000-12",
-      "candidates": [
-        "H06"
-      ],
-      "fixe": true
-    },
-    {
-      "id": "T6",
-      "fenetre": [
-        "2001-10",
-        "2002-01"
-      ],
-      "prefere": "2001-12",
-      "candidates": [
-        "H09",
-        "H04"
-      ]
-    },
-    {
-      "id": "T7",
-      "fenetre": [
-        "2002-03",
-        "2002-06"
-      ],
-      "prefere": "2002-04",
-      "candidates": [
-        "H11",
-        "H05"
-      ]
-    },
-    {
-      "id": "T8",
-      "fenetre": [
-        "2003-01",
-        "2003-03"
-      ],
-      "prefere": "2003-02",
-      "candidates": [
-        "H15"
-      ],
-      "sauf_echeance_projet": "2003-02"
-    },
-    {
-      "id": "T9",
-      "fenetre": [
-        "2003-03",
-        "2003-05"
-      ],
-      "prefere": "2003-04",
-      "candidates": [
-        "H13",
-        "H12"
-      ]
-    },
-    {
-      "id": "T10",
-      "fenetre": [
-        "2003-07",
-        "2003-08"
-      ],
-      "prefere": "2003-08",
-      "candidates": [
-        "H14"
-      ]
-    },
-    {
-      "id": "T12",
-      "fenetre": [
-        "2000-01",
-        "2000-10"
-      ],
-      "prefere": "2000-07",
-      "candidates": [
-        "H17"
-      ],
-      "fixe": true,
-      "sauf_jouee": {
-        "carte": "C07",
-        "choix": "a"
-      }
-    }
+    { "id": "AT1", "fenetre": ["1999-05", "2000-12"], "prefere": "1999-07", "candidates": ["A10"], "fixe": true },
+    { "id": "AT2", "fenetre": ["1999-10", "2001-03"], "prefere": "1999-11", "candidates": ["A01", "A02"], "fixe": true },
+    { "id": "AT3", "fenetre": ["2000-01", "2001-06"], "prefere": "2000-02", "candidates": ["A12", "A04"] },
+    { "id": "AT4", "fenetre": ["2000-06", "2001-09"], "prefere": "2000-06", "candidates": ["A06"], "fixe": true },
+    { "id": "AT5", "fenetre": ["2000-09", "2000-11"], "prefere": "2000-10", "candidates": ["A07", "A03"] },
+    { "id": "AT6", "fenetre": ["2001-06", "2001-10"], "prefere": "2001-06", "candidates": ["A03", "A11"] },
+    { "id": "AT7", "fenetre": ["2001-11", "2002-02"], "prefere": "2001-12", "candidates": ["A04", "A09"] },
+    { "id": "AT8", "fenetre": ["2002-04", "2002-05"], "prefere": "2002-04", "candidates": ["A09", "A11"] },
+    { "id": "AT9", "fenetre": ["2002-11", "2003-01"], "prefere": "2002-12", "candidates": ["A13"], "sauf_echeance_projet": "2003-02" },
+    { "id": "AT10", "fenetre": ["2003-04", "2003-07"], "prefere": "2003-06", "candidates": ["A05", "A08"] }
   ],
-  "_sauf_jouee": "T12 (« Le fils Moreau », seconde chance de formation) n'existe que si la formation de 1984-1988 n'a PAS été prise (sauf_jouee).",
-  "_cartes": "Même structure qu'en 1984 : choix a / b (libelle, prix_F, nature, sens, humeur, replique), salaire facultatif { pct, des }, requiert_enfant, texte_jumeaux, gabarits, pourquoi. Textes ≤ 30 mots, titres ≤ 5 mots, aucun chiffre écrit en dur dans les textes de décision ({prix_a}). Repères d'époque : Bicentenaire 14/07/1989, victoire de Noah 1983, Euro Disney 12/04/1992, JO d'Albertville 02/1992 (A) ; prix du lecteur CD, de la console, du caméscope : C (banquier à confirmer).",
+
+  "_cartes": "Même structure qu'en 1984 : choix a / b (libelle, prix_F, nature, sens, humeur, replique), requiert_enfant, texte_jumeaux, gabarits, pourquoi. Textes ≤ 30 mots, titres ≤ 5 mots, aucun chiffre écrit en dur dans les textes de décision ({prix_a}). Repères d'époque : éclipse totale du 11/08/1999 (nord de la France), passage à l'an 2000, lois Aubry (RTT) 1998 et 2000 (A) ; ADSL grand public 2000-2002, sites d'enchères en ligne dès 2000 (B) ; prix : C.",
   "cartes": {
-    "H00": {
-      "titre": "{Proche} fait la tête",
-      "type": "conso",
-      "_certitude": "C",
-      "texte": "{Proche} ne vous parle plus depuis trois jours. Un week-end à Honfleur, juste tous les deux ?",
-      "a": {
-        "libelle": "Partir à Honfleur",
-        "prix_F": 3100.0,
-        "nature": "depense",
-        "sens": "depense",
-        "humeur": "zero",
-        "replique": "Le port, les crêpes… merci."
-      },
-      "b": {
-        "libelle": "Faire profil bas",
-        "prix_F": 0.0,
-        "nature": "epargne",
-        "sens": "depense",
-        "humeur": 0.0,
-        "replique": "Je ne boude pas. Je réfléchis."
-      },
-      "pourquoi": "Les dépenses de couple ne sont pas toutes rationnelles : un budget « plaisir » prévu évite de les subir au moment le plus tendu."
-    },
-    "H01": {
-      "titre": "Les vacances 89",
-      "type": "conso",
-      "_certitude": "C",
-      "texte": "Le 14 juillet, Paris fête le Bicentenaire. {Proche} rêve de la Corse ; un cousin prête sa caravane à Palavas.",
-      "a": {
-        "libelle": "La Corse",
-        "prix_F": 11500.0,
-        "nature": "depense",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "Quelle eau !"
-      },
-      "b": {
-        "libelle": "Palavas",
-        "prix_F": 2650.0,
-        "nature": "epargne",
-        "sens": "depense",
-        "humeur": -1.0,
-        "replique": "Encore Palavas…"
-      },
-      "pourquoi": "Les vacances sont la plus grosse dépense « choisie » de l'année : {prix_a}, c'est plus d'un mois de salaire."
-    },
-    "H02": {
-      "titre": "Le lecteur CD",
-      "type": "conso",
-      "_certitude": "C",
-      "texte": "Chez Darty, le lecteur de disques compacts : {prix_a}. « Plus jamais de rayures », promet le vendeur.",
-      "a": {
-        "libelle": "L'acheter",
-        "prix_F": 3500.0,
-        "nature": "depense",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "On entend même le triangle !"
-      },
-      "b": {
-        "libelle": "Garder le vinyle",
-        "prix_F": 0.0,
-        "nature": "epargne",
-        "sens": "depense",
-        "humeur": 0.0,
-        "replique": "Le vinyle, c'est plus chaleureux."
-      },
-      "pourquoi": "Un appareil neuf perd vite de sa valeur et son prix baisse souvent : attendre peut coûter moins cher."
-    },
-    "H04": {
-      "titre": "La rentrée au CP",
-      "type": "conso",
-      "_certitude": "C",
-      "requiert_enfant": true,
-      "texte": "C'est la rentrée au CP pour {prenoms}. Le cartable de la publicité, ou celui du supermarché ?",
-      "a": {
-        "libelle": "Celui de la pub",
-        "prix_F": 1300.0,
-        "nature": "depense",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "Il brille dans le noir !"
-      },
-      "b": {
-        "libelle": "Celui du supermarché",
-        "prix_F": 250.0,
-        "nature": "epargne",
-        "sens": "depense",
-        "humeur": 0.0,
-        "replique": "Il fait pareil."
-      },
-      "pourquoi": "Le matériel de rentrée se rachète chaque année : un prix un peu plus bas fait vite la différence."
-    },
-    "H05": {
-      "titre": "L'anniversaire",
-      "type": "conso",
-      "_certitude": "C",
-      "requiert_enfant": true,
-      "texte": "C'est l'anniversaire de {prenoms}. Le goûter au fast-food avec la classe, ou à la maison ?",
-      "a": {
-        "libelle": "Au fast-food",
-        "prix_F": 2200.0,
-        "nature": "depense",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "Toute la classe est venue !"
-      },
-      "b": {
-        "libelle": "À la maison",
-        "prix_F": 450.0,
-        "nature": "epargne",
-        "sens": "depense",
-        "humeur": 0.0,
-        "replique": "Un gâteau, des bougies."
-      },
-      "pourquoi": "Une fête coûte autant que plusieurs mois d'épargne : c'est un choix de valeurs, pas de calcul."
-    },
-    "H06": {
-      "titre": "Les diamants",
-      "type": "placement",
-      "_certitude": "A (mécanisme)",
-      "texte": "Un démarcheur au téléphone propose des diamants certifiés, « revendables à tout moment », {promesse} par an. Minimum : {prix_a}.",
-      "gabarits": {
-        "promesse": "15 %"
-      },
-      "a": {
-        "libelle": "Placer",
-        "prix_F": 10500.0,
-        "nature": "neutre",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "Ça brille, au moins."
-      },
-      "b": {
-        "libelle": "Refuser",
-        "prix_F": 0.0,
-        "nature": "neutre",
-        "sens": "depense",
-        "humeur": -1.0,
-        "replique": "Tu ne crois à rien."
-      },
-      "pourquoi": "« Revendable à tout moment » ne veut rien dire si personne ne rachète : plus la promesse est belle, plus le risque est grand."
-    },
-    "H09": {
-      "titre": "La console",
-      "type": "conso",
-      "_certitude": "C",
-      "requiert_enfant": true,
-      "texte": "Noël approche : une console portable pour {prenoms} ? Elle coûte {prix_a}. Ou le jeu de société de la boutique ?",
-      "a": {
-        "libelle": "La console",
-        "prix_F": 900.0,
-        "nature": "depense",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "Encore une partie !"
-      },
-      "b": {
-        "libelle": "Le jeu de société",
-        "prix_F": 250.0,
-        "nature": "epargne",
-        "sens": "depense",
-        "humeur": 0.0,
-        "replique": "Le Monopoly, c'est bien aussi."
-      },
-      "pourquoi": "Un cadeau très demandé coûte souvent plus cher que ce qu'il apporte : un prix plus bas laisse le plaisir intact."
-    },
-    "H10": {
-      "titre": "Le chat",
-      "type": "conso",
-      "_certitude": "C",
-      "texte": "Un chat s'invite dans la conversation. Un chaton de race, ou un chat de la SPA ?",
-      "a": {
-        "libelle": "Chaton de race",
-        "prix_F": 4400.0,
-        "nature": "depense",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "Il ronronne déjà !"
-      },
-      "b": {
-        "libelle": "Chat de la SPA",
-        "prix_F": 550.0,
-        "nature": "epargne",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "Il m'a choisi{e_p} tout de suite !"
-      },
-      "pourquoi": "Le prix d'achat n'est qu'une partie du coût : nourriture, vétérinaire et assurance reviennent chaque année."
-    },
-    "H11": {
-      "titre": "Euro Disney",
-      "type": "conso",
-      "_certitude": "C",
-      "texte": "Euro Disney ouvre près de Paris. Deux jours à l'hôtel du parc : {prix_a}. Ou une journée, le pique-nique dans le sac ?",
-      "a": {
-        "libelle": "Deux jours",
-        "prix_F": 5300.0,
-        "nature": "depense",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "Mickey m'a serré la main !"
-      },
-      "b": {
-        "libelle": "Une journée",
-        "prix_F": 1300.0,
-        "nature": "epargne",
-        "sens": "depense",
-        "humeur": 0.0,
-        "replique": "Une journée, c'est déjà bien."
-      },
-      "pourquoi": "Un séjour peut coûter quatre fois plus ou moins cher selon l'hébergement : le budget fixe le choix, pas l'inverse."
-    },
-    "H12": {
-      "titre": "Le tennis",
-      "type": "conso",
-      "_certitude": "C",
-      "texte": "Depuis la victoire de Noah, tout le quartier joue au tennis. Le club : {prix_a} l'année. Ou le mur du gymnase ?",
-      "a": {
-        "libelle": "Le club",
-        "prix_F": 4000.0,
-        "nature": "depense",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "Mon revers progresse !"
-      },
-      "b": {
-        "libelle": "Le mur du gymnase",
-        "prix_F": 0.0,
-        "nature": "epargne",
-        "sens": "depense",
-        "humeur": 0.0,
-        "replique": "Le mur ne rate jamais."
-      },
-      "pourquoi": "Un abonnement annuel se paie d'un coup : il vaut ce qu'on s'en sert, pas ce qu'on l'a payé."
-    },
-    "H13": {
-      "titre": "Les vacances 93",
-      "type": "conso",
-      "_certitude": "C",
-      "texte": "L'Andalousie vous fait rêver. Les beaux-parents vous invitent chez eux, comme toujours.",
-      "a": {
-        "libelle": "Séville",
-        "prix_F": 10500.0,
-        "nature": "depense",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "Séville, enfin !"
-      },
-      "b": {
-        "libelle": "Chez les beaux-parents",
-        "prix_F": 0.0,
-        "nature": "epargne",
-        "sens": "depense",
-        "humeur": -1.0,
-        "replique": "Chez eux. En août. Encore."
-      },
-      "pourquoi": "Les dépenses de saison reviennent chaque année : leur total sur plusieurs années est un vrai poste du budget."
-    },
-    "H14": {
-      "titre": "La petite annonce",
-      "type": "revenu",
-      "_certitude": "C",
-      "texte": "Le grenier déborde : la vieille chaîne hi-fi, le landau, la table de ping-pong. Une petite annonce ?",
-      "a": {
-        "libelle": "Tout vendre",
-        "prix_F": 1600.0,
-        "nature": "epargne",
-        "sens": "revenu",
-        "humeur": -1.0,
-        "replique": "Pas ma chaîne !"
-      },
-      "b": {
-        "libelle": "On garde tout",
-        "prix_F": 0.0,
-        "nature": "neutre",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "On garde tout !"
-      },
-      "pourquoi": "Vendre ce qu'on n'utilise plus est une vraie rentrée d'argent, même petite : l'argent « dort » aussi dans les placards."
-    },
-    "H17": {
-      "titre": "Le fils Moreau",
-      "type": "conso",
-      "_certitude": "C",
-      "texte": "Le fils Moreau est passé chef d'atelier : les cours du soir, paraît-il. Une formation au CNAM, deux soirs par semaine : {prix_a}.",
-      "a": {
-        "libelle": "S'inscrire",
-        "prix_F": 2900.0,
-        "nature": "neutre",
-        "sens": "depense",
-        "humeur": -1.0,
-        "salaire": {
-          "pct": 5.0,
-          "des": "2002-09"
-        },
-        "replique": "Encore des soirs sans toi…"
-      },
-      "b": {
-        "libelle": "Pas cette année",
-        "prix_F": 0.0,
-        "nature": "neutre",
-        "sens": "depense",
-        "humeur": 0.0,
-        "replique": "L'an prochain, peut-être."
-      },
-      "pourquoi": "Investir en soi paie tard : la même formation, trois ans plus tard, rapporte moins longtemps."
-    },
-    "H15": {
-      "titre": "Les sports d'hiver",
-      "type": "conso",
-      "_certitude": "C",
-      "texte": "Depuis les Jeux d'Albertville, {proche} rêve de ski. Une semaine aux Arcs : {prix_a}.",
-      "a": {
-        "libelle": "Partir",
-        "prix_F": 8800.0,
-        "nature": "depense",
-        "sens": "depense",
-        "humeur": 1.0,
-        "replique": "La neige, enfin !"
-      },
-      "b": {
-        "libelle": "La luge au parc",
-        "prix_F": 0.0,
-        "nature": "epargne",
-        "sens": "depense",
-        "humeur": -1.0,
-        "replique": "La luge au parc… vraiment ?"
-      },
-      "pourquoi": "Les loisirs d'hiver cumulent location, forfaits et logement : le prix de la semaine dépasse celui du billet."
-    }
+    "A00": { "titre": "{Proche} fait la tête", "type": "conso", "_certitude": "C",
+      "texte": "{Proche} ne vous parle plus depuis trois jours. Un week-end à Bruges, juste tous les deux ?",
+      "a": { "libelle": "Partir à Bruges", "prix_F": 3800, "nature": "depense", "sens": "depense", "humeur": "zero", "replique": "Les canaux, le chocolat… merci." },
+      "b": { "libelle": "Faire profil bas", "prix_F": 0, "nature": "epargne", "sens": "depense", "humeur": 0, "replique": "Je ne boude pas. Je médite." },
+      "pourquoi": "Les dépenses de couple ne sont pas toutes rationnelles : un budget « plaisir » prévu évite de les subir au moment le plus tendu." },
+    "A01": { "titre": "Le réveillon de l'an 2000", "type": "conso", "_certitude": "C",
+      "texte": "Pour le passage à l'an 2000, le restaurant du coin propose un dîner dansant : {prix_a} pour deux. Ou un réveillon chez des amis ?",
+      "a": { "libelle": "Le dîner dansant", "prix_F": 4000, "nature": "depense", "sens": "depense", "humeur": 1, "replique": "Quelle nuit !" },
+      "b": { "libelle": "Chez des amis", "prix_F": 400, "nature": "epargne", "sens": "depense", "humeur": 0, "replique": "Minuit en pantoufles, très bien." },
+      "pourquoi": "Une date symbolique fait monter les prix : la même soirée coûte le double ce soir-là." },
+    "A02": { "titre": "Le bug de l'an 2000", "type": "conso", "_certitude": "C",
+      "texte": "Un voisin stocke conserves, bougies et eau : « Le 1er janvier, les ordinateurs vont tout bloquer ! » Vous aussi ?",
+      "a": { "libelle": "Faire des stocks", "prix_F": 1500, "nature": "depense", "sens": "depense", "humeur": 1, "replique": "On ne sait jamais !" },
+      "b": { "libelle": "Faire confiance", "prix_F": 0, "nature": "epargne", "sens": "depense", "humeur": 0, "replique": "On verra bien." },
+      "pourquoi": "Les peurs collectives font dépenser : avant d'acheter « au cas où », on évalue le risque réel." },
+    "A03": { "titre": "Le portable", "type": "conso", "_certitude": "C", "requiert_enfant": true,
+      "texte": "Tous les copains de {prenoms} ont un portable. Un forfait pour l'année : {prix_a}. Ou une carte prépayée ?",
+      "a": { "libelle": "Le forfait", "prix_F": 2400, "nature": "depense", "sens": "depense", "humeur": 1, "replique": "Je t'envoie un texto !" },
+      "b": { "libelle": "La carte prépayée", "prix_F": 600, "nature": "epargne", "sens": "depense", "humeur": 0, "replique": "Plus de crédit… déjà ?" },
+      "pourquoi": "Une carte prépayée fixe la limite d'avance : on ne dépense pas plus que prévu." },
+    "A04": { "titre": "Le lecteur DVD", "type": "conso", "_certitude": "C",
+      "texte": "Noël approche. Un lecteur DVD et ses premiers films : {prix_a}. Ou le magnétoscope, encore vaillant ?",
+      "a": { "libelle": "Le lecteur DVD", "prix_F": 2300, "nature": "depense", "sens": "depense", "humeur": 1, "replique": "Quelle image !" },
+      "b": { "libelle": "Le magnétoscope", "prix_F": 0, "nature": "epargne", "sens": "depense", "humeur": 0, "replique": "Il marche encore très bien." },
+      "pourquoi": "Un appareil neuf perd vite sa valeur, et son prix baisse souvent l'année suivante." },
+    "A05": { "titre": "Le permis de conduire", "type": "conso", "_certitude": "C", "requiert_enfant": true,
+      "texte": "Le permis pour {prenoms} : un forfait de vingt heures, {prix_a}. Ou la conduite accompagnée, plus longue et moins chère ?",
+      "a": { "libelle": "Le forfait", "prix_F": 7216, "nature": "depense", "sens": "depense", "humeur": 1, "replique": "Reçu du premier coup !" },
+      "b": { "libelle": "La conduite accompagnée", "prix_F": 4920, "nature": "epargne", "sens": "depense", "humeur": 0, "replique": "Mille kilomètres en famille…" },
+      "pourquoi": "Une dépense prévisible de plusieurs centaines d'euros se prépare des mois à l'avance." },
+    "A06": { "titre": "La start-up", "type": "placement", "_certitude": "A (mécanisme)",
+      "texte": "Un démarcheur propose des actions d'une jeune pousse d'internet, « bientôt cotée en Bourse, {promesse} assurés ». Minimum : {prix_a}.",
+      "gabarits": { "promesse": "+ 50 %" },
+      "a": { "libelle": "Placer", "prix_F": 15000, "nature": "neutre", "sens": "depense", "humeur": 1, "replique": "C'est l'avenir !" },
+      "b": { "libelle": "Refuser", "prix_F": 0, "nature": "neutre", "sens": "depense", "humeur": -1, "replique": "Tu ne crois jamais à rien." },
+      "pourquoi": "Une action non cotée ne se revend que si quelqu'un l'achète : « bientôt cotée » n'est qu'une promesse." },
+    "A07": { "titre": "Les jours de RTT", "type": "conso", "_certitude": "C",
+      "texte": "Les 35 heures vous offrent des jours de repos. Un long week-end à Barcelone : {prix_a}. Ou repeindre la chambre ?",
+      "a": { "libelle": "Barcelone", "prix_F": 4600, "nature": "depense", "sens": "depense", "humeur": 1, "replique": "Les tapas, la plage !" },
+      "b": { "libelle": "La peinture", "prix_F": 600, "nature": "epargne", "sens": "depense", "humeur": 0, "replique": "Le bleu lui va bien." },
+      "pourquoi": "Du temps libre n'oblige pas à dépenser : le loisir le moins cher reste un choix." },
+    "A08": { "titre": "La rentrée étudiante", "type": "conso", "_certitude": "C", "requiert_enfant": true,
+      "texte": "Le bac en poche pour {prenoms} : une école privée à {prix_a} l'année, ou l'université, presque gratuite ?",
+      "a": { "libelle": "L'école privée", "prix_F": 32798, "nature": "depense", "sens": "depense", "humeur": 1, "replique": "Une belle école !" },
+      "b": { "libelle": "L'université", "prix_F": 2624, "nature": "epargne", "sens": "depense", "humeur": 0, "replique": "L'amphi est plein, mais gratuit." },
+      "pourquoi": "Les études se financent comme un projet : leur coût se prépare des années à l'avance." },
+    "A09": { "titre": "La photo numérique", "type": "conso", "_certitude": "C",
+      "texte": "Plus de pellicule à développer : un appareil photo numérique, {prix_a}. Ou l'appareil argentique de toujours ?",
+      "a": { "libelle": "Le numérique", "prix_F": 3280, "nature": "depense", "sens": "depense", "humeur": 1, "replique": "On voit la photo tout de suite !" },
+      "b": { "libelle": "L'argentique", "prix_F": 0, "nature": "epargne", "sens": "depense", "humeur": 0, "replique": "Vingt-quatre poses, c'est assez." },
+      "pourquoi": "La nouveauté se paie cher la première année ; son prix baisse vite ensuite." },
+    "A10": { "titre": "L'éclipse", "type": "conso", "_certitude": "C",
+      "texte": "Le 11 août, une éclipse totale traverse le nord de la France. Trois jours en Normandie, sur la bande de totalité : {prix_a}. Ou des lunettes dans le jardin ?",
+      "a": { "libelle": "La Normandie", "prix_F": 4200, "nature": "depense", "sens": "depense", "humeur": 1, "replique": "Le jour en pleine nuit !" },
+      "b": { "libelle": "Le jardin", "prix_F": 50, "nature": "epargne", "sens": "depense", "humeur": 0, "replique": "Sous les nuages, mais ensemble." },
+      "pourquoi": "Un événement rare fait flamber l'hébergement : le même séjour coûte bien moins une autre semaine." },
+    "A11": { "titre": "Vendre en ligne", "type": "revenu", "_certitude": "C",
+      "texte": "Un site d'enchères en ligne fait fureur. Vos vieux jouets et livres y trouveraient preneur. On s'y met ?",
+      "a": { "libelle": "Tout mettre en vente", "prix_F": 2624, "nature": "epargne", "sens": "revenu", "humeur": -1, "replique": "Pas mes bandes dessinées !" },
+      "b": { "libelle": "On garde tout", "prix_F": 0, "nature": "neutre", "sens": "depense", "humeur": 1, "replique": "Les souvenirs, ça ne se vend pas." },
+      "pourquoi": "Vendre ce qu'on n'utilise plus est une vraie rentrée d'argent, même petite : l'argent « dort » aussi dans les placards." },
+    "A12": { "titre": "Le scooter", "type": "conso", "_certitude": "C", "requiert_enfant": true,
+      "texte": "Un scooter pour {prenoms} ? Neuf, casque compris : {prix_a}. Ou un vélo et l'abonnement de bus ?",
+      "a": { "libelle": "Le scooter", "prix_F": 12000, "nature": "depense", "sens": "depense", "humeur": 1, "replique": "La liberté !" },
+      "b": { "libelle": "Le vélo et le bus", "prix_F": 1500, "nature": "epargne", "sens": "depense", "humeur": -1, "replique": "Le bus, c'est nul." },
+      "pourquoi": "Un véhicule coûte aussi chaque mois : assurance, essence, entretien." },
+    "A13": { "titre": "Le haut débit", "type": "conso", "_certitude": "C",
+      "texte": "Internet à haut débit arrive dans le quartier : {prix_a} pour un an d'abonnement. Ou le vieux modem qui crépite ?",
+      "a": { "libelle": "Le haut débit", "prix_F": 2361, "nature": "depense", "sens": "depense", "humeur": 1, "replique": "Tout arrive en un éclair !" },
+      "b": { "libelle": "Le modem", "prix_F": 0, "nature": "epargne", "sens": "depense", "humeur": 0, "replique": "Ça crépite, mais ça marche." },
+      "pourquoi": "Un abonnement se reconduit seul : son vrai prix, c'est le total sur un an." }
   }
 }

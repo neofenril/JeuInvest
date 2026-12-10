@@ -1,23 +1,9 @@
 {
-  "_note": "Catalogue de la banque du chapitre 1989-1993 (lot 10a-contenu ; docs/46 prime sur docs/38 ; structure de la démo V2 (11 §1.7, §2.4, §4.0, §5 ; 12 §2.2 ; 13 §1-3). Textes de M. Lefranc : il informe, il ne conseille jamais (A33), 60 mots au plus par présentation (12 R3). Variables entre accolades, calculées par scripts/logique/banquier.gd avec l'argent du joueur. Montants en francs. Cert. : A vérifié, B probable, C reconstitué.",
+  "_note": "Catalogue de la banque du chapitre 1999-2003 (lot 12, équipe B ; docs/51 §3.6, docs/49, docs/55 qui prime). Textes de M. Lefranc : il informe, il ne conseille jamais, 60 mots au plus par présentation. Variables entre accolades, calculées par scripts/logique/banquier.gd. Montants en francs (écran en euros dès 01/2002). Cert. : A vérifié, B probable, C reconstitué. Phase 3 : la file d'accueil du monde (regles.json > accueil, fenêtre 20) présente actions, or, SICAV monétaire (notification) ; AB2 à AB4 restent comme textes déclarés, seul AB5 garde un « quand » utile ; aucun « rattrapage ».",
   "conjointe": "Sylvie",
   "_conjointe": "Prénom du conjoint par défaut d'une partie venue de 1984 (continuité de Gérard) ; une partie de Christine porte son proche (Patrick) dans sa configuration. Aucun texte du chapitre ne l'écrit : gabarits {conjoint}, {proche}.",
-  "_ordre_carnet": "Ordre d'affichage du carnet : produits de base, puis nouveautés de 1989-1993 (SICAV monétaire, SCPI, PEA, BNP).",
-  "ordre_carnet": [
-    "livret",
-    "pel",
-    "sicav_monetaire",
-    "emprunt",
-    "av",
-    "sicav",
-    "scpi",
-    "pea",
-    "elf",
-    "loreal",
-    "peugeot",
-    "saintgobain",
-    "bnp"
-  ],
+  "_ordre_carnet": "Ordre d'affichage du carnet : produits de base, puis nouveautés (SICAV monétaire, SCPI, PEA, tracker CAC 40). Les titres nommés (elf, loreal, peugeot, saintgobain, bnp) ne sont plus présentés après 1993 mais restent au carnet (détenus). Phase 2 : actions et or.",
+  "ordre_carnet": ["livret", "pel", "or", "emprunt", "sicav_monetaire", "av", "sicav", "actions", "pea", "scpi", "etf_cac40", "courtage_en_ligne", "elf", "loreal", "peugeot", "saintgobain", "bnp"],
   "familles": {
     "cc": "8c96a8",
     "livret": "4ea8de",
@@ -34,153 +20,40 @@
     "pas_presente": "M. Lefranc ne vous a pas encore présenté ce produit."
   },
   "_produits": "Les fiches et paramètres datés de tous les produits sont dans le catalogue du monde data/produits.json (SICAV monétaire, SCPI, PEA, PEP, BNP compris).",
-  "_presentations": "Présentations du chapitre 1989-1993 au format 10a : { id, produit | produits, quand (mois relatif au début du chapitre : 0 = janvier 1989), echeance, mode, titre, bouton, compare, texte, ticket, plus }. Un produit déjà vu (R-UNE-FOIS) n'est jamais représenté : Gérard, venu de 1984, ne voit que la SICAV monétaire (05/1989), la SCPI (02-04/1990) et la BNP (10/1993) ; Christine, partie de 1989, voit en plus les produits de base par rattrapage (livret, PEL, assurance-vie, emprunt, SICAV) puis les actions (01/1990). PEA : 07/1992, limite 09/1992 (naissance réelle 16/07/1992, A). Texte ≤ 30 mots, aucun conseil, aucune variable hors celles de Banquier.variables. Le PEP n'a pas de fiche jouable : c'est un message daté (messages > datees).",
+  "_presentations": "Présentations du chapitre 1999-2003 au format 10a : { id, produit | produits, quand (mois relatif au début du chapitre : 0 = janvier 1999), echeance, mode, titre, bouton, compare, texte, ticket, plus }. Un produit déjà vu (R-UNE-FOIS) n'est jamais représenté : Gérard, venu de 1994, ne voit que le tracker CAC 40 (01-02/2001), la famille « actions » et l'or s'il ne les a pas vus (phase 2) ; Christine, partie de 1999, reçoit AB2 (courtage en ligne), AB3 (SCPI) et AB4 (PEA) par la file d'accueil du monde (lot 12 §0.6) : leurs « quand » ne jouent plus, seul AB5 (tracker, né en 2001) garde un « quand » utile. Aucun bloc « rattrapage » (clé refusée par le contrat v2). Texte ≤ 30 mots, aucun conseil.",
   "presentations": [
-    {
-      "id": "B1",
-      "produit": "sicav_monetaire",
-      "quand": 4.0,
-      "echeance": 5.0,
-      "mode": "message",
-      "titre": "SICAV MONÉTAIRE",
-      "bouton": "VOIR LA FICHE",
-      "compare": [
-        "livret"
-      ],
-      "texte": "Une SICAV monétaire place votre argent à très court terme, au rythme des taux courts, aujourd'hui bien au-dessus du Livret A. Disponible en quelques jours ; gains imposables.",
-      "ticket": [
-        "Au rythme des taux courts",
-        "Disponible en quelques jours"
-      ],
-      "plus": "Les taux courts suivent la politique de la Banque de France : ils peuvent baisser. La valeur est stable mais non garantie. Simplifié : en vrai, les gains sont souvent exonérés sous un seuil de cessions ; le jeu applique 16 %.",
-      "_certitude": "C"
-    },
-    {
-      "id": "B3",
-      "produits": [
-        "elf",
-        "loreal",
-        "peugeot",
-        "saintgobain"
-      ],
-      "quand": 11.0,
-      "echeance": 13.0,
-      "mode": "jouable",
-      "titre": "ACTIONS",
-      "bouton": "ACHETER",
-      "compare": [
-        "sicav"
-      ],
-      "risque": true,
-      "texte": "Les actions en direct : Elf, L'Oréal, Peugeot, Saint-Gobain. Vous choisissez l'entreprise et touchez ses dividendes, mais elle peut chuter seule. Chaque ordre coûte 1,3 %, au moins 50 F.",
-      "ticket": [
-        "Un ordre coûte 1,3 %, 50 F au moins",
-        "Pas de frais de gestion annuels"
-      ],
-      "plus": "Depuis le 1er juillet 1989, les tarifs de courtage ne sont plus réglementés : chaque intermédiaire fixe les siens, et votre agence reste le passage habituel. Avec le minimum de 50 F, un petit ordre coûte cher : mieux vaut des ordres moins nombreux et plus gros.",
-      "_certitude": "C"
-    },
-    {
-      "id": "B2",
-      "produit": "scpi",
-      "quand": 13.0,
-      "echeance": 15.0,
-      "mode": "jouable",
-      "titre": "LA PIERRE EN PARTS",
-      "bouton": "OUVRIR",
-      "compare": [
-        "livret",
-        "av"
-      ],
-      "risque": true,
+    { "id": "AB2", "produit": "courtage_en_ligne", "quand": 9, "echeance": 11, "mode": "message", "titre": "LA BOURSE PAR INTERNET", "bouton": "VOIR LA FICHE", "compare": ["livret"], "risque": true,
+      "texte": "Un courtier en ligne passe vos ordres par internet, sans conseiller. Ses frais sont souvent deux à trois fois plus bas qu'en agence. La décision vous revient.",
+      "ticket": ["0,50 % par ordre, 3 € au moins", "Aucun conseiller : vous décidez seul"],
+      "plus": "Le réseau apporte un conseiller, une agence, des produits maison ; le courtier en ligne, des frais plus bas. Simplifié : les droits de garde, souvent gratuits en ligne, sont ignorés par le jeu.",
+      "_certitude": "B" },
+    { "id": "AB3", "produit": "scpi", "quand": 14, "echeance": 16, "mode": "jouable", "titre": "LA PIERRE EN PARTS", "bouton": "OUVRIR", "compare": ["livret", "av"], "risque": true,
       "texte": "Une SCPI permet de détenir une part d'immeubles de bureaux ou de commerces pour quelques milliers de francs. Frais d'entrée élevés, revente non garantie.",
-      "ticket": [
-        "Des loyers chaque trimestre",
-        "Frais d'entrée élevés ; revente : il faut un acheteur"
-      ],
-      "plus": "L'immobilier est un autre panier : il rapporte des loyers et son prix suit un cycle différent de la Bourse. Mais on le revend moins vite, à un prix non garanti. Le taux affiché est calculé sur le prix payé, frais d'entrée compris ; vous revendez environ 10 % sous ce prix, même sans crise. Simplifié : en vrai, les loyers relèvent des revenus fonciers ; le jeu applique 16 %.",
-      "_certitude": "C"
-    },
-    {
-      "id": "B4",
-      "produit": "pea",
-      "quand": 42.0,
-      "echeance": 44.0,
-      "mode": "jouable",
-      "titre": "PLAN D'ÉPARGNE EN ACTIONS",
-      "bouton": "OUVRIR",
-      "compare": [
-        "sicav"
-      ],
-      "risque": true,
-      "texte": "Le Plan d'épargne en actions (loi de juillet 1992) abrite actions et SICAV : après 5 ans sans retrait, gains et dividendes échappent à l'impôt sur le revenu.",
-      "ticket": [
-        "Actions et SICAV actions",
-        "Bloqué 5 ans pour l'avantage fiscal"
-      ],
-      "plus": "Un retrait avant 5 ans clôt le plan et les gains sont imposés comme sur un compte-titres. Le plafond des versements est de 600 000 F. Simplifié : le jeu ne tient pas compte des prélèvements sociaux après 5 ans.",
-      "_certitude": "C"
-    },
-    {
-      "id": "B5",
-      "produit": "bnp",
-      "quand": 57.0,
-      "echeance": 57.0,
-      "mode": "message",
-      "titre": "BNP",
-      "bouton": "VOIR LA FICHE",
-      "compare": [
-        "elf"
-      ],
-      "risque": true,
-      "texte": "Nouvelle action au catalogue : BNP. Banque cotée à Paris depuis octobre 1993.",
-      "ticket": [
-        "Nouvelle action au catalogue",
-        "1,3 % par ordre"
-      ],
-      "plus": "C'est une action comme les autres : son cours peut monter comme baisser, et aucun dividende n'est attendu cette année.",
-      "_certitude": "C"
-    }
-  ],
-  "_rattrapage": "R-RATTRAPAGE (docs/46 §2.1) : produit de base né avant le chapitre, non vu et non déclaré par le chapitre, présenté du mois 1 au mois « fenetre », au plus un tous les « ecart » mois, dans l'ordre pédagogique global ; texte et fiche viennent du catalogue. Ne concerne que le départ de Christine en 1989.",
-  "rattrapage": {
-    "ordre": [
-      "livret",
-      "pel",
-      "av",
-      "emprunt",
-      "sicav"
-    ],
-    "fenetre": 24.0,
-    "ecart": 2.0,
-    "echeance": 3.0
-  },
-  "_garde_fou_coussin": "Phrase ajoutée quand une présentation de produit risqué arrive alors que le coussin fait moins de 3 mois de dépenses (11 §2.5).",
+      "ticket": ["Des loyers chaque trimestre", "Frais d'entrée élevés ; revente : il faut un acheteur"],
+      "plus": "L'immobilier est un autre panier : il rapporte des loyers et son prix suit un cycle différent de la Bourse. Mais on le revend moins vite, à un prix non garanti. Le taux affiché est calculé sur le prix payé, frais d'entrée compris ; vous revendez environ 10 % sous ce prix, même sans crise. Simplifié : en vrai, les loyers relèvent des revenus fonciers ; le jeu applique 16 %.",
+      "_certitude": "C" },
+    { "id": "AB4", "produit": "pea", "quand": 17, "echeance": 19, "mode": "jouable", "titre": "PLAN D'ÉPARGNE EN ACTIONS", "bouton": "OUVRIR", "compare": ["sicav"], "risque": true,
+      "texte": "Le Plan d'épargne en actions abrite actions et SICAV : après 5 ans sans retrait, gains et dividendes échappent à l'impôt sur le revenu.",
+      "ticket": ["Actions et SICAV actions", "Bloqué 5 ans pour l'avantage fiscal"],
+      "plus": "Un retrait avant 5 ans clôt le plan et les gains sont imposés comme sur un compte-titres. Le plafond des versements est de 600 000 F, puis 120 000 € en 2002. Simplifié : le jeu ne tient pas compte des prélèvements sociaux après 5 ans.",
+      "_certitude": "A" },
+    { "id": "AB5", "produit": "etf_cac40", "quand": 24, "echeance": 25, "mode": "jouable", "titre": "UN FONDS QUI COPIE L'INDICE", "bouton": "ACHETER", "compare": ["sicav"], "risque": true,
+      "texte": "Nouveau : un fonds qui reproduit simplement le CAC 40, coté comme une action. Frais de gestion : 0,25 % par an, sans droit d'entrée. Logeable dans un PEA.",
+      "ticket": ["Copie le CAC 40", "0,25 % par an, courtage à l'achat"],
+      "plus": "Une SICAV classique choisit ses actions et prélève environ 1,5 % par an ; ce fonds suit l'indice, sans plus. Sur vingt ans, l'écart de frais pèse lourd. Il baisse quand la Bourse baisse.",
+      "_certitude": "B" }
+  ],  "_garde_fou_coussin": "Phrase ajoutée quand une présentation de produit risqué arrive alors que le coussin fait moins de 3 mois de dépenses (11 §2.5).",
   "phrase_coussin": "Avant cela, votre roue de secours n'est pas encore complète : ce placement ne concerne que l'argent au-delà.",
   "_cadence": "Réglages de la cadence des interruptions : déplacés dans rythme.json > cadence (lot 02, R-CADENCE de docs/15 §0.1).",
-  "_heritage": "Oncle Raymond, version « un seul pot » comme tante Odette (docs/38 §7.1, docs/47) : oncle par le sang, veuf, sans enfant ; l'assurance-vie (contrat de 1978, antérieur au 20/11/1991) verse 70 000 F en avril 1991, au joueur comme aux témoins. Même somme par succession : abattement de 10 000 F pour un neveu ou une nièce, puis 55 % (A) : 33 000 F de droits, 37 000 F nets. Frais de notaire ignorés (C). Le montant (≈ 8 mois de salaire) est de certitude C.",
+  "_heritage": "Donation des parents (docs/51 §3.6) : bloc « heritage » = mécanisme de l'héritage à un seul pot du moteur (versement au joueur et aux témoins, carte D08). d 2000-10 (reculée de 2000-04 : la file d'accueil occupe tous les mois impairs 1 à 19), 60 000 F (≈ 9 150 €, ≈ 5 mois de salaire, C). En ligne directe, 300 000 F par parent et par enfant sans droit, abattement renouvelé tous les dix ans (A pour l'abattement de 1992, B pour le délai de dix ans). Pas de comparaison avec une succession (même abattement : rien à montrer). Aucun bloc « comparaison_succession » (socle D5 : facultatif), le texte de la carte ne l'utilise pas.",
+  "_date_donation": "Pourquoi 2000-10 et non 2000-04 (docs/51) : la file d'accueil du monde (regles.json > accueil, fenêtre 20) présente un produit par mois impair de 1 à 19 pour une partie qui commence en 1999 ; une pause de banque en 2000-04 (mois 15) repoussait le dernier produit au mois 21 et faisait échouer le critère CA-AC1 de test_accueil. 2000-10 est le premier mois impair libre après la file ; le moment de chapitre est déplacé avec elle.",
   "heritage": {
-    "av": {
-      "d": "2001-04",
-      "montant_F": 70000.0
-    },
-    "comparaison_succession": {
-      "abattement_F": 10000.0,
-      "droits_pct": 55.0,
-      "_cert": "A (règles de 1991), C (montant du scénario)"
-    },
+    "av": { "d": "2000-10", "montant_F": 60000 },
     "D08": {
-      "titre": "ONCLE RAYMOND",
-      "texte": "{prenom}, toutes mes condoléances pour votre oncle Raymond. Vous étiez bénéficiaire de son assurance-vie : {av_montant}, versés ce mois-ci, sans un centime de droits. Passée par sa succession, la même somme aurait coûté {droits} de droits : il vous serait resté {succ_net}, six mois plus tard.",
-      "ticket": [
-        "Reçu par assurance-vie",
-        "{av_montant}",
-        "ce mois-ci, sans droits",
-        "Si ça avait été par succession",
-        "{succ_net} nets",
-        "vous auriez attendu 6 mois et payé {droits} de droits"
-      ],
-      "resume": "Reçu par assurance-vie : {av_montant} ; par succession, il ne vous serait resté que {succ_net}"
+      "titre": "LA DONATION DE VOS PARENTS",
+      "texte": "{prenom}, vos parents vous font une donation de {av_montant}, de leur vivant. En ligne directe, jusqu'à 300 000 F par parent et par enfant, elle ne coûte aucun droit, et l'abattement se renouvelle tous les dix ans.",
+      "ticket": ["Reçu en donation", "{av_montant}", "ce mois-ci, sans droits"],
+      "resume": "Reçu en donation : {av_montant}, sans droits"
     }
   },
   "_versements": "Versements automatiques mensuels (11 §8) : règles VP1-VP11, textes VP-A à VP-C. Exécutés au début du mois, après le salaire et le versement du PEL, dans l'ordre de création ; tout ou rien, seulement si le compte reste positif ; 3 refus de suite = plan suspendu ; Livret A : versement réduit au plafond, suspendu à 0. Frais d'entrée prélevés sur chaque versement. Le PEL garde son versement obligatoire (300 F au moins, 3 600 F par an, B/C).",
@@ -272,75 +145,27 @@
   "messages": {
     "_datees": "Messages datés sans pause du chapitre (docs/38 §4, docs/41 §4, docs/46 §3, docs/47 §3) : { d, titre, texte, source (banque | media), produit? + mode « message » + texte_long pour le PEP (mécanisme existant long / texte_long), si_parts? (SCPI) }. À ce jour le moteur ne lit que « plafond » (05/1990), « D04bis » et « L17 » de ce bloc : la liste est la DONNÉE complète, prête pour le moteur (point signalé au chef de projet). Aucun message ne dit ce qui va se passer ensuite. Variables {prix_revente} et {decote} de l'alerte SCPI : à fournir par le moteur.",
     "datees": [
-      {
-        "d": "1999-05",
-        "source": "banque",
-        "titre": "Court, moyen, long terme",
-        "texte": "Court terme, moyen terme, long terme : l'argent dont vous avez besoin bientôt n'a pas la même place que celui que vous pouvez laisser dix ans."
-      },
-      {
-        "d": "1999-07",
-        "source": "banque",
-        "titre": "Courtage libre",
-        "texte": "Depuis le 1er juillet 1989, les tarifs de courtage ne sont plus réglementés : chaque intermédiaire fixe les siens. Le coût d'un ordre varie donc selon la banque."
-      },
-      {
-        "d": "2000-01",
-        "source": "banque",
-        "titre": "Diversifier",
-        "texte": "Diversifier, c'est répartir son épargne entre plusieurs placements qui ne réagissent pas de la même façon : si l'un baisse, les autres peuvent tenir."
-      },
-      {
-        "d": "2000-01",
-        "source": "banque",
-        "titre": "Le Plan d'épargne populaire",
-        "produit": "pep",
-        "mode": "message",
-        "texte": "Le Plan d'épargne populaire, créé en janvier 1990, exonère d'impôt sur le revenu les gains retirés après 8 ans. Retrait plus tôt : le plan est clos. Versements libres, plafonnés.",
-        "texte_long": "Plan d'épargne populaire. Rendement : taux fixé à l'avance pour le PEP bancaire, fonds garanti pour le PEP assurance. Risque : capital garanti. Disponibilité : bloqué 8 ans ; retrait avant = clôture. Fiscalité : sans impôt sur le revenu après 8 ans ; prélèvements sociaux dus. Fermé aux nouveaux plans en 2003, quand l'épargne retraite a pris le relais de l'avantage fiscal."
-      },
-      {
-        "d": "2001-02",
-        "source": "banque",
-        "titre": "Une nouvelle contribution, la CSG",
-        "texte": "Une nouvelle contribution, la CSG, est créée au taux de 1,1 %. Elle frappe d'abord les salaires, puis aussi les revenus du patrimoine."
-      },
-      {
-        "d": "2001-10",
-        "source": "banque",
-        "titre": "Plafond du Livret A relevé",
-        "texte": "Le plafond du Livret A atteint 100 000 F. Le taux reste à 4,5 % ; l'inflation est d'environ 3,2 %."
-      },
-      {
-        "d": "2002-07",
-        "source": "banque",
-        "titre": "Le PEA est créé",
-        "texte": "Le Plan d'épargne en actions est créé par la loi du 16 juillet 1992. Les actions y sont abritées de l'impôt, à condition d'attendre."
-      },
-      {
-        "d": "2003-03",
-        "source": "banque",
-        "titre": "Votre SCPI",
-        "si_parts": "scpi",
-        "texte": "Votre SCPI : pour revendre une part, le prix conseillé est désormais de {prix_revente}, soit {decote} % sous votre prix d'achat. Délai : environ trois mois."
-      },
-      {
-        "d": "2003-07",
-        "source": "banque",
-        "titre": "La CSG augmente",
-        "texte": "La CSG passe de 1,1 % à 2,4 % (1er juillet 1993 pour les salaires). Elle pèse aussi sur la plupart des revenus du capital."
-      }
+      { "d": "1999-01", "source": "banque", "titre": "L'euro est né", "texte": "Depuis le 1er janvier, un euro vaut 6,55957 francs, à jamais. Vos comptes peuvent être tenus en euros ; pièces et billets restent en francs jusqu'en 2002.", "_certitude": "A" },
+      { "d": "2000-07", "source": "banque", "titre": "Le Livret A remonte", "texte": "Le Livret A passe de 2,25 % à 3 %. Un taux réglementé suit les taux du marché, à la hausse comme à la baisse.", "_certitude": "A" },
+      { "d": "2001-02", "source": "banque", "titre": "L'épargne salariale", "texte": "Une loi développe l'épargne d'entreprise : une prime placée sur un plan d'épargne salariale est bloquée cinq ans, sans impôt sur le revenu.", "_certitude": "A" },
+      { "d": "2001-07", "source": "banque", "titre": "Le chômage ne diminue plus", "texte": "Depuis le 1er juillet, l'allocation chômage ne diminue plus avec le temps : elle reste au même niveau pendant toute la durée des droits.", "_certitude": "A" },
+      { "d": "2001-10", "source": "banque", "titre": "Deux monnaies", "texte": "Les prix s'affichent en francs et en euros. Pour passer des francs aux euros, divisez par 6,56. Dans trois mois, l'euro sera dans vos poches.", "_certitude": "A" },
+      { "d": "2002-02", "source": "banque", "titre": "Adieu au franc", "texte": "Depuis le 17 février, les francs ne sont plus acceptés en magasin. Les billets restent échangeables à la Banque de France.", "_certitude": "A" },
+      { "d": "2002-03", "source": "banque", "titre": "M. Lefranc part à la retraite", "texte": "Le franc est parti, je le suis bientôt : je prends ma retraite. Mme Morel reprend votre dossier, avec les mêmes fiches. Merci pour toutes ces années, {prenom}.", "_certitude": "C" },
+      { "d": "2002-10", "source": "banque", "titre": "Les arrondis", "texte": "Des prix ont été arrondis vers le haut au passage à l'euro. Selon l'Insee, l'effet sur l'inflation est faible, 0,2 à 0,4 point, mais il a été ressenti.", "_certitude": "B" },
+      { "d": "2002-12", "source": "banque", "titre": "Le PEL change", "texte": "Les PEL ouverts depuis le 12 décembre ne touchent leur prime d'État que s'ils débouchent sur un prêt immobilier.", "_certitude": "A" },
+      { "d": "2003-09", "source": "banque", "titre": "Épargner pour la retraite", "texte": "La réforme des retraites crée le PERP et le PERCO pour épargner en vue de la retraite. Le PEP ferme aux nouveaux plans ; les plans ouverts continuent.", "_certitude": "A" }
     ],
     "_messages_contexte": "Messages de docs/41 §4 pour l'emprunt d'État (n° 2) et le bilan final (n° 6) : 2 « Les actions peuvent beaucoup monter ou baisser. Un emprunt d'État rapporte un intérêt connu à l'avance. Les deux ne réagissent pas de la même façon. » ; 6 « Diversifier ne supprime pas le risque, et ne garantit ni gain ni absence de perte : cela évite qu'un seul incident pèse sur tout votre patrimoine. »",
-    "baisses_livret": [],
+    "baisses_livret": [
+      { "d": "1999-08", "ancien": 3.0, "nouveau": 2.25, "depuis": "1er août" },
+      { "d": "2003-08", "ancien": 3.0, "nouveau": 2.25, "depuis": "1er août" }
+    ],
     "baisse_titre": "Le Livret A baisse",
     "baisse_texte": "Depuis le {depuis}, le Livret A passe de {ancien} % à {nouveau} %, quand les prix montent d'environ {inflation} % par an. Sur {base}, c'est {perte} d'intérêts en moins par an.",
     "baisse_fixe": " Votre {produit_fixe}, lui, garde son taux de {taux_fixe} % : c'est tout l'intérêt d'un taux fixe.",
-    "plafond": {
-      "d": "2000-05",
-      "titre": "Plafond du Livret A relevé",
-      "texte": "Le plafond du Livret A passe de 80 000 à 90 000 F. Le taux reste à 4,5 % : l'inflation est d'environ 3,4 % cette année."
-    },
+    "plafond": { "d": "2002-01", "titre": "L'euro dans vos poches",
+      "texte": "Vos comptes, votre salaire et vos placements sont convertis au centime près : personne ne perd rien. Le plafond du Livret A devient 15 300 €." },
     "D04bis": {
       "titre": "L'assurance-vie, pour les grosses sommes",
       "texte": "Pour un enfant, l'assurance-vie compte surtout pour les grosses sommes : sous l'abattement de 275 000 F, une succession ne coûte rien. Mais c'est un placement fait pour durer : avant 8 ans, les gains retirés sont imposés."
@@ -401,11 +226,11 @@
   "_references": "Repères hors démo (silhouettes possibles plus tard, jamais achetables) : SICAV monétaire nette corrigée par le boursier (docs/connaissances/boursier.md §2.7, A/B).",
   "references": {
     "sicav_monetaire_nette": {
-      "1999": 8.7,
-      "2000": 9.6,
-      "2001": 8.9,
-      "2002": 9.5,
-      "2003": 7.8
+      "1999": 2.3,
+      "2000": 3.7,
+      "2001": 3.6,
+      "2002": 2.6,
+      "2003": 1.6
     }
   }
 }

@@ -17,6 +17,9 @@ var ecran_vus: Dictionary = {}
 var residus_ecran := 0
 var audit_fait := false
 var t_scan := 0
+var theme_vu := ""
+var appel_vu: Dictionary = {}
+var morel_vu: Dictionary = {}
 
 
 func verifier(nom: String, cond: bool, detail := "") -> void:
@@ -26,6 +29,20 @@ func verifier(nom: String, cond: bool, detail := "") -> void:
 	else:
 		ko += 1
 		print("KO  ", nom, "  [", detail, "]")
+
+
+var _th2 := ""
+func _process(_d: float) -> void:
+	if scene == null or not is_instance_valid(scene) or Partie.etat == null:
+		return
+	var v: Node = scene.get("ville")
+	if v == null:
+		return
+	var t := str(v.call("theme_actuel"))
+	if t != _th2:
+		_th2 = t
+		var mais: Node = v.get("maison")
+		print("THEMEPROC %s a %s t=%d modale_moteur=%s ouverte=%s porte=%s" % [t, Dates.texte(Partie.etat.ab_courant()), Time.get_ticks_msec(), str(Partie.etat.modale.get("kind", "")), str(modales.ouverte() if modales != null else false), str(mais.get("porte_ouverte")) if mais != null else "?"])
 
 
 func _images(n: int) -> void:
@@ -41,7 +58,10 @@ func _ready() -> void:
 		var re := RegEx.new()
 		re.compile(p)
 		motifs.append(re)
-	if OS.get_environment("TESTEUR_FMT") == "tel":
+	if OS.get_environment("TESTEUR_FMT") == "tel2":
+		Ecran.basculer_telephone("169")
+		await get_tree().create_timer(0.5).timeout
+	elif OS.get_environment("TESTEUR_FMT") == "tel":
 		Ecran.basculer_telephone()
 		await get_tree().create_timer(0.5).timeout
 	var pid := OS.get_process_id()
@@ -120,6 +140,9 @@ func _audit_historique() -> void:
 
 func _noter_notif(n: Dictionary) -> void:
 	notifs.append(n)
+	if str(n.get("titre", "")).contains("retraite") or str(n.get("texte", "")).contains("Morel"):
+		print("MOREL notif %s : %s | pause=%s" % [Dates.texte(Partie.etat.ab_courant()), str(n), str(n.get("pause", "?"))])
+		_photo_residu.call_deferred("morel_notif")
 
 
 func _scanner(texte: String, ou: String) -> int:
@@ -211,6 +234,49 @@ func _partie(ch: String, graine: int, actif: bool, reprise: bool) -> Dictionary:
 			modales.fermer("commencer")
 			await _images(10)
 			continue
+		# Lot 12-F : journal du theme du decor (THEMECHG) et portrait du banquier a la fenetre (MOREL)
+		var th := str(scene.get("ville").call("theme_actuel"))
+		if th != theme_vu:
+			print("THEMECHG %s -> %s a %s t=%d (genre modale=%s ouverte=%s kind=%s)" % [theme_vu, th, Dates.texte(e.ab_courant()), Time.get_ticks_msec(), modales.genre_courant, str(modales.ouverte()), str(e.modale.get("kind", ""))])
+			if theme_vu != "" and th == "1990":
+				for k in 6:
+					await get_tree().create_timer(0.2).timeout
+					print("THEMESNAP %d t=%d genre=%s ouverte=%s porte=%s" % [k, Time.get_ticks_msec(), modales.genre_courant, str(modales.ouverte()), str(scene.get("ville").get("maison").get("porte_ouverte"))])
+					await _photo("theme_%d" % k)
+			theme_vu = th
+		if modales.ouverte() and modales.genre_courant == "appel" and modales.portrait != null and e.ab_courant() >= Dates.lire("2002-03") and not morel_vu.has(e.ab_courant()) and morel_vu.size() < 3:
+			morel_vu[e.ab_courant()] = true
+			await _images(10)
+			print("MOREL %s : portrait.ab=%s prefixe=%s identite=%s Noms=%s banque.ville=%s" % [Dates.texte(e.ab_courant()), str(modales.portrait.ab), Portrait.prefixe(modales.portrait.ab), str(Banquier.identite(e.ab_courant())), Noms.banquier(e.ab_courant()), str(scene.get("ville").get("banque").get("banquier"))])
+			await _photo("morel_appel_" + Dates.texte(e.ab_courant()).replace(" ", "_"))
+		if modales.ouverte() and modales.genre_courant == "appel" and modales.courant != null and not appel_vu.has(e.ab_courant()) and appel_vu.size() < 14:
+			appel_vu[e.ab_courant()] = true
+			await _images(25)
+			if modales.genre_courant == "appel" and modales.courant != null:
+				var vpr := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size).grow(1.0)
+				var rc := modales.courant.get_global_rect()
+				var hors := 0
+				for b: Node in modales.courant.find_children("*", "Button", true, false):
+					if (b as Button).is_visible_in_tree() and not vpr.encloses((b as Button).get_global_rect()):
+						hors += 1
+				print("APPEL %s dans_ecran=%s boutons_hors_ecran=%d rect=%s vue=%s" % [Dates.texte(e.ab_courant()), str(vpr.encloses(rc)), hors, str(rc), str(vpr.size)])
+				await _photo("appel_" + Dates.texte(e.ab_courant()).replace(" ", "_"))
+		# Lot 12-F : ecran de choix de l'objectif (apres COMMENCER). TESTEUR_OBJ = rang 0 | 1 | 2 (defaut 1).
+		if modales.ouverte() and modales.genre_courant == "objectif" and modales.courant != null:
+			await get_tree().create_timer(1.2).timeout
+			if modales.genre_courant != "objectif" or modales.courant == null:
+				continue
+			_scan_ecran()
+			res["residus"] += _scanner_modale("objectif")
+			await _photo("objectif_choix_" + ch)
+			var cho: ChoixObjectif = modales.etat_objectif()
+			var rang := int(OS.get_environment("TESTEUR_OBJ")) if OS.get_environment("TESTEUR_OBJ") != "" else 1
+			cho.choisir_rang(rang)
+			await _images(4)
+			print("RECETTE objectif choisi : ", cho.choisi())
+			cho.valider()
+			await _images(20)
+			continue
 		if not e.modale.is_empty():
 			if not modales.ouverte():
 				continue
@@ -249,7 +315,7 @@ func _partie(ch: String, graine: int, actif: bool, reprise: bool) -> Dictionary:
 				if kind == "passage":
 					await get_tree().create_timer(1.5).timeout
 					await _photo("passage")
-					if reprise and not repris:
+					if reprise and not repris and (OS.get_environment("TESTEUR_REPRISE_A") == "" or Dates.texte(e.ab_courant()) == OS.get_environment("TESTEUR_REPRISE_A")):
 						repris = true
 						await _reprise_au_passage()
 						traite = ""
@@ -347,6 +413,7 @@ func _reprise_au_passage() -> void:
 	print("RECETTE reprise avant=%s apres=%s" % [str(avant), str(apres)])
 	verifier("reprise : meme date, patrimoine, compte, livret, modale (passage), historique", avant == apres, "%s | %s" % [str(avant), str(apres)])
 	verifier("reprise : la carte de passage est rouverte", modales.genre_courant == "passage" and modales.ouverte(), modales.genre_courant)
+	print("REPRISE theme apres chargement = %s (date %s, modale %s, porte %s)" % [str(scene.get("ville").call("theme_actuel")), Dates.texte(e.ab_courant()), modales.genre_courant, str(scene.get("ville").get("maison").get("porte_ouverte"))])
 	await _photo("passage_reprise")
 
 
@@ -368,6 +435,8 @@ func _agir(e: EtatPartie, kind: String, mm: ModaleCarte, actif: bool) -> void:
 ## Lot 11 : carnet de la banque (fiche SCPI) puis « Mon foyer » photographies a la date courante, avec les textes des tuiles et du foyer.
 func _photos_etat(e: EtatPartie, ab_p: int) -> void:
 	var d := Dates.texte(e.ab_courant())
+	print("MOREL sonde %s : Noms.banquier=%s prefixe=%s identite=%s ville.banque.banquier=%s" % [d, Noms.banquier(e.ab_courant()), Portrait.prefixe(e.ab_courant()), str(Banquier.identite(e.ab_courant())), str(scene.get("ville").get("banque").get("banquier"))])
+	await _photo("rue_" + d.replace(" ", "_"))
 	Partie.bloquee = true
 	modales.ouvrir_banque(e, "scpi", -2.0)
 	await get_tree().create_timer(2.0).timeout

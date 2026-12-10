@@ -191,6 +191,13 @@ func _tests_conditions() -> void:
 	for k in sauve:
 		p[k] = sauve[k]
 	verifier("08b : cigale_min / cigale_ecart propres à la cigale (absents = cartes_min / cartes_ecart) ; bon_pere_humeur « contente » exige l'humeur contente", cig and cig_avant and bp_c)
+	# lot 12-F : marin_ecart_min (défaut 0 : comportement inchangé ; négatif : « marin » sans avoir battu Tata, jamais plus de 10 points derrière)
+	var mm := {"part_risquee_krach": 0.5, "ecart_tata": -0.05}
+	var defaut_ok := _titre(mm) != "marin"
+	p["marin_ecart_min"] = -0.10
+	var neg_ok := _titre(mm) == "marin" and _titre({"part_risquee_krach": 0.5, "ecart_tata": -0.11}) != "marin"
+	p.erase("marin_ecart_min")
+	verifier("12-F : marin_ecart_min absent = écart > 0 (comportement inchangé) ; -0,10 : écart -0,05 = marin, -0,11 = non", defaut_ok and neg_ok)
 	# 3 escargots
 	verifier("3 escargots : prêté et écart < 0 = oui ; écart 0 pile = non ; écart > 0 = non",
 		_titre({"escargots": true, "ecart_tata": -0.001}) == "escargots" and _titre({"escargots": true, "ecart_tata": 0.0}) != "escargots"

@@ -62,7 +62,8 @@ func _depart(id: String, n: int) -> void:
 				continue
 			if Dates.lire(str(cat.get("naissance", "1950-01"))) <= ab0 and Produits.achetable(str(pid), ab0):
 				var cs := _case(str(pid))
-				if not attendus.has(cs):
+				# Lot 12-F : seuls les produits de la file d'accueil sont attendus (le PEP, au catalogue depuis 1990, n'y figure pas : message de 1989 seulement)
+				if not attendus.has(cs) and (Banquier.accueil_params().get("ordre", []) as Array).has(cs):
 					attendus.append(cs)
 		attendus_ref = attendus
 		var vu := {}
@@ -160,5 +161,14 @@ func _depart(id: String, n: int) -> void:
 	if id == "1984":
 		verifier("1984 : or presente dans 100 %% des parties, <= mois 8 dans >= 90 %% (%d/%d), <= mois 10 toujours (%d)" % [or_le8, n, or_le10], or_tot == n and or_le8 * 10 >= n * 9 and or_le10 == n, str(or_dist))
 	else:
-		verifier("%s : tout produit <= mois 20 dans >= 95 %% (%d/%d) et 100 %% au mois 24 (%d)" % [id, s20, n, s24], s20 * 100 >= n * 95 and s24 == n, str(manque))
-		verifier("%s : or <= mois 8 dans >= 95 %% (%d/%d), <= mois 9 toujours (%d)" % [id, or_le8, n, or_le9], or_tot == n and or_le8 * 100 >= n * 95 and or_le9 == n, str(or_dist))
+		# Critères de lot_12.md §10.3 : 1994 (krach au mois 8 et « un an après » au mois 20 dans la fenêtre) = tout produit au mois 24 dans 95 % et au mois 26 dans toutes ;
+		# 1989 et 1999 = mois 20 dans 95 % et mois 24 dans toutes ; l'or au mois 8 dans 95 % (toujours au mois 9 ; 1994 : au mois 12).
+		var or_max := 12 if id == "1994" else 9
+		var or_le_max := or_le9
+		if id == "1994":
+			or_le_max = or_dist.keys().filter(func(k: Variant) -> bool: return int(k) <= 12).map(func(k: Variant) -> int: return int(or_dist[k])).reduce(func(a: int, b: int) -> int: return a + b, 0)
+		if id == "1994":
+			verifier("1994 : tout produit <= mois 24 dans >= 95 %% (%d/%d) et <= mois 26 dans toutes" % [s24, n], s24 * 100 >= n * 95 and manque.is_empty(), str(manque))
+		else:
+			verifier("%s : tout produit <= mois 20 dans >= 95 %% (%d/%d) et 100 %% au mois 24 (%d)" % [id, s20, n, s24], s20 * 100 >= n * 95 and s24 == n, str(manque))
+		verifier("%s : or <= mois 8 dans >= 95 %% (%d/%d), <= mois %d toujours (%d)" % [id, or_le8, n, or_max, or_le_max], or_tot == n and or_le8 * 100 >= n * 95 and or_le_max == n, str(or_dist))

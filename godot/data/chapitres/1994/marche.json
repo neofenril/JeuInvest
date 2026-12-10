@@ -1,5 +1,23 @@
 {
-  "_note": "SQUELETTE (lot 11, S6) : segment de marche du chapitre 1994 sans ancrage de titre : l'indice suit data/series.json (cloture de decembre de chaque annee), les titres de 1978-1993 prolongent l'indice (beta 1, bruit propre). L'equipe du chapitre ajoute ici ses ancrages (produits.<id>.ancrages), ses produits neufs, ses evenements et son contexte (docs/lots/lot_11.md §4).",
+  "_note": "Segment de marché du chapitre 1994-1998 (docs/50 §1.1, §4.2, §4.4). ancragesIndice : fins de mois du CAC 40 (échelle base 1000 au 31/12/1987), 60 mois, A/B : A pour 1994-06 à 09, 12 ; 1995-12 ; 1996-12 ; 1997-05 à 10, 12 ; 1998-02, 03, 07 à 12 ; B pour les autres (1996-11 et 1996-12 sont à plat : 2 315,7, coïncidence confirmée par la série journalière). 12/1993 = 2 268,2 (A) est la clôture de series.json (raccord C3). 08/1998 = 3 651,9 retenu (boerse.de ; Yahoo 3 765,2, décalé d'un jour). Ancrages de bnp : cours ajustés de docs/50 §4.2 (fins de mars / juin / septembre / décembre, B ; 1995 mars, juin, décembre : valeurs figées de la source, C) × 2 (division du 20/02/2002) × 6,55957 = francs de l'époque (12/1993 : 290 F, déjà dans periode_p1). L'Oréal et Saint-Gobain : un seul ancrage en 12/1998 (docs/50 §4.4, C ±25 %) ; Elf et Peugeot suivent l'indice (bêta et bruit propre). Les produits « actions » et « or » n'ont pas d'ancrage ici (series.json et marche des produits du monde).",
   "segment": { "depuis": "1994-01", "jusqua": "1998-12", "graine": 19940101 },
-  "produits": {}
+  "ancragesIndice": [
+    ["1994-01", 2334.4], ["1994-02", 2238.1], ["1994-03", 2081.9], ["1994-04", 2166.0], ["1994-05", 2029.9], ["1994-06", 1892.0],
+    ["1994-07", 2075.0], ["1994-08", 2069.1], ["1994-09", 1879.3], ["1994-10", 1905.7], ["1994-11", 1975.9], ["1994-12", 1881.2],
+    ["1995-01", 1797.9], ["1995-02", 1776.9], ["1995-03", 1859.5], ["1995-04", 1918.5], ["1995-05", 1948.0], ["1995-06", 1858.8],
+    ["1995-07", 1920.0], ["1995-08", 1883.4], ["1995-09", 1788.4], ["1995-10", 1814.0], ["1995-11", 1828.3], ["1995-12", 1872.0],
+    ["1996-01", 2021.0], ["1996-02", 1990.8], ["1996-03", 2044.8], ["1996-04", 2146.8], ["1996-05", 2110.1], ["1996-06", 2123.7],
+    ["1996-07", 1995.9], ["1996-08", 1970.6], ["1996-09", 2132.8], ["1996-10", 2140.5], ["1996-11", 2315.7], ["1996-12", 2315.7],
+    ["1997-01", 2516.6], ["1997-02", 2607.8], ["1997-03", 2656.7], ["1997-04", 2639.5], ["1997-05", 2583.9], ["1997-06", 2858.3],
+    ["1997-07", 3075.7], ["1997-08", 2770.5], ["1997-09", 3008.3], ["1997-10", 2739.3], ["1997-11", 2854.4], ["1997-12", 2998.9],
+    ["1998-01", 3172.1], ["1998-02", 3421.9], ["1998-03", 3875.8], ["1998-04", 3880.9], ["1998-05", 4041.2], ["1998-06", 4203.5],
+    ["1998-07", 4177.3], ["1998-08", 3651.9], ["1998-09", 3197.9], ["1998-10", 3522.9], ["1998-11", 3843.4], ["1998-12", 3942.7]
+  ],
+  "produits": {
+    "bnp": { "ancrages": [["1994-03", 246], ["1994-06", 240], ["1994-09", 229], ["1994-12", 243], ["1995-03", 250], ["1995-06", 250], ["1995-09", 191], ["1995-12", 219],
+      ["1996-03", 195], ["1996-06", 179], ["1996-09", 194], ["1996-12", 199], ["1997-03", 247], ["1997-06", 240], ["1997-09", 296], ["1997-12", 317],
+      ["1998-03", 478], ["1998-06", 489], ["1998-09", 297], ["1998-12", 456]] },
+    "loreal": { "ancrages": [["1998-12", 2700]] },
+    "saintgobain": { "ancrages": [["1998-12", 800]] }
+  }
 }

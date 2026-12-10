@@ -49,6 +49,7 @@ func _cfg_gerard(g: int) -> Dictionary:
 
 func _sans_ouverture() -> void:
 	print("--- sans ouverture ---")
+	Donnees.restreindre_pour_test(["1984", "1989"])   # lot 12-F : 1994 et 1999 sont ouverts dans le jeu ; on les referme pour ce cas
 	verifier("chapitres() : 1984 et 1989 seulement ; chapitres(true) : 4 ; derniere_annee = 1993",
 		Donnees.chapitres().size() == 2 and Donnees.chapitres(true).size() == 4 and Donnees.derniere_annee() == 1993)
 	var e := EtatPartie.new()
@@ -59,11 +60,12 @@ func _sans_ouverture() -> void:
 		_jouer_un_mois(e, false, [])
 	verifier("Sans ouverture : la partie de Gérard finit en 12/1993", e.fin == "fin" and e.ab_courant() <= Dates.ab(1993, 12), str(e.fin) + " " + Dates.texte(e.ab_courant()))
 	verifier("Sans ouverture : le marché reste de 193 cases (1978-1993)", Marche.pour_periode("P1").n_cases == 193)
+	Donnees.fermer_pour_test()
 
 
 func _apres_fermeture() -> void:
 	print("--- après fermeture ---")
-	verifier("fermer_pour_test : retour à 2 chapitres ouverts et à 193 cases", Donnees.chapitres().size() == 2 and Marche.pour_periode("P1").n_cases == 193 and Donnees.derniere_annee() == 1993)
+	verifier("fermer_pour_test : retour aux 4 chapitres ouverts du jeu (lot 12-F), 313 cases (1978-2003)", Donnees.chapitres().size() == 4 and Marche.pour_periode("P1").n_cases == 313 and Donnees.derniere_annee() == 2003)
 
 
 func _chapitres_ouverts() -> void:

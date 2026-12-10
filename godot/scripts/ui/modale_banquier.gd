@@ -252,14 +252,19 @@ func _ticket(c: Dictionary, a: int, largeur: float) -> Control:
 		return p
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 14)
-	hb.add_child(Style.label(str(tk[0]) if tk.size() > 0 else "", taille, Style.chiffres(), Style.ENCRE))
+	var montant := Style.label(str(tk[0]) if tk.size() > 0 else "", taille, Style.chiffres(), Style.ENCRE)
+	montant.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # un montant long (« 0,50 % par ordre, 3 € au moins ») passe à la ligne au lieu d'élargir la carte
+	montant.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	montant.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	montant.custom_minimum_size.x = largeur * 0.36
+	hb.add_child(montant)
 	var fl := Style.label("›", taille, Style.ui_gras(), PalettePixel.couleur("caramel"))
 	hb.add_child(fl)
 	var suite := Style.label(str(tk[1]) if tk.size() > 1 else "", 20 if compact else 24, Style.ui_gras(), Style.ENCRE)
 	suite.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	suite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	suite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	suite.custom_minimum_size.x = largeur * 0.45
+	suite.custom_minimum_size.x = largeur * 0.36
 	hb.add_child(suite)
 	p.add_child(hb)
 	return p
