@@ -10,6 +10,7 @@ extends RefCounted
 
 const M := preload("res://scripts/pixel/matieres.gd")
 const F := preload("res://scripts/pixel/facades.gd")
+const D := preload("res://scripts/pixel/decor_1990.gd")
 
 const BANQUE := Vector2i(270, 285)
 const HORLOGE := Vector2i(135, 29)            # centre du cadran
@@ -26,7 +27,8 @@ const ROTATIVE := Rect2i(14, 244, 126, 62)
 
 # --- Banque ---------------------------------------------------------------------------------------------
 
-static func banque(graine := 91) -> Dictionary:
+## theme (lot 12) : {"porte": "vitree", "caisson": true} pour le thème « 1990 » ; vide = la banque de 1984 (identique).
+static func banque(graine := 91, theme := {}) -> Dictionary:
 	var img := M.vide(BANQUE.x, BANQUE.y)
 	var fen: Array = []
 	var l := BANQUE.x
@@ -84,11 +86,15 @@ static func banque(graine := 91) -> Dictionary:
 	M.cadre(img, (l - tw) / 2 - 8, 154, tw + 16, 19, "or")
 	M.texte(img, (l - tw) / 2 + 1, 157, "BANQUE", "bois_sombre", 3)
 	M.texte(img, (l - tw) / 2, 156, "BANQUE", "or", 3)
+	if theme.get("caisson", false):
+		D.caisson(img, (l - tw) / 2 - 8, 154, tw + 16, 19, "BANQUE", "or", 3)
 	F.ombre_portee(img, 16, 176, l - 32, 4, "brique")
 	# Rez-de-chaussée : fenêtre du guichet, porte à deux battants sous arc, fenêtre du banquier
 	F.fenetre(img, 30, 200, 44, 56, fen, "vive", "voilage")
 	F.fenetre(img, FENETRE_BANQUIER.position.x, FENETRE_BANQUIER.position.y, FENETRE_BANQUIER.size.x, FENETRE_BANQUIER.size.y, fen, "vive", "")
 	_porte_double(img, PORTE_BANQUE.position.x, PORTE_BANQUE.position.y, PORTE_BANQUE.size.x, PORTE_BANQUE.size.y)
+	if str(theme.get("porte", "")) == "vitree":
+		D.porte_vitree(img, PORTE_BANQUE.position.x, PORTE_BANQUE.position.y, PORTE_BANQUE.size.x, PORTE_BANQUE.size.y)
 	F._marches(img, 104, 276, 62, 1)
 	F._soubassement(img, 0, BANQUE.y - 9, l, 9)
 	# Plaque de cuivre près de la porte

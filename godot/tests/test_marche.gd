@@ -41,7 +41,7 @@ func _initialize() -> void:
 	verifier("Tous les ancrages mensuels de l'indice (dont docs/37 §3) sont atteints", anc_ok)
 	var a_1990_08 := mk.valeur_indice(Dates.lire("1990-08") - mk.ab_debut)
 	var a_1990_09 := mk.valeur_indice(Dates.lire("1990-09") - mk.ab_debut)
-	verifier("Fins de mois du Golfe : 1 640 (08/1990) et 1 472 (09/1990)", absf(a_1990_08 - 1640.0) < 1.0 and absf(a_1990_09 - 1472.0) < 1.0)
+	verifier("Fins de mois du Golfe (docs/50 §7, lot 12 O3) : 1 690 (08/1990) et 1 472 (09/1990)", absf(a_1990_08 - 1690.0) < 1.0 and absf(a_1990_09 - 1472.0) < 1.0)
 	var bnp: PackedFloat64Array = mk.prix["bnp"]
 	var k_oct := Dates.lire("1993-10") - mk.ab0
 	var avant_nan := true

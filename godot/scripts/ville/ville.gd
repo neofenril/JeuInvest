@@ -10,7 +10,7 @@ signal batiment_touche(id: String)
 signal camera_bougee
 
 const RUE := preload("res://scripts/ville/rue.gd")
-const PERSONNAGES := ["gerard", "tata", "matelas", "jeanmi", "lopez", "lefranc", "passant_1", "passant_2", "passant_3"]
+const PERSONNAGES := ["gerard", "tata", "matelas", "jeanmi", "lopez", "lefranc", "morel", "passant_1", "passant_2", "passant_3"]
 const CYCLE := 60.0
 const SEUIL_TOUCHER := 14.0
 const HAUT_MAISON := 140.0               # haut de la cheminée (144) moins une marge
@@ -547,6 +547,17 @@ func _maj_variantes() -> void:
 		if FileAccess.file_exists(ThemeDecor.DOSSIER + _theme + ".json"):
 			_vd_liste = ThemeDecor.table(_theme).get("variantes_datees", [])
 	rue.call("appliquer_variantes", VARIANTES.actives(_vd_liste, _ab) if _ab >= 0 else PackedStringArray())
+	_regler_banquier()
+
+
+## Lot 12 (D8) : le banquier à sa fenêtre suit Banquier.identite(a)["portrait"] (M. Lefranc, puis Mme Morel) ; date inconnue : M. Lefranc.
+func _regler_banquier() -> void:
+	if banque == null:
+		return
+	var qui := "lefranc"
+	if _ab >= 0:
+		qui = str(Banquier.identite(_ab).get("portrait", "lefranc"))
+	banque.set("banquier", qui)
 
 
 ## V3 : la télé du salon montre un sujet (« golfe » : silhouettes de chars) pendant duree_s ; jamais de texte, ni pause, ni caméra.

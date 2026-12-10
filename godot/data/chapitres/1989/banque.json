@@ -16,7 +16,7 @@
 
   "_presentations": "Présentations du chapitre 1989-1993 au format 10a : { id, produit | produits, quand (mois relatif au début du chapitre : 0 = janvier 1989), echeance, mode, titre, bouton, compare, texte, ticket, plus }. Un produit déjà vu (R-UNE-FOIS) n'est jamais représenté : Gérard, venu de 1984, ne voit que la SICAV monétaire (05/1989), la SCPI (02-04/1990) et la BNP (10/1993) ; Christine, partie de 1989, voit en plus les produits de base par rattrapage (livret, PEL, assurance-vie, emprunt, SICAV) puis les actions (01/1990). PEA : 07/1992, limite 09/1992 (naissance réelle 16/07/1992, A). Texte ≤ 30 mots, aucun conseil, aucune variable hors celles de Banquier.variables. Le PEP n'a pas de fiche jouable : c'est un message daté (messages > datees).",
   "presentations": [
-    { "id": "B1", "produit": "sicav_monetaire", "quand": 4, "echeance": 5, "mode": "jouable", "titre": "SICAV MONÉTAIRE", "bouton": "OUVRIR", "compare": ["livret"],
+    { "id": "B1", "produit": "sicav_monetaire", "quand": 4, "echeance": 5, "mode": "message", "titre": "SICAV MONÉTAIRE", "bouton": "VOIR LA FICHE", "compare": ["livret"],
       "texte": "Une SICAV monétaire place votre argent à très court terme, au rythme des taux courts, aujourd'hui bien au-dessus du Livret A. Disponible en quelques jours ; gains imposables.",
       "ticket": ["Au rythme des taux courts", "Disponible en quelques jours"],
       "plus": "Les taux courts suivent la politique de la Banque de France : ils peuvent baisser. La valeur est stable mais non garantie. Simplifié : en vrai, les gains sont souvent exonérés sous un seuil de cessions ; le jeu applique 16 %." },
@@ -38,8 +38,6 @@
       "plus": "C'est une action comme les autres : son cours peut monter comme baisser, et aucun dividende n'est attendu cette année." }
   ],
 
-  "_rattrapage": "R-RATTRAPAGE (docs/46 §2.1) : produit de base né avant le chapitre, non vu et non déclaré par le chapitre, présenté du mois 1 au mois « fenetre », au plus un tous les « ecart » mois, dans l'ordre pédagogique global ; texte et fiche viennent du catalogue. Ne concerne que le départ de Christine en 1989.",
-  "rattrapage": { "ordre": ["livret", "pel", "av", "emprunt", "sicav"], "fenetre": 24, "ecart": 2, "echeance": 3 },
   "_garde_fou_coussin": "Phrase ajoutée quand une présentation de produit risqué arrive alors que le coussin fait moins de 3 mois de dépenses (11 §2.5).",
   "phrase_coussin": "Avant cela, votre roue de secours n'est pas encore complète : ce placement ne concerne que l'argent au-delà.",
 

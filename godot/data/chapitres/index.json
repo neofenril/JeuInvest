@@ -8,5 +8,5 @@
     { "id": "1994", "nom": "La Bourse pour tous", "debut": "1994-01", "fin": "1998-12", "marche": "P1" },
     { "id": "1999", "nom": "L'euro et la bulle", "debut": "1999-01", "fin": "2003-12", "marche": "P1" }
   ],
-  "themes": [ { "de": "1977-01", "theme": "1980" } ]
+  "themes": [ { "de": "1977-01", "theme": "1980" }, { "de": "1994-01", "theme": "1990" } ]
 }

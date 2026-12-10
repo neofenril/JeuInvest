@@ -25,7 +25,7 @@ const ETAPES := ["rue", "rue_nuit", "trafic", "crash_anim", "crash_fin", "crash_
 	"pieces_or", "pieces_fleche", "pieces_cuivre", "pieces_dividende", "pieces_glisse", "pieces_x3", "pieces_saut", "pieces_hors_champ",
 	"pieces_sous_seuil", "camera_retour", "pieces_jeu", "jouer_rapide", "pieces_bascule", "pieces_dividende_jeu",
 	"pieces_or_cuivre", "sylvie_humeurs", "traces_foyer", "carte_sortie",
-	"foyer_christine", "foyer_gerard_1993", "rue_1991", "tele_golfe"]
+	"foyer_christine", "foyer_gerard_1993", "rue_1991", "tele_golfe", "rue_decor", "sobre_media"]
 const RUE := preload("res://scripts/ville/rue.gd")
 const VILLE := preload("res://scripts/ville/ville.gd")
 
@@ -212,6 +212,10 @@ func jouer(etape: String) -> void:
 			await _traces_foyer(ville)
 		"foyer_christine", "foyer_gerard_1993", "rue_1991", "tele_golfe":
 			await _foyer_10b(ville, etape)
+		"rue_decor":
+			await _rue_decor(ville)
+		"sobre_media":
+			await _sobre_media(ville)
 		"carte_sortie":
 			await _carte_sortie(ville)
 		"camera_retour":
@@ -272,7 +276,20 @@ func _controle_palette(ville: Node2D, etape: String) -> void:
 	var img: Image = (ville.get("vue") as VuePixel).image_monde()
 	rue.call("afficher_lumieres", true)
 	var variante: int = {"jour": PalettePixel.JOUR, "nuit": PalettePixel.NUIT, "orage": PalettePixel.ORAGE}.get(nom, PalettePixel.JOUR)
-	print("RUE palette etape=%s variante=%s pixels=%d hors_palette=%d" % [etape, nom, img.get_width() * img.get_height(), PalettePixel.compter_hors_palette(img, variante)])
+	var hors_n := PalettePixel.compter_hors_palette(img, variante)
+	print("RUE palette etape=%s variante=%s pixels=%d hors_palette=%d" % [etape, nom, img.get_width() * img.get_height(), hors_n])
+	if hors_n > 0:
+		# où sont les pixels hors palette (diagnostic : boîte englobante en pixels de la vue et première couleur)
+		var boite := Rect2i(img.get_width(), img.get_height(), 0, 0)
+		var premiere := ""
+		for yy in img.get_height():
+			for xx in img.get_width():
+				var cc := img.get_pixel(xx, yy)
+				if cc.a > 0.0 and not PalettePixel.contient(cc, variante):
+					boite = boite.expand(Vector2i(xx, yy))
+					if premiere.length() < 200:
+						premiere += " %s@%d,%d" % [cc.to_html(false), xx, yy]
+		print("RUE palette hors_boite=%s premiere=%s" % [str(boite), premiere])
 
 
 ## Chronomètre des images (A11) : la plus longue image entre _chrono_debut et _chrono_fin.
@@ -1170,3 +1187,82 @@ func _planche(ville: Node2D) -> void:
 	p.elements.append(["objet/a_vendre", o + Vector2(x + 4, y3 + 20), 3, "A VENDRE"])
 	rue.add_child(p)
 	print("RUE planche elements=%d" % p.elements.size())
+
+
+# --- Lot 12 : décor 1994-2003 (thème « 1990 »), Mme Morel, étape sobre -------------------------------------------
+
+## La rue à une date (docs/lots/lot_12.md §5.6) : --mois=AAAA-MM (thème et variantes datées du mois), --vue=maison|banque|media|
+## pignon|distributeur|<x du monde> (caméra), --phase=0.18 (jour) | 0.72 (nuit), --orage=1 (ciel de krach), --banquier=morel (force
+## le banquier tant que les données du chapitre 1999 n'ont pas de « relais »). Aucune partie jouée : l'API de la ville seule.
+func _rue_decor(ville: Node2D) -> void:
+	var rue: Node2D = ville.get("rue")
+	var mois := ScenariosCapture.option("mois")
+	var a := Dates.lire(mois if mois != "" else "1995-06")
+	ville.call("regler_theme", Donnees.theme_a(a))
+	await sc.attendre_que(func() -> bool: return rue.call("images_pretes"), 15.0)
+	ville.call("regler_mois", Dates.mois(a), Dates.annee(a))
+	var an := Dates.annee(a)
+	ville.call("regler_foyer_visuel", {"joueur": {"prenom": "Gérard", "sexe": "h", "age": 36 + an - 1994},
+		"proche": {"prenom": "Sylvie", "sexe": "f", "lien": "conjoint"}, "enfants": [{"prenom": "A", "age": an - 1985}], "marie": false})
+	ville.call("regler_date", a)
+	if ScenariosCapture.option("banquier") != "":
+		ville.get("banque").set("banquier", ScenariosCapture.option("banquier"))
+	ville.set("phase", float(ScenariosCapture.option("phase")) if ScenariosCapture.option("phase") != "" else 0.18)
+	if ScenariosCapture.option("orage") != "":
+		ville.set("krach", 1.0)
+	Partie.changer_vitesse(1)
+	Partie.bloquee = true                      # rue animée, aucun vrai mois (la date est celle posée à la ville)
+	var vue := ScenariosCapture.option("vue")
+	match vue:
+		"", "maison":
+			ville.call("plonger_vers_maison", 0.0)
+		"banque", "media":
+			ville.call("centrer_sur", ville.get(vue).position.x, 0.0)
+		"pignon":
+			ville.call("centrer_sur", 612.0, 0.0)
+		"distributeur":
+			ville.call("centrer_sur", 767.0, 0.0)
+		_:
+			ville.call("centrer_sur", float(vue), 0.0)
+	await sc.delai(1.4)
+	await sc.attendre_que(func() -> bool: return rue.call("images_pretes"), 15.0)
+	if _controle:
+		var hors := 0
+		var vues := 0
+		for n: String in GrillePixel.noms():
+			if n.begins_with("decor/") or n.begins_with("rue/batiment_") or n in ["rue/banque", "edifice/distributeur_gris", "objet/combine_sans_fil", "objet/parabole",
+					"objet/drapeau", "objet/etiquette_euro", "objet/affiche_tabac_euro", "rue/voiture_monospace", "rue/voiture_compacte_1996", "rue/voiture_berline_1995", "rue/voiture_smart"]:
+				vues += 1
+				for v in [PalettePixel.JOUR, PalettePixel.NUIT, PalettePixel.ORAGE]:
+					hors += PalettePixel.compter_hors_palette(GrillePixel.image(n, v), v)
+		var banque: Node = ville.get("banque")
+		print("RUE theme=%s mois=%s couleurs_hors_palette=%d images=%d ancres_identiques=%s variantes=%s banquier=%s" % [ville.call("theme_actuel"), Dates.texte(a), hors, vues,
+			"oui" if _ancres_decor(rue) else "non", ",".join(rue.call("variantes_actives")), str(banque.get("banquier"))])
+		await _controle_palette(ville, "rue_decor")
+
+
+## Les ancres des séquences n'ont pas bougé : mêmes dimensions de la banque, de la Gazette et de la maison.
+func _ancres_decor(rue: Node2D) -> bool:
+	var E := load("res://scripts/pixel/edifices.gd")
+	return GrillePixel.taille("rue/banque") == E.BANQUE and GrillePixel.taille("rue/gazette") == E.GAZETTE and GrillePixel.taille("rue/maison") == Vector2i(228, 258)
+
+
+## D11 : une notification « sobre » (11 septembre 2001) : la Gazette s'éteint en noir pendant 6 s, sans onde ; --mois=2001-09.
+func _sobre_media(ville: Node2D) -> void:
+	var rue: Node2D = ville.get("rue")
+	var a := Dates.lire("2001-09")
+	ville.call("regler_theme", Donnees.theme_a(a))
+	await sc.attendre_que(func() -> bool: return rue.call("images_pretes"), 15.0)
+	ville.call("regler_mois", Dates.mois(a), Dates.annee(a))
+	ville.call("regler_date", a)
+	ville.set("phase", 0.72)
+	Partie.changer_vitesse(1)
+	Partie.bloquee = true
+	ville.call("centrer_sur", ville.get("media").position.x, 0.0)
+	await sc.delai(0.6)
+	var media: Node = ville.get("media")
+	var ondes0: int = rue.get("effets").get_child_count()
+	sc.jeu.sequences.call("petite_news", {"type": "silencieux", "source": "media", "cls": "perte", "titre": "Attentats aux Etats-Unis", "texte": "Les places boursieres ferment.", "sobre": true})
+	await sc.delai(0.4)
+	if _controle:
+		print("RUE sobre media_eteinte=%s ondes=%d" % ["oui" if bool(media.get("sobre")) else "non", int(rue.get("effets").get_child_count()) - ondes0])

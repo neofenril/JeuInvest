@@ -172,8 +172,8 @@ func _tests_progression() -> void:
 			ordre.append(md["id"])
 	print("    Joueur passif : ", ordre, " aux mois ", dates)
 	verifier("Partie complète de 60 mois sans erreur (joueur passif)", e.fin == "fin" and e.ab_courant() == Dates.ab(1988, 12))
-	verifier("Ordre d'introduction : Livret A, PEL, emprunt d'État, assurance-vie, SICAV, actions, Saint-Gobain, héritage",
-		ordre == ["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08"], str(ordre))
+	verifier("Ordre d'introduction : Livret A, PEL, emprunt d'État, assurance-vie, SICAV, actions, Saint-Gobain, héritage (+ l'or, présenté par la file d'accueil, lot 12)",
+		ordre.filter(func(x: Variant) -> bool: return str(x) != "R_or") == ["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08"] and ordre.has("R_or"), str(ordre))
 	var mn := mois_de("1985-04", e)
 	verifier("Dates limites tenues : PEL ≤ juillet 1984, emprunt ≤ févr. 1985, SICAV ≤ févr. 1986, actions ≤ août 1986",
 		dates.get("D02", 99) <= 6 and dates.get("D03", 99) <= 13 and dates.get("D05", 99) <= 25 and dates.get("D06", 99) <= 31)
@@ -217,7 +217,7 @@ func _tests_textes() -> void:
 		detail += "%s:%d " % [md["id"], int(c["mots"])]
 		if int(c["mots"]) > 60:
 			ok_mots = false
-		if not str(c["texte"]).contains(Format.ESPACE + "F"):
+		if not str(c["texte"]).contains(Format.ESPACE + "F") and not str(md["id"]).begins_with("R_"):   # les présentations du monde (l'or) n'ont pas de montant du joueur
 			ok_franc = false
 		if md["id"] != "D08" and md["id"] != "D01":
 			var cp: Dictionary = c["comparatif"]
@@ -243,6 +243,7 @@ func _tests_pel_emprunt() -> void:
 	e.resoudre_modale("ouvrir")
 	e.avancer()
 	e.avancer()   # mars 1984
+	_resoudre(e)   # lot 12 : la présentation de l'or peut tomber en mars
 	var r := e.ouvrir_pel(fr(2000.0), fr(500.0))
 	verifier("PEL ouvert en mars 1984 : taux fixé à 8,25 % prime comprise", r["ok"] and proche(float(e.joueur.pel["taux"]), 8.25))
 	var cc0 := e.joueur.cc

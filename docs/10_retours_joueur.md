@@ -268,3 +268,8 @@ Réponses aux 6 questions du lot 11 (même jour) : 1 bulle internet (pas le 11 s
 ## 2026-12-09 (suite) : or tôt, présentations relatives à la date de départ
 
 > introduire l'or assez tôt dans les parties. Attention à ne pas introduire les différents produits à des dates fixes. en fonction de la date que choisira l'utilisateur, il devra avoir chacune des pop-ups produit et ce peu importe sa date de début !
+
+
+## 2026-12-09 (feu vert)
+
+> Une fois les deux périodes en cours terminées, tu pourras lancer les périodes suivantes sans mon feu vert. Commit bien les étapes et s'il y a des plantages on remontera dans l'historique git.

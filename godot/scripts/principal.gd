@@ -42,6 +42,8 @@ func _ready() -> void:
 	hud.comparaison_demandee.connect(expliquer_comparaison)
 	hud.frais_demandes.connect(_detail_frais)
 	hud.notif_touchee.connect(toucher_notif)
+	hud.objectif_demande.connect(hud.basculer_panneau_objectif)
+	Partie.objectif_change.connect(func(s: Dictionary) -> void: hud.maj_objectif(s, not Partie.saut_actif and not en_titre))   # lot 12 (objectif-I) : le curseur
 	hud.historique_demande.connect(func() -> void: ouvrir_historique(""))
 	hud.courrier_demande.connect(demander_saut)
 	hud.batiment_touche.connect(toucher_batiment)
@@ -166,6 +168,7 @@ func _apres_mise_en_place() -> void:
 	ville.call("regler_mois", Dates.mois(e.ab_courant()), Dates.annee(e.ab_courant()))
 	sequences.maj_media(false)
 	hud.maj(e, false)
+	hud.maj_objectif(Objectifs.etat(e), false)   # lot 12 : curseur d'objectif (caché sans objectif : anciennes sauvegardes, tests)
 	hud.maj_vitesse(0)
 	hud.maj_badge(e.non_lues())
 	hud.point_banque(false)
@@ -312,11 +315,18 @@ func _intro_nouvelle_partie() -> void:
 		Partie.bloquee = true
 		modales.intro(Partie.etat)
 		await modales.choix_fait
-		Partie.bloquee = false
 		# Relisible dans l'HISTORIQUE (source maison, déjà lue : pas comptée dans les non-lues)
 		var tx := ModaleIntro.textes(Partie.etat)
 		Partie.etat.historiser_evenement({"source": "maison", "type": "intro", "titre": str(tx["titre_historique"]),
 			"texte": " ".join(PackedStringArray((tx["blocs"] as Array).map(func(b: Dictionary) -> String: return "%s : %s" % [str(b["titre"]).capitalize(), str(b["texte"])])))})
+		# Lot 12 (objectif-I, docs/52 §1) : juste après COMMENCER, l'écran de choix de l'objectif (obligatoire, jamais à la reprise) ; le curseur démarre ensuite
+		if not Objectifs.actif(Partie.etat):
+			modales.objectif(Partie.etat)
+			var r: Array = await modales.choix_fait
+			var depart_vol: Vector2 = modales.etat_objectif().infos.get("picto_pos", Vector2.ZERO)
+			Partie.choisir_objectif(str(r[1]))
+			hud.apparition_objectif(depart_vol, str(modales.etat_objectif().infos.get("picto_nom", "")))
+		Partie.bloquee = false
 
 
 func _recadrer(duree := 0.0) -> void:
@@ -420,6 +430,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			ouvrir_historique("")
 		KEY_N:
 			demander_saut()
+		KEY_O:
+			hud.basculer_panneau_objectif()   # lot 12 : le panneau du curseur d'objectif (sans effet sans objectif)
+		KEY_ESCAPE:
+			if not hud.panneau_objectif_ouvert():
+				return
+			hud.fermer_panneau_objectif()
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -519,7 +535,7 @@ func _on_notif(n: Dictionary) -> void:
 		_bulle_humeur(n)   # lot 04 (I2) : une bulle à la fenêtre de Sylvie, pas de carte de notification
 		return
 	var depart := Vector2(-1, -1)
-	if n.get("source", "") == "maison":
+	if n.get("source", "") == "maison" and type != "objectif":   # lot 12 : la notification d'objectif ne fait pas clignoter la maison (docs/52 §2.4 : pas deux vedettes)
 		depart = ville.call("ecran_batiment", ville.get("maison"), Vector2(0, -150))
 		sequences.clignoter_maison()
 		if n.has("montant"):
@@ -547,6 +563,9 @@ func _bulle_humeur(n: Dictionary) -> void:
 
 ## Toucher une notification : le relevé de décembre ouvre le détail des frais (13 §3.4).
 func toucher_notif(n: Dictionary) -> void:
+	if str(n.get("type", "")) == "objectif":   # lot 12 : toucher la notification d'objectif ouvre le panneau d'explication (sans pause)
+		hud.basculer_panneau_objectif(true)
+		return
 	if str(n.get("source", "")) == "rue" and str(n.get("type", "")) in ["voisin", "rang"] and not sequences.occupe and not modales.ouverte() and not en_titre:
 		# Lot 06 (A3) : la rue se relit en lecture seule (voisin long : texte entier) ; le temps est en pause derrière la carte
 		_bloquer()

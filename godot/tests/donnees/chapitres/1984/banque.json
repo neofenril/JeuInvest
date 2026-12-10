@@ -1,5 +1,6 @@
 {
   "_note": "Jeu d'essai du lot 11 (S3) : copie allegee de data/chapitres/1984/banque.json (notes retirees), lue par test_chapitres, test_bascule, test_catalogue_ids, test_interface. A resynchroniser si la structure du fichier change.",
+  "accueil": { "sauf": ["scpi", "sicav_monetaire"] },
   "appel_client": "Gérard",
   "conjointe": "Sylvie",
   "ordre_carnet": [

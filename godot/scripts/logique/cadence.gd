@@ -165,7 +165,10 @@ static func peut_passer(e: EtatPartie, it: Dictionary) -> bool:
 		return true   # la panne forcée qui suit le krach
 	if it["kind"] == "vie" and derniere == e.m - 1 and str(b.get("derniere_kind", "")) == "carte":
 		return true   # lot 04 (D2) : un coup dur juste après une carte garde sa pause
-	if e.m - derniere < int(params()["ecart_min"]):
+	var ecart := int(params()["ecart_min"])
+	if it.get("accueil", false) and bool(b.get("derniere_accueil", false)):
+		ecart = mini(ecart, int(Banquier.accueil_params().get("ecart_min", ecart)))   # lot 12 : la file d'accueil peut enchaîner ses présentations (un produit par mois)
+	if e.m - derniere < ecart:
 		return false
 	if it["kind"] == "carte":
 		# Comportement inchangé depuis le lot 10 (la variante « strict » / date_connue_carte, jamais exécutée, a été retirée ; la rétablir bouge test_reference_1984 : ticket du re-gel)
@@ -233,7 +236,8 @@ static func noter(e: EtatPartie, it: Dictionary) -> void:
 	elif datee(e, it):
 		motif = "echeance"
 	var liste: Array = b.get("interruptions_liste", [])
-	liste.append({"m": e.m, "kind": it["kind"], "id": quoi, "motif": motif, "rang": rang(e, it), "datee": datee(e, it), "categorie": cat})
+	liste.append({"m": e.m, "kind": it["kind"], "id": quoi, "motif": motif, "rang": rang(e, it), "datee": datee(e, it), "categorie": cat, "accueil": bool(it.get("accueil", false))})
 	b["interruptions_liste"] = liste
 	b["derniere_interruption"] = e.m
 	b["derniere_kind"] = str(it["kind"])
+	b["derniere_accueil"] = bool(it.get("accueil", false))

@@ -35,6 +35,9 @@ var annonce := "":                    # variante datée (« BONNE ANNEE 1990 · 
 	set(v):
 		annonce = v
 		_ticker_sale = true
+var ligne_neon := ""            # lot 12 (thème « 1990 ») : image de la ligne néon sous l'enseigne (« decor/ligne_3615_gazette », « decor/ligne_gazette_fr »)
+var parabole := false
+var sobre := false               # lot 12 (D11) : notification sobre : le journal lumineux et le néon sont éteints
 var ticker_rouge := false
 var flash_ticker := false
 var gresillement := 0.0
@@ -67,6 +70,18 @@ func _process(delta: float) -> void:
 	gresillement = maxf(0.0, gresillement - delta * 0.5)
 	_eteint = gresillement > 0.0 and _rng.randf() < gresillement * 0.35
 	queue_redraw()
+
+
+## D11 (lot 12) : notification « sobre » (11 septembre…) : le journal lumineux et le néon s'éteignent en noir pour
+## duree_s secondes, sans onde ni animation ; la Gazette se rallume seule.
+func eteindre_sobre(duree_s: float) -> void:
+	sobre = true
+	var t := get_tree().create_timer(maxf(0.1, duree_s))
+	t.timeout.connect(_rallumer)
+
+
+func _rallumer() -> void:
+	sobre = false
 
 
 ## Ondes depuis le toit (blanches pour une news, rouges pour un krach).
@@ -157,14 +172,19 @@ func _dessiner_dessus(d: Vector2i) -> void:
 	var r: Rect2i = E.ECRAN
 	var o := c + r.position
 	# Néon rose (il grésille au krach)
-	if not _eteint:
+	if not _eteint and not sobre:
 		rue.image(self, "edifice/neon_gazette", c + E.NEON)
+		if ligne_neon != "":
+			var tl := GrillePixel.taille(ligne_neon)
+			rue.image(self, ligne_neon, c + Vector2i(E.NEON.x + (141 - tl.x) / 2, E.NEON.y + 11))
+	if parabole:
+		rue.image(self, "objet/parabole", c + Vector2i(E.GAZETTE.x - 14, 54))
 	# Journal lumineux
 	if _sale:
 		_construire_ecran()
 	if _ticker_sale:
 		_construire_ticker()
-	if not _eteint:
+	if not _eteint and not sobre:
 		draw_texture(_tex_ecran, Vector2(o))
 		var y_t := o.y + 28
 		if flash_ticker:

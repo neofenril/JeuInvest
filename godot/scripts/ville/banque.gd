@@ -10,6 +10,14 @@ var appel := 0.0:             # > 0 : M. Lefranc à sa fenêtre
 	set(v):
 		appel = v
 		queue_redraw()
+var banquier := "lefranc":       # lot 12 (D8) : qui est à la fenêtre : « lefranc » ou « morel » (Banquier.identite(a)["portrait"])
+	set(v):
+		var q := v if load("res://scripts/pixel/voisins.gd").PERSOS.has(v) else "lefranc"
+		if q == banquier:
+			return
+		banquier = q
+		load("res://scripts/pixel/voisins.gd").enregistrer(q)
+		queue_redraw()
 var combine_visible := 0.0
 var sonnerie := 0.0           # angle (compatibilité) : le combiné tremble de ±1 px
 var _aiguille_dessinee := -1
@@ -58,7 +66,7 @@ func porte() -> Rect2:
 func _dessiner_dessus(d: Vector2i) -> void:
 	var c := coin_image() + d
 	if annee >= 1986:
-		rue.image(self, "edifice/distributeur", c + E.DISTRIBUTEUR)
+		rue.image(self, rue.objet_theme("distributeur", "edifice/distributeur"), c + E.DISTRIBUTEUR)
 	# Aiguille de l'horloge (pixels entiers)
 	var h := c + E.HORLOGE
 	var ang := aiguille * TAU
@@ -69,7 +77,9 @@ func _dessiner_dessus(d: Vector2i) -> void:
 	# M. Lefranc à sa fenêtre pendant l'appel, combiné à l'oreille
 	if appel > 0.0:
 		var f: Rect2i = E.FENETRE_BANQUIER
-		rue.image_region(self, "miroir/lefranc_repos_1", c + f.position + Vector2i(4, 14), Rect2i(0, 0, 36, 36), appel)
+		rue.image_region(self, "miroir/%s_repos_1" % banquier, c + f.position + Vector2i(4, 14), Rect2i(0, 0, 36, 36), appel)
 		if combine_visible > 0.0:
 			var tremble := 0 if sonnerie == 0.0 else (1 if Time.get_ticks_msec() / 60 % 2 == 0 else -1)
-			rue.image(self, "objet/combine", c + Vector2i(f.position.x + f.size.x / 2 - 9 + tremble, f.position.y + 22))
+			var comb: String = rue.objet_theme("combine", "objet/combine")
+			var dy := 22 if comb == "objet/combine" else 30          # le combiné sans fil (origine : bas) tient plus haut dans la main
+			rue.image(self, comb, c + Vector2i(f.position.x + f.size.x / 2 - 9 + tremble, f.position.y + dy))

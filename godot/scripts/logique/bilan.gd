@@ -104,7 +104,7 @@ static func _calculer(e: EtatPartie) -> Dictionary:
 	var phrases: Dictionary = Titres.donnees()["objectif"]
 	return {
 		"a": a, "fin": e.fin, "nominal": nominal, "auj": auj, "bag": bag, "classement": classement,
-		"objectif": {"atteint": atteint, "bag_patrimoine": bag["vous"], "bag_mis": e.bag_mis,
+		"inflation": {"atteint": atteint, "bag_patrimoine": bag["vous"], "bag_mis": e.bag_mis,
 			"phrase": str(phrases["atteint" if atteint else "non_atteint"])},
 		# Lot 07-L : titre d'époque ({} si abandon ou faillite), écart final face à Tata Livret (le record), humeur, projets
 		"titre": Titres.calculer(e), "ecart_tata_pct": 100.0 * Titres.ecart_tata(e), "prenom": e.prenom(),
@@ -145,4 +145,7 @@ static func _ajouts_chapitres(e: EtatPartie, b: Dictionary) -> void:
 	b["record_partie"] = partie
 	b["hors_record"] = not bool(b["record_possible"])
 	b["version_contenu"] = int(Donnees.infos_chapitre(e.chapitre_depart).get("version_contenu", 1))
+	var ob := Objectifs.bilan(e)   # lot 12 O1 : absent sans objectif choisi (l'ancien « objectif » de battre l'inflation s'appelle « inflation »)
+	if not ob.is_empty():
+		b["objectif"] = ob
 

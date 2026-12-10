@@ -6,14 +6,20 @@ extends RefCounted
 
 
 ## Nom du banquier tel que le chapitre l'écrit (« M. LEFRANC »), repli neutre.
-static func banquier_brut() -> String:
-	var nom := str(Donnees.infos_chapitre().get("banquier", {}).get("nom", ""))
+## Lot 12 (I5, D8) : avec une date `a` (≥ 0), le banquier de cette date (`Banquier.identite`, relais de Mme Morel en 03/2002) ;
+## sans date, celui du chapitre actif comme avant.
+static func banquier_brut(a := -1) -> String:
+	var nom := ""
+	if a >= 0:
+		nom = str(Banquier.identite(a).get("nom", ""))
+	if nom == "":
+		nom = str(Donnees.infos_chapitre().get("banquier", {}).get("nom", ""))
 	return nom if nom != "" else "LE BANQUIER"
 
 
 ## « M. Lefranc » : première lettre de chaque mot en capitale, le reste en minuscules (les abréviations « M. » gardent leur forme).
-static func banquier() -> String:
-	var mots := banquier_brut().split(" ", false)
+static func banquier(a := -1) -> String:
+	var mots := banquier_brut(a).split(" ", false)
 	var sortie: Array = []
 	for m in mots:
 		if m.length() <= 2 and m.ends_with("."):

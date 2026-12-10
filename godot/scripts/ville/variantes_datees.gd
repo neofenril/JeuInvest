@@ -4,7 +4,10 @@ extends RefCounted
 ## jamais dans le code. Aucune variante avant 01/1989 dans le thème « 1980 » : la rue de 1984-1988 reste identique.
 ## Rien n'annonce un événement de marché (A5) : des détails de la vie de la rue seulement.
 
-const EFFETS := ["bonne_annee", "bicentenaire", "citadine_1990", "panneaux_vote", "citadine_1993"]
+const EFFETS := ["bonne_annee", "bicentenaire", "citadine_1990", "panneaux_vote", "citadine_1993",
+	# Lot 12 (thème « 1990 », docs/52 §6.3)
+	"pub_3615", "pub_portable", "pub_point_com", "pub_euro", "pub_internet", "coupe_du_monde", "smart", "double_affichage", "cybercafe",
+	"telephonie", "euro_arrivee", "file_distributeur", "ligne_3615", "ligne_fr", "parabole", "monospace", "compacte_1996"]
 
 
 ## Jetons des variantes actives le mois ab (Dates) : « bonne_annee:1990 » porte l'année affichée.
