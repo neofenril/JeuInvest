@@ -664,7 +664,7 @@ static func _boutique(img: Image, y: int, l: int, cfg: Dictionary, fen: Array, r
 	M.rect(img, l - 6, y + 2, 2, H_RDC - 2, "nuit")
 	# Enseigne (lot 12 : « caisson » = caisson lumineux de 1994, lettres émissives)
 	if cfg.get("caisson", false):
-		D.caisson(img, 7, y + 4, l - 14, 17, enseigne, String(cfg.get("lettres", "ambre")), 2)
+		D.caisson(img, 7, y + 4, l - 14, 17, enseigne, String(cfg.get("lettres", "ambre")), 2, int(cfg.get("texte_dx", 0)))
 	else:
 		M.rect(img, 7, y + 4, l - 14, 17, "bleu_nuit")
 		M.cadre(img, 7, y + 4, l - 14, 17, "or")
@@ -672,8 +672,9 @@ static func _boutique(img: Image, y: int, l: int, cfg: Dictionary, fen: Array, r
 	if enseigne != "" and not cfg.get("caisson", false):
 		var e := 3 if M.largeur_texte(enseigne, 3) <= l - 26 else 2
 		var tw := M.largeur_texte(enseigne, e)
-		M.texte(img, (l - tw) / 2 + 1, y + 6 + (15 - 5 * e) / 2 + 1, enseigne, "bois_sombre", e)
-		M.texte(img, (l - tw) / 2, y + 6 + (15 - 5 * e) / 2, enseigne, "or", e)
+		var dx := int(cfg.get("texte_dx", 0))               # lot 12-F : décalage quand un lampadaire passe devant
+		M.texte(img, (l - tw) / 2 + 1 + dx, y + 6 + (15 - 5 * e) / 2 + 1, enseigne, "bois_sombre", e)
+		M.texte(img, (l - tw) / 2 + dx, y + 6 + (15 - 5 * e) / 2, enseigne, "or", e)
 	if cfg.get("loto", false):
 		D.loto(img, l - 7 - 36 - 8, y + 5)
 	# Vitrine en retrait

@@ -17,7 +17,7 @@ const PANNEAU_EN_HAUT := 9                  # spots au-dessus du cadre (le dessi
 
 ## Caisson lumineux : cadre alu, face blanc chaud, lettres en couleur (émissives : elles restent allumées la nuit).
 ## e : échelle des lettres (2 pour une barre de 17, 3 pour 19+).
-static func caisson(img: Image, x: int, y: int, l: int, h: int, texte: String, couleur: String, e := 2) -> void:
+static func caisson(img: Image, x: int, y: int, l: int, h: int, texte: String, couleur: String, e := 2, dx := 0) -> void:
 	M.rect(img, x, y, l, h, "zinc_clair")
 	M.rect(img, x, y, l, 1, "blanc_chaud")
 	M.rect(img, x, y + h - 1, l, 1, "gris_pierre")
@@ -25,7 +25,7 @@ static func caisson(img: Image, x: int, y: int, l: int, h: int, texte: String, c
 	M.rect(img, x + 2, y + 2, l - 4, h - 4, "blanc_chaud")
 	M.rect(img, x + 2, y + h - 4, l - 4, 2, "creme")
 	var tw := M.largeur_texte(texte, e)
-	var tx := x + (l - tw) / 2
+	var tx := x + (l - tw) / 2 + dx          # dx : décalage du texte (lampadaire devant le caisson)
 	var ty := y + (h - 5 * e) / 2
 	if PalettePixel.emissive(couleur):
 		M.texte(img, tx + 1, ty + 1, texte, "bois_sombre", e)
@@ -91,8 +91,8 @@ static func affiche(id: String) -> Image:
 				M.rect(a, 34 + i * 10, 36, 6, 2, "blanc_chaud")
 		"pub_point_com":
 			M.rect(a, 0, 0, 90, 60, "bleu_vif")
-			M.texte(a, 8, 9, ".COM", "bleu_nuit", 5)
-			M.texte(a, 7, 8, ".COM", "blanc_chaud", 5)
+			_point_com(a, 8, 9, "bleu_nuit")
+			_point_com(a, 7, 8, "blanc_chaud")
 			_arobase(a, 35, 36, "ambre")
 			for i in 3:
 				M.rect(a, 62 + i * 8, 40 + i * 3, 5, 2, "ciel")
@@ -104,10 +104,10 @@ static func affiche(id: String) -> Image:
 				var ang := k * TAU / 12.0
 				var sx := cx + roundi(sin(ang) * 24.0)
 				var sy := cy - roundi(cos(ang) * 24.0)
-				M.rect(a, sx - 1, sy, 3, 1, "or")
-				M.rect(a, sx, sy - 1, 1, 3, "or")
+				M.rect(a, sx - 1, sy, 3, 1, "lumiere")
+				M.rect(a, sx, sy - 1, 1, 3, "lumiere")
 			_euro(a, cx - 14, cy - 14, 3, "bleu_nuit")
-			_euro(a, cx - 14, cy - 15, 3, "or")
+			_euro(a, cx - 14, cy - 15, 3, "lumiere")
 		"pub_internet":
 			M.rect(a, 0, 0, 90, 60, "bleu_nuit")
 			M.texte(a, 14, 5, "INTERNET", "blanc_chaud", 2)
@@ -123,6 +123,17 @@ static func affiche(id: String) -> Image:
 			M.rect(a, 0, 0, 90, 60, "creme")
 	M.cadre(a, 0, 0, 90, 60, "blanc_chaud")
 	return a
+
+
+## « .COM » : le M de la police 3 × 5 se lisait « H » ; M dessiné à la main (17 × 25, deux jambages et un V central).
+static func _point_com(img: Image, x: int, y: int, nom: String) -> void:
+	M.texte(img, x, y, ".CO", nom, 5)
+	var mx := x + M.largeur_texte(".CO", 5) + 5
+	M.rect(img, mx, y, 4, 25, nom)
+	M.rect(img, mx + 13, y, 4, 25, nom)
+	M.rect(img, mx + 4, y, 3, 10, nom)
+	M.rect(img, mx + 10, y, 3, 10, nom)
+	M.rect(img, mx + 7, y + 8, 3, 8, nom)
 
 
 static func _minitel(img: Image, x: int, y: int) -> void:

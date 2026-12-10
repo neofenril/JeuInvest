@@ -143,6 +143,7 @@
 - **sobre** : `ns["sobre"]` -> `sequences.petite_news` appelle `media.eteindre_sobre(6 s)` (écran, ticker, néon et ligne néon noirs, pas d'ondes), puis rallumage.
 - **Outils** : étapes `rue_decor` (`-Mois AAAA-MM -Vue maison|banque|media|pignon|distributeur|<x> -Phase 0.72 -Orage 1 -Banquier morel`, sans partie : API de la ville seule, `Partie.bloquee = true` pour garder la date) et `sobre_media`. Le contrôle imprime la boîte englobante des pixels hors palette.
 - **Pièges** : `Partie.changer_vitesse(0)` laisse la date se recaler -> 670 pixels « hors palette » (la bande de l'indice) ; une date posée à la main exige `vitesse 1` + `bloquee`. `var x := dict.get(...)` ne type pas : `var x: bool =`. Fichiers de scénario : écrire en UTF-8 sans BOM, LF ; `capture_ville.ps1` : BOM + CRLF.
+- **12-F (mineures)** : le thème attend la carte de passage dans ille._passage_en_attente() (modale « passage » et maison.porte_ouverte < 3), sans toucher principal.gd ; 	exte_dx (cfg d'enseigne) décale un texte caché par un lampadaire (cyber -12, tabac -14) ; .COM : M dessiné à la main (la police 3x5 lit « H ») ; caisson BANQUE en mbre et euro de l'affiche en lumiere (émissives la nuit).
 - **Non fait** : passants P1/P2 (portable à antenne, baladeur, rollers, trottinette), scooter, tour de La Défense + grue, écran beige 1998, parabole sur balcon, combiné sans fil en 3 images (1 faite), « 4L une fois par an ».
 ## 3. Décisions (étape A)
 
