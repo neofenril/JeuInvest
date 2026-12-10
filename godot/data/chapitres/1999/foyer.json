@@ -28,13 +28,13 @@
 
   "_creneaux": "Fenêtres de docs/51 §3.4 (calendrier de référence §3.11), AT10 ramené à 2003-04 → 2003-07 (lot_12.md §5.3 : pas le mois avant le « un an après » de 2003-09). prefere : mois visé ; candidates : une est tirée au démarrage, les autres sont remplaçantes ; fixe : jamais remplacé par A00. Ordre de retrait si la mesure dépasse 10 cartes ou 26 pauses : AT7, puis AT3.",
   "creneaux": [
-    { "id": "AT1", "fenetre": ["1999-05", "1999-07"], "prefere": "1999-07", "candidates": ["A10"], "fixe": true },
-    { "id": "AT2", "fenetre": ["1999-10", "1999-11"], "prefere": "1999-11", "candidates": ["A01", "A02"], "fixe": true },
-    { "id": "AT3", "fenetre": ["2000-01", "2000-02"], "prefere": "2000-02", "candidates": ["A12", "A04"] },
-    { "id": "AT4", "fenetre": ["2000-06", "2000-07"], "prefere": "2000-06", "candidates": ["A06"], "fixe": true },
+    { "id": "AT1", "fenetre": ["1999-05", "2000-12"], "prefere": "1999-07", "candidates": ["A10"], "fixe": true },
+    { "id": "AT2", "fenetre": ["1999-10", "2001-03"], "prefere": "1999-11", "candidates": ["A01", "A02"], "fixe": true },
+    { "id": "AT3", "fenetre": ["2000-01", "2001-06"], "prefere": "2000-02", "candidates": ["A12", "A04"] },
+    { "id": "AT4", "fenetre": ["2000-06", "2001-09"], "prefere": "2000-06", "candidates": ["A06"], "fixe": true },
     { "id": "AT5", "fenetre": ["2000-09", "2000-11"], "prefere": "2000-10", "candidates": ["A07", "A03"] },
-    { "id": "AT6", "fenetre": ["2001-06", "2001-07"], "prefere": "2001-06", "candidates": ["A03", "A11"] },
-    { "id": "AT7", "fenetre": ["2001-11", "2001-12"], "prefere": "2001-12", "candidates": ["A04", "A09"] },
+    { "id": "AT6", "fenetre": ["2001-06", "2001-10"], "prefere": "2001-06", "candidates": ["A03", "A11"] },
+    { "id": "AT7", "fenetre": ["2001-11", "2002-02"], "prefere": "2001-12", "candidates": ["A04", "A09"] },
     { "id": "AT8", "fenetre": ["2002-04", "2002-05"], "prefere": "2002-04", "candidates": ["A09", "A11"] },
     { "id": "AT9", "fenetre": ["2002-11", "2003-01"], "prefere": "2002-12", "candidates": ["A13"], "sauf_echeance_projet": "2003-02" },
     { "id": "AT10", "fenetre": ["2003-04", "2003-07"], "prefere": "2003-06", "candidates": ["A05", "A08"] }

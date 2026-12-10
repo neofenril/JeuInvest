@@ -1,9 +1,9 @@
 {
-  "_note": "Catalogue de la banque du chapitre 1999-2003 (lot 12, équipe B ; docs/51 §3.6, docs/49, docs/55 qui prime). Textes de M. Lefranc : il informe, il ne conseille jamais, 60 mots au plus par présentation. Variables entre accolades, calculées par scripts/logique/banquier.gd. Montants en francs (écran en euros dès 01/2002). Cert. : A vérifié, B probable, C reconstitué. PHASE 1 : les présentations de la famille « actions » (AB1) et de l'or (AB6), l'ordre du carnet qui les porte, la donation de 04/2000 sans comparaison de succession et le relais de Mme Morel (2002-03) viennent avec le socle (phase 2).",
+  "_note": "Catalogue de la banque du chapitre 1999-2003 (lot 12, équipe B ; docs/51 §3.6, docs/49, docs/55 qui prime). Textes de M. Lefranc : il informe, il ne conseille jamais, 60 mots au plus par présentation. Variables entre accolades, calculées par scripts/logique/banquier.gd. Montants en francs (écran en euros dès 01/2002). Cert. : A vérifié, B probable, C reconstitué. Phase 3 : la file d'accueil du monde (regles.json > accueil, fenêtre 20) présente actions, or, SICAV monétaire (notification) ; AB2 à AB4 restent comme textes déclarés, seul AB5 garde un « quand » utile ; aucun « rattrapage ».",
   "conjointe": "Sylvie",
   "_conjointe": "Prénom du conjoint par défaut d'une partie venue de 1984 (continuité de Gérard) ; une partie de Christine porte son proche (Patrick) dans sa configuration. Aucun texte du chapitre ne l'écrit : gabarits {conjoint}, {proche}.",
   "_ordre_carnet": "Ordre d'affichage du carnet : produits de base, puis nouveautés (SICAV monétaire, SCPI, PEA, tracker CAC 40). Les titres nommés (elf, loreal, peugeot, saintgobain, bnp) ne sont plus présentés après 1993 mais restent au carnet (détenus). Phase 2 : actions et or.",
-  "ordre_carnet": ["livret", "pel", "sicav_monetaire", "emprunt", "av", "sicav", "scpi", "pea", "etf_cac40", "elf", "loreal", "peugeot", "saintgobain", "bnp"],
+  "ordre_carnet": ["livret", "pel", "or", "emprunt", "sicav_monetaire", "av", "sicav", "actions", "pea", "scpi", "etf_cac40", "courtage_en_ligne", "elf", "loreal", "peugeot", "saintgobain", "bnp"],
   "familles": {
     "cc": "8c96a8",
     "livret": "4ea8de",
@@ -23,7 +23,7 @@
   "_presentations": "Présentations du chapitre 1999-2003 au format 10a : { id, produit | produits, quand (mois relatif au début du chapitre : 0 = janvier 1999), echeance, mode, titre, bouton, compare, texte, ticket, plus }. Un produit déjà vu (R-UNE-FOIS) n'est jamais représenté : Gérard, venu de 1994, ne voit que le tracker CAC 40 (01-02/2001), la famille « actions » et l'or s'il ne les a pas vus (phase 2) ; Christine, partie de 1999, reçoit AB2 (courtage en ligne), AB3 (SCPI) et AB4 (PEA) par la file d'accueil du monde (lot 12 §0.6) : leurs « quand » ne jouent plus, seul AB5 (tracker, né en 2001) garde un « quand » utile. Aucun bloc « rattrapage » (clé refusée par le contrat v2). Texte ≤ 30 mots, aucun conseil.",
   "presentations": [
     { "id": "AB2", "produit": "courtage_en_ligne", "quand": 9, "echeance": 11, "mode": "message", "titre": "LA BOURSE PAR INTERNET", "bouton": "VOIR LA FICHE", "compare": ["livret"], "risque": true,
-      "texte": "Un courtier en ligne passe vos ordres par internet, sans conseiller. Ses frais sont souvent deux à trois fois plus bas qu'en agence. À vous de choisir seul.",
+      "texte": "Un courtier en ligne passe vos ordres par internet, sans conseiller. Ses frais sont souvent deux à trois fois plus bas qu'en agence. La décision vous revient.",
       "ticket": ["0,50 % par ordre, 3 € au moins", "Aucun conseiller : vous décidez seul"],
       "plus": "Le réseau apporte un conseiller, une agence, des produits maison ; le courtier en ligne, des frais plus bas. Simplifié : les droits de garde, souvent gratuits en ligne, sont ignorés par le jeu.",
       "_certitude": "B" },
@@ -45,9 +45,9 @@
   ],  "_garde_fou_coussin": "Phrase ajoutée quand une présentation de produit risqué arrive alors que le coussin fait moins de 3 mois de dépenses (11 §2.5).",
   "phrase_coussin": "Avant cela, votre roue de secours n'est pas encore complète : ce placement ne concerne que l'argent au-delà.",
   "_cadence": "Réglages de la cadence des interruptions : déplacés dans rythme.json > cadence (lot 02, R-CADENCE de docs/15 §0.1).",
-  "_heritage": "Donation des parents (docs/51 §3.6) : bloc « heritage » = mécanisme de l'héritage à un seul pot du moteur (versement au joueur et aux témoins, carte D08). d 2000-04, 60 000 F (≈ 9 150 €, ≈ 5 mois de salaire, C). En ligne directe, 300 000 F par parent et par enfant sans droit, abattement renouvelé tous les dix ans (A pour l'abattement de 1992, B pour le délai de dix ans). Pas de comparaison avec une succession (même abattement : rien à montrer). Aucun bloc « comparaison_succession » (socle D5 : facultatif), le texte de la carte ne l'utilise pas.",
+  "_heritage": "Donation des parents (docs/51 §3.6) : bloc « heritage » = mécanisme de l'héritage à un seul pot du moteur (versement au joueur et aux témoins, carte D08). d 2000-10 (reculée de 2000-04 : la file d'accueil occupe tous les mois impairs 1 à 19), 60 000 F (≈ 9 150 €, ≈ 5 mois de salaire, C). En ligne directe, 300 000 F par parent et par enfant sans droit, abattement renouvelé tous les dix ans (A pour l'abattement de 1992, B pour le délai de dix ans). Pas de comparaison avec une succession (même abattement : rien à montrer). Aucun bloc « comparaison_succession » (socle D5 : facultatif), le texte de la carte ne l'utilise pas.",
   "heritage": {
-    "av": { "d": "2000-04", "montant_F": 60000 },
+    "av": { "d": "2000-10", "montant_F": 60000 },
     "D08": {
       "titre": "LA DONATION DE VOS PARENTS",
       "texte": "{prenom}, vos parents vous font une donation de {av_montant}, de leur vivant. En ligne directe, jusqu'à 300 000 F par parent et par enfant, elle ne coûte aucun droit, et l'abattement se renouvelle tous les dix ans.",
@@ -150,6 +150,7 @@
       { "d": "2001-07", "source": "banque", "titre": "Le chômage ne diminue plus", "texte": "Depuis le 1er juillet, l'allocation chômage ne diminue plus avec le temps : elle reste au même niveau pendant toute la durée des droits.", "_certitude": "A" },
       { "d": "2001-10", "source": "banque", "titre": "Deux monnaies", "texte": "Les prix s'affichent en francs et en euros. Pour passer des francs aux euros, divisez par 6,56. Dans trois mois, l'euro sera dans vos poches.", "_certitude": "A" },
       { "d": "2002-02", "source": "banque", "titre": "Adieu au franc", "texte": "Depuis le 17 février, les francs ne sont plus acceptés en magasin. Les billets restent échangeables à la Banque de France.", "_certitude": "A" },
+      { "d": "2002-03", "source": "banque", "titre": "M. Lefranc part à la retraite", "texte": "Le franc est parti, je le suis bientôt : je prends ma retraite. Mme Morel reprend votre dossier, avec les mêmes fiches. Merci pour toutes ces années, {prenom}.", "_certitude": "C" },
       { "d": "2002-10", "source": "banque", "titre": "Les arrondis", "texte": "Des prix ont été arrondis vers le haut au passage à l'euro. Selon l'Insee, l'effet sur l'inflation est faible, 0,2 à 0,4 point, mais il a été ressenti.", "_certitude": "B" },
       { "d": "2002-12", "source": "banque", "titre": "Le PEL change", "texte": "Les PEL ouverts depuis le 12 décembre ne touchent leur prime d'État que s'ils débouchent sur un prêt immobilier.", "_certitude": "A" },
       { "d": "2003-09", "source": "banque", "titre": "Épargner pour la retraite", "texte": "La réforme des retraites crée le PERP et le PERCO pour épargner en vue de la retraite. Le PEP ferme aux nouveaux plans ; les plans ouverts continuent.", "_certitude": "A" }

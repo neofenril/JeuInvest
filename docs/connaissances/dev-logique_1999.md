@@ -29,3 +29,9 @@
 - Un fichier hors de ma propriété (1994/marche.json) ne se touche pas, même temporairement : la modification a été refusée.
 - Le type gel_35h n'est pas dans EXTRAS_V2 de 	est_contrat_chapitres (clé d'identifiant refusée en C1) : demande au socle.
 - Profil de test P-REF : ses dates de Bourse sont celles de 1984 ; pour 1999 le test les remplace (actions génériques, tracker). Tant que l'accueil n'a pas présenté ctions à Christine, elle n'achète rien : ecureuil ~ 54 %.
+
+## Phase 3 (2026-12-10, après fusion de l'accueil)
+- La file d'accueil (regles.json > accueil, fenêtre 20) occupe les mois impairs 1 à 19 d'une partie de Christine (9 produits, P1 au mois 3) : tout événement de banque ou de carte entre les mois 1 et 19 la décale. La donation des parents est passée de 2000-04 à 2000-10 pour que le dernier produit tombe au mois 19 (test_accueil, CA-AC1).
+- Les cartes AT1 à AT4 (mois 4 à 18) n'ont plus de place pour Christine : leurs fenêtres s'allongent jusqu'en 2001 (la carte attend dans la file jusqu'à un mois libre). Résultat : 7,9 cartes au lieu de 5. AT6 et AT7 aussi allongées.
+- Titres : ecart_min -0,01, cc_moyen_min 0,22, on_pere_humeur « calme » (toute valeur autre que « pas_fachee » exige une humeur calme). « marin » est inatteignable pour Christine : il exige d'avoir battu Tata en détenant des actions au krach de 2002-09, or le CAC de 12/2003 est sous celui de 12/1998.
+- Un test lancé par 	ests.ps1 peut sembler bloqué plusieurs dizaines de minutes quand la machine est chargée (test_traversee, test_rue) : vérifier le CPU du processus avant de le tuer.

@@ -110,7 +110,7 @@ func _donnees() -> void:
 		int(inf["version_contenu"]) == 1 and inf["passage"] is Dictionary and str(inf["config"]["profil"]) == "christine" and int(inf["config"]["age"]) == 44
 		and bool(inf["config"]["marie"]) and str(inf["config"]["proche"]["prenom"]) == "Patrick" and int(inf["config"]["enfants_initiaux"][0]["age"]) == 18
 		and int(inf["config"]["enfants_initiaux"][1]["age"]) == 15 and str(inf["journal"]["prix"]) == "7 F"
-		and inf["moments"] == ["1999-12", "2000-04", "2001-01", "2001-09", "2002-09", "2003-09", "2003-12"])
+		and inf["moments"] == ["1999-12", "2000-10", "2001-01", "2001-09", "2002-09", "2003-09", "2003-12"])
 	var cfg := Donnees.config_chapitre("1999", 3)
 	verifier("config_chapitre(« 1999 ») : début 1999-01, fin 2003-12, départ de Christine (12 000 F de compte, 75 000 F de Livret A)",
 		str(cfg["debut"]) == DEBUT and str(cfg["fin"]) == FIN and is_equal_approx(float(cfg["cc_depart"]) * Format.TAUX_EURO, 12000.0) and is_equal_approx(float(cfg["livret_depart"]) * Format.TAUX_EURO, 75000.0))
@@ -202,7 +202,7 @@ func _donnees() -> void:
 	verifier("Accueil (lot 12 §0.6) : aucun bloc « rattrapage » ni « declencheurs » dans banque.json ; pas de présentation de l'or (AB6)",
 		 not b.has("rattrapage") and not b.has("declencheurs") and not (b["presentations"] as Dictionary).has("AB6"))
 	var h: Dictionary = b["heritage"]
-	verifier("Donation des parents : 04/2000, 60 000 F, carte D08 sans « droits » ni « succession » dans son texte", str(h["av"]["d"]) == "2000-04" and float(h["av"]["montant_F"]) == 60000.0
+	verifier("Donation des parents : 10/2000, 60 000 F, carte D08 sans « droits » ni « succession » dans son texte", str(h["av"]["d"]) == "2000-10" and float(h["av"]["montant_F"]) == 60000.0
 		and not str(h["D08"]["texte"]).to_lower().contains("succession") and not str(h["D08"]["texte"]).contains("{droits}"))
 	# Mots interdits et longueurs
 	var interdit := []
@@ -524,7 +524,7 @@ func _profil(g: int, qui := "gerard") -> Dictionary:
 			ouvrir.append(d)
 	p["ouvrir"] = ouvrir
 	if qui == "christine" and p.has("bourse"):   # partie qui commence en 1999 : la bourse commence en 1999-2001 et passe par les actions génériques ou le tracker
-		var dep := Dates.lire("1999-06") + rng.randi_range(0, 24)
+		var dep := Dates.lire("1999-06") + rng.randi_range(0, 36)
 		if str(p["bourse"]["produit"]) != "sicav" and rng.randf() < 0.4:
 			dep = maxi(dep, Dates.lire("2001-02"))
 			p["bourse"]["action"] = "etf_cac40"
