@@ -525,6 +525,8 @@ func _extras_fiche(pid: String, info: Dictionary, a: int) -> void:
 		return
 	if not est_fonds_cote(pid):
 		return
+	if compact:
+		_droite.add_theme_constant_override("separation", 3)   # fiche d'un fonds coté (PEA + mention en plus) : tient dans 648 px sans dépasser
 	if bool(e.param_fonds(pid, "pea", false)):
 		var lp := _texte("Éligible au PEA", 18 if compact else 20, Style.ui(), Style.TEXTE_2)
 		lp.name = "EligiblePea"

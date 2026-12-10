@@ -209,7 +209,9 @@ func fin_demo(e: EtatPartie) -> void:
 	_etats_records = []
 	var multi := (b.get("titres", []) as Array).size() > 1 and not bool(rec.get("hors_record", false))
 	var plaques_l := (interieur - 18.0 - FOYER_ETROIT) if serre else 870.0
-	var ligne_record := _lignes_records(b, rec, compact, (interieur - 24.0) if compact else (floorf((plaques_l - 14.0) / 2.0) - 54.0 if serre else floorf((870.0 - 14.0) / 2.0) - 60.0))
+	_records_a_part = serre and (b.get("titres", []) as Array).size() >= 4   # 4 titres (20 ans) : les lignes de record quittent les plaques (trop étroites) pour la colonne de droite
+	var n_titres := maxi(1, (b.get("titres", []) as Array).size())   # 4 titres (20 ans) : chaque plaque et sa ligne de record se partagent la largeur des plaques
+	var ligne_record := _lignes_records(b, rec, compact, (interieur - 24.0) if compact else ((interieur - 870.0 - 24.0 - 60.0 if n_titres >= 4 else floorf((plaques_l - 14.0 * (n_titres - 1)) / n_titres) - 54.0) if serre else floorf((870.0 - 14.0) / 2.0) - 60.0))
 	var foyer := _bloc_foyer(e, b, compact, interieur - 24.0 - 40.0 - 110.0, serre)
 	var plaque: Control = _plaques(b, rec, compact, foyer, plaques_l if not compact else interieur - 24.0) if not titre_b.is_empty() else null
 	infos_fin = {"titre": str(titre_b.get("nom", "")), "pourquoi": plaque != null and str(titre_b.get("pourquoi", "")) != ""}
@@ -299,6 +301,9 @@ func fin_demo(e: EtatPartie) -> void:
 		lp.add_child(val)
 		droite.add_child(lp)
 		droite.add_child(comparaison)
+		if _records_a_part:
+			for c: Control in _records_separes:
+				droite.add_child(c)
 		if ligne_record != null and not multi:
 			droite.add_child(ligne_record)
 		droite.add_child(courbe)
@@ -497,6 +502,7 @@ func _lignes_detail(e: EtatPartie, a: int, compact: bool, interieur: float) -> A
 
 
 var _etats_records: Array = []      # états des deux lignes de record (chapitre, partie), recopiés dans infos_fin
+var _records_a_part := false
 var _records_separes: Array = []   # PC, plusieurs chapitres : [ligne du record de chapitre, ligne du record de partie] (rangées sous les plaques)
 
 
@@ -527,7 +533,7 @@ func _plaques(b: Dictionary, rec: Dictionary, compact: bool, foyer: Control, lar
 		pl.name = "PlaqueTitre_%s" % str(t.get("chapitre", ""))
 		pl.custom_minimum_size.x = l_une
 		var k := boite.get_child_count()
-		if k < _records_separes.size():
+		if k < _records_separes.size() and not _records_a_part:
 			(pl.find_child("ColPlaque", true, false) as Control).add_child(_records_separes[k])
 		boite.add_child(pl)
 	return boite
@@ -557,6 +563,8 @@ func _plaque_titre(b: Dictionary, rec: Dictionary, compact: bool, foyer: Control
 	ligne1.add_theme_constant_override("separation", 14)
 	var l1 := Style.label("VOTRE TITRE D'ÉPOQUE" + ((" · " + annees) if annees != "" else ""), 24 if compact else 20, Style.capitales(), Style.ACCENT)
 	l1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if annees != "" and not compact:
+		l1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # plaque étroite (4 titres) : « 1984-1988 » passe à la ligne au lieu d'élargir la plaque
 	ligne1.add_child(l1)
 	ligne1.custom_minimum_size.x = col_w
 	var badge: PanelContainer = null
@@ -574,9 +582,11 @@ func _plaque_titre(b: Dictionary, rec: Dictionary, compact: bool, foyer: Control
 	col.add_child(ligne1)
 	var nom := Style.label(str(t.get("nom", "")).to_upper(), 40 if compact else (32 if annees != "" else 48), Style.neon(), Style.TEXTE)
 	nom.name = "NomTitre"
+	if annees != "" and not compact and _records_a_part:
+		nom.add_theme_font_size_override("font_size", 26)
 	nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nom.custom_minimum_size.x = col_w
-	nom.max_lines_visible = 2
+	nom.max_lines_visible = 3 if (annees != "" and not compact and _records_a_part) else 2   # plaque étroite (4 titres) : « L'ÉCUREUIL DE LA CAISSE D'ÉPARGNE » entier
 	col.add_child(nom)
 	var pq := Style.label("« %s »" % str(t.get("pourquoi", "")), 26 if compact else (22 if annees != "" else 24), Style.ui(), Style.TEXTE)
 	pq.name = "PourquoiTitre"
