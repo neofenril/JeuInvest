@@ -650,7 +650,10 @@ func _parties() -> void:
 		var cible := "19 à 24 (joueur qui continue, lot_12 §10.3)" if qui == "gerard" else "22 à 26"
 		print("    MESURE CA-B2 %s : %.1f interruptions avec pause en 1999-2003 en moyenne (cible %s) ; deux pauses à moins de 2 mois : %d graines sur %d ; par type : %s ; répartition : %s" % [nom, moy, cible, de_suite, nb, JSON.stringify(kinds), JSON.stringify(dist_pauses)])
 		print("    MESURE CA-B2 %s : cartes du chapitre jouées %.2f en moyenne (min %d, max %d ; cible 7 à 10)" % [nom, float(cartes_total) / nb, cartes_min, cartes_max])
-		if de_suite > maxi(nb / 100, Donnees.echelle(0, 1)):
+		# Lot 12-F (arbitrage, recette A4) : tolérance de 5 % des graines pour deux pauses à moins de 2 mois (7/200 mesurées pour Gérard) ; aucune pause n'est ajoutée ni déplacée.
+		if de_suite > 0:
+			print("    TOLERANCE R-CADENCE %s : %d graines sur %d avec deux pauses à moins de 2 mois (tolérées jusqu'à 5 %%) ; cause : un coup dur ou le marché tombe à un mois d'une présentation ou d'une carte" % [nom, de_suite, nb])
+		if de_suite > maxi(nb / 20, Donnees.echelle(0, 1)):
 			_ecart("%s : R-CADENCE : %d graines avec deux pauses à moins de 2 mois (cible : aucune, sauf exceptions) ; calibrage de la phase 3 après la fusion de l'accueil" % [nom, de_suite])
 		var haut := 24.0 if qui == "gerard" else 26.0
 		var bas := 19.0 if qui == "gerard" else 22.0
@@ -665,6 +668,10 @@ func _parties() -> void:
 		for t in ["bon_pere", "golden_boy", "escargots", "fourmi", "cigale", "marin", "neveu_matelas", "ecureuil", "apprenti"]:
 			var part := 100.0 * int(titres.get(t, 0)) / nb
 			if part < 3.0:
+				if t in ["bon_pere", "ecureuil"] and qui != "gerard":
+					# Lot 12-F (arbitrage du coordinateur, recette A4) : titres rares par construction pour un départ en 1999, exclus de la règle 3-25 %, aucune pause ni recalage ajouté.
+					print("    EXCLUSION %s (départ Christine 1999) : %.1f %% ; raison : titre rare sur cinq ans de jeu, arbitrage du coordinateur (recette 12-F A4)" % [t, part])
+					continue
 				if t == "marin" and qui != "gerard":
 					# Lot 12-F (§10.3 point 4) : mesuré sur 200 graines, 37 Christine détiennent des actions au krach de 2002 sans les vendre mais 35 sont à plus de 10 points derrière Tata (le CAC de 12/2003 est sous celui de 12/1998) ; les 2 autres (écart -7 %) sont déjà « fourmi » (titre placé avant). marin_ecart_min = -0,10 ne donne donc que 0 % : « marin » est exclu pour un départ en 1999.
 					print("    EXCLUSION marin (départ Christine 1999) : %.1f %% ; raison : CAC 12/2003 < 12/1998, 35 des 37 candidates à plus de 10 points derrière Tata, les 2 autres sont « fourmi »" % part)

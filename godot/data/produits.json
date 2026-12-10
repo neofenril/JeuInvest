@@ -344,7 +344,7 @@
     "famille": "bourse",
     "notes": { "rendement": 1, "risque": 1, "dispo": 1, "fisc": 1 },
     "mots": { "rendement": "aucun", "risque": "aucun", "dispo": "immédiate", "fisc": "sans effet" },
-    "frais": "0,70 % puis 0,50 % (frais_en_ligne)",
+    "frais": "0,70 % par ordre, puis 0,50 % dès 2000",
     "indice": "Un courtier sur internet",
     "definition": "Un courtier en ligne passe vos ordres par internet, sans conseiller. Ses frais sont souvent deux à trois fois plus bas qu'en agence. La décision vous revient.",
     "fiche": "Un courtier en ligne passe vos ordres par internet, sans conseiller. Ses frais sont souvent deux à trois fois plus bas qu'en agence. La décision vous revient.",

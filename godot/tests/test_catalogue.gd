@@ -99,9 +99,27 @@ func _initialize() -> void:
 	verifier("BNP : action née en 10/1993 ; SCPI : paramètres de docs/47 §3.1 en données (part 1 000 F, frais 10 %, délai 3 mois)",
 		cat["bnp"]["type"] == "action" and cat["bnp"]["naissance"] == "1993-10" and float(Produits.params()["scpi"]["part_F"]) == 1000.0
 		and float(Produits.params()["scpi"]["frais_entree_pct"]) == 10.0 and int(Produits.params()["scpi"]["delai_vente_mois"]) == 3)
+	# Lot 12-F (recette A3) : aucun identifiant technique « (xxx_yyy) » dans un texte de produit (les clés commençant par « _ » sont des notes de développeur)
+	var regex := RegEx.new()
+	regex.compile("\\([a-z0-9]+(_[a-z0-9]+)+\\)")
+	var fautes: Array = []
+	_balayer("produits", Donnees.charger("produits"), regex, fautes)
+	verifier("A3 : aucun texte de produit ne contient un identifiant entre parenthèses de la forme (frais_en_ligne)", fautes.is_empty(), str(fautes))
 	print("")
 	print("=== test_catalogue : %d OK, %d KO ===" % [_ok, _ko])
 	quit(1 if _ko > 0 else 0)
+
+
+func _balayer(chemin: String, v: Variant, regex: RegEx, fautes: Array) -> void:
+	if v is Dictionary:
+		for k in v:
+			if not str(k).begins_with("_"):
+				_balayer(chemin + "." + str(k), v[k], regex, fautes)
+	elif v is Array:
+		for i in range((v as Array).size()):
+			_balayer("%s[%d]" % [chemin, i], v[i], regex, fautes)
+	elif v is String and regex.search(v) != null:
+		fautes.append("%s = %s" % [chemin, v])
 
 
 func verifier(nom: String, cond: bool, detail := "") -> void:
