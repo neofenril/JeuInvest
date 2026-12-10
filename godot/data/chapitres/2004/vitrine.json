@@ -1,0 +1,63 @@
+{
+  "_note": "Vitrine du chapitre 1999-2003 : L'ÉCLATEMENT DE LA BULLE INTERNET (lot 12, équipe B ; lot_12.md §5.3, qui prime sur docs/51 §3.7 : le 11 septembre n'est qu'une notification sobre). Cinq notifications sans pause (nouvelle économie 11/2000, glissade 08/2001, 11 septembre 09/2001, confiance 07/2002, Irak 03/2003) et UNE étape à pause : 09/2002, « La bulle a éclaté », avec la courbe de trois fins de mois (08/2000, 09/2001, 09/2002 : 6 625 / 4 079 / 2 777, A, docs/50 §1.1). AUCUNE donnée journalière : seulement des fins de mois. Les chiffres des textes sont CALCULÉS sur la série du jeu ({indice} fin de mois, {indice_avant} fin du mois précédent, {variation} = écart ABSOLU en % avec le mois précédent : le verbe du texte porte le sens ; test_chapitre_1999 vérifie chaque signe). pause : false = notification sans pause (type « -silencieux » : la hausse de 12/1999 est donc dans marche.json > contexte) ; true = modale « marche » avec choix. courbe : mois dont la fin de mois est tracée ; mention : sous la courbe ; lecon : rappel affiché avec la courbe. sobre : l'étape du 11 septembre est sobre (aucune bulle de voisin ce mois et le suivant, aucun effet de choc : lot 12, demande D11) ; la clé « sobre » est ajoutée à la phase 2 (socle).",
+  "etapes": [
+    {
+      "mois": "2005-11",
+      "pause": false,
+      "source": "media",
+      "date_journal": "novembre 2000",
+      "gravite": "baisse",
+      "titre": "Les valeurs internet plongent",
+      "texte": "Les valeurs de la nouvelle économie s'effondrent depuis le printemps. L'indice, lui, ne recule que de {variation} % en novembre : la chute se cache dans quelques titres."
+    },
+    {
+      "mois": "2006-08",
+      "pause": false,
+      "source": "media",
+      "date_journal": "août 2001",
+      "gravite": "baisse",
+      "titre": "La Bourse glisse",
+      "texte": "Fin août : la Bourse de Paris recule de {variation} %. Les valeurs de la nouvelle économie n'en finissent plus de baisser."
+    },
+    {
+      "mois": "2006-09",
+      "pause": false,
+      "sobre": true,
+      "source": "media",
+      "date_journal": "septembre 2001",
+      "gravite": "baisse",
+      "titre": "11 septembre",
+      "texte": "Des avions détournés frappent New York et Washington. Wall Street reste fermée quatre jours. Paris termine septembre en recul de {variation} %."
+    },
+    {
+      "mois": "2007-07",
+      "pause": false,
+      "source": "media",
+      "date_journal": "juillet 2002",
+      "gravite": "baisse",
+      "titre": "La confiance s'effondre",
+      "texte": "Scandales comptables aux États-Unis, crise chez Vivendi Universal : la Bourse de Paris perd {variation} % en juillet."
+    },
+    {
+      "mois": "2007-09",
+      "pause": true,
+      "source": "media",
+      "date_journal": "septembre 2002",
+      "gravite": "baisse",
+      "titre": "La bulle a éclaté",
+      "texte": "Internet, télécoms, médias : la nouvelle économie a fondu. Fin septembre, l'indice est à {indice} points, moins de la moitié de son niveau de l'été 2000.",
+      "courbe": ["2005-08", "2006-09", "2007-09"],
+      "mention": "Fins de mois seulement : entre deux, la Bourse a fait des allers-retours.",
+      "lecon": "Une bulle ne se reconnaît qu'après coup : on ne place en actions que l'argent qui peut attendre des années."
+    },
+    {
+      "mois": "2008-03",
+      "pause": false,
+      "source": "media",
+      "date_journal": "mars 2003",
+      "gravite": "baisse",
+      "titre": "La guerre en Irak",
+      "texte": "La guerre en Irak commence. Depuis l'été 2000, la Bourse de Paris a perdu plus de la moitié de sa valeur."
+    }
+  ]
+}

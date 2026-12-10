@@ -1,0 +1,5 @@
+{
+  "_note": "Lot 13 (S2) : période P0 = période P1 (data/periode_p1.json, chapitres fusionnés) prolongée VERS L'ARRIÈRE par le segment « avant » du chapitre 1977 (data/chapitres/1977/marche.json). Sans ce chapitre ouvert, P0 est identique à P1. Les parties qui partent de 1977 jouent dans P0 (mois 0 = janvier 1977) ; toutes les autres restent dans P1, dont l'origine ne bouge pas (les sauvegardes comptent leurs mois depuis janvier 1978). Les cours de 1978 et après sont identiques au bit dans P0 et P1.",
+  "id": "P0",
+  "base": "P1"
+}

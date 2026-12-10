@@ -2,7 +2,7 @@
   "_note": "Règles chiffrées (03 §7). Montants en euros sauf mention. Taux en %.",
   "_impots": "Fiscalité simplifiée « taux unique » (01 §7.4, arbitrage A6). cto = compte-titres (dividendes, coupons, plus-values) ; pea5 = PEA de plus de 5 ans (null : PEA inexistant).",
   "impots": [
-    { "de": 1978, "cto": 16, "pea5": null },
+    { "de": 1977, "cto": 16, "pea5": null },
     { "de": 1992, "cto": 16, "pea5": 0 },
     { "de": 1998, "cto": 26, "pea5": 10 },
     { "de": 2005, "cto": 26, "pea5": 11 },

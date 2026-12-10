@@ -1,0 +1,5 @@
+{
+  "_note": "SQUELETTE (lot 13, S1) : segment de marché du chapitre 2004-2008 sans ancrage de titre : l'indice suit data/series.json (clôture de décembre de chaque année), les titres de 1978-2003 prolongent l'indice (bêta 1, bruit propre). L'équipe du chapitre ajoute ici ses ancrages (produits.<id>.ancrages), ses événements et son contexte (docs/lots/lot_13.md §1.3).",
+  "segment": { "depuis": "2004-01", "jusqua": "2008-12", "graine": 20040101 },
+  "produits": {}
+}

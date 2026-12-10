@@ -2455,12 +2455,12 @@ func _notifs_rue(notifs: Array, pause: bool) -> void:
 # --- Krach (10/1987) et « un an après » (10/1988) ---
 
 func _est_krach(ev: Dictionary) -> bool:
-	return str(ev.get("type", "")) == "-" and Dates.lire(ev["d"]) == Dates.lire(str(Krach.donnees()["mois_krach"]))
+	return str(ev.get("type", "")) == "-" and Krach.donnees().has("mois_krach") and Dates.lire(ev["d"]) == Dates.lire(str(Krach.donnees()["mois_krach"]))
 
 
 ## Mois (index) de l'interruption datée « Le krach, un an après » ; -1 si la rue est éteinte ou déjà vue.
 func mois_gazette() -> int:
-	if not rue_active() or bool(quartier.get("gazette_vue", false)):
+	if not rue_active() or bool(quartier.get("gazette_vue", false)) or not Krach.donnees().has("mois_un_an_apres"):   # lot 13 (S3) : un chapitre peut n'avoir aucun « un an après » (2004-2008 : le krach de 2008 tombe en fin de plage)
 		return -1
 	return Dates.lire(str(Krach.donnees()["mois_un_an_apres"])) - mk.ab_debut
 

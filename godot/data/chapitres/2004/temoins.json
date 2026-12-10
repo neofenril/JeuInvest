@@ -1,0 +1,45 @@
+{
+  "_note": "Les témoins du bilan (03 §7.8) et leurs répliques selon leur rang (04 §1 Q4). devant : le témoin est devant le joueur ; derriere : le joueur est premier et ce témoin est deuxième.",
+  "matelas": {
+    "nom": "Tonton Matelas",
+    "initiale": "M",
+    "regle": "Garde tout sur son compte courant.",
+    "devant": "Au moins, mes billets, je peux les toucher !",
+    "derriere": "Bah… sous le matelas, au moins, je dors tranquille."
+  },
+  "livret": {
+    "nom": "Tata Livret",
+    "initiale": "L",
+    "regle": "Met tout sur le Livret A, dans la limite du plafond.",
+    "devant": "Le Livret A, mon petit, ça ne fait jamais de mauvaise surprise.",
+    "derriere": "Vous avez pris des risques… et ça a payé. Bravo !"
+  },
+  "indice": {
+    "nom": "Cousin Indice",
+    "initiale": "C",
+    "regle": "Garde 3 mois de dépenses sur le livret, puis place tout le reste chaque mois dans un fonds indiciel, sans jamais paniquer.",
+    "devant": "J'ai tout mis dans l'indice chaque mois, sans jamais regarder les cours. Ennuyeux, mais efficace !",
+    "derriere": "Chapeau ! Vous avez fait mieux que l'indice. Peu de gens y arrivent."
+  },
+  "jeanmi": {
+    "nom": "Jean-Mi", "initiale": "J",
+    "regle": "Garde tout sur son compte, en attendant mieux.",
+    "regle_apres": "Tout sur une seule action, en ligne, comptant.",
+    "devant": "Même avec ma France Télécom, je suis devant ? Il s'est passé quoi chez vous ?",
+    "derriere": "Un seul panier, deux fois. Cette fois, j'ai compris.",
+    "_saison4": "Saison 4 de Jean-Mi (docs/51 §3.8, docs/55 §3.5) : courtier en ligne, tout sur UNE action en 03/2000 (comptant, aucun crédit), vendue en 06/2003 pour les études de son enfant ; moteur de 1987 (Quartier.pas_mensuel). plan.titre = « france_telecom » : série cachée de marche.json (docs/53 §4), jamais au carnet ; « rearmer » : le plan de 2000 s'ouvre même si Jean-Mi a déjà liquidé un plan de 1984-1993 (Gérard). J2 : derrière Tata d'au moins 10 % en 12/2003, mesurée par test_chapitre_1999.",
+    "rearmer": true,
+    "plan": {
+      "titre": "peugeot",
+      "ouverture": "2005-03",
+      "couverture_part": 0.9,
+      "couverture_min": 0,
+      "levier": 1.0,
+      "report_mensuel": 0,
+      "renfort": { "mois": "2099-12", "part": 0.0 },
+      "liquidation": "2008-06",
+      "voiture": { "achat": "2099-12", "prix": 0.0, "apport": 0.0, "credit": 0.0, "duree_mois": 48, "taux": 0.12, "vente": "2099-12", "decote": [["2099-12", 0.0]] },
+      "remboursement": { "debut": "2099-12", "mensuel": 0.0 }
+    }
+  }
+}

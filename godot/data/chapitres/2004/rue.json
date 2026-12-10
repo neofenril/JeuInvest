@@ -1,0 +1,86 @@
+{
+  "_note": "La rue du chapitre 1999-2003 (lot 12, équipe B ; docs/51 §3.8) : passages des voisins, bulles réactives, kiosque de la Gazette. Même structure que 1984 et 1989 (scripts/logique/quartier.gd). Ids propres au chapitre (AP = passages, AR = réactives, AK = kiosque) : ceux des chapitres précédents sont déjà « vus » dans une partie venue d'avant. Saison 4 de Jean-Mi : tout sur France Télécom en 03/2000 (action « cachée » de marche.json, jamais achetable par le joueur), vendue en 06/2003 ; dosage inchangé : 8 passages dont 5 ★ (AP04, AP07, AP09, AP10, AP12), mesuré par test_rue_mesures. Aucun passage ni kiosque en 2001-09 et 2001-10 (sobriété du 11 septembre, lot_12.md §5.3). Aucun crédit, privatisation ni prénom en dur (gabarits Gabarits). Textes ≤ 15 mots (passages), jamais d'ordre d'achat ni de prévision hors de la bouche de Jean-Mi.",
+  "actif": false,
+  "_budgets": "Mêmes règles qu'en 1984 (voisin_ecart_mois, decalage_max, kiosque_decalage_max, par_mois, rang_ecart_mois). rang_premier_mois : Jean-Mi n'entre dans le classement qu'en 04/2000, le mois qui suit son achat.",
+  "budgets": { "voisin_ecart_mois": 2, "decalage_max": 2, "kiosque_decalage_max": 1, "par_mois": 1, "rang_ecart_mois": 6, "rang_premier_mois": "2005-04" },
+  "personnages": {
+    "lopez": { "nom": "Mme Lopez", "initiale": "L" },
+    "lefranc": { "nom": "M. Lefranc", "initiale": "F" }
+  },
+  "classement": {
+    "vous": { "nom": "Vous", "initiale": "V" },
+    "titre_rang": "Classement de la rue",
+    "titre_kiosque": "LA GAZETTE"
+  },
+  "_passages": "mois = mois du passage ; qui = lopez | matelas | livret | jeanmi | lefranc ; cle = passage ★ (jamais abandonné, historisé) ; long = carte de lecture (texte_long) ; persistant = reste à l'écran jusqu'au toucher.",
+  "passages": [
+    { "id": "AP01", "mois": "2004-02", "qui": "lopez", "cle": true, "long": true,
+      "texte": "L'euro, internet, un nouveau siècle : la rue change, pas ses habitants !",
+      "texte_long": "Tata Livret met tout sur son Livret A. Tonton Matelas garde tout sur son compte. Jean-Mi, échaudé par la Bourse en 1998, jure qu'on ne l'y reprendra plus. Mêmes revenus que vous : seule change la façon de placer. Le classement est dans « Mon argent »." },
+    { "id": "AP02", "mois": "2004-06", "qui": "jeanmi", "cle": false, "long": false,
+      "texte": "Mon beau-frère a triplé sa mise sur internet. Je ne dors plus." },
+    { "id": "AP03", "mois": "2004-10", "qui": "jeanmi", "cle": false, "long": false,
+      "texte": "J'ai ouvert un compte en ligne. Pas de banquier pour me freiner !" },
+    { "id": "AP04", "mois": "2005-03", "qui": "jeanmi", "persistant": true, "cle": true, "long": true,
+      "texte": "Tout sur France Télécom, en ligne, comptant ! L'avenir, c'est le téléphone.",
+      "texte_long": "Jean-Mi passe par un courtier en ligne, comme vous le pouvez depuis 1998 : toutes ses économies sur une seule action, comptant." },
+    { "id": "AP05", "mois": "2005-09", "qui": "jeanmi", "cle": false, "long": false,
+      "texte": "Un tiers de perdu en six mois. Une petite correction, rien de plus." },
+    { "id": "AP06", "mois": "2005-12", "qui": "livret", "cle": false, "long": false,
+      "texte": "Mon Livret A est remonté à 3 %. Et vos actions internet ?" },
+    { "id": "AP07", "mois": "2006-06", "qui": "jeanmi", "persistant": true, "cle": true, "long": false,
+      "texte": "France Télécom a perdu les deux tiers. Je ne vends pas : ça remontera." },
+    { "id": "AP08", "mois": "2006-12", "qui": "matelas", "cle": false, "long": false,
+      "texte": "Dans deux mois, mes billets du matelas ne vaudront plus rien au marché." },
+    { "id": "AP09", "mois": "2007-06", "qui": "jeanmi", "persistant": true, "cle": true, "long": false,
+      "texte": "Moins 95 %. Je n'ose plus ouvrir mon relevé." },
+    { "id": "AP10", "mois": "2008-06", "qui": "jeanmi", "persistant": true, "cle": true, "long": true,
+      "texte": "J'ai tout vendu pour les études du petit. Il me reste un dixième.",
+      "texte_long": "Jean-Mi a tout mis sur une seule action, en pleine euphorie, sans personne pour le freiner. Un seul titre peut perdre presque tout ; l'indice, sur la même période, a perdu la moitié." },
+    { "id": "AP11", "mois": "2008-09", "qui": "lopez", "cle": false, "long": false,
+      "texte": "Jean-Mi s'est mis au Livret A. Il dit que Tata avait raison." },
+    { "id": "AP12", "mois": "2008-11", "qui": "jeanmi", "persistant": true, "cle": true, "long": false,
+      "texte": "Un seul panier, deux fois. Cette fois, on diversifie." }
+  ],
+  "_reactives": "declencheur = achat_action (1er achat d'une action) | projet_realise. par_projet : texte selon l'id du projet réalisé.",
+  "reactives": [
+    { "id": "AR01", "qui": "lopez", "declencheur": "achat_action",
+      "texte": "Actionnaire ? Mon petit-fils achète sur internet, en pyjama !" },
+    { "id": "AR02", "qui": "lopez", "declencheur": "projet_realise",
+      "texte": "Bravo pour le projet, toute la rue en parle !",
+      "par_projet": {
+        "P1A": "Une cuisine neuve ? Vous m'inviterez !",
+        "P1B": "Rome ! Jetez une pièce dans la fontaine pour moi.",
+        "P1C": "Une Scénic ! Toute la rue en parle.",
+        "P2A": "Le Québec ! Rapportez-moi du sirop d'érable.",
+        "P2B": "Une baignoire ! La mienne date de 1960."
+      } }
+  ],
+  "rang": {
+    "jeanmi_devant": "Jean-Mi passe devant vous dans la rue. Tout le café est au courant.",
+    "vous_devant": "Vous repassez devant Jean-Mi au classement de la rue."
+  },
+  "_kiosque": "9 titres de la Gazette (docs/51 §3.8) ; la crise russe a un an en 09/1999 (4 591 > 4 177). cert = certitude de la date. Rien en 2001-09 ni 2001-10 (sobriété).",
+  "kiosque": [
+    { "id": "AK01", "mois": "2004-01", "texte": "L'euro est né : la Bourse de Paris cote en euros", "cert": "A" },
+    { "id": "AK10", "mois": "2004-07", "texte": "L'or au plus bas depuis vingt ans : Londres vend ses lingots", "cert": "A" },
+    { "id": "AK02", "mois": "2004-08", "texte": "Éclipse totale sur le nord de la France", "cert": "A" },
+    { "id": "AK03", "mois": "2004-09", "texte": "Un an après la crise russe, la Bourse a effacé sa chute", "cert": "A" },
+    { "id": "AK04", "mois": "2004-12", "texte": "Tempêtes : la France dévastée", "cert": "A" },
+    { "id": "AK05", "mois": "2005-03", "texte": "France Télécom dépasse 200 € en séance", "cert": "A" },
+    { "id": "AK06", "mois": "2005-09", "texte": "Le CAC 40 touche 6 922 points, record historique", "cert": "A" },
+    { "id": "AK07", "mois": "2005-12", "texte": "Vivendi s'offre Universal", "cert": "B" },
+    { "id": "AK08", "mois": "2007-04", "texte": "Le Pen au second tour : la France sous le choc", "cert": "A" },
+    { "id": "AK09", "mois": "2008-06", "texte": "Retraites : la réforme Fillon votée dans la douleur", "cert": "A" }
+  ],
+  "_etapes_jeanmi": "Libellé court de l'étape de Jean-Mi (jeanmi_resume()[etape_texte]) : garde son argent, tout sur une action (France Télécom), a tout vendu.",
+  "etapes_jeanmi": {
+    "attend": "garde son argent",
+    "position": "tout sur une action",
+    "porsche": "tout sur une action",
+    "liquide": "a tout vendu",
+    "rembourse": "rembourse"
+  },
+  "_levier": "Gabarit de la phrase du levier de 1987 (conservé pour une partie venue de 1984 : l'état de Jean-Mi traverse le chapitre).",
+  "levier": "Avec {couverture}, Jean-Mi en a joué {position} au règlement mensuel (acheter à crédit sur la Bourse). Peugeot a perdu {baisse} : {perte} de perte. Ses {couverture} y sont passés, et il en doit encore {dette}."
+}
