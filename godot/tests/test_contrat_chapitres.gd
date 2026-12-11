@@ -14,7 +14,7 @@ const DOSSIER_CAS := "res://tests/donnees/contrat"
 const REFERENCES := ["1984", "1989"]   # chapitres qui définissent les champs permis
 const OBLIGATOIRES := ["chapitre", "banque", "foyer", "evenements_vie", "projets", "rue", "temoins", "titres", "intro", "vitrine"]
 const FACULTATIFS := ["krach", "marche", "catalogue", "profils"]
-const CHAMPS_MARCHE := ["segment", "depuis", "jusqua", "graine", "produits", "evenements", "contexte", "ancragesIndice", "moisCrise", "nomsIndice"]
+const CHAMPS_MARCHE := ["segment", "avant", "depuis", "jusqua", "graine", "produits", "evenements", "contexte", "ancragesIndice", "moisCrise", "nomsIndice"]
 ## Date de convention « jamais » (temoins.json : plan sans échéance) : jamais comptée comme une date de chapitre.
 const DATE_JAMAIS := "2099-12"
 ## Clés ajoutées par le contrat v2 (lot 12), par fichier : permises même si 1984 et 1989 ne les portent pas.
@@ -28,7 +28,8 @@ const TYPES_PRODUITS := ["cc", "livret", "pel", "emprunt", "av", "sicav", "actio
 ##  en dur dans les textes, certitudes non portées ;
 ##  1989 : certitude des présentations de la banque et des événements non portée (cartes et options de projets, oui).
 ## C4fin (lot 12) : 1994 et 1999 sont encore des squelettes copiés de 1989, qui présentent des titres nommés après leur « fin » : levé par les équipes A et B.
-const EXEMPTIONS := {"1984": ["C1v", "C5", "C6"], "1989": ["C6p"], "1994": ["C4fin", "C9rat"], "1999": ["C4fin", "C9rat"]}
+const EXEMPTIONS := {"1984": ["C1v", "C5", "C6"], "1989": ["C6p"], "1994": ["C4fin", "C9rat"], "1999": ["C4fin", "C9rat"],
+	"1977": ["C1v", "C5", "C6"]}   # lot 13 : 1977 est un squelette copié de 1984 (sans vitrine, prénoms de Gérard et de Sylvie en dur, certitudes non portées)
 ## Jetons remplis par Gabarits (genre, prénoms) et par le moteur (Format.gabarit) : toute autre accolade serait une faute de frappe.
 const JETONS := ["prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p",
 	"Prenom", "Proche", "Conjoint", "Le", "La", "Il", "Elle", "Civilite", "De_proche", "De_conjoint",
@@ -66,6 +67,7 @@ func _initialize() -> void:
 	_cas_casses()
 	_cas_internes()
 	_cas_v2()
+	_cas_avant()
 	print("")
 	print("=== test_contrat_chapitres : %d OK, %d KO ===" % [_ok, _ko])
 	quit(1 if _ko > 0 else 0)
@@ -243,6 +245,22 @@ func controler(meta: Dictionary, fichiers: Dictionary, exemptions: Array = []) -
 		var seg: Dictionary = (d["marche"] as Dictionary).get("segment", {})
 		if seg.is_empty():
 			msgs.append("C2 : marche.json sans « segment »")
+		elif bool(seg.get("avant", false)):
+			# Lot 13 (S2, contrat amendé) : un segment « avant » prolonge la période de base VERS L'ARRIÈRE : il commence au début du
+			# chapitre et se termine en décembre qui précède la période de base (periode_p1.json : début 1978 -> 1977-12).
+			var base_p := _json("res://data/periode_p1.json")
+			var fin_avant := "%d-12" % (int(base_p.get("debut", 1978)) - 1)
+			if str(seg.get("depuis", "")) != str(meta["debut"]):
+				msgs.append("C2 : segment avant : depuis (%s) doit être le début du chapitre (%s)" % [str(seg.get("depuis", "")), str(meta["debut"])])
+			if str(seg.get("jusqua", "")) != fin_avant:
+				msgs.append("C2 : segment avant : jusqua (%s) doit être le décembre qui précède la période de base (%s)" % [str(seg.get("jusqua", "")), fin_avant])
+			for pid: String in (d["marche"] as Dictionary).get("produits", {}):
+				for a: Array in (d["marche"]["produits"][pid] as Dictionary).get("ancrages", []):
+					if Dates.lire(str(a[0])) > Dates.lire(fin_avant):
+						msgs.append("C2 : ancrage de %s hors du segment avant : %s" % [pid, str(a[0])])
+			for g: Array in _graines_monde:
+				if int(g[1]) == int(seg.get("graine", -1)) and str(g[0]) != str(meta["id"]):
+					msgs.append("C2 : graine de segment %d déjà prise (%s)" % [int(seg["graine"]), str(g[0])])
 		else:
 			if str(seg.get("depuis", "")) != str(meta["debut"]):
 				msgs.append("C2 : segment.depuis (%s) doit être le début du chapitre (%s)" % [str(seg.get("depuis", "")), str(meta["debut"])])
@@ -329,6 +347,9 @@ func _raccord(meta: Dictionary, marche: Dictionary) -> Array:
 	if seg.is_empty() or not seg.has("depuis"):
 		return msgs
 	var depuis := Dates.lire(str(seg["depuis"]))
+	var est_avant := bool(seg.get("avant", false))
+	if est_avant:
+		depuis -= 1   # lot 13 : le décembre qui précède le segment « avant » est la case 0 de la période P0 : un ancrage y est permis
 	for pid: String in marche.get("produits", {}):
 		for a: Array in (marche["produits"][pid] as Dictionary).get("ancrages", []):
 			if Dates.lire(str(a[0])) < depuis:
@@ -337,6 +358,30 @@ func _raccord(meta: Dictionary, marche: Dictionary) -> Array:
 		if Dates.lire(str(a[0])) < depuis:
 			msgs.append("C3 : raccord : l'ancrage d'indice %s précède le segment (%s)" % [str(a[0]), str(seg["depuis"])])
 	if not msgs.is_empty():
+		return msgs
+	if est_avant:
+		# Contrat amendé (lot 13, S2) : tous les cours de la période de base (1978 et après) restent IDENTIQUES AU BIT quand la fenêtre recule.
+		var base_a := _json("res://data/periode_p1.json")
+		var sans_a := Marche.new(base_a)
+		var avec_a := Marche.new(Donnees.fusionner_periode(base_a, [{"source": str(meta["id"]), "donnees": marche}]))
+		var dec := sans_a.ab_debut - avec_a.ab_debut
+		var diff := ""
+		if dec <= 0 or avec_a.n_cases != sans_a.n_cases + dec:
+			diff = "la fenêtre n'a pas reculé (décalage %d)" % dec
+		else:
+			for id3: String in ["indice"] + sans_a.prix.keys():
+				var ta: PackedFloat64Array = sans_a.indice if id3 == "indice" else sans_a.prix[id3]
+				var tb: PackedFloat64Array = avec_a.indice if id3 == "indice" else avec_a.prix[id3]
+				for k in ta.size():
+					var u := ta[k]
+					var w := tb[k + dec]
+					if not ((is_nan(u) and is_nan(w)) or u == w):
+						diff = "%s case %d" % [id3, k]
+						break
+				if diff != "":
+					break
+		if diff != "":
+			msgs.append("C3 : raccord : le segment avant modifie un cours de la période de base (%s)" % diff)
 		return msgs
 	# Marché des chapitres précédents (réels, début antérieur) avec et sans ce segment
 	var base := _json("res://data/periode_p1.json")
@@ -840,3 +885,37 @@ func _cas_v2() -> void:
 			if m.begins_with(str(c[0]) + " :"):
 				trouve = true
 		verifier("Contrat v2 %s (%s) : refusé avec un message clair" % [c[0], c[1]], trouve, str(msgs.slice(0, 3)))
+
+
+## Contrat amendé (lot 13, S2) : segment « avant » (marche vers l'arrière, période P0). Chapitre 1977 réel, puis cassures en mémoire.
+func _cas_avant() -> void:
+	print("--- contrat amendé : segment « avant » (lot 13) ---")
+	var base := _lire_chapitre(RACINE, "1977")
+	var meta := {"id": "1977", "debut": "1977-01", "fin": "1983-12"}
+	var cas := [
+		["OK", "segment avant bien formé (depuis = début du chapitre, jusqua = 1977-12, ancrage de 12/1976)", {}],
+		["C2", "segment avant : jusqua = fin du chapitre", {"jusqua": "1983-12"}],
+		["C2", "segment avant : depuis différent du début du chapitre", {"depuis": "1977-03"}],
+		["C2", "segment avant : ancrage dans la période de base", {"ancrage": ["1978-02", 100]}],
+		["C3", "segment avant : ancrage deux mois avant le segment", {"ancrage": ["1976-11", 100]}],
+		["C2", "segment avant : graine déjà prise par un autre chapitre", {"graine": 19940101}],
+	]
+	for c: Array in cas:
+		var copie: Dictionary = {}
+		for nom: String in base:
+			copie[nom] = (base[nom] as Dictionary).duplicate(true)
+		var seg: Dictionary = copie["marche"]["segment"]
+		for k: String in (c[2] as Dictionary):
+			if k == "ancrage":
+				copie["marche"]["produits"]["elf"]["ancrages"] = [c[2][k]]
+			else:
+				seg[k] = c[2][k]
+		var msgs := controler(meta, copie, EXEMPTIONS["1977"])
+		if c[0] == "OK":
+			verifier("Contrat amendé : %s, accepté" % c[1], msgs.is_empty(), str(msgs.slice(0, 3)))
+			continue
+		var trouve := false
+		for m: String in msgs:
+			if m.begins_with(str(c[0]) + " :"):
+				trouve = true
+		verifier("Contrat amendé %s (%s) : refusé avec un message clair" % [c[0], c[1]], trouve, str(msgs.slice(0, 3)))

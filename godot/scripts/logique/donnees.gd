@@ -91,13 +91,16 @@ static func fusionner_periode(p: Dictionary, fragments: Array) -> Dictionary:
 	if fragments.is_empty():
 		return p
 	var out := p.duplicate(true)
-	var segments: Array = []
+	var segments: Array = out.get("segments", [])   # lot 13 : une période dérivée (P0) garde les segments de sa base
 	var produits: Array = out.get("produits", [])
 	for f: Dictionary in fragments:
 		var m: Dictionary = f["donnees"]
 		var seg: Dictionary = (m.get("segment", {}) as Dictionary).duplicate(true)
 		seg["source"] = str(f.get("source", ""))
 		segments.append(seg)
+		if bool(seg.get("avant", false)):   # lot 13 (S2) : segment placé avant la période de base (période P0) : la fenêtre recule, la base reste identique
+			out["debut_base"] = int(out.get("debut_base", out["debut"]))
+			out["debut"] = mini(int(out["debut"]), Dates.annee(Dates.lire(str(seg.get("depuis", "1900-01")))))
 		out["fin"] = maxi(int(out.get("fin", 0)), Dates.annee(Dates.lire(str(seg.get("jusqua", "1900-01")))))
 		for cle in ["ancragesIndice", "moisCrise", "nomsIndice", "evenements", "contexte"]:
 			if m.has(cle):
@@ -127,6 +130,10 @@ static func fusionner_periode(p: Dictionary, fragments: Array) -> Dictionary:
 
 ## Applique les fragments des chapitres à un fichier du monde.
 static func _avec_fragments(nom: String, d: Dictionary) -> Dictionary:
+	if nom.begins_with("periode_") and d.has("base"):   # lot 13 : période dérivée (P0 = P1 + segment « avant » du chapitre 1977)
+		var base_p: Dictionary = charger("periode_" + str(d["base"]).to_lower()).duplicate(true)
+		base_p["id"] = str(d.get("id", base_p.get("id", "")))
+		d = base_p
 	if nom == "produits" or nom == "salaires" or nom.begins_with("periode_"):
 		var chapitres_index: Array = index().get("chapitres", [])
 		if nom == "produits" or nom == "salaires":
