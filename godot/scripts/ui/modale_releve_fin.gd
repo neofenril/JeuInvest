@@ -183,6 +183,8 @@ func fin_demo(e: EtatPartie) -> void:
 	# M5 : plusieurs titres (dix ans) au PC : plaques larges et basses, foyer étroit, courbe qui prend la hauteur restante ;
 	# tout doit tenir sans défilement dans la zone la plus basse (972 px à 1152 × 648)
 	var serre := not compact and (b.get("titres", []) as Array).size() > 1
+	# Lot 13 (A2) : 5 ou 6 titres au PC : plaques sur 3 colonnes pleine largeur, foyer sur une ligne (sans la liste des projets), records sous la rue
+	var dense := not compact and (b.get("titres", []) as Array).size() >= 5
 	sf.content_margin_left = 20 if compact else 40
 	sf.content_margin_right = 20 if compact else 40
 	sf.content_margin_top = 8 if compact or serre else 30
@@ -208,12 +210,12 @@ func fin_demo(e: EtatPartie) -> void:
 	_records_separes = []
 	_etats_records = []
 	var multi := (b.get("titres", []) as Array).size() > 1 and not bool(rec.get("hors_record", false))
-	var plaques_l := (interieur - 18.0 - FOYER_ETROIT) if serre else 870.0
+	var plaques_l := interieur if dense else ((interieur - 18.0 - FOYER_ETROIT) if serre else 870.0)
 	_records_a_part = serre and (b.get("titres", []) as Array).size() >= 4   # 4 titres (20 ans) : les lignes de record quittent les plaques (trop étroites) pour la colonne de droite
 	var n_titres := maxi(1, (b.get("titres", []) as Array).size())   # 4 titres (20 ans) : chaque plaque et sa ligne de record se partagent la largeur des plaques
-	var ligne_record := _lignes_records(b, rec, compact, (interieur - 24.0) if compact else ((interieur - 870.0 - 24.0 - 60.0 if n_titres >= 4 else floorf((plaques_l - 14.0 * (n_titres - 1)) / n_titres) - 54.0) if serre else floorf((870.0 - 14.0) / 2.0) - 60.0))
-	var foyer := _bloc_foyer(e, b, compact, interieur - 24.0 - 40.0 - 110.0, serre)
-	var plaque: Control = _plaques(b, rec, compact, foyer, plaques_l if not compact else interieur - 24.0) if not titre_b.is_empty() else null
+	var ligne_record := _lignes_records(b, rec, compact, (interieur - 24.0) if compact else (415.0 if dense else (interieur - 870.0 - 24.0 - 60.0 if n_titres >= 4 else floorf((plaques_l - 14.0 * (n_titres - 1)) / n_titres) - 54.0) if serre else floorf((870.0 - 14.0) / 2.0) - 60.0))
+	var foyer := _bloc_foyer(e, b, compact, interieur - 24.0 - 40.0 - 110.0, serre, dense)
+	var plaque: Control = _plaques(b, rec, compact, foyer, plaques_l if not compact else interieur - 24.0, dense) if not titre_b.is_empty() else null
 	infos_fin = {"titre": str(titre_b.get("nom", "")), "pourquoi": plaque != null and str(titre_b.get("pourquoi", "")) != ""}
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 24)
@@ -235,7 +237,7 @@ func fin_demo(e: EtatPartie) -> void:
 	else:
 		_bloc_rue(bloc, barres, classement, compact, a)
 		if serre:
-			barres.custom_minimum_size.y = 4.0 * 44.0
+			barres.custom_minimum_size.y = 4.0 * (38.0 if dense else 44.0)
 	bloc.add_child(barres)
 	if not classement.is_empty():
 		var rep: Dictionary = Quartier.replique_rue(classement)
@@ -257,7 +259,7 @@ func fin_demo(e: EtatPartie) -> void:
 	var comparaison := _bloc_comparaison_livret(e, a, pct, (interieur - 24.0 - 640.0 - 24.0 - 80.0) if compact else droite_l - 110.0)
 	var courbe := _courbe_cinq_ans(e, duree, 110.0 if serre else 150.0, serre)
 	# Détail : frais, produits, exemple, phrase de synthèse
-	var detail: Array = _lignes_detail(e, a, compact, interieur)
+	var detail: Array = _lignes_detail(e, a, compact, interieur, dense)
 	if serre and not detail.is_empty():
 		# dix ans au PC : « Argent mis de côté » rejoint la ligne des frais et des produits (une ligne de hauteur gagnée)
 		var mis: Control = details_rue.pop_back()
@@ -277,14 +279,15 @@ func fin_demo(e: EtatPartie) -> void:
 	boutons.add_child(quitter)
 	if not compact:
 		# PC : bande titre + foyer, puis deux colonnes (la rue | le patrimoine, la comparaison, le record, la courbe), puis le détail
-		var bande := HBoxContainer.new()
-		bande.add_theme_constant_override("separation", 18)
+		var bande: BoxContainer = VBoxContainer.new() if dense else HBoxContainer.new()
+		bande.add_theme_constant_override("separation", 6 if dense else 18)
 		v.add_child(bande)
 		if plaque != null:
 			plaque.custom_minimum_size.x = plaques_l
 			bande.add_child(plaque)
-		foyer.custom_minimum_size.x = interieur - 18.0 - plaques_l if plaque != null else interieur
-		bande.add_child(foyer)
+		if not dense:   # 5 ou 6 titres : le foyer passe dans la colonne de droite, sous la comparaison
+			foyer.custom_minimum_size.x = interieur - 18.0 - plaques_l if plaque != null else interieur
+			bande.add_child(foyer)
 		ligne.name = "Defilant"
 		v.add_child(ligne)
 		for c: Control in details_rue:
@@ -301,7 +304,19 @@ func fin_demo(e: EtatPartie) -> void:
 		lp.add_child(val)
 		droite.add_child(lp)
 		droite.add_child(comparaison)
-		if _records_a_part:
+		if dense:
+			foyer.custom_minimum_size.x = droite_l
+			droite.add_child(foyer)
+		if dense:
+			# 5 ou 6 titres : les deux records côte à côte sous la rue (colonne de gauche), la colonne de droite reste courte
+			var recs := HBoxContainer.new()
+			recs.name = "RecordsDense"
+			recs.add_theme_constant_override("separation", 14)
+			for c: Control in _records_separes:
+				c.custom_minimum_size.x = 415.0
+				recs.add_child(c)
+			bloc.add_child(recs)
+		elif _records_a_part:
 			for c: Control in _records_separes:
 				droite.add_child(c)
 		if ligne_record != null and not multi:
@@ -474,7 +489,7 @@ func _bloc_objectif(ob: Dictionary, compact: bool, serre: bool, largeur: float) 
 	return cadre
 
 ## Frais, produits découverts, exemple (frais nuls), phrase d'inflation et phrase de synthèse.
-func _lignes_detail(e: EtatPartie, a: int, compact: bool, interieur: float) -> Array:
+func _lignes_detail(e: EtatPartie, a: int, compact: bool, interieur: float, dense := false) -> Array:
 	var out: Array = []
 	var frais := e.frais_payes()
 	var infos: BoxContainer = VBoxContainer.new() if compact else HBoxContainer.new()
@@ -486,7 +501,7 @@ func _lignes_detail(e: EtatPartie, a: int, compact: bool, interieur: float) -> A
 	var lprod := Style.label("Produits découverts %d/%d · utilisés %d/%d" % [Banquier.nb_decouverts(e), Banquier.ordre_carnet().size(), utilises.size(), Banquier.ordre_carnet().size()], 26 if compact else 24, Style.ui(), Style.TEXTE)
 	infos.add_child(lprod)
 	out.append(infos)
-	if frais <= 0.005:
+	if frais <= 0.005 and not dense:   # 5 ou 6 titres : pas la place de l'exemple (partie sans aucun frais)
 		var ex := Banquier.piles("sicav", Produits.f(10000.0), a)
 		var lx := Style.label("Exemple : %s placés 20 ans à 7 %% par an (une hypothèse, pas une promesse) : %s sans frais, %s avec une SICAV à 2 %% + 1,5 %%/an, %s avec une plus chargée." % [
 			Format.entier(Produits.f(10000.0), a), Format.entier(ex["sans"], a), Format.entier(ex["produit"], a), Format.entier(ex["charge"], a)], 22 if compact else 20, Style.ui(), Style.TEXTE_2)
@@ -515,21 +530,33 @@ func _duree(b: Dictionary) -> String:
 
 ## Une plaque de titre par chapitre traversé (bilan["titres"], lot 10b I7 ; docs/40 §2) ; un seul titre : la plaque de toujours.
 ## PC : les plaques côte à côte dans la largeur de la plaque unique ; téléphone : l'une sous l'autre (le portrait reste dans la 1re).
-func _plaques(b: Dictionary, rec: Dictionary, compact: bool, foyer: Control, largeur: float) -> Control:
+func _plaques(b: Dictionary, rec: Dictionary, compact: bool, foyer: Control, largeur: float, dense := false) -> Control:
 	var titres: Array = b.get("titres", [])
 	if titres.size() <= 1:
 		return _plaque_titre(b, rec, compact, foyer, largeur)
 	var nouveaux: Array = rec.get("nouveaux_titres", [])
-	var boite: BoxContainer = VBoxContainer.new() if compact else HBoxContainer.new()
+	var boite: Container
+	var l_une: float
+	if dense:
+		# 5 ou 6 titres au PC : grille de 3 colonnes (2 rangées au plus), plaques basses pleine largeur
+		var grille := GridContainer.new()
+		grille.columns = 3
+		grille.add_theme_constant_override("h_separation", 10)
+		grille.add_theme_constant_override("v_separation", 5)
+		boite = grille
+		l_une = floorf((largeur - 10.0 * 2.0) / 3.0)
+	else:
+		var bc: BoxContainer = VBoxContainer.new() if compact else HBoxContainer.new()
+		bc.add_theme_constant_override("separation", 10 if compact else 14)
+		boite = bc
+		l_une = largeur if compact else floorf((largeur - 14.0 * (titres.size() - 1)) / titres.size())
 	boite.name = "PlaquesTitres"
-	boite.add_theme_constant_override("separation", 10 if compact else 14)
-	var l_une := largeur if compact else floorf((largeur - 14.0 * (titres.size() - 1)) / titres.size())
 	for t: Dictionary in titres:
 		var est_nouveau := 0
 		for nv: Dictionary in nouveaux:
 			if str(nv.get("id", "")) == str(t.get("id", "")) and str(nv.get("chapitre", "")) == str(t.get("chapitre", "")):
 				est_nouveau = 1
-		var pl := _plaque_titre(b, rec, compact, foyer, l_une, t, Noms.annees_chapitre(str(t.get("chapitre", ""))), est_nouveau)
+		var pl := _plaque_titre(b, rec, compact, foyer, l_une, t, Noms.annees_chapitre(str(t.get("chapitre", ""))), est_nouveau, dense)
 		pl.name = "PlaqueTitre_%s" % str(t.get("chapitre", ""))
 		pl.custom_minimum_size.x = l_une
 		var k := boite.get_child_count()
@@ -540,11 +567,13 @@ func _plaques(b: Dictionary, rec: Dictionary, compact: bool, foyer: Control, lar
 
 
 ## Plaque du titre d'époque : nom, « pourquoi » ; au téléphone, le portrait et la ligne du foyer y sont repliés.
-func _plaque_titre(b: Dictionary, rec: Dictionary, compact: bool, foyer: Control, largeur: float, t_force := {}, annees := "", nouveau := -1) -> Control:
+func _plaque_titre(b: Dictionary, rec: Dictionary, compact: bool, foyer: Control, largeur: float, t_force := {}, annees := "", nouveau := -1, dense := false) -> Control:
 	var t: Dictionary = t_force if not t_force.is_empty() else b["titre"]
 	var pc := PanelContainer.new()
 	pc.name = "PlaqueTitre"
-	pc.add_theme_stylebox_override("panel", Style.carte())
+	pc.add_theme_stylebox_override("panel", CadresPixel.style_marges("panneau", 12, 9, 12, 12) if dense else Style.carte())
+	if dense:
+		return _plaque_dense(pc, t, largeur, annees, nouveau == 1)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	pc.add_child(h)
@@ -599,13 +628,49 @@ func _plaque_titre(b: Dictionary, rec: Dictionary, compact: bool, foyer: Control
 	return pc
 
 
-const FOYER_ETROIT := 380.0   # PC, plusieurs titres : largeur de la carte du foyer à côté des deux plaques
+## Plaque basse (5 ou 6 titres, PC) : années + badge NOUVEAU sur une ligne, nom (2 lignes au plus), « pourquoi » (3 lignes au plus).
+func _plaque_dense(pc: PanelContainer, t: Dictionary, largeur: float, annees: String, nouveau: bool) -> Control:
+	var col_w := largeur - 24.0
+	var col := VBoxContainer.new()
+	col.name = "ColPlaque"
+	col.add_theme_constant_override("separation", 2)
+	col.custom_minimum_size.x = col_w
+	pc.add_child(col)
+	var ligne1 := HBoxContainer.new()
+	ligne1.add_theme_constant_override("separation", 10)
+	ligne1.custom_minimum_size.x = col_w
+	var l1 := Style.label("TITRE · " + annees, 20, Style.capitales(), Style.ACCENT)
+	l1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ligne1.add_child(l1)
+	if nouveau:
+		var nv := PanelContainer.new()
+		nv.name = "NouveauCollection"
+		nv.add_theme_stylebox_override("panel", _plaque_ambre(2))
+		nv.add_child(Style.label("NOUVEAU", 20, Style.capitales(), Style.ENCRE))
+		ligne1.add_child(nv)
+	col.add_child(ligne1)
+	var nom := Style.label(str(t.get("nom", "")).to_upper(), 28, Style.neon(), Style.TEXTE)
+	nom.name = "NomTitre"
+	nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nom.custom_minimum_size.x = col_w
+	nom.max_lines_visible = 2
+	col.add_child(nom)
+	var pq := Style.label("« %s »" % str(t.get("pourquoi", "")), 20, Style.ui(), Style.TEXTE)
+	pq.name = "PourquoiTitre"
+	pq.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pq.custom_minimum_size.x = col_w
+	pq.add_theme_constant_override("line_spacing", -4)
+	col.add_child(pq)
+	return pc
+
+
+const FOYER_ETROIT := 380.0  # PC, plusieurs titres : largeur de la carte du foyer à côté des deux plaques
 
 
 ## Le foyer : portrait de Sylvie (humeur de fin), phrase d'humeur, projets réalisés, une ligne par projet (PC).
 ## `etroit` (PC, plusieurs titres) : portrait à côté de l'humeur, liste des projets en dessous sur toute la largeur, sans coupure.
 ## Au téléphone : le portrait et une ligne « humeur · projets » sont repris par la plaque du titre (méta « portrait », « ligne »).
-func _bloc_foyer(e: EtatPartie, b: Dictionary, compact: bool, larg_ligne: float, etroit := false) -> Control:
+func _bloc_foyer(e: EtatPartie, b: Dictionary, compact: bool, larg_ligne: float, etroit := false, dense := false) -> Control:
 	var pc := PanelContainer.new()
 	pc.name = "BlocFoyer"
 	var sb := StyleBoxFlat.new()
@@ -646,6 +711,24 @@ func _bloc_foyer(e: EtatPartie, b: Dictionary, compact: bool, larg_ligne: float,
 		if lp != null:
 			col0.add_child(lp)
 		h.add_child(col0)
+		return pc
+	if dense:
+		# 5 ou 6 titres : une seule ligne (portrait, humeur, projets réalisés) ; la liste des projets est dans « Mon foyer »
+		sb.set_content_margin_all(6)
+		if visage != null:
+			h.add_child(visage)
+		var cold := VBoxContainer.new()
+		cold.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(cold)
+		cold.add_child(Style.label("LE FOYER", 20, Style.capitales(), Style.TEXTE_2))
+		if humeur != "":
+			var lhd := Style.label(humeur, 22, Style.ui(), Style.TEXTE)
+			lhd.name = "HumeurFin"
+			cold.add_child(lhd)
+		if phrase_projets != "":
+			var lpd := Style.label(phrase_projets, 22, Style.ui_gras(), Style.TEXTE)
+			lpd.name = "ProjetsRealises"
+			cold.add_child(lpd)
 		return pc
 	if visage != null:
 		h.add_child(visage)

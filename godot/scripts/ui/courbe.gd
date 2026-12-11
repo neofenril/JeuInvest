@@ -142,6 +142,7 @@ func _draw() -> void:
 	draw_circle(tete, 9.0, Color(c_tete, 0.45))
 	draw_circle(tete, 5.0, PalettePixel.couleur("blanc_chaud"))
 	# Années sous l'axe
+	var x_dernier := -1000.0   # lot 13 : 30 ans sur une courbe étroite (« 1977 » puis « 1980 » se chevauchaient) : 50 px minimum entre deux années, débuts de chapitre exceptés
 	for i in n:
 		var a := ab_premier + i
 		var voisin_coupure := false   # année voisine d'un début de chapitre (écrit en priorité) : on ne l'écrit pas, sinon les deux se chevauchent
@@ -150,6 +151,9 @@ func _draw() -> void:
 				voisin_coupure = true
 		if Dates.mois(a) == 1 and not voisin_coupure and Frise.annee_ecrite(Dates.annee(a), zone.size.x / float(total) * 12.0, coupures.has(i) or i == 0, 52.0):
 			var x := zone.position.x + zone.size.x * i / float(total)
+			if x - x_dernier < 50.0 and not coupures.has(i):
+				continue
+			x_dernier = x
 			draw_string(police, Vector2(x - 20, size.y - 2), str(Dates.annee(a)), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(Style.TEXTE_2, 0.8))
 	_graduations(etiquettes, police)
 
