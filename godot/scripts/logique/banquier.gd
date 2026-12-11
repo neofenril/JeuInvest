@@ -81,8 +81,32 @@ static func etat_initial() -> Dictionary:
 
 
 ## Libellé fixe du chapitre (banque.json > libelles) : nom du banquier, du parent défunt… jamais écrit dans le code (lot 10a).
-static func libelle(cle: String, defaut: String) -> String:
-	return str(donnees().get("libelles", {}).get(cle, defaut))
+## Lot 13-F (F2) : le jeton {banquier} du libellé devient le nom du banquier de la date `ab` (Mme Morel après le relais de
+## 03/2002), sinon celui du chapitre actif.
+static func libelle(cle: String, defaut: String, ab := -1) -> String:
+	var t := str(donnees().get("libelles", {}).get(cle, defaut))
+	if t.contains("{banquier}"):
+		t = t.replace("{banquier}", nom_banquier(ab))
+	return t
+
+
+## « M. Lefranc » / « Mme Morel » : le nom du banquier de la date (chapitre actif si ab < 0), en capitales de mots (les abréviations
+## « M. » gardent leur forme).
+static func nom_banquier(ab := -1) -> String:
+	var nom := ""
+	if ab >= 0:
+		nom = str(identite(ab).get("nom", ""))
+	if nom == "":
+		nom = str(Donnees.infos_chapitre().get("banquier", {}).get("nom", ""))
+	if nom == "":
+		return "Le banquier"
+	var sortie: Array = []
+	for m in nom.split(" ", false):
+		if m.length() <= 2 and m.ends_with("."):
+			sortie.append(m)
+		else:
+			sortie.append(m.substr(0, 1).to_upper() + m.substr(1).to_lower())
+	return " ".join(PackedStringArray(sortie))
 
 
 static func info_produit(pid: String) -> Dictionary:
@@ -1150,7 +1174,7 @@ static func titre_historique(c: Dictionary) -> String:
 	var noms := []
 	for pid in pids:
 		noms.append(Produits.court(str(pid), int(c.get("ab", 0))))
-	return libelle("presente", "Le banquier présente : ") + ", ".join(PackedStringArray(noms))
+	return libelle("presente", "Le banquier présente : ", int(c.get("ab", -1))) +", ".join(PackedStringArray(noms))
 
 
 static func resume_historique(c: Dictionary) -> String:

@@ -16,8 +16,8 @@
   "libelles": {
     "journal_heritage": "Héritage de l'oncle Raymond (assurance-vie)",
     "titre_heritage": "Oncle Raymond : l'assurance-vie",
-    "presente": "M. Lefranc présente : ",
-    "pas_presente": "M. Lefranc ne vous a pas encore présenté ce produit."
+    "presente": "{banquier} présente : ",
+    "pas_presente": "{banquier} ne vous a pas encore présenté ce produit."
   },
   "_produits": "Les fiches et paramètres datés de tous les produits sont dans le catalogue du monde data/produits.json (SICAV monétaire, SCPI, PEA, PEP, BNP compris).",
   "_presentations": "Présentations du chapitre 1999-2003 au format 10a : { id, produit | produits, quand (mois relatif au début du chapitre : 0 = janvier 1999), echeance, mode, titre, bouton, compare, texte, ticket, plus }. Un produit déjà vu (R-UNE-FOIS) n'est jamais représenté : Gérard, venu de 1994, ne voit que le tracker CAC 40 (01-02/2001), la famille « actions » et l'or s'il ne les a pas vus (phase 2) ; Christine, partie de 1999, reçoit AB2 (courtage en ligne), AB3 (SCPI) et AB4 (PEA) par la file d'accueil du monde (lot 12 §0.6) : leurs « quand » ne jouent plus, seul AB5 (tracker, né en 2001) garde un « quand » utile. Aucun bloc « rattrapage » (clé refusée par le contrat v2). Texte ≤ 30 mots, aucun conseil.",

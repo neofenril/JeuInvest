@@ -11,7 +11,7 @@
     "cc": "8c96a8", "livret": "4ea8de", "pel": "8f8cf2", "emprunt": "d9b44a", "av": "c48bd6", "sicav": "5cc8a0", "action": "ff8a65"
   },
 
-  "libelles": { "journal_heritage": "Héritage (assurance-vie)", "titre_heritage": "Une assurance-vie", "presente": "M. Lefranc présente : ", "pas_presente": "M. Lefranc ne vous a pas encore présenté ce produit." },
+  "libelles": { "journal_heritage": "Héritage (assurance-vie)", "titre_heritage": "Une assurance-vie", "presente": "{banquier} présente : ", "pas_presente": "{banquier} ne vous a pas encore présenté ce produit." },
   "_produits": "Les fiches et paramètres datés de tous les produits sont dans le catalogue du monde data/produits.json.",
 
   "_presentations": "Présentations du chapitre 1977-1983 au format 10a : { id, produit | produits, mode, titre, bouton, compare, texte, ticket, plus, _certitude }. Sans « quand » : texte seul, utilisé par la file d'accueil du monde à la place de celui du monde (produits nés avant 1977). EB1 : l'or (vedette du chapitre, présenté au plus tard en 1977-09 par la file). EB4 : le PEL, qui rapporte moins que le Livret A avant 06/1983 (docs/56 §1.3) : présenté pour son droit au prêt, pas pour son taux. Texte ≤ 60 mots, aucun conseil.",

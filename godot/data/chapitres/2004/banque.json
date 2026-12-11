@@ -16,8 +16,8 @@
   "libelles": {
     "journal_heritage": "Héritage de l'oncle Raymond (assurance-vie)",
     "titre_heritage": "Oncle Raymond : l'assurance-vie",
-    "presente": "M. Lefranc présente : ",
-    "pas_presente": "M. Lefranc ne vous a pas encore présenté ce produit."
+    "presente": "{banquier} présente : ",
+    "pas_presente": "{banquier} ne vous a pas encore présenté ce produit."
   },
   "_produits": "Les fiches et paramètres datés de tous les produits sont dans le catalogue du monde data/produits.json (SICAV monétaire, SCPI, PEA, PEP, BNP compris).",
   "_presentations": "Aucune présentation propre au chapitre 2004-2008 (docs/58 §4.3) : Christine reçoit ses produits par la file d'accueil du monde (regles.json > accueil, présentations génériques du monde, comme en 1999) ; Gérard, venu de 1999, les a déjà vus (R-UNE-FOIS). Le LDD n'est pas un produit : c'est le nom daté du CODEVI (message de 2007-01). Aucun bloc « rattrapage ».",
