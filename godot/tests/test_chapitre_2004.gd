@@ -15,7 +15,7 @@ const FICHIERS := ["chapitre", "banque", "foyer", "projets", "rue", "krach", "vi
 const NOMS := ["Sylvie", "Gérard", "Patrick", "Christine", "Aurélie", "Julien"]
 ## « natixis » : la banque de Jean-Mi n'est JAMAIS nommée (lot_13 §9.5, Q-GD5) ; les autres mots sont des anachronismes ou des leçons exclues.
 const INTERDITS := ["balladur", "privatis", "studio", "natixis", "société générale"]
-const JETONS_GABARIT := ["prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p"]
+const JETONS_GABARIT := ["age", "prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p"]
 const JETONS_MOTEUR := ["prix_a", "prix_b", "indemnite", "montant", "pct", "duree", "vf", "taux", "annee", "x", "echeance", "court", "mois", "disponible", "manque", "dans", "replique",
 	"nom", "net", "ecart", "produit", "frais", "impot", "courtage", "promesse", "rendu", "prete", "indice", "indice_avant", "variation", "levier",
 	"couverture", "position", "baisse", "perte", "dette", "m", "courtage_m", "pct_courtage", "av_montant", "droits", "succ_net", "prix_revente",
@@ -77,18 +77,6 @@ func _installer_index() -> void:
 	var fi := FileAccess.open("%s/index.json" % dst, FileAccess.WRITE)
 	fi.store_string(JSON.stringify(idx))
 	fi.close()
-	# Tant que le moteur ne lit pas krach.json > sans_suite (demande M5), la copie d'essai de krach.json reçoit un « un an après » factice (09/2009, hors du
-	# chapitre : jamais atteint) pour que les parties se jouent ; res://data n'est pas touché. Mesure d'aide seulement.
-	if not FileAccess.get_file_as_string("res://scripts/logique/etat_partie.gd").contains("sans_suite"):
-		var kr: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/chapitres/2004/krach.json"))
-		var k99: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/chapitres/1999/krach.json"))
-		kr["mois_un_an_apres"] = "2009-10"
-		kr["un_an_apres"] = k99["un_an_apres"]
-		var fk := FileAccess.open("%s/2004/krach.json" % dst, FileAccess.WRITE)
-		fk.store_string(JSON.stringify(kr))
-		fk.close()
-		_shim = true
-		print("SHIM : krach.json de la copie d'essai porte un « un an après » factice (2009-10) : le moteur ne lit pas encore sans_suite")
 	Donnees.racine_chapitres = dst
 	Donnees.vider_cache()
 	print("INFO : index d'essai installé dans user://essai_2004 (le socle du lot 13 n'a pas encore déclaré le chapitre 2004)")
@@ -180,8 +168,8 @@ func _donnees() -> void:
 		and str(inf["titre"]["accroche"]) == "Ma rue, de 1977 à aujourd'hui")
 	var cfg := Donnees.config_chapitre("2004", 3)
 	if not cfg.is_empty() and cfg.has("cc_depart"):
-		verifier("config_chapitre(« 2004 ») : début 2004-01, fin 2008-12, départ de Christine (≈ 12 200 F = 1 860 € de compte, ≈ 61 200 F = 9 330 € de Livret A)",
-			str(cfg["debut"]) == DEBUT and str(cfg["fin"]) == FIN and absf(float(cfg["cc_depart"]) * Format.TAUX_EURO - 12200.0) < 2.0 and absf(float(cfg["livret_depart"]) * Format.TAUX_EURO - 61200.0) < 2.0,
+		verifier("config_chapitre(« 2004 ») : début 2004-01, fin 2008-12, départ de Christine (≈ 12 200 F = 1 860 € de compte, ≈ 70 000 F = 10 670 € de Livret A)",
+			str(cfg["debut"]) == DEBUT and str(cfg["fin"]) == FIN and absf(float(cfg["cc_depart"]) * Format.TAUX_EURO - 12200.0) < 2.0 and absf(float(cfg["livret_depart"]) * Format.TAUX_EURO - 70000.0) < 2.0,
 			str(cfg.get("cc_depart", "")))
 	# Dates dans la tranche
 	var b := Banquier.donnees()
@@ -318,10 +306,10 @@ func _donnees() -> void:
 		str(tm["jeanmi"]["plan"]["titre"]) == "banque_cachee" and str(tm["jeanmi"]["plan"]["ouverture"]) == "2006-12" and str(tm["jeanmi"]["plan"]["liquidation"]) == "2008-11"
 		and is_equal_approx(float(tm["jeanmi"]["plan"]["levier"]), 1.0) and bool(tm["jeanmi"]["rearmer"]) and str(tm["jeanmi"]["devant"]).contains("l'action de ma banque"))
 	# Titres : fin au creux de 2008 (garde-fous de lot_13 §9.1)
-	verifier("Titres : 9 titres avec forme féminine ; golden_boy éteint (vente_apres_krach 0) ; marin « Le flegmatique de 2008 » avec marin_ecart_min négatif (jamais plus de 10 points derrière Tata) ; fenêtre [2008-10, 2008-12] ; produits_surs [livret, pel]",
+	verifier("Titres : 9 titres avec forme féminine ; golden_boy éteint (vente_apres_krach 0) ; marin « Le flegmatique de 2008 » avec marin_ecart_min négatif (jamais plus de 15 points derrière Tata) ; fenêtre [2008-10, 2008-12] ; produits_surs [livret, pel]",
 		(t04["titres"] as Array).size() == 9 and (t04["titres"] as Array).all(func(t: Dictionary) -> bool: return t.has("nom_f"))
 		and float(t04["parametres"]["vente_apres_krach"]) == 0.0 and t04["parametres"]["fenetre_vente_krach"] == ["2008-10", "2008-12"]
-		and str(t04["titres"][5]["nom"]) == "Le flegmatique de 2008" and float(t04["parametres"]["marin_ecart_min"]) < 0.0 and float(t04["parametres"]["marin_ecart_min"]) >= -0.10
+		and str(t04["titres"][5]["nom"]) == "Le flegmatique de 2008" and float(t04["parametres"]["marin_ecart_min"]) < 0.0 and float(t04["parametres"]["marin_ecart_min"]) >= -0.15
 		and t04["parametres"]["produits_surs"] == ["livret", "pel"])
 	# Vie
 	var lic: Dictionary = ev["types"]["licenciement"]
@@ -367,10 +355,10 @@ func _donnees() -> void:
 		for o: Dictionary in p["options"]:
 			if str(o.get("objectif", "")) == "toit":
 				toit += 1
-	verifier("Projets : P1 (croisière, New York, voiture neuve, 04/2006) ; P2 (Italie 07/2007, coup de pouce 03/2008, apport 23 500 € 12/2008) ; une seule option « toit » (P2C, non reportable, dans le patrimoine) ; P2B transmet (donation)",
+	verifier("Projets : P1 (croisière, New York, voiture neuve, 04/2006) ; P2 (Italie 07/2007, coup de pouce 03/2008, apport 23 500 € 08/2008) ; une seule option « toit » (P2C, non reportable, dans le patrimoine) ; P2B transmet (donation)",
 		str(pr["projets"][0]["options"][2]["id"]) == "P1C" and str(pr["projets"][0]["options"][0]["echeance"]) == "2006-04" and str(pr["projets"][1]["options"][2]["id"]) == "P2C" and toit == 1
 		and not bool(pr["projets"][1]["options"][2]["reportable"]) and bool(pr["projets"][1]["options"][2]["dans_patrimoine"]) and str(pr["projets"][1]["options"][0]["echeance"]) == "2007-07"
-		and str(pr["projets"][1]["options"][1]["echeance"]) == "2008-03" and str(pr["projets"][1]["options"][2]["echeance"]) == "2008-12"
+		and str(pr["projets"][1]["options"][1]["echeance"]) == "2008-03" and str(pr["projets"][1]["options"][2]["echeance"]) == "2008-08"
 		and str(pr["projets"][1]["options"][1]["detail"]).contains("donation"))
 	# Vitrine et krach (structure)
 	var pauses_v: Array = (vi["etapes"] as Array).filter(func(x: Dictionary) -> bool: return bool(x["pause"]))

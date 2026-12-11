@@ -60,7 +60,7 @@
   },
   "_kiosque": "10 titres de la Gazette (docs/58 §4.7). UK04 (2006-11) ne nomme pas la banque : le jeu ne désigne jamais l'entreprise de Jean-Mi (Q-GD5). cert = certitude de la date.",
   "kiosque": [
-    { "id": "UK01", "mois": "2005-01", "texte": "Un tsunami dévaste l'océan Indien", "cert": "A" },
+    { "id": "UK01", "mois": "2005-01", "texte": "Un tsunami dévaste l'océan Indien", "cert": "A", "sobre": true },
     { "id": "UK02", "mois": "2005-05", "texte": "Le non l'emporte au référendum sur la Constitution européenne", "cert": "A" },
     { "id": "UK03", "mois": "2006-07", "texte": "Coupe du monde : les Bleus battus en finale", "cert": "A" },
     { "id": "UK04", "mois": "2006-11", "texte": "Introduction en Bourse : la ruée des petits porteurs", "cert": "B" },

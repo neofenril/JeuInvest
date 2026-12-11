@@ -1,5 +1,5 @@
 {
-  "_note": "Chapitre 2004-2008 (lot 13, équipe B' ; docs/58 §4.5) : ids P1 / P2 (le moteur range ceux des chapitres précédents sous « 1984:P1 », « 1989:P1 »…). Montants en francs = euros ronds × 6,55957 arrondis au franc (l'écran affiche des euros) : M de Christine ≈ 1 865 € en 2004 (P1 : 2 M = 3 700 €, 3 M = 5 600 €, 4 M = 7 500 €) et 1 960 € en 2007 (P2 : 2 M = 3 900 €, 4 M = 7 800 €, 12 M = 23 500 €). P2B est le premier projet qui TRANSMET (donation). P2C (23 500 €, 12 M) porte « objectif » : « toit » (docs/48, C7 du contrat) : repère de calibrage de docs/58 §4.5 (réalisable sans la voiture et sans laisser l'apport en actions ; avec l'apport en actions, la crise d'octobre 2008 peut le faire manquer). Lu par scripts/logique/projets.gd. Certitude : C (valeurs de jeu plausibles).",
+  "_note": "Chapitre 2004-2008 (lot 13, équipe B' ; docs/58 §4.5) : ids P1 / P2 (le moteur range ceux des chapitres précédents sous « 1984:P1 », « 1989:P1 »…). Montants en francs = euros ronds × 6,55957 arrondis au franc (l'écran affiche des euros) : M de Christine ≈ 1 865 € en 2004 (P1 : 2 M = 3 700 €, 3 M = 5 600 €, 4 M = 7 500 €) et 1 960 € en 2007 (P2 : 2 M = 3 900 €, 4 M = 7 800 €, 12 M = 20 000 €). P2B est le premier projet qui TRANSMET (donation). P2C (20 000 €, 12 M) porte « objectif » : « toit » (docs/48, C7 du contrat) : repère de calibrage de docs/58 §4.5 (réalisable sans la voiture et sans laisser l'apport en actions ; avec l'apport en actions, la crise d'octobre 2008 peut le faire manquer). Lu par scripts/logique/projets.gd. Certitude : C (valeurs de jeu plausibles).",
   "_actif": "Moteur éteint par défaut : une partie lit config.projets au démarrage et garde ce réglage dans sa sauvegarde.",
   "actif": false,
   "_regles": "humeur : effet sur l'humeur du proche. report_mois : un report déplace l'échéance de ce nombre de mois, ou au premier mois libre suivant, une seule fois par projet. rappel_mois : notification sans pause de la maison ce nombre de mois avant l'échéance (une par projet). p2c_dans_patrimoine : l'apport réalisé reste compté dans le patrimoine (joueur et témoins) au lieu d'être dépensé.",
@@ -38,7 +38,7 @@
           "sous": "Caution, meubles et premiers loyers",
           "detail": "Aider un enfant, c'est lui faire une donation : en ligne directe, un abattement évite tout droit.",
           "replique_realise": "Merci, on viendra dîner !", "_certitude": "C" },
-        { "id": "P2C", "nom": "La maison au bord de la mer : l'apport", "court": "l'apport de la maison", "montant_F": 154150, "echeance": "2008-12", "icone": "maison",
+        { "id": "P2C", "nom": "La maison au bord de la mer : l'apport", "court": "l'apport de la maison", "montant_F": 154150, "echeance": "2008-08", "icone": "maison",
           "sous": "Apport comptant ; un PEL de 4 ans y aide",
           "detail": "Un PEL ouvert quatre ans plus tôt ouvre droit à un prêt à taux fixé dès l'ouverture. L'argent d'un achat proche se garde à l'abri des secousses.",
           "replique_realise": "Les vacances, et un jour la retraite, ici !", "reportable": false, "dans_patrimoine": true, "ligne_patrimoine": "Apport de la maison",

@@ -28,11 +28,11 @@
 
   "_creneaux": "Fenêtres de docs/58 §4.4 (calendrier de référence §4.9). prefere : mois visé ; candidates : une est tirée au démarrage, les autres sont remplaçantes ; fixe : jamais remplacé par U00. Ordre de retrait si la mesure dépasse 10 cartes ou 27 pauses : UT7, puis UT2 ; si la moyenne de cartes de Christine passe sous 6,5 : allonger UT3-UT4, jamais ajouter de pause (la file d'accueil, 10 produits, évince UT1 à UT3).",
   "creneaux": [
-    { "id": "UT1", "fenetre": ["2004-05", "2004-08"], "prefere": "2004-06", "candidates": ["U08", "U02"] },
-    { "id": "UT2", "fenetre": ["2004-10", "2005-01"], "prefere": "2004-11", "candidates": ["U02", "U13"] },
-    { "id": "UT3", "fenetre": ["2005-04", "2005-07"], "prefere": "2005-05", "candidates": ["U07", "U08"] },
+    { "id": "UT1", "fenetre": ["2004-05", "2004-11"], "prefere": "2004-07", "candidates": ["U08", "U02"] },
+    { "id": "UT2", "fenetre": ["2004-10", "2005-03"], "prefere": "2005-01", "candidates": ["U02", "U13"] },
+    { "id": "UT3", "fenetre": ["2005-04", "2005-09"], "prefere": "2005-06", "candidates": ["U07", "U08"] },
     { "id": "UT4", "fenetre": ["2005-10", "2006-01"], "prefere": "2005-11", "candidates": ["U04", "U12"] },
-    { "id": "UT5", "fenetre": ["2006-04", "2006-05"], "prefere": "2006-05", "candidates": ["U01"], "fixe": true },
+    { "id": "UT5", "fenetre": ["2006-02", "2006-06"], "prefere": "2006-04", "candidates": ["U01"], "fixe": true },
     { "id": "UT6", "fenetre": ["2006-08", "2006-10"], "prefere": "2006-09", "candidates": ["U05"], "fixe": true },
     { "id": "UT7", "fenetre": ["2006-11", "2007-01"], "prefere": "2006-12", "candidates": ["U10", "U03"] },
     { "id": "UT8", "fenetre": ["2007-04", "2007-06"], "prefere": "2007-05", "candidates": ["U06", "U11"] },

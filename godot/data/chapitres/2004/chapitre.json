@@ -7,8 +7,8 @@
     "proche": { "prenom": "Patrick", "sexe": "h", "lien": "conjoint", "annees_ensemble": 25 },
     "enfants_initiaux": [ { "prenom": "Aurélie", "age": 23, "a_charge": false }, { "prenom": "Julien", "age": 20 } ] },
   "graine_test": 11,
-  "depart_F": { "cc": 12200, "livret": 61200 },
-  "_depart_F": "Christine (docs/58 §4.1) : cc ≈ 1 M (12 200 F = 1 860 €), Livret A ≈ 5 M (61 200 F = 9 330 €), M ≈ 1 865 € en 2004 (salaires.json, profil christine, interpolation 2000-2005). Montants en francs (× 6,55957 des euros) : le jeu les affiche en euros. Aurélie (23 ans, premier emploi) n'est plus à charge (demande M9, a_charge) : seul Julien (20 ans, études) pèse 9 % sur le budget. Le Livret A est déjà ouvert : la file d'accueil du monde présente les produits un par un.",
+  "depart_F": { "cc": 12200, "livret": 70000 },
+  "_depart_F": "Christine (docs/58 §4.1) : cc ≈ 1 M (12 200 F = 1 860 €), Livret A ≈ 5 M (70 000 F = 10 670 €), M ≈ 1 865 € en 2004 (salaires.json, profil christine, interpolation 2000-2005). Montants en francs (× 6,55957 des euros) : le jeu les affiche en euros. Aurélie (23 ans, premier emploi) n'est plus à charge (demande M9, a_charge) : seul Julien (20 ans, études) pèse 9 % sur le budget. Le Livret A est déjà ouvert : la file d'accueil du monde présente les produits un par un.",
   "vitesse_depart": 1,
   "_naissance": "Pas de bloc « naissance » ici : une naissance scriptée exige une date. Naissances aléatoires impossibles en pratique (âge de 25 à 40 ans ; Christine a 49 ans, Gérard 46 ans en 01/2004).",
   "_moments": "Moments forts : F8 ou triple toucher sur la date saute au mois qui précède le prochain. 2005-05 : le « non » au référendum ; 2006-07 : la Coupe du monde ; 2007-08 : les fonds gelés ; 2008-01 : janvier noir ; 2008-09 : Lehman Brothers ; 2008-10 : la crise financière ; 2008-12 : fin de partie au creux.",
@@ -22,6 +22,7 @@
   },
   "titre": {
     "accroche": "Ma rue, de 1977 à aujourd'hui",
+    "qui": "{prenom}, {age} ans, et {proche}",
     "sous_titre": "Le crédit roi · janvier 2004 – décembre 2008"
   }
 }
