@@ -23,6 +23,15 @@ func jouer(etape: String) -> void:
 				await sc.delai(0.6)
 		"presentation_av", "presentation_sicav", "presentation_emprunt", "heritage":
 			var id: String = {"presentation_av": "D04", "presentation_sicav": "D05", "presentation_emprunt": "D03", "heritage": "D08"}[etape]
+			if etape == "heritage":
+				# Lot 13 : Gérard 1984, graine 1 (la tante Lucienne, 12/1986), pas la partie au hasard de la capture
+				var cfg := Donnees.config_chapitre("1984", 1)
+				cfg["banquier"] = true
+				jeu.call("nouvelle_partie", cfg)
+				Partie.etat.resolution_auto()   # comme partir_de_la_rue : la 1re présentation n'est pas celle qu'on veut voir
+				jeu.call("demarrer_direct", 0)
+				await sc.delai(0.5)
+				e = Partie.etat
 			sc.aller_a_modale(id, true)
 			await sc.attendre_que(func() -> bool: return modales.genre_courant == "appel", 8.0)
 			await sc.delai(1.8)

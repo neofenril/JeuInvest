@@ -340,3 +340,9 @@ Tirées des ratés du lot 10 (erreur de script vue seulement au 2e passage, list
 - Harnais d'héritage : copie `git archive` + patch de `test_recette_finale.gd` (imprimer `RECETTE textes` aussi pour `kind == "banquier"`, photo sur D08) ; lanceur `scratchpad\testeur_lance_p2.ps1` (-Ch -Graine -Tag -Instants, `TESTEUR_STOP=0` pour finir la partie). Héritage 1984 g1 = 12/1986 (puis 11/1991, donation 10/2000) ; décès 1977 g9 = 07/1983 (père, 52 ans, 1 807 F).
 - Pièges : `Wait-Process` en boucles de 170 s pour les longues attentes ; `Get-Content` sans `-Encoding` lit mal les sorties de tests.ps1 (OEM) : `-Encoding Default`. Un `.md` du dev peut contenir des caractères de contrôle (« \t », « \b ») à cause d'un échappement dans une chaîne.
 - Zones fragiles : exceptions nommées de `test_espacement_vie` (10 paires par départ), seuil CA-L6 33/34, « Tata Livret : 0 F » en euros à l'écran de fin 1977 (à vérifier sur main).
+## 4 ... lot 13 interface 2 (recette courte 2026-12-11, `lot/13-interface2` c0af163 : OK, 3 mineures)
+- Références : `test_interface` 198 (3 lancements), `test_ecran` 108, `test_rue` 198. Captures `fin_5_titres`, `fin_6_titres`, `deces`, `heritage` via `capture.ps1 -Etape x -Taille 1920x1080|1920x1009|1440x648 -Telephone|1280x720 -Telephone169`.
+- Comparer le rendu à `main` : copie `git archive f37add9 godot` + `custom_user_dir_name`, même étape sur les deux, 1 pixel sur 2 (seuil 40) ; `JEUCLAUDE_GODOT` dans l'environnement.
+- Écran de fin : barres de la rue et patrimoine animés (≥ 1,8 s pour paraître juste : relancer avec `-Attente 4`).
+- Date d'une carte D08 : `Banquier.heritage_ab(e)` (11/1986 pour 1984 graine 1) ; en partie réelle la file l'affiche 1 mois plus tard (12/1986).
+- Zone fragile : `courbe.gd` l. 89 graduations en unité du 1er mois (F) alors que le reste est en € après 2002.

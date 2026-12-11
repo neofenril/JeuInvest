@@ -220,6 +220,15 @@ foreach ($e in @("intro_christine", "titre_palmares_v2", "golfe_un_an_apres", "p
         $plan.Add(@($e, ("l10_" + $e + "_" + $t[0]), $t[1], $t[2]))
     }
 }
+# Lot 13 (A2) : écran de fin à 5 et 6 titres d'époque (vraies parties 1984 -> 2008 et 1977 -> 2008), 4 formats
+foreach ($e in @("fin_5_titres", "fin_6_titres")) {
+    foreach ($t in @(@("1080", "1920x1080", ""), @("1009", "1920x1009", ""), @("tel", "1440x648", "1"), @("tel169", "1280x720", "169"))) {
+        $plan.Add(@($e, ("l13_" + $e + "_" + $t[0]), $t[1], $t[2]))
+    }
+}
+foreach ($t in @(@("1080", "1920x1080", ""), @("tel", "1440x648", "1"), @("tel169", "1280x720", "169"))) {
+    $plan.Add(@("deces", ("l13_deces_" + $t[0]), $t[1], $t[2]))
+}
 $echecs = 0
 $script:sorties_bloquees = 0
 $i = 0
