@@ -69,6 +69,8 @@ func _ready() -> void:
 	Partie.chemin_records = chemin_records
 	if OS.get_environment("TESTEUR_RAZ") == "1":
 		Records.effacer(chemin_records)
+	if OS.get_environment("TESTEUR_OUVRIR") == "1":
+		Donnees.ouvrir_pour_test(["1977", "2004"])
 	var ch := OS.get_environment("TESTEUR_CH") if OS.get_environment("TESTEUR_CH") != "" else "1984"
 	var graine := int(OS.get_environment("TESTEUR_GRAINE")) if OS.get_environment("TESTEUR_GRAINE") != "" else 7
 	var actif := OS.get_environment("TESTEUR_ACTIF") != "0"
@@ -336,6 +338,9 @@ func _partie(ch: String, graine: int, actif: bool, reprise: bool) -> Dictionary:
 		if not instants.is_empty() and not seq.occupe and not modales.ouverte() and not Partie.saut_actif and not Partie.bloquee and e.modale.is_empty() and e.fin == "" and e.ab_courant() >= int(instants[0]):
 			var ab_p: int = int(instants.pop_front())
 			await _photos_etat(e, ab_p)
+			if instants.is_empty() and OS.get_environment("TESTEUR_STOP") == "1":
+				print("RECETTE arret apres les instants demandes")
+				break
 			continue
 		if seq.occupe or modales.ouverte() or Partie.saut_actif or Partie.bloquee:
 			continue
@@ -438,8 +443,14 @@ func _photos_etat(e: EtatPartie, ab_p: int) -> void:
 	print("MOREL sonde %s : Noms.banquier=%s prefixe=%s identite=%s ville.banque.banquier=%s" % [d, Noms.banquier(e.ab_courant()), Portrait.prefixe(e.ab_courant()), str(Banquier.identite(e.ab_courant())), str(scene.get("ville").get("banque").get("banquier"))])
 	await _photo("rue_" + d.replace(" ", "_"))
 	Partie.bloquee = true
-	modales.ouvrir_banque(e, "scpi", -2.0)
+	var pid_p := OS.get_environment("TESTEUR_PANNEAU") if OS.get_environment("TESTEUR_PANNEAU") != "" else "scpi"
+	modales.ouvrir_banque(e, pid_p, -2.0)
 	await get_tree().create_timer(2.0).timeout
+	if OS.get_environment("TESTEUR_AUTO") == "1":
+		modales.banque.call("_afficher_automatique", pid_p)
+		await get_tree().create_timer(1.0).timeout
+		print("RECETTE auto %s : %s" % [d, " || ".join(PackedStringArray(_textes_modale().map(func(x): return str(x))))])
+		await _photo("auto_" + pid_p + "_" + d.replace(" ", "_"))
 	print("RECETTE carnet %s : %s" % [d, " || ".join(PackedStringArray(_textes_modale().map(func(x): return str(x))))])
 	var pres := {}
 	for pid in Banquier.ordre_carnet():

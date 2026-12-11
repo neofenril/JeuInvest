@@ -13,7 +13,7 @@ const ETAPES := ["planche_cadres", "cibles", "hud", "polices_jeu", "etiquettes_b
 	"mon_foyer", "mon_foyer_eteint", "banque_fermee",
 	"projet_choix", "projet_conclusion", "projet_jour_j", "projet_confirmation", "projet_jour_j_conclusion", "etiquette_projet", "foyer_projet", "banque_guichet",
 	"rue_bloc", "rue_pastille", "rue_eteinte", "rue_notifs", "historique_rue", "krach_jours", "krach_sans_jours", "un_an_apres", "un_an_apres_vendu", "un_an_apres_renforce", "un_an_apres_exemple", "fin_rue", "fin_rue_negatif", "fin_sans_rue", "fin_titre", "fin_record", "fin_hors_record", "fin_sans_titre", "titre_record", "titre_sans_records", "titres_collection", "intro",
-	"frise_10ans", "mon_argent_10ans", "carnet_13", "depart_4", "chapitre",
+	"frise_10ans", "mon_argent_10ans", "carnet_13", "depart_n", "frise_84", "pel_1977", "chapitre",
 	"portraits_foyer", "fin_1988", "intro_christine", "titre_palmares_v2", "golfe_un_an_apres", "passage_1989", "vitrine_golfe", "fiche_scpi", "vente_differee", "fiche_pea", "pep_en_savoir_plus", "choix_depart", "fin_1993", "fin_1993_long", "collection_chapitres",
 	"courrier_licenciement", "courrier_augmentation"]
 const RACINE_ESSAI := "res://tests/donnees/chapitres"   # jeu d'essai à deux chapitres ouverts (en attendant les données de 1989)
@@ -42,8 +42,12 @@ func jouer(etape: String) -> void:
 			await _dix_ans(etape, jeu)
 		"carnet_13":
 			await _carnet_13(jeu)
-		"depart_4":
-			await _depart_4(jeu)
+		"depart_n":
+			await _depart_n(jeu)
+		"frise_84":
+			await _frise_84(jeu)
+		"pel_1977":
+			await _pel_1977(jeu)
 		"chapitre":
 			await _parcours_chapitre(jeu)
 		"portraits_foyer":
@@ -1904,14 +1908,16 @@ func _chapitres(etape: String, jeu: Node) -> void:
 	await sc.delai(0.3)
 
 
-## Lot 11 (I9) : l'écran de départ avec 4 chapitres (cartes fabriquées : le jeu n'en ouvre encore que deux).
-func _depart_4(jeu: Node) -> void:
-	sc.partir_de_la_rue("depart_4")
-	var cartes: Array = [
-		{"id": "1984", "titre": "JANVIER 1984", "sous": "Gérard, technicien, en couple avec Sylvie"},
-		{"id": "1989", "titre": "JANVIER 1989", "sous": "Christine, infirmière, en couple avec Patrick"},
-		{"id": "1994", "titre": "JANVIER 1994", "sous": "Un profil à écrire, avec un sous-titre assez long pour la ligne"},
-		{"id": "1999", "titre": "JANVIER 1999", "sous": "Un autre profil, le dernier chapitre de la partie"}]
+## Lot 13 (docs/59 §1) : l'écran de départ en grille avec les 6 chapitres RÉELS (1977 et 2004 ouverts pour la capture seulement) ;
+## remplace depart_4 (qui fabriquait des cartes). Records fabriqués pour montrer les deux états de la dernière ligne.
+func _depart_n(jeu: Node) -> void:
+	sc.partir_de_la_rue("depart_n")
+	Donnees.ouvrir_pour_test(["1977", "2004"])
+	var fin_an := Donnees.derniere_annee()
+	var stock := {"chapitres": {
+		"1984": {"records_partie": {str(fin_an): {"ecart_pct": 12.0}}},
+		"1989": {"records_partie": {str(fin_an): {"ecart_pct": -3.0}}}}}
+	var cartes := ChoixDepart.cartes(stock)
 	jeu.modales.choix_depart(cartes)
 	await sc.delai(1.2)
 	var depart: ChoixDepart = jeu.modales.etat_depart()
@@ -1920,10 +1926,79 @@ func _depart_4(jeu: Node) -> void:
 	for x: Button in b:
 		bas = maxf(bas, x.get_global_rect().end.y)
 	var vue: Vector2 = jeu.modales.get_viewport_rect().size
-	print("UI depart_4 cartes=%d cible_min=%d plus_petite=%d bas=%d ecran=%d dans_ecran=%s" % [b.size(), int(Ecran.cible_min()), int((b.map(func(x: Button) -> float: return x.size.y) as Array).min()),
-		int(bas), int(vue.y), "oui" if bas <= vue.y else "non"])
-	_mesurer("depart_4", jeu.modales.courant)
+	var ordre := ",".join(PackedStringArray(cartes.map(func(c: Dictionary) -> String: return str(c["id"]))))
+	var retour := depart.m.courant.find_child("Retour", true, false) as Control
+	var focus := ""
+	for k in b.size():
+		if (b[k] as Button).has_focus():
+			focus = str(depart._ids[k])
+	var dans: bool = bas <= vue.y and (retour == null or retour.get_global_rect().end.y <= vue.y)
+	var incoh: bool = b.size() != 6 or int(depart.infos.get("colonnes", 0)) != 3 or int(depart.infos.get("rangees", 0)) != 2 \
+		or ordre != "1977,1984,1989,1994,1999,2004" or focus != "1984" or not dans
+	var plus_petite := int((b.map(func(x: Button) -> float: return x.size.y) as Array).min())
+	print("UI depart_n cartes=%d colonnes=%d rangees=%d ordre=%s focus=%s cible_min=%d plus_petite=%d retour=%d dans_ecran=%s incoherences=%d" % [b.size(),
+		int(depart.infos.get("colonnes", 0)), int(depart.infos.get("rangees", 0)), ordre, focus, int(Ecran.cible_min()), plus_petite,
+		int(retour.size.y) if retour != null else 0, "oui" if dans else "non", 1 if incoh else 0])
+	_mesurer("depart_n", jeu.modales.courant)
+	Donnees.fermer_pour_test()
 
+
+## Lot 13 (recette A1) : l'écran « Chaque mois » et la fiche du PEL d'un départ 1977 lisent les planchers de la rampe de salaire
+## (170 F par mois et 2 000 F par an en août 1977), pas les 300 F / 3 600 F du plein salaire.
+func _pel_1977(jeu: Node) -> void:
+	sc.partir_de_la_rue("pel_1977")
+	Donnees.ouvrir_pour_test(["1977"])
+	Donnees.restreindre_pour_test(["1977"])
+	jeu.call("nouvelle_partie", jeu.call("_config", "1977"))
+	jeu.call("demarrer_direct", 0)
+	await sc.delai(0.5)
+	await _aller_loin(Dates.lire("1977-08"))
+	Partie.changer_vitesse(0)
+	var e := Partie.etat
+	jeu.hud.maj(e, false)
+	var modales: Modales = jeu.modales
+	jeu.ouvrir_banque("pel", -2.0)
+	await sc.delai(1.5)
+	var fiche := _textes_de(modales.courant)
+	modales.banque.call("_afficher_automatique", "pel")
+	await sc.delai(1.0)
+	var auto := _textes_de(modales.courant)
+	var mini_m := Format.entier(Versements.minimum("pel", e), e.ab_courant())
+	var mini_a := Format.entier(Produits.f(Produits.suivre_rampe(float(Versements.params()["pel_min_annuel_F"]), e)), e.ab_courant())
+	var tout := " ".join(PackedStringArray(auto))
+	var ok: bool = tout.contains(mini_m) and tout.contains(mini_a) and not tout.contains("3 600") and not tout.contains("300 F") and " ".join(PackedStringArray(fiche)).contains(mini_m)
+	print("UI pel_1977 mensuel=%s annuel=%s en_dur_absent=%s incoherences=%d" % [mini_m, mini_a, "oui" if ok else "non", 0 if ok else 1])
+	print("UI pel_1977 textes_auto=%s fiche_plancher=%s" % [str(auto.filter(func(s: String) -> bool: return s.contains(" F"))), str(fiche.filter(func(s: String) -> bool: return s.contains("minimum")))])
+	_mesurer("pel_1977", modales.courant)
+	Donnees.fermer_pour_test()
+
+
+func _textes_de(racine: Node) -> Array:
+	var out: Array = []
+	if racine != null:
+		for l: Label in racine.find_children("*", "Label", true, false):
+			out.append(l.text)
+	return out
+
+
+## Lot 13 (mineure 12-F) : la frise d'une partie de 84 mois (chapitre 1977 seul).
+func _frise_84(jeu: Node) -> void:
+	sc.partir_de_la_rue("frise_84")
+	Donnees.ouvrir_pour_test(["1977"])
+	Donnees.restreindre_pour_test(["1977"])
+	jeu.call("nouvelle_partie", jeu.call("_config", "1977"))
+	jeu.call("demarrer_direct", 0)
+	await sc.delai(0.8)
+	var hud: Hud = jeu.hud
+	Partie.changer_vitesse(0)
+	hud.maj(Partie.etat, false)
+	hud.basculer_panneau(true)
+	await sc.delai(0.8)
+	var fr := hud.frise
+	var mois := fr.m_fin - fr.m_debut + 1
+	print("UI frise_84 mois=%d coupures=%d incoherences=%d" % [mois, fr.coupures.size(), 0 if mois == 84 else 1])
+	_mesurer("frise_84", hud)
+	Donnees.fermer_pour_test()
 
 var _n_photo := 0
 

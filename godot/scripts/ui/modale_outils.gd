@@ -4,6 +4,12 @@ extends RefCounted
 ## trait en travers. Fonctions statiques, sans état.
 
 
+## Notification « longue » : `long` est un booléen (voisins de la rue) ou le texte complet (banquier, enveloppes) : jamais de bool() sur un texte.
+static func notif_longue(n: Dictionary) -> bool:
+	var lg: Variant = n.get("long", false)
+	return bool(lg) if lg is bool else (lg is String and lg != "")
+
+
 static func bouton_papier(titre: String, sous: String, petit: bool) -> Button:
 	# Bouton pixel sombre (ardoise) posé sur le papier du journal ou du courrier : contraste fort.
 	var b := Button.new()
