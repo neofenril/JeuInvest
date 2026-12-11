@@ -142,7 +142,7 @@
     "mode_defaut": "jouable",
     "noms": [["1977-12", "Elf Aquitaine"], ["2000-03", "TotalFinaElf"], ["2003-05", "Total"]],
     "courts": [["1977-12", "Elf"], ["2000-03", "TotalFinaElf"], ["2003-05", "Total"]],
-    "fin": "1993-12",
+    "fin": "1976-12",
     "certitude": "A"
   },
   "loreal": {
@@ -158,7 +158,7 @@
     "definition": "Une action du groupe de cosmétiques : un morceau d'une seule entreprise, qui verse un dividende.",
     "naissance": "1977-12",
     "mode_defaut": "jouable",
-    "fin": "1993-12",
+    "fin": "1976-12",
     "certitude": "A"
   },
   "peugeot": {
@@ -174,7 +174,7 @@
     "definition": "Une action du constructeur automobile : un morceau d'une seule entreprise, très sensible à la conjoncture.",
     "naissance": "1977-12",
     "mode_defaut": "jouable",
-    "fin": "1993-12",
+    "fin": "1976-12",
     "certitude": "A"
   },
   "saintgobain": {
@@ -190,7 +190,7 @@
     "definition": "Le verrier privatisé en décembre 1986 : à l'offre, 310 F l'action, sans courtage ; ensuite, une action cotée comme les autres.",
     "naissance": "1986-11",
     "mode_defaut": "jouable",
-    "fin": "1993-12",
+    "fin": "1976-12",
     "certitude": "A"
   },
   "bnp": {
@@ -207,7 +207,7 @@
     "mode_defaut": "jouable",
     "noms": [["1993-10", "BNP"], ["2000-05", "BNP Paribas"]],
     "courts": [["1993-10", "BNP"], ["2000-05", "BNP Paribas"]],
-    "fin": "1993-12",
+    "fin": "1976-12",
     "certitude": "C"
   },
   "actions": {
@@ -219,16 +219,16 @@
     "mots": { "rendement": "espéré*", "risque": "élevé", "dispo": "en 2 jours", "fisc": "sur les gains" },
     "frais": "1,3 % par ordre, 50 F au moins",
     "indice": "Des entreprises à soi",
-    "exemples": ["Peugeot", "L'Oréal", "Michelin", "Saint-Gobain"],
+    "exemples": ["Peugeot", "L'Oréal", "Michelin"],
     "presentation": { "titre": "ACTIONS INDIVIDUELLES", "compare": ["livret", "sicav"], "risque": true,
-      "texte": "Acheter directement des actions, c'est devenir copropriétaire d'une entreprise cotée : Peugeot, L'Oréal, Michelin, Saint-Gobain… Son cours monte et descend avec ses résultats et l'humeur de la Bourse ; un dividende peut être versé. Une seule entreprise concentre le risque : elle peut perdre beaucoup. Chaque achat et chaque vente supportent des frais de courtage.",
+      "texte": "Acheter directement des actions, c'est devenir copropriétaire d'une entreprise cotée : Peugeot, L'Oréal, Michelin… Son cours monte et descend avec ses résultats et l'humeur de la Bourse ; un dividende peut être versé. Une seule entreprise concentre le risque : elle peut perdre beaucoup. Chaque achat et chaque vente supportent des frais de courtage.",
       "ticket": ["Un dividende possible, un cours qui varie", "Frais de courtage à chaque ordre"],
       "plus": "Une seule entreprise concentre le risque : répartir sur plusieurs, ou passer par une SICAV, l'atténue. Le jeu montre une série représentative des actions françaises, sans détail par valeur." },
     "definition": "Des actions d'entreprises cotées, achetées en direct : chacune est un morceau d'une seule entreprise, qui peut verser un dividende ou chuter seule.",
-    "naissance": "1994-01",
+    "naissance": "1977-01",
     "mode_defaut": "jouable",
     "certitude": "C",
-    "_note": "Lot 12 S2 : la famille « actions individuelles » (une seule ligne du joueur à partir de 1994, la série représentative est dans periode_p1.json). Les exemples sont du sous-texte : aucun détail par valeur. Jusqu'en 1993, les titres nommés (elf, loreal, peugeot, saintgobain, bnp) restent le produit des chapitres 1984 et 1989 : leur « fin » est 1993-12."
+    "_note": "Lot 12 S2, étendu au lot 13 (re-gel n° 1) : la famille « actions individuelles » est LE produit action du joueur de 1977 à aujourd'hui (série représentative dans periode_p1.json, ancrée à 26 F en 12/1976). Les exemples sont du sous-texte : aucun détail par valeur. Les titres nommés (elf, loreal, peugeot, saintgobain, bnp) ne sont plus jamais achetables (« fin » 1976-12) : ils restent cotés (Jean-Mi, anciennes sauvegardes : tuile « détenu » et VENDRE) et versent leurs dividendes."
   },
   "or": {
     "nom": "L'or (pièces et lingots)",

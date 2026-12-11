@@ -1,5 +1,5 @@
 {
-  "_note": "Chapitre 1999-2003 (lot 12, équipe B ; docs/51 §3.5) : ids P1 / P2 (le moteur range ceux des chapitres précédents sous « 1984:P1 », « 1989:P1 »…). Montants en francs ; à partir de 01/2002 l'écran affiche des euros : les projets de 2002-2003 sont des euros ronds × 6,55957 arrondis au franc (3 000 €, 8 000 €, 30 000 €). P2C (30 000 € : apport recalé en phase 2 pour qu'une Christine passive l'atteigne sans le Scénic, et pas avec) porte « objectif » : « toit » (docs/48, C7 du contrat). Lu par scripts/logique/projets.gd. Certitude : C (valeurs de jeu plausibles) ; Scénic 1996 et Jubilé de l'an 2000 : A.",
+  "_note": "Chapitre 2004-2008 (lot 13, équipe B' ; docs/58 §4.5) : ids P1 / P2 (le moteur range ceux des chapitres précédents sous « 1984:P1 », « 1989:P1 »…). Montants en francs = euros ronds × 6,55957 arrondis au franc (l'écran affiche des euros) : M de Christine ≈ 1 865 € en 2004 (P1 : 2 M = 3 700 €, 3 M = 5 600 €, 4 M = 7 500 €) et 1 960 € en 2007 (P2 : 2 M = 3 900 €, 4 M = 7 800 €, 12 M = 20 000 €). P2B est le premier projet qui TRANSMET (donation). P2C (20 000 €, 12 M) porte « objectif » : « toit » (docs/48, C7 du contrat) : repère de calibrage de docs/58 §4.5 (réalisable sans la voiture et sans laisser l'apport en actions ; avec l'apport en actions, la crise d'octobre 2008 peut le faire manquer). Lu par scripts/logique/projets.gd. Certitude : C (valeurs de jeu plausibles).",
   "_actif": "Moteur éteint par défaut : une partie lit config.projets au démarrage et garde ce réglage dans sa sauvegarde.",
   "actif": false,
   "_regles": "humeur : effet sur l'humeur du proche. report_mois : un report déplace l'échéance de ce nombre de mois, ou au premier mois libre suivant, une seule fois par projet. rappel_mois : notification sans pause de la maison ce nombre de mois avant l'échéance (une par projet). p2c_dans_patrimoine : l'apport réalisé reste compté dans le patrimoine (joueur et témoins) au lieu d'être dépensé.",
@@ -17,12 +17,12 @@
       "titre": "Le projet du foyer",
       "texte": "Pour {echeance}, vous voulez vous offrir quelque chose, à deux. Un seul projet à la fois : lequel ?",
       "options": [
-        { "id": "P1A", "nom": "La cuisine refaite", "court": "la cuisine", "montant_F": 20000, "echeance": "2006-04", "icone": "salon",
-          "sous": "Plans de travail, four et plaques", "replique_realise": "Enfin une cuisine où l'on tient à quatre !", "_certitude": "C" },
-        { "id": "P1B", "nom": "Rome en famille", "court": "Rome", "montant_F": 28000, "echeance": "2006-04", "icone": "grece",
-          "sous": "Dix jours, l'année du Jubilé", "replique_realise": "Toutes ces fontaines !", "_certitude": "C" },
-        { "id": "P1C", "nom": "Une Scénic", "court": "la Scénic", "montant_F": 52000, "echeance": "2006-04", "icone": "voiture",
-          "sous": "Apport comptant ; l'ancienne voiture est reprise", "replique_realise": "Sept places, enfin !", "_certitude": "C" }
+        { "id": "P1A", "nom": "La croisière", "court": "la croisière", "montant_F": 24270, "echeance": "2006-04", "icone": "club_med",
+          "sous": "Une semaine en Méditerranée, escales comprises", "replique_realise": "Six pays en sept jours !", "_certitude": "C" },
+        { "id": "P1B", "nom": "New York", "court": "New York", "montant_F": 36734, "echeance": "2006-04", "icone": "grece",
+          "sous": "Dix jours entre les gratte-ciel", "replique_realise": "Manhattan, enfin !", "_certitude": "C" },
+        { "id": "P1C", "nom": "Une voiture neuve à petit prix", "court": "la voiture", "montant_F": 49197, "echeance": "2006-04", "icone": "voiture",
+          "sous": "Apport comptant ; l'ancienne est reprise", "replique_realise": "Neuve, et pas ruineuse !", "_certitude": "C" }
       ]
     },
     {
@@ -32,14 +32,16 @@
       "titre": "Le projet suivant",
       "texte": "Avec les années, les envies changent. Trois projets, trois dates : lequel ?",
       "options": [
-        { "id": "P2A", "nom": "Le Québec en camping-car", "court": "le Québec", "montant_F": 19679, "echeance": "2007-07", "icone": "club_med",
-          "sous": "Trois semaines, départ en juillet", "replique_realise": "Des lacs à perte de vue !", "_certitude": "C" },
-        { "id": "P2B", "nom": "La salle de bains", "court": "la salle de bains", "montant_F": 52477, "echeance": "2008-02", "icone": "break",
-          "sous": "Apport comptant ; le reste serait à crédit", "replique_realise": "Une baignoire, enfin !", "_certitude": "C" },
-        { "id": "P2C", "nom": "La maison de campagne : l'apport", "court": "l'apport de la maison", "montant_F": 196787, "echeance": "2008-12", "icone": "maison",
+        { "id": "P2A", "nom": "L'Italie en train", "court": "l'Italie", "montant_F": 25582, "echeance": "2007-07", "icone": "club_med",
+          "sous": "Deux semaines, de Venise à Naples", "replique_realise": "La dolce vita !", "_certitude": "C" },
+        { "id": "P2B", "nom": "Un coup de pouce pour {prenoms}", "court": "le coup de pouce", "montant_F": 51164, "echeance": "2008-03", "icone": "break",
+          "sous": "Caution, meubles et premiers loyers",
+          "detail": "Aider un enfant, c'est lui faire une donation : en ligne directe, un abattement évite tout droit.",
+          "replique_realise": "Merci, on viendra dîner !", "_certitude": "C" },
+        { "id": "P2C", "nom": "La maison au bord de la mer : l'apport", "court": "l'apport de la maison", "montant_F": 154150, "echeance": "2008-08", "icone": "maison",
           "sous": "Apport comptant ; un PEL de 4 ans y aide",
-          "detail": "Un PEL ouvert quatre ans plus tôt verse une prime d'État ; depuis décembre 2002, un PEL neuf ne la touche que s'il débouche sur un prêt.",
-          "replique_realise": "Les week-ends au vert !", "reportable": false, "dans_patrimoine": true, "ligne_patrimoine": "Apport de la maison",
+          "detail": "Un PEL ouvert quatre ans plus tôt ouvre droit à un prêt à taux fixé dès l'ouverture. L'argent d'un achat proche se garde à l'abri des secousses.",
+          "replique_realise": "Les vacances, et un jour la retraite, ici !", "reportable": false, "dans_patrimoine": true, "ligne_patrimoine": "Apport de la maison",
           "objectif": "toit", "_certitude": "C" }
       ]
     }

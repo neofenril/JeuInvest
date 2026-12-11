@@ -4,8 +4,8 @@
   "conjointe": "Sylvie",
   "_conjointe": "Prénom du conjoint par défaut d'une partie venue de 1984 (continuité de Gérard) ; une partie de Christine porte son proche (Patrick) dans sa configuration. Aucun texte du chapitre ne l'écrit : gabarits {conjoint}, {proche}.",
 
-  "_ordre_carnet": "Ordre d'affichage du carnet : produits de base, puis nouveautés de 1989-1993 (SICAV monétaire, SCPI, PEA, BNP).",
-  "ordre_carnet": ["livret", "pel", "sicav_monetaire", "emprunt", "av", "sicav", "scpi", "pea", "elf", "loreal", "peugeot", "saintgobain", "bnp"],
+  "_ordre_carnet": "Ordre d'affichage du carnet : produits de base, puis nouveautés de 1989-1993 (SICAV monétaire, SCPI, PEA) ; les actions forment une seule ligne (lot 13) ; la BNP (10/1993) est une manchette du kiosque (rue.json).",
+  "ordre_carnet": ["livret", "pel", "sicav_monetaire", "emprunt", "av", "sicav", "scpi", "pea", "actions"],
 
   "familles": {
     "cc": "8c96a8", "livret": "4ea8de", "pel": "8f8cf2", "emprunt": "d9b44a", "av": "c48bd6", "sicav": "5cc8a0", "action": "ff8a65"
@@ -20,8 +20,8 @@
       "texte": "Une SICAV monétaire place votre argent à très court terme, au rythme des taux courts, aujourd'hui bien au-dessus du Livret A. Disponible en quelques jours ; gains imposables.",
       "ticket": ["Au rythme des taux courts", "Disponible en quelques jours"],
       "plus": "Les taux courts suivent la politique de la Banque de France : ils peuvent baisser. La valeur est stable mais non garantie. Simplifié : en vrai, les gains sont souvent exonérés sous un seuil de cessions ; le jeu applique 16 %." },
-    { "id": "B3", "produits": ["elf", "loreal", "peugeot", "saintgobain"], "quand": 11, "echeance": 13, "mode": "jouable", "titre": "ACTIONS", "bouton": "ACHETER", "compare": ["sicav"], "risque": true,
-      "texte": "Les actions en direct : Elf, L'Oréal, Peugeot, Saint-Gobain. Vous choisissez l'entreprise et touchez ses dividendes, mais elle peut chuter seule. Chaque ordre coûte 1,3 %, au moins 50 F.",
+    { "id": "B3", "produits": ["actions"], "quand": 11, "echeance": 13, "mode": "jouable", "titre": "ACTIONS INDIVIDUELLES", "bouton": "ACHETER", "compare": ["sicav"], "risque": true,
+      "texte": "Les actions en direct : Peugeot, L'Oréal, Michelin… Vous choisissez l'entreprise et touchez ses dividendes, mais elle peut chuter seule. Chaque ordre coûte 1,3 %, au moins 50 F.",
       "ticket": ["Un ordre coûte 1,3 %, 50 F au moins", "Pas de frais de gestion annuels"],
       "plus": "Depuis le 1er juillet 1989, les tarifs de courtage ne sont plus réglementés : chaque intermédiaire fixe les siens, et votre agence reste le passage habituel. Avec le minimum de 50 F, un petit ordre coûte cher : mieux vaut des ordres moins nombreux et plus gros." },
     { "id": "B2", "produit": "scpi", "quand": 13, "echeance": 15, "mode": "jouable", "titre": "LA PIERRE EN PARTS", "bouton": "OUVRIR", "compare": ["livret", "av"], "risque": true,
@@ -31,11 +31,7 @@
     { "id": "B4", "produit": "pea", "quand": 42, "echeance": 44, "mode": "jouable", "titre": "PLAN D'ÉPARGNE EN ACTIONS", "bouton": "OUVRIR", "compare": ["sicav"], "risque": true,
       "texte": "Le Plan d'épargne en actions (loi de juillet 1992) abrite actions et SICAV : après 5 ans sans retrait, gains et dividendes échappent à l'impôt sur le revenu.",
       "ticket": ["Actions et SICAV actions", "Bloqué 5 ans pour l'avantage fiscal"],
-      "plus": "Un retrait avant 5 ans clôt le plan et les gains sont imposés comme sur un compte-titres. Le plafond des versements est de 600 000 F. Simplifié : le jeu ne tient pas compte des prélèvements sociaux après 5 ans." },
-    { "id": "B5", "produit": "bnp", "quand": 57, "echeance": 57, "mode": "message", "titre": "BNP", "bouton": "VOIR LA FICHE", "compare": ["elf"], "risque": true,
-      "texte": "Nouvelle action au catalogue : BNP. Banque cotée à Paris depuis octobre 1993.",
-      "ticket": ["Nouvelle action au catalogue", "1,3 % par ordre"],
-      "plus": "C'est une action comme les autres : son cours peut monter comme baisser, et aucun dividende n'est attendu cette année." }
+      "plus": "Un retrait avant 5 ans clôt le plan et les gains sont imposés comme sur un compte-titres. Le plafond des versements est de 600 000 F. Simplifié : le jeu ne tient pas compte des prélèvements sociaux après 5 ans." }
   ],
 
   "_garde_fou_coussin": "Phrase ajoutée quand une présentation de produit risqué arrive alors que le coussin fait moins de 3 mois de dépenses (11 §2.5).",

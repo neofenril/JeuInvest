@@ -79,7 +79,7 @@
     "vous_devant": "Vous repassez devant Jean-Mi au classement de la rue."
   },
 
-  "_kiosque": "11 titres, notifications sans pause de la Gazette (docs/26 §4, docs/27 §2.3). cert = certitude de la date (A verifie, B probable, C reconstitue). Pas de titre « LUNDI NOIR » (la modale du krach le dit) ni « CAC 40 » (deja dans periode_p1.json > contexte).",
+  "_kiosque": "12 titres (K12 : la privatisation de Saint-Gobain, 11/1986, remplace la présentation D07 depuis le lot 13), notifications sans pause de la Gazette (docs/26 §4, docs/27 §2.3). cert = certitude de la date (A verifie, B probable, C reconstitue). Pas de titre « LUNDI NOIR » (la modale du krach le dit) ni « CAC 40 » (deja dans periode_p1.json > contexte).",
   "kiosque": [
     { "id": "K01", "mois": "1984-06", "texte": "Les Bleus sacrés champions d'Europe", "cert": "A" },
     { "id": "K02", "mois": "1984-11", "texte": "Canal+ débute à la télévision", "cert": "A" },
@@ -87,6 +87,7 @@
     { "id": "K04", "mois": "1986-03", "texte": "La droite gagne, Chirac à Matignon", "cert": "A" },
     { "id": "K05", "mois": "1986-05", "texte": "Le nuage radioactif divise l'opinion", "cert": "B" },
     { "id": "K06", "mois": "1986-10", "texte": "Prost de nouveau champion du monde", "cert": "A" },
+    { "id": "K12", "mois": "1986-11", "texte": "Saint-Gobain privatisé : plus d'un million et demi de souscripteurs", "cert": "B" },
     { "id": "K07", "mois": "1987-04", "texte": "Bouygues retenu pour reprendre TF1", "cert": "B" },
     { "id": "K08", "mois": "1987-07", "texte": "La corbeille de la Bourse de Paris disparaît", "cert": "A" },
     { "id": "K09", "mois": "1988-01", "texte": "Fin des agents de change, place aux sociétés de bourse", "cert": "A" },

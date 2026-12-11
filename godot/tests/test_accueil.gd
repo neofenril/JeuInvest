@@ -117,7 +117,7 @@ func _depart(id: String) -> void:
 		e.demarrer(_config(id, g))
 		var base := Banquier.debut_chapitre(e)
 		attendus_ref = _attendus(e)
-		_jouer(e, 26)
+		_jouer(e, 40 if id == "1984" else 26)   # lot 13 : en 1984 la SCPI suit les actions D06 (mois 33), fenêtre de la file portée à 40
 		var mois := {}   # case -> mois relatif de la présentation
 		var par_mois := {}
 		var liste: Array = e.banque.get("interruptions_liste", [])

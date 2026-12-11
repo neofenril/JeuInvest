@@ -1,5 +1,5 @@
 {
-  "_note": "Les témoins du bilan (03 §7.8) et leurs répliques selon leur rang (04 §1 Q4). devant : le témoin est devant le joueur ; derriere : le joueur est premier et ce témoin est deuxième.",
+  "_note": "Les témoins du bilan (03 §7.8) et leurs répliques selon leur rang. devant : le témoin est devant le joueur ; derriere : le joueur est premier et ce témoin est deuxième. Chapitre 1977-1983 (docs/58 §2.9) : Jean-Mi, saison 0.",
   "matelas": {
     "nom": "Tonton Matelas", "initiale": "M",
     "regle": "Garde tout sur son compte courant.",
@@ -20,36 +20,32 @@
   },
   "jeanmi": {
     "nom": "Jean-Mi", "initiale": "J",
-    "regle": "Garde tout sur son compte en attendant le bon tuyau.",
-    "regle_apres": "Tout sur Peugeot, à crédit. Sa Porsche compte à son prix d'occasion, moins son crédit.",
-    "devant": "Même avec mes dettes, je suis devant ? Il s'est passé quoi chez vous ?",
-    "derriere": "Bravo. Moi, je rembourse jusqu'en 1990. Plus jamais de crédit pour la Bourse.",
-    "_provisoire": "Textes du game designer (docs/27 §2.2) ; regle_apres : règle affichée à partir de l'ouverture de la position (lue par le code en phase B).",
-    "_couverture_min": "Lot 05-L B2 (écart au plan D4, à valider par le chef de projet) : couverture = max(couverture_part × compte courant, couverture_min F) ; Jean-Mi peut être à découvert (aucun agio). Sans ce plancher, le compte du joueur (et donc celui de Jean-Mi, son miroir) est trop bas en 09/1986 quand un projet a été payé : J1 échoue dans 26 parties passives sur 40 (marge minimale -16 627 F en 09/1987). Avec 30 000 F (le chiffre de docs/19 §2.2) : J1 tenu dans 120 parties sur 120, marge minimale 5 125 F ; J2 : Jean-Mi à 68 % au plus de Tata.",
-    "_plan": "Plan de Jean-Mi en proportions (docs/19 §2.2-2.4, lot_05.md D4), calculé chaque mois par Quartier.pas_mensuel sur le cours de Peugeot du jeu. Montants en F, dates AAAA-MM. couverture_part : part du compte courant mise en couverture à l'ouverture ; levier : position = levier × couverture ; report_mensuel : coût mensuel du report, en part de la position (pas de report le mois de la liquidation) ; renfort.part : part de la position ajoutée au mois du renfort (à la clôture du mois précédent) ; voiture : achat à crédit (apport pris sur les gains du compte de bourse), mensualités dès le mois suivant, décote = valeur de marché par mois (dernière valeur connue ensuite), vente au mois indiqué (le prix règle le crédit ; l'écart éventuel passe par le compte courant) ; remboursement : la dette de bourse est remboursée chaque mois depuis le mois de début.",
+    "regle": "Garde tout sur son compte : les prix montent trop vite.",
+    "regle_apres": "Tout en or, payé comptant.",
+    "devant": "Même après mon or, je suis devant ? Il s'est passé quoi chez vous ?",
+    "derriere": "De l'or acheté dans la fièvre, revendu dans la peur. Bravo à vous.",
+    "_saison0": "Saison 0 de Jean-Mi (docs/58 §2.9, docs/57 §4) : copain de lycée, il garde tout sur son compte « parce que les prix montent trop vite » ; la fièvre de l'or lui fait tout acheter en napoléons en janvier 1980, comptant ; il revend dans la baisse ; il jure d'attendre « le bon tuyau » : c'est exactement sa règle de 1984. Produit accessible au joueur (l'or est présenté avant le mois 9), comptant, sans crédit. J2 (test) : derrière Tata d'au moins 10 % en 12/1983.",
+    "_phase2": "Phase 2 (moteur du lot 13, demande M2) : plan.titre « or », ouverture en janvier 1980 (achat comptant, 90 % du compte, levier 1,0), liquidation en mars 1982 : creux de l'or en francs entre juin 1981 et décembre 1982 (series.json > or_mensuel : 308 contre 426 en janvier 1980). Le plan de 1984 rouvre l'étape « attend » (rearmer: true, déjà dans data/chapitres/1984/temoins.json). Aucun report, aucune voiture, aucune dette.",
     "plan": {
-      "ouverture": "1979-09",
-      "couverture_part": 0.8,
-      "couverture_min": 30000.0,
-      "levier": 5.0,
-      "report_mensuel": 0.007,
-      "renfort": { "mois": "1980-08", "part": 0.3333333333 },
-      "liquidation": "1980-10",
+      "titre": "or",
+      "ouverture": "1980-01",
+      "couverture_part": 0.9,
+      "couverture_min": 0.0,
+      "levier": 1.0,
+      "report_mensuel": 0.0,
+      "renfort": { "mois": "2099-12", "part": 0.0 },
+      "liquidation": "1982-03",
       "voiture": {
-        "achat": "1980-04",
-        "prix": 140000.0,
-        "apport": 30000.0,
-        "credit": 110000.0,
+        "achat": "2099-12",
+        "prix": 0.0,
+        "apport": 0.0,
+        "credit": 0.0,
         "duree_mois": 48,
         "taux": 0.12,
-        "vente": "1981-02",
-        "decote": [
-          ["1980-04", 140000.0], ["1980-05", 138000.0], ["1980-06", 136000.0], ["1980-07", 134000.0],
-          ["1980-08", 132000.0], ["1980-09", 130000.0], ["1980-10", 125000.0], ["1980-11", 115000.0],
-          ["1980-12", 108000.0], ["1981-01", 100000.0], ["1981-02", 91000.0]
-        ]
+        "vente": "2099-12",
+        "decote": [ ["2099-12", 0.0] ]
       },
-      "remboursement": { "debut": "1980-12", "mensuel": 1000.0 }
+      "remboursement": { "debut": "2099-12", "mensuel": 0.0 }
     }
   }
 }

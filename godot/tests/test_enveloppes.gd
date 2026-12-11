@@ -33,6 +33,7 @@ func _aller(e: EtatPartie, mois: String) -> void:
 
 
 func _initialize() -> void:
+	Produits.nommes_achetables_pour_test = true   # lot 13 : les titres nommés ne sont plus achetables dans le jeu ; ce test vérifie leur mécanique
 	# ---------- PEA ----------
 	var e := _partie("1992-01", "1993-12")
 	verifier("PEA : refusé avant 07/1992 (le plan naît en 07/1992, docs/46)", not e.ouvrir_pea() and e.joueur.pea.is_empty())

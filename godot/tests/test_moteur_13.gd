@@ -7,7 +7,7 @@ extends SceneTree
 ## sur main (4284229) : identique avec les chapitres 1977 et 2004 fermés ET ouverts.
 
 const EMPREINTES := {
-	"actions": "9ea63ddb1061d22cd577721d2f387a5d", "bnp": "dcf8091d284b6540a12b1fbc5f61d11c", "elf": "dad70cc5dd9c1f8979531dbbac19976a",
+	"actions": "4e897c61d706b287b169cdb7b3e734b3", "bnp": "dcf8091d284b6540a12b1fbc5f61d11c", "elf": "dad70cc5dd9c1f8979531dbbac19976a",
 	"etf_cac40": "5c07574afa543671ee9e7c8619b4d66e", "france_telecom": "e9e54161d12c2cb13a91937e134eba70", "indice": "ee3f1f8467e943db858f6f58e1f94ecc",
 	"loreal": "36c78ba615b368962968f46e47b6c787", "or": "c77658b62b33d1fd01fe4ff71bb5bab1", "peugeot": "829cef572dd3f2f0eac81d6716fce657",
 	"saintgobain": "d5a7a5e45d29d4006eaef3c119dc0759", "sicav": "00df12d6db89d325c1499998e24bcf0e", "sicav_monetaire": "f78ed232a23f3e19827579ac669f2405"}
@@ -50,7 +50,10 @@ func _empreintes() -> Dictionary:
 	var out := {}
 	for id: String in ["indice"] + mk.prix.keys():
 		var t: PackedFloat64Array = mk.indice if id == "indice" else mk.prix[id]
-		out[id] = t.slice(a0 + 1, a0 + 241).to_byte_array().hex_encode().md5_text()
+		# lot 13 (générique) : « actions » existe dès 1977 (ancrage 12/1976) ; seule sa part de 1994-01 à 2003-12 est comparée à main
+		var d0 := a0 + 120 if id == "actions" else a0
+		if EMPREINTES.has(id):   # lot 13 B' : seules les séries d'origine sont comparées (la série banque_cachee de 2004 n'existe pas dans main)
+			out[id] = t.slice(d0 + 1, a0 + 241).to_byte_array().hex_encode().md5_text()
 	return out
 
 
@@ -257,7 +260,7 @@ func _titre_qui() -> void:
 	verifier("Accroche M13 : « Ma rue, de 1977 à aujourd'hui » dans les chapitres 1984 à 1999", ["1984", "1989", "1994", "1999"].all(func(id: String) -> bool: return str(Donnees.infos_chapitre(id)["titre"]["accroche"]) == "Ma rue, de 1977 à aujourd'hui"))
 	var e := _etat_1984()
 	verifier("{age} dans une partie : Gérard a 26 ans en 01/1984", Gabarits.rendre("{age} ans", Gabarits.contexte(e)) == "26 ans", Gabarits.rendre("{age} ans", Gabarits.contexte(e)))
-	verifier("Chapitre sans titre.qui : ligne masquée (chaîne vide)", Gabarits.titre_qui("2004") == "")
+	verifier("Chapitre 1977 : titre.qui rendu non vide (posé en phase 2)", Gabarits.titre_qui("1977") != "")
 	verifier("Prénom de Gérard en période dérivée P0 (chapitre 1977) : « Gérard » et non vide", Gabarits.contexte_chapitre("1977")["joueur"]["prenom"] == "Gérard")
 	verifier("Inflation sur 12 mois lisible : 1980 = 13,6 ; 1981 = 13,4 (series.json)", is_equal_approx(Marche.inflation_12_mois(Dates.lire("1980-01")), 13.6) and is_equal_approx(Marche.inflation_12_mois(Dates.lire("1981-12")), 13.4))
 
@@ -297,6 +300,7 @@ func _titres_et_kiosque() -> void:
 	var p: Dictionary = Titres.parametres().duplicate()
 	var g := {"ecart_tata": 0.5, "nb_epargne": 0, "nb_depense": 0, "humeur_fin": 1, "part_risquee_krach": 0.9, "a_vendu_krach": true, "projets_realises": 0,
 		"escargots": false, "abandon_evitable": false, "ligne_max_krach": 0.1, "cc_moyen": 0.0, "produits_detenus": []}
+	p["golden_boy_eteint"] = false   # indépendant des données du chapitre chargé (2004 l'éteint)
 	var avant: bool = Titres._condition("golden_boy", g, p)
 	p["golden_boy_eteint"] = true
 	var apres: bool = Titres._condition("golden_boy", g, p)

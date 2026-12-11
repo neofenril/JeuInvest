@@ -6,6 +6,7 @@ var _ko := 0
 
 
 func _ready() -> void:
+	Produits.nommes_achetables_pour_test = true   # lot 13 : les titres nommés ne sont plus achetables dans le jeu ; ce test vérifie leur mécanique
 	Partie.sauvegarde_auto = false
 	var c := Donnees.config_demo(5)
 	c["debut"] = "1992-07"

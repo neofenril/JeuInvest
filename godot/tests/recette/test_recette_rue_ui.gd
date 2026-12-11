@@ -54,6 +54,7 @@ func verifier(nom: String, cond: bool, detail := "") -> void:
 
 
 func _ready() -> void:
+	Produits.nommes_achetables_pour_test = true   # lot 13 : titres nommés plus achetables dans le jeu ; ce test vérifie leur mécanique
 	Partie.chemin_records = "user://recette_records_%d.sav" % OS.get_process_id()   # records.sav du joueur jamais touche (07-I)
 	if OS.get_environment("TESTEUR_FMT") == "tel":
 		Ecran.basculer_telephone()
@@ -89,7 +90,7 @@ func _sur_notif(n: Dictionary) -> void:
 	if bool(n.get("persistant", false)) and not bool(n.get("pendant_saut", false)):
 		_verifier_persistante.call_deferred(str(n.get("texte", "")), str(n.get("source", "")), Partie.etat.ab_courant())
 	notifs.append({"ab": Partie.etat.ab_courant(), "type": str(n.get("type", "")), "source": str(n.get("source", "")), "id": str(n.get("id", "")),
-		"persistant": bool(n.get("persistant", false)), "long": bool(n.get("long", false)), "texte": str(n.get("texte", "")), "t": Time.get_ticks_msec(), "saut": Partie.saut_actif})
+		"persistant": bool(n.get("persistant", false)), "long": str(n.get("long", false)) not in ["", "false"], "texte": str(n.get("texte", "")), "t": Time.get_ticks_msec(), "saut": Partie.saut_actif})
 
 
 func _partie(actif: bool, graine: int) -> void:

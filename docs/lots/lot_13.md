@@ -203,3 +203,7 @@ Périmètre inchangé (§3.2). Son compte rendu doit dire : clés du contrat tou
 ## 8. Validation (rempli par le chef de projet)
 
 - [ ] socle · [ ] générique · [ ] 1977 · [ ] 2004 · [ ] vie · [ ] interface · [ ] décor · [ ] 13-F · [ ] export 0.9
+
+### 9.8 Demandes à dev-interface (lot `lot/13-generique`, 2026-12-11)
+- `panneau_banque.gd` : appeler `Versements.montants(pid, e)` (l. ~676) et `Versements.minimum(pid, e)` ; lire le PEL minimum et mensuel mis à l'échelle de la rampe de salaire d'un départ 1977 (`Produits.suivre_rampe(valeur_F, e)` ; l. ~846 `mensuels_F`, l. ~1118 `mensuel_min_F`) : sans cela l'écran propose encore 300 F par mois pour un départ 1977 (coefficient 0,55 : plancher 170 F). Aucun effet pour les départs de 1984 et après (coefficient 1,0).
+- `test_interface.gd` : (1) deux contrôles « Carnet à 9 produits » et « Carnet à 13 produits » attendent 9 cartes ; le carnet de 1984 en compte 8 depuis le lot 13 (livret, PEL, emprunt, AV, SICAV, SICAV monétaire, SCPI, actions) ; (2) « fiche d'une action » : la ligne détenue est désormais `actions` (« Actions individuelles ») ; les titres nommés (elf, loreal, peugeot, saintgobain, bnp) ne sont plus achetables : si le test en achète un, lever `Produits.nommes_achetables_pour_test = true` en tête de `_ready`.
