@@ -18,6 +18,7 @@ const Personnages := preload("res://scripts/pixel/personnages.gd")
 const Voisins := preload("res://scripts/pixel/voisins.gd")
 const Edifices := preload("res://scripts/pixel/edifices.gd")
 const Decor := preload("res://scripts/pixel/decor_1990.gd")
+const Decor2 := preload("res://scripts/pixel/decor_2000.gd")
 
 const SOL := 402
 const TROTTOIR := 26
@@ -275,6 +276,7 @@ static func generer() -> int:
 		return 0
 	_sig_bat.clear()           # lot 12 : tout le catalogue est régénéré d'origine
 	_sig_banque = ""
+	_sig_gazette = ""
 	PalettePixel.couleur("encre")      # palette préparée sur le fil principal avant toute tâche de fond
 	# Tâches de fond lancées d'abord (elles tournent pendant la génération ci-dessous) : arbres avec leurs
 	# 4 saisons (≈ 0,3 à 1 s chacun), arbre de premier plan, skyline et cumulus, façades de fond
@@ -774,15 +776,28 @@ const VD_VOITURES := {
 	"monospace": ["monospace", -500.0, 0, 54.0, -1],                # lot 12 (V1)
 	"compacte_1996": ["compacte_1996", 500.0, 1, 70.0, 1],          # lot 12 (V2)
 	"smart": ["smart", 1500.0, 0, 62.0, -1],                        # lot 12 (V4) : octobre 1998
+	"citadine_2000": ["citadine_2000", 700.0, 1, 62.0, 1],          # lot 13 (thème « 2000 ») : 2004
+	"ludospace": ["ludospace", -900.0, 0, 52.0, 1],
+	"crossover": ["crossover", 1100.0, 1, 74.0, -1],                # 2007
+}
+## Variantes qui remplacent le modèle d'une voiture de base (voitures du trafic et voiture garée) : modèle d'origine -> modèle daté.
+const VD_MODELES := {
+	"avant_205": {"205": "r5_orange"},                              # lot 13 : la 205 sort le 24/02/1983
 }
 ## Variantes qui changent la façade d'un bâtiment (x gauche de BATIMENTS -> champs de Facades.batiment) : appliquées
 ## par-dessus la table du thème.
 const VD_BATIMENTS := {
 	"telephonie": {"-375": {"enseigne": "TELEPHONIE", "lettres": "bleu_vif", "vitrine": "telephonie"}},
+	"pub_fraiche": {"546": {"pub_vive": true}},                    # lot 13 : peinture murale fraîche (1977-1980)
+	"immobilier": {"-1155": {"rdc": "boutique", "enseigne": "IMMOBILIER", "caisson": true, "lettres": "lumiere", "face": "bleu_vif", "vitrine": "immobilier",
+		"devanture": "bleu_nuit", "auvent": "sarcelle"}},         # lot 13 (thème « 2000 ») : 2007
 	"cybercafe": {"-1155": {"rdc": "boutique", "enseigne": "CYBER CAFE", "caisson": true, "lettres": "sarcelle", "vitrine": "cyber", "texte_dx": -12,
 		"devanture": "bleu_nuit", "auvent": "sarcelle"}},
 }
-const VD_AFFICHES := ["pub_3615", "pub_portable", "pub_point_com", "pub_euro", "pub_internet"]
+const VD_AFFICHES := ["pub_3615", "pub_portable", "pub_point_com", "pub_euro", "pub_internet", "pub_ecran_plat", "pub_tnt", "pub_mp3", "pub_gps", "pub_tactile"]
+const X_PANNEAUX_ELECTION := 472                                    # centre des quatre panneaux d'élection (devant le pignon)
+const X_CHEVALET := -1150                                           # devant le café du thème « 2000 »
+const X_POTELETS := [-1330, -1310, -1290, 300, 320, 340]            # devant le café et la supérette
 const FILE_DISTRIBUTEUR := [767.0, 740.0, 713.0]                    # x des trois passants devant le distributeur (01/2002)
 const FANIONS := [[-1080, -560], [1060, 1600]]                      # paires de lampadaires reliées par une guirlande (07/1998)
 const VOITURES_BASE := ["r5", "4l", "205", "fourgonnette"]          # les quatre premières voitures de `voitures`
@@ -790,6 +805,7 @@ static var _sig_bat := {}             # statique comme le catalogue d'images : i
 static var _sig_banque := ""
 var _theme_table := {}
 var _date_bat := {}                   # x gauche (texte) -> champs imposés par les variantes datées
+var _date_modeles := {}               # modèle d'origine -> modèle imposé par les variantes datées
 var _objets_theme := {}               # « distributeur », « combine » -> nom d'image du thème (absent : image d'origine)
 
 
@@ -820,6 +836,13 @@ func appliquer_variantes(actives: PackedStringArray) -> void:
 	if bat != _date_bat:
 		_date_bat = bat
 		_reconstruire_batiments()
+	var modeles := {}
+	for j in VD_MODELES:
+		if voulus.has(j):
+			modeles.merge(VD_MODELES[j])
+	if modeles != _date_modeles:
+		_date_modeles = modeles
+		_regler_voitures_theme()
 	for j in _vd_noeuds.keys():
 		if not voulus.has(j):
 			for n in _vd_noeuds[j]:
@@ -844,6 +867,16 @@ func appliquer_variantes(actives: PackedStringArray) -> void:
 			l.append(v)
 		elif j in VD_AFFICHES:
 			l = _poser_affiche(j)
+		elif j == "panneaux_election":
+			_enregistrer_decor("objet/panneaux_election", Decor2.panneaux_election(), Vector2i(36, 39))
+			l = [ajouter(["objet/panneaux_election"], Vector2(X_PANNEAUX_ELECTION, Y_DECOR_DATE), 0.0, true)]
+		elif j == "chevalet":
+			_enregistrer_decor("objet/chevalet", Decor2.chevalet(), Vector2i(6, 19))
+			l = [ajouter(["objet/chevalet"], Vector2(X_CHEVALET, Y_DECOR_DATE + 4), 0.0, true)]
+		elif j == "potelets":
+			_enregistrer_decor("objet/potelet", Decor2.potelet(), Vector2i(1, 15))
+			for px in X_POTELETS:
+				l.append(ajouter(["objet/potelet"], Vector2(px, Y_DECOR_DATE + 6), 0.0, true))
 		elif j == "coupe_du_monde":
 			l = _poser_drapeaux()
 		elif j == "double_affichage":
@@ -895,7 +928,7 @@ func _poser_affiche(id: String) -> Array:
 			ib = i
 	if ib < 0:
 		return []
-	_enregistrer_decor("decor/" + id, Decor.affiche(id), Vector2i.ZERO)
+	_enregistrer_decor("decor/" + id, Decor2.affiche(id) if id in Decor2.AFFICHES else Decor.affiche(id), Vector2i.ZERO)
 	var cfg := _cfg_batiment(ib)
 	var h_toit: int = int(cfg.get("h_toit", 54 if str(cfg.get("toit", "ardoise")) in ["ardoise", "tuiles"] else (24 if str(cfg.get("toit", "")) == "plat" else 66)))
 	var p: Vector2i = _coin_batiment(ib) + Facades.affiche_dans_image(cfg, h_toit)
@@ -1004,8 +1037,9 @@ func appliquer_theme(table: Dictionary) -> void:
 	_theme_table = table
 	_reconstruire_batiments()
 	_regenerer_banque(table.get("banque", {}))
+	_regenerer_gazette(table.get("gazette", {}))
 	_regler_objets_theme(table)
-	_regler_voitures_theme(table.get("voitures", {}))
+	_regler_voitures_theme()
 
 
 ## Refait les façades dont la configuration finale (thème + variantes datées) a changé depuis la dernière construction.
@@ -1057,12 +1091,36 @@ func _regenerer_banque(opts: Dictionary) -> void:
 	redessiner_tout()
 
 
+## La Gazette du thème (écran plat) ; mêmes dimensions et mêmes ancres.
+static var _sig_gazette := ""
+
+
+func _regenerer_gazette(opts: Dictionary) -> void:
+	var sig := str(opts) if not opts.is_empty() else ""
+	if sig == _sig_gazette:
+		return
+	_sig_gazette = sig
+	var g: Dictionary = Edifices.gazette(93, opts)
+	var img: Image = g["image"]
+	var o := Vector2i(Edifices.GAZETTE.x / 2, Edifices.GAZETTE.y - 1)
+	_poser("rue/gazette", g, o)
+	GrillePixel.enregistrer("neige/rue/gazette", neige_sur(img), o)
+	_taches_variantes([["rue/gazette", img], ["neige/rue/gazette", GrillePixel.image("neige/rue/gazette")]])
+	_prechauffe_vu.erase("rue/gazette")
+	_prechauffe_vu.erase("neige/rue/gazette")
+	_mettre_en_prechauffe()
+	redessiner_tout()
+
+
 ## Distributeur gris et combiné sans fil du thème (la banque lit objet_theme).
 func _regler_objets_theme(table: Dictionary) -> void:
 	_objets_theme = {}
 	if str(table.get("distributeur", "")) == "gris":
 		_enregistrer_decor("edifice/distributeur_gris", Decor.distributeur_gris(), Vector2i.ZERO)
 		_objets_theme["distributeur"] = "edifice/distributeur_gris"
+	elif str(table.get("distributeur", "")) == "couleur":
+		_enregistrer_decor("edifice/distributeur_couleur", Decor2.distributeur_couleur(), Vector2i.ZERO)
+		_objets_theme["distributeur"] = "edifice/distributeur_couleur"
 	if str(table.get("combine", "")) == "sans_fil":
 		_enregistrer_decor("objet/combine_sans_fil", Decor.combine_sans_fil(), Vector2i(3, 13))
 		_objets_theme["combine"] = "objet/combine_sans_fil"
@@ -1075,13 +1133,21 @@ func objet_theme(cle: String, defaut: String) -> String:
 
 
 ## Modèles des voitures de base (index 0 à 3 de `voitures`) selon le thème : {"4l": "berline_1995"}.
-func _regler_voitures_theme(carte: Dictionary) -> void:
+func _regler_voitures_theme() -> void:
+	var carte: Dictionary = (_theme_table.get("voitures", {}) as Dictionary).merged(_date_modeles, true)
 	for i in mini(VOITURES_BASE.size(), voitures.size()):
 		var m := str(carte.get(VOITURES_BASE[i], VOITURES_BASE[i]))
 		if str(voitures[i].get("modele")) != m:
 			_enregistrer_voiture(m)
 			voitures[i].set("modele", m)
 			voitures[i].queue_redraw()
+	# Voiture garée devant la maison : « voiture_garee » du thème, sinon le modèle de la 205 selon les variantes datées
+	if voiture_maison != null:
+		var g := str(_theme_table.get("voiture_garee", _date_modeles.get("205", "205")))
+		if str(voiture_maison.get("modele")) != g:
+			_enregistrer_voiture(g)
+			voiture_maison.set("modele", g)
+			voiture_maison.queue_redraw()
 
 ## Ajoute à la file de préchauffage les textures (jour, nuit, orage) des images apparues depuis le dernier appel.
 func _mettre_en_prechauffe() -> void:

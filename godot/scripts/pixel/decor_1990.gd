@@ -17,13 +17,13 @@ const PANNEAU_EN_HAUT := 9                  # spots au-dessus du cadre (le dessi
 
 ## Caisson lumineux : cadre alu, face blanc chaud, lettres en couleur (émissives : elles restent allumées la nuit).
 ## e : échelle des lettres (2 pour une barre de 17, 3 pour 19+).
-static func caisson(img: Image, x: int, y: int, l: int, h: int, texte: String, couleur: String, e := 2, dx := 0) -> void:
+static func caisson(img: Image, x: int, y: int, l: int, h: int, texte: String, couleur: String, e := 2, dx := 0, face := "blanc_chaud") -> void:
 	M.rect(img, x, y, l, h, "zinc_clair")
 	M.rect(img, x, y, l, 1, "blanc_chaud")
 	M.rect(img, x, y + h - 1, l, 1, "gris_pierre")
 	M.rect(img, x + l - 1, y, 1, h, "gris_pierre")
-	M.rect(img, x + 2, y + 2, l - 4, h - 4, "blanc_chaud")
-	M.rect(img, x + 2, y + h - 4, l - 4, 2, "creme")
+	M.rect(img, x + 2, y + 2, l - 4, h - 4, face)
+	M.rect(img, x + 2, y + h - 4, l - 4, 2, "creme" if face == "blanc_chaud" else "bleu_nuit")
 	var tw := M.largeur_texte(texte, e)
 	var tx := x + (l - tw) / 2 + dx          # dx : décalage du texte (lampadaire devant le caisson)
 	var ty := y + (h - 5 * e) / 2

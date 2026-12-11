@@ -374,6 +374,75 @@ func _tester_theme_1990(ville: Node2D) -> void:
 	await _images(3)
 	_verifier(attend and change and ville.call("theme_actuel") == "1980", "A1 : le thème attend l'ouverture de la carte de passage (porte ouverte), puis change", "attend=%s change=%s" % [str(attend), str(change)])
 
+## Lot 13-décor : thème « 2000 » (2004-2008) et variantes de 1977 à 1983 du thème « 1980 » : même palette, mêmes ancres
+## (Gazette comprise), retour exact à 1980, variantes aux bonnes dates, panneaux d'élection (et plus de panneaux OUI/NON
+## pour les élections de 1995, 1997 et 2002).
+func _tester_theme_2000(ville: Node2D) -> void:
+	var rue: Node2D = ville.get("rue")
+	var facades: Array = []
+	for i in RUE.BATIMENTS.size():
+		facades.append("rue/batiment_%d" % i)
+		facades.append("neige/rue/batiment_%d" % i)
+	var ancres := ["rue/maison", "rue/banque", "rue/gazette", "neige/rue/maison", "neige/rue/banque", "neige/rue/gazette"]
+	var tous: Array = facades + ancres
+	var avant := _empreinte(rue, tous)
+	var tailles_avant: Array = []
+	for n in ["rue/maison", "rue/banque", "rue/gazette"]:
+		tailles_avant.append(GrillePixel.taille(n))
+	var n0 := _noeuds(ville)
+	ville.call("regler_theme", "2000")
+	ville.call("regler_mois", 6, 2007)
+	await _images(3)
+	var tailles_ok := true
+	var i := 0
+	for n in ["rue/maison", "rue/banque", "rue/gazette"]:
+		tailles_ok = tailles_ok and GrillePixel.taille(n) == tailles_avant[i]
+		i += 1
+	var hors := 0
+	var vues := 0
+	for n: String in GrillePixel.noms():
+		if n.begins_with("rue/batiment_") or n.begins_with("decor/") or n in ["rue/banque", "rue/gazette", "edifice/distributeur_couleur", "objet/panneaux_election",
+				"objet/chevalet", "objet/potelet", "rue/voiture_citadine_2000", "rue/voiture_ludospace", "rue/voiture_crossover", "rue/voiture_r5_orange"]:
+			vues += 1
+			for v in [PalettePixel.JOUR, PalettePixel.NUIT, PalettePixel.ORAGE]:
+				hors += PalettePixel.compter_hors_palette(GrillePixel.image(n, v), v)
+	var different := _empreinte(rue, tous) != avant
+	print("RUE theme=2000 couleurs_hors_palette=%d images=%d ancres_identiques=%s different_1980=%s" % [hors, vues, "oui" if tailles_ok else "non", "oui" if different else "non"])
+	_verifier(ville.call("theme_actuel") == "2000" and tailles_ok and hors == 0 and different,
+		"thème 2000 : tailles des ancres identiques (Gazette comprise), 0 couleur hors palette (3 variantes), décor différent de 1980", "hors=%d vues=%d" % [hors, vues])
+	var rendre: Callable = func(theme: String, m: String) -> PackedStringArray:
+		return load("res://scripts/ville/variantes_datees.gd").actives(ThemeDecor.table(theme).get("variantes_datees", []), Dates.lire(m))
+	var attendu := {["1980", "1978-03"]: ["panneaux_election", "avant_205", "pub_fraiche"], ["1980", "1982-06"]: ["avant_205"],
+		["1990", "1995-04"]: ["panneaux_election"], ["1990", "2002-05"]: ["panneaux_election"], ["2000", "2005-05"]: ["panneaux_vote", "pub_tnt"],
+		["2000", "2007-06"]: ["panneaux_election", "immobilier", "crossover", "pub_gps"]}
+	var datees_ok := true
+	for k: Array in attendu:
+		var act: PackedStringArray = rendre.call(k[0], k[1])
+		for e: String in attendu[k]:
+			if not act.has(e):
+				datees_ok = false
+				print("  variante absente : %s en %s (thème %s, actives %s)" % [e, k[1], k[0], str(act)])
+	var sans_vote: bool = not (rendre.call("1990", "1995-04") as PackedStringArray).has("panneaux_vote")
+	var rien_1984: bool = (rendre.call("1980", "1984-06") as PackedStringArray).is_empty() and (rendre.call("1980", "1988-12") as PackedStringArray).is_empty()
+	_verifier(datees_ok and sans_vote and rien_1984, "variantes datées 1977-1983 et 2004-2008 aux bonnes dates ; aucune de 01/1984 à 12/1988 ; élections de 1990 sans panneaux OUI/NON")
+	# 1980 daté : la 205 devient une R5 orange avant 02/1983, la voiture garée aussi
+	ville.call("regler_theme", "1980")
+	ville.call("regler_mois", 3, 1978)
+	ville.call("regler_date", Dates.lire("1978-03"))
+	await _images(3)
+	var garee: String = str(rue.get("voiture_maison").get("modele"))
+	ville.call("regler_date", Dates.lire("1984-06"))
+	await _images(3)
+	var garee_84: String = str(rue.get("voiture_maison").get("modele"))
+	_verifier(garee == "r5_orange" and garee_84 == "205", "voiture garée : R5 orange en 1978, 205 en 1984", "1978=%s 1984=%s" % [garee, garee_84])
+	ville.call("regler_mois", 6, 1986)
+	await _images(3)
+	var retour := _empreinte(rue, tous) == avant
+	var fuites := _noeuds(ville) - n0
+	print("RUE theme=2000->1980 retour_exact=%s noeuds_fuites=%d" % ["oui" if retour else "non", fuites])
+	_verifier(retour and fuites <= 0, "thème 2000 puis 1980 : retour exact aux images et couches de 1980, 0 nœud fuité", "fuites=%d" % fuites)
+
+
 func _initialize() -> void:
 	var debut := Time.get_ticks_msec()
 	await process_frame
@@ -671,6 +740,7 @@ func _initialize() -> void:
 	await _tester_variantes(ville)
 	await _tester_themes(ville)
 	await _tester_theme_1990(ville)
+	await _tester_theme_2000(ville)
 	# D9 (lot 03) : durée de génération, meilleure de 2 mesures (relance seulement si la 1re dépasse le seuil ;
 	# --rue-relance la force pour l'éprouver)
 	var ms_retenue := ms

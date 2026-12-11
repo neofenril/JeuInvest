@@ -122,6 +122,61 @@ const MODELES := {
 		"couleurs": ["bleu_ardoise", "ciel", "bleu_nuit"],
 		"pare_chocs": "ardoise_sombre",
 	},
+	# Lot 13 (décor 1977-1983) : R5 orange des années 70 (remplace la 205 avant 02/1983)
+	"r5_orange": {
+		"taille": Vector2i(72, 30),
+		"profil": [Vector2(1, 24), Vector2(1, 13), Vector2(5, 12), Vector2(10, 3), Vector2(45, 3), Vector2(55, 12),
+			Vector2(69, 14), Vector2(71, 16), Vector2(71, 24)],
+		"vitres": [[Vector2(12, 5), Vector2(25, 5), Vector2(25, 12), Vector2(9, 12)],
+			[Vector2(28, 5), Vector2(44, 5), Vector2(51, 12), Vector2(28, 12)]],
+		"roues": [15, 57],
+		"couleurs": ["orange", "terre_cuite_claire", "tuile"],
+		"pare_chocs": "ardoise_sombre",
+	},
+	# Lot 13 : Porsche 924 (la 944 sans les élargisseurs d'ailes : bosse plus basse), jusqu'en 12/1981
+	"924": {
+		"taille": Vector2i(86, 24),
+		"profil": [Vector2(1, 20), Vector2(1, 11), Vector2(4, 9), Vector2(27, 3), Vector2(50, 3), Vector2(64, 9),
+			Vector2(83, 12), Vector2(85, 14), Vector2(85, 20)],
+		"vitres": [[Vector2(30, 5), Vector2(40, 5), Vector2(40, 9), Vector2(24, 9)],
+			[Vector2(42, 5), Vector2(50, 5), Vector2(60, 9), Vector2(42, 9)]],
+		"roues": [17, 69],
+		"couleurs": ["rouge_auvent", "tuile", "brique"],
+		"pare_chocs": "rouge_auvent",
+	},
+	# Lot 13 (thème « 2000 », V1) : citadine de 2000 (type Clio II / 206, sans logo), gris métallisé
+	"citadine_2000": {
+		"taille": Vector2i(74, 30),
+		"profil": [Vector2(1, 24), Vector2(1, 13), Vector2(6, 11), Vector2(16, 3), Vector2(46, 3), Vector2(58, 11),
+			Vector2(71, 13), Vector2(73, 16), Vector2(73, 24)],
+		"vitres": [[Vector2(18, 5), Vector2(31, 5), Vector2(31, 11), Vector2(12, 11)],
+			[Vector2(34, 5), Vector2(45, 5), Vector2(54, 11), Vector2(34, 11)]],
+		"roues": [15, 59],
+		"couleurs": ["gris_pierre", "zinc_clair", "ardoise"],
+		"pare_chocs": "ardoise_sombre",
+	},
+	# V2 : ludospace (type Kangoo / Berlingo) : caisse haute et carrée, capot court
+	"ludospace": {
+		"taille": Vector2i(78, 38),
+		"profil": [Vector2(1, 31), Vector2(1, 12), Vector2(4, 10), Vector2(10, 4), Vector2(62, 4), Vector2(66, 16),
+			Vector2(75, 18), Vector2(77, 21), Vector2(77, 31)],
+		"vitres": [[Vector2(8, 6), Vector2(24, 6), Vector2(24, 15), Vector2(6, 15)],
+			[Vector2(27, 6), Vector2(58, 6), Vector2(62, 16), Vector2(27, 16)]],
+		"roues": [16, 62],
+		"couleurs": ["blanc_chaud", "zinc_clair", "gris_pierre"],
+		"pare_chocs": "ardoise_sombre",
+	},
+	# V3 : crossover (type Qashqai, 2007) : caisse surélevée, bas de caisse en plastique sombre
+	"crossover": {
+		"taille": Vector2i(78, 34),
+		"profil": [Vector2(1, 28), Vector2(1, 16), Vector2(5, 14), Vector2(14, 4), Vector2(54, 4), Vector2(66, 14),
+			Vector2(75, 16), Vector2(77, 19), Vector2(77, 28)],
+		"vitres": [[Vector2(16, 6), Vector2(30, 6), Vector2(30, 14), Vector2(10, 14)],
+			[Vector2(33, 6), Vector2(53, 6), Vector2(62, 14), Vector2(33, 14)]],
+		"roues": [16, 62],
+		"couleurs": ["bleu_ardoise", "ciel", "bleu_nuit"],
+		"pare_chocs": "goudron_sombre",
+	},
 	# Lot 12 (V4) : biplace très courte (cellule de sécurité sombre, panneaux de couleur), octobre 1998
 	"smart": {
 		"taille": Vector2i(46, 32),

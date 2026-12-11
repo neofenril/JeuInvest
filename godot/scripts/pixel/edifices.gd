@@ -153,18 +153,28 @@ static func distributeur() -> Image:
 
 # --- La Gazette ---------------------------------------------------------------------------------------------
 
-static func gazette(graine := 93) -> Dictionary:
+static func gazette(graine := 93, theme := {}) -> Dictionary:
 	var img := M.vide(GAZETTE.x, GAZETTE.y)
 	var fen: Array = []
 	var l := GAZETTE.x
 	var y_toit := 54
 	# Journal lumineux : cadre, pieds (l'écran est dessiné à part)
-	M.rect(img, ECRAN.position.x - 4, 0, ECRAN.size.x + 8, ECRAN.size.y + 7, "ardoise_sombre")
-	M.rect(img, ECRAN.position.x - 4, 0, ECRAN.size.x + 8, 1, "gris_pierre")
-	M.rect(img, ECRAN.position.x - 4, 0, 1, ECRAN.size.y + 7, "ardoise")
-	M.rect(img, ECRAN.position.x - 1, ECRAN.position.y - 1, ECRAN.size.x + 2, ECRAN.size.y + 2, "nuit")
-	M.rect(img, ECRAN.position.x, ECRAN.position.y, ECRAN.size.x, ECRAN.size.y, "encre")
-	for px in [52, 172]:
+	var plat: bool = theme.get("ecran", "") == "plat"     # lot 13 (thème « 2000 ») : écran plat, cadre fin, fond uni, fixations
+	if plat:
+		M.rect(img, ECRAN.position.x - 4, 0, ECRAN.size.x + 8, ECRAN.size.y + 7, "goudron_sombre")
+		M.rect(img, ECRAN.position.x - 4, 0, ECRAN.size.x + 8, 1, "ardoise")
+		M.rect(img, ECRAN.position.x - 2, 2, ECRAN.size.x + 4, ECRAN.size.y + 3, "goudron_sombre")
+		M.rect(img, ECRAN.position.x, ECRAN.position.y, ECRAN.size.x, ECRAN.size.y, "nuit")
+		for px in [64, 160]:
+			M.rect(img, px, ECRAN.size.y + 7, 2, y_toit - ECRAN.size.y - 7, "goudron_sombre")
+			M.rect(img, px - 3, ECRAN.size.y + 7, 8, 2, "ardoise")
+	else:
+		M.rect(img, ECRAN.position.x - 4, 0, ECRAN.size.x + 8, ECRAN.size.y + 7, "ardoise_sombre")
+		M.rect(img, ECRAN.position.x - 4, 0, ECRAN.size.x + 8, 1, "gris_pierre")
+		M.rect(img, ECRAN.position.x - 4, 0, 1, ECRAN.size.y + 7, "ardoise")
+		M.rect(img, ECRAN.position.x - 1, ECRAN.position.y - 1, ECRAN.size.x + 2, ECRAN.size.y + 2, "nuit")
+		M.rect(img, ECRAN.position.x, ECRAN.position.y, ECRAN.size.x, ECRAN.size.y, "encre")
+	for px in ([] if plat else [52, 172]):
 		M.rect(img, px, ECRAN.size.y + 7, 4, y_toit - ECRAN.size.y - 7, "ardoise")
 		M.rect(img, px, ECRAN.size.y + 7, 1, y_toit - ECRAN.size.y - 7, "gris_pierre")
 		for j in range(ECRAN.size.y + 9, y_toit, 4):
