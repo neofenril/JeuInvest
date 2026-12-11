@@ -1,7 +1,15 @@
 # Base de connaissances du chef de projet technique
 
 > À lire au début de chaque mission (après `CLAUDE.md`, avec le socle `developpeur.md`). À mettre à jour à la fin. Concise.
-> Dernière mise à jour : 2026-12-09 (feuille de route v4 « équipes parallèles », lot 11 écrit).
+> Dernière mise à jour : 2026-12-11 (arbitrage de la recette 13-vie, `lot_13_fin.md`).
+
+## 00000. Fin du lot 13 (2026-12-11, `lot_13_fin.md`, prime sur `lot_13.md`)
+
+- Recettes : interface a1d5fc5 OK, décor bda3a5b OK, générique OK, 1977 et 2004 fusionnés (main d721ecd) ; **vie c6b5924 KO**. Ordre : générique + interface + décor → `main` (un seul `-Recette` après les trois) ; puis corrections de vie (V1-V10, sur `lot/13-vie` après `git merge main`) ∥ `lot/13-interface2` (écran de fin à 6 titres, picto deuil, `note_transmission`, captures `heritage`/`deces`) ; vie → `main` ; interface2 ; `lot/13-decor2` (`signes_rue`, dev-ville, facultatif 0.9) ; `lot/13-f` (ouverture 1977/2004, libellés du banquier, 0.9) ; recette complète + séries ; export 0.9.
+- Décisions : seuils de l'accueil acceptés (1984 or ≤ 8 ≥ 85 % / ≤ 10 100 % ; 1999 ≤ 20 ≥ 93 % / ≤ 24 100 %), **identiques à tous les niveaux** ; R-MIROIR non négociable ; tests de `tests/recette/` recalés par dev-logique (valeurs seulement, listées au journal) ; `signes_rue` = dev-ville ; CA-12 (faillite du joueur actif) bloquant pour l'export si > 1 % de P-REF.
+- Fait vérifié : le message « Lefranc part à la retraite 2007-03 » a disparu de `main` avec B' ; mais `presente`/`pas_presente` disent « M. Lefranc » en 1999 et 2004 (`banquier.gd` 1062, `versements.gd` 102) → F2.
+- Leçon : une tolérance de test qui dépend de `-Niveau` masque une dérive au niveau complet : interdire ; un seuil change par décision écrite, pas par le développeur.
+- Leçon : les §9.x ajoutés à `lot_13.md` sur des branches font conflit à la fusion si j'écris aussi en fin de fichier sur `main` : plan complémentaire dans un fichier à part.
 
 ## 0000. Lot 13 « vague 2 » (2026-12-10, `lot_13.md`) : 0.8 livrée (552c6ff), feu vert du joueur pour enchaîner
 
