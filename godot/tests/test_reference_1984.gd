@@ -11,6 +11,7 @@ extends SceneTree
 ## RE-GEL du 2026-12-11 (lot 13, générique, commit 2 « allumage », re-gel n° 1) : actions génériques sur 1984-1993 (D06 -> « actions » ; D07 Saint-Gobain -> manchette du kiosque ; titres nommés « fin » 1976-12), SCPI présentée derrière les actions, SICAV monétaire en notification ; journal docs/lots/reference_1984.md, section « Vague 2, re-gel n° 1 ».
 ## RE-GEL n° 1 bis du 2026-12-11 (lot 13, générique) : la SCPI de 1984 est annoncée par notification sans pause (plus de R_scpi en pause) ; voir docs/lots/reference_1984.md.
 ## RE-GEL n° 2 du 2026-12-11 (lot 13, vie complète, commit 2) : naissance tirée dans 1984-10 -> 1985-12 (jumeaux 1/6), héritage tiré dans 1986-06 -> 1988-09, nouveaux types de vie du monde ; voir docs/lots/reference_1984.md.
+## RE-GEL n° 2 ter du 2026-12-11 (lot 13, vie, arbitrage 2 C1/C2) : le PEL n'est plus décalé en 08/1984 par un coup dur tiré après une carte (1 partie sur 34 : pref_g11, voiture au mois 5 -> 8) ; voir docs/lots/reference_1984.md.
 ## Régénérer (seulement si un changement de règle est voulu et validé) :
 ##   Godot_console --headless --path godot --script res://tests/test_reference_1984.gd -- --figer
 
@@ -39,7 +40,7 @@ const REFERENCE := {
 	"pref_g08": "fin=fin patrimoine=18433.66570422 frais=81.51178912 impots=28.61144025 interruptions=26 titre=apprenti rang=2 historique=75 md5=11cdc68b99f356e589b8abc5195f0aba",
 	"pref_g09": "fin=fin patrimoine=13570.20144164 frais=277.35431459 impots=0.00000000 interruptions=26 titre=fourmi rang=2 historique=70 md5=3a2eed8a64a2e5cde4187f755273872e",
 	"pref_g10": "fin=fin patrimoine=8781.63731636 frais=153.77377979 impots=0.00000000 interruptions=24 titre=neveu_matelas rang=3 historique=73 md5=c6763bb2184fb64cb81dcd9c0959f00b",
-	"pref_g11": "fin=fin patrimoine=17469.51453952 frais=0.00000000 impots=0.00000000 interruptions=26 titre=fourmi rang=3 historique=70 md5=01135dcb871cc27e54ebd5bb8d881917",
+	"pref_g11": "fin=fin patrimoine=17481.61205586 frais=0.00000000 impots=0.00000000 interruptions=26 titre=fourmi rang=3 historique=70 md5=bfb2f83c4b0151dc02869c4f99917bff",
 	"pref_g12": "fin=fin patrimoine=14378.19490137 frais=122.09141348 impots=14.32102885 interruptions=24 titre=apprenti rang=2 historique=72 md5=6c28076395a8989c577394394ba9e5ae",
 	"pref_g13": "fin=fin patrimoine=25800.25476239 frais=562.36072254 impots=238.99445873 interruptions=25 titre=fourmi rang=2 historique=71 md5=b5e2e9137dae9879974a96fd194aec0e",
 	"pref_g14": "fin=fin patrimoine=15829.43493391 frais=0.00000000 impots=0.00000000 interruptions=25 titre=ecureuil rang=3 historique=71 md5=18df06f70a48d546c518d421ea36cabb",
