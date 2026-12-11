@@ -673,7 +673,7 @@ func _afficher_automatique(pid: String, textes: Array = []) -> void:
 	var lp := HBoxContainer.new()
 	lp.add_theme_constant_override("separation", 8)
 	var gp := ButtonGroup.new()
-	for v in Versements.montants(pid):
+	for v in Versements.montants(pid, e):
 		var b := Button.new()
 		b.text = Format.entier(float(v), a)
 		b.toggle_mode = true
@@ -844,17 +844,18 @@ func _afficher_ordre(pid: String, m: String, montant_initial := -1.0) -> void:
 		lp.add_child(Style.label("PUIS PAR MOIS", 18, Style.capitales(), Style.TEXTE_2))
 		var gp := ButtonGroup.new()
 		var choix_mens: Array = Produits.params()["pel"]["mensuels_F"]
-		_mensuel = Produits.f(float(choix_mens[1]))
+		_mensuel = Produits.f(Produits.suivre_rampe(float(choix_mens[1]), e))   # lot 13 : rampe de salaire d'un départ 1977
 		for mf in choix_mens:
 			var b := Button.new()
-			b.text = Format.montant(Produits.f(float(mf)), a)
+			var mens_v := Produits.f(Produits.suivre_rampe(float(mf), e))
+			b.text = Format.montant(mens_v, a)
 			b.toggle_mode = true
 			b.button_group = gp
 			b.theme_type_variation = "BoutonBascule"
 			b.custom_minimum_size = Vector2(0, 56)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.set_pressed_no_signal(absf(Produits.f(float(mf)) - _mensuel) < 0.01)
-			b.pressed.connect(_choisir_mensuel.bind(Produits.f(float(mf))))
+			b.set_pressed_no_signal(absf(mens_v - _mensuel) < 0.01)
+			b.pressed.connect(_choisir_mensuel.bind(mens_v))
 			lp.add_child(b)
 		_droite.add_child(lp)
 	# Lot 12 (I1) : choix du canal de frais (EN AGENCE / EN LIGNE) quand le courtage en ligne est ouvert, pour une action ou un fonds coté
@@ -1115,7 +1116,7 @@ func _rafraichir() -> void:
 				_ligne("Taux garanti", Banquier.texte_taux_pel(e))
 				if e.joueur.pel.is_empty():
 					_ligne("Puis chaque mois, automatiquement", Format.montant(_mensuel, a))
-					ok = ok and montant >= Produits.f(float(Produits.params()["pel"]["mensuel_min_F"])) - 0.005
+					ok = ok and montant >= Versements.minimum("pel", e) - 0.005
 					texte_ok = "OUVRIR AVEC " + Format.montant(montant, a)
 				else:
 					texte_ok = "VERSER " + Format.montant(montant, a)

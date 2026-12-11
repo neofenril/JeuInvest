@@ -336,7 +336,7 @@ func lecture_notification(h: Dictionary, a: int) -> void:
 	if source == "rue" and str(n.get("type", "")) == "voisin":
 		# Lot 06 (A3) : la rue se relit en carte de lecture : pastille d'initiale 96 × 96, le nom, le texte ENTIER (texte_long si la
 		# notification est longue : l'interface ne coupe jamais un texte)
-		if bool(n.get("long", false)) and str(n.get("texte_long", "")) != "":
+		if ModaleOutils.notif_longue(n) and str(n.get("texte_long", "")) != "":
 			texte.text = str(n["texte_long"])
 		var cote := 96.0
 		var corps := HBoxContainer.new()
