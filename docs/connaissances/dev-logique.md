@@ -130,3 +130,9 @@ Simulation, calculs financiers, données, état de partie, sauvegarde, tests aut
 - `e.m` part de `ab_debut` (1978-01 pour la démo 1984 : m = 72 en janvier 1984) ; `Banquier.debut_chapitre(e)` donne la base ; `banque["presentes"]` est en `e.m` absolu.
 - PowerShell : `.Replace` échoue en silence si tabulations ou accents diffèrent (tester `.Contains` avant) ; `Substring` sur une ligne trop courte plante.
 - Ouvert : or <= mois 10 dans 100 % (18/200 à 11, naissance au mois 9), PEL <= 07/1984 (3/200 à 08/1984), voiture en double (forcée après le Golfe + tirée) au même mois en 1992.
+## Lot 13 vie : arbitrage 2 (2026-12-11)
+- C1 : l'exception de cadence « coup dur juste après une carte » volait au PEL (D02) son créneau (mois 6) : exclue quand `Banquier.dates_connues` date D02 au mois suivant (`Cadence._d02_au_mois_suivant`).
+- C2 : `_relire_vie_chapitre` ne comparait pas le forcé (panne après krach) aux aléatoires voisins et le doublait avec celui du démarrage : seconde passe d'espacement (forcé gardé, un seul par mois, aléatoire à moins de l'écart écarté). Un aléatoire DÉJÀ ARRIVÉ ne s'écarte plus : exception nommée dans `test_espacement_vie` (10 paires par départ).
+- Re-gel : `-- --figer` donne la table, `-- --journal` les lignes A| (abandons) et J| (pauses, cartes) pour les garde-fous (cartes 7,94 ; abandons inchangés). Une cause « unique » annoncée par un plan se vérifie : l'or 1984 au mois 10 a aussi pour cause un coup dur au mois 8 (4/200).
+- Une série complète niveau branche dure ~75 min (test_espacement_vie 300 s, test_faillite_mesure 520 s) ; empreinte des cours : `TESTEUR_OUVRIR=1`, script `tests/recette/recette_empreinte_cours.gd`, ligne EMPTOTAL (P1 et P0) = `bee84d50…`.
+- `test_interface` : 2 KO préexistants (badge non lues, dev-interface), indépendants de ces changements.
