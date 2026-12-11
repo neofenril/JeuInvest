@@ -14,7 +14,7 @@ const ETAPES := ["planche_cadres", "cibles", "hud", "polices_jeu", "etiquettes_b
 	"projet_choix", "projet_conclusion", "projet_jour_j", "projet_confirmation", "projet_jour_j_conclusion", "etiquette_projet", "foyer_projet", "banque_guichet",
 	"rue_bloc", "rue_pastille", "rue_eteinte", "rue_notifs", "historique_rue", "krach_jours", "krach_sans_jours", "un_an_apres", "un_an_apres_vendu", "un_an_apres_renforce", "un_an_apres_exemple", "fin_rue", "fin_rue_negatif", "fin_sans_rue", "fin_titre", "fin_record", "fin_hors_record", "fin_sans_titre", "titre_record", "titre_sans_records", "titres_collection", "intro",
 	"frise_10ans", "mon_argent_10ans", "carnet_13", "depart_n", "frise_84", "pel_1977", "chapitre",
-	"portraits_foyer", "fin_1988", "intro_christine", "titre_palmares_v2", "golfe_un_an_apres", "passage_1989", "vitrine_golfe", "fiche_scpi", "vente_differee", "fiche_pea", "pep_en_savoir_plus", "choix_depart", "fin_1993", "fin_1993_long", "collection_chapitres", "fin_6_titres", "fin_5_titres",
+	"portraits_foyer", "fin_1988", "intro_christine", "titre_palmares_v2", "golfe_un_an_apres", "passage_1989", "vitrine_golfe", "fiche_scpi", "vente_differee", "fiche_pea", "pep_en_savoir_plus", "choix_depart", "fin_1993", "fin_1993_long", "collection_chapitres", "fin_6_titres", "fin_5_titres", "deces",
 	"courrier_licenciement", "courrier_augmentation"]
 const RACINE_ESSAI := "res://tests/donnees/chapitres"   # jeu d'essai à deux chapitres ouverts (en attendant les données de 1989)
 const MOIS_COURRIER := "1986-01"   # départ des étapes du bouton COURRIER (prochain arrêt : novembre 1986, D07)
@@ -65,6 +65,8 @@ func jouer(etape: String) -> void:
 			await sc.delai(0.8)
 		"fin_6_titres", "fin_5_titres":
 			await _fin_n_titres(etape, jeu)
+		"deces":
+			await _deces(jeu)
 		"fin_1988", "intro_christine", "titre_palmares_v2", "golfe_un_an_apres", "passage_1989", "vitrine_golfe", "fiche_scpi", "vente_differee", "fiche_pea", "pep_en_savoir_plus", "choix_depart", "fin_1993", "fin_1993_long", "collection_chapitres":
 			await _chapitres(etape, jeu)
 		"courrier_licenciement", "courrier_augmentation":
@@ -1967,6 +1969,47 @@ func _fin_n_titres(etape: String, jeu: Node) -> void:
 		"oui" if vue_r.grow(1.0).encloses(rp) else "non", "oui" if boutons_dans else "non", "oui" if tous else "non", "oui" if defile != null and Ecran.compact() else "non"])
 	_mesurer(etape, p)
 	Donnees.fermer_pour_test()
+
+
+## Lot 13 (vie, §9.9) : le courrier du décès d'un parent (picto « deuil ») avec la note de transmission du banquier. Cherche le vrai
+## événement dans une partie 1984 ; tant que lot/13-vie n'est pas dans main, le contenu est fabriqué (ligne « UI deces reel=non »).
+func _deces(jeu: Node) -> void:
+	var modales: Modales = jeu.modales
+	sc.partir_de_la_rue("deces")
+	var e := EtatPartie.new()
+	var cfg := Donnees.config_chapitre("1984", 8)
+	cfg["banquier"] = true
+	e.demarrer(cfg)
+	var c := {}
+	var garde := 0
+	while c.is_empty() and e.fin == "" and garde < 200:
+		garde += 1
+		while not e.modale.is_empty():
+			var c0 := e.contenu_modale()
+			if str(c0.get("picto", "")) == "deuil" or str(c0.get("titre", "")) == "Un deuil":
+				c = c0
+				break
+			e.resolution_auto()
+		if c.is_empty():
+			e.avancer()
+	var reel := not c.is_empty()
+	if not reel:
+		e = EtatPartie.new()   # partie neuve (janvier 1984, en francs) : le contenu fabriqué est un contenu de 1984
+		e.demarrer(cfg)
+		c = {"titre": "Un deuil", "texte": "Votre père nous a quittés cette semaine. Les obsèques et les démarches coûtent 2 800 F ; la famille compte sur vous pour les avancer.",
+			"picto": "deuil", "effet": "cout", "source": "maison", "courrier": true, "montant": -2800.0,
+			"note_transmission": "Ce que vous laissez à vos proches dépend du contrat : une assurance-vie leur revient hors succession, sans les droits que prélèverait le notaire. Ce que vous détenez aujourd'hui sera transmis tel quel.",
+			"choix": [{"id": "payer", "titre": "Payer"}]}
+	var note := str(c.get("note_transmission", ""))
+	print("UI deces reel=%s picto=%s note=%s mots_note=%d" % ["oui" if reel else "non", str(c.get("picto", "")), "oui" if note != "" else "non", note.split(" ", false).size()])
+	modales.courrier(c, Vector2(400, 300), e)
+	await sc.delai(1.8)
+	var bloc := modales.courant.find_child("NoteTransmission", true, false) as Control if modales.courant != null else null
+	var panneau := modales.courant.get_global_rect() if modales.courant != null else Rect2()
+	var vue: Rect2 = modales.get_viewport_rect()
+	print("UI deces note_affichee=%s dans_ecran=%s incoherences=%d" % ["oui" if bloc != null else "non", "oui" if vue.grow(1.0).encloses(panneau) else "non",
+		0 if (note == "" or bloc != null) else 1])
+	_mesurer("deces", modales.courant)
 
 
 ## Lot 13 (docs/59 §1) : l'écran de départ en grille avec les 6 chapitres RÉELS (1977 et 2004 ouverts pour la capture seulement) ;

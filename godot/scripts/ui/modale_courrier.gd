@@ -57,6 +57,10 @@ func ouvrir(c: Dictionary, depart: Vector2, e: EtatPartie, lecture_choix := "", 
 	txt.name = "Defilant"
 	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(txt)
+	# Lot 13 (vie, §9.9) : note du banquier sous le courrier du décès (le moteur la pose dans le contenu ; absente avant la fusion de vie)
+	var note := str(c.get("note_transmission", ""))
+	if note != "":
+		v.add_child(_bloc_note(note, p.custom_minimum_size.x - 66.0 - 28.0, compact))
 	var info := _situation(c, e, a, lecture, lecture_choix, naissance, bonne, montant, revenu)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(info)
@@ -90,6 +94,32 @@ func ouvrir(c: Dictionary, depart: Vector2, e: EtatPartie, lecture_choix := "", 
 	m.fixer_largeurs(p)
 	await m.centrer(p)
 	_entree(p, depart)
+
+
+## Note du banquier (transmission) : encadré à filet gauche sous le texte du courrier, signé du nom du banquier du chapitre.
+func _bloc_note(note: String, largeur: float, compact: bool) -> Control:
+	var cadre := PanelContainer.new()
+	cadre.name = "NoteTransmission"
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(PalettePixel.couleur("pierre_ombre"), 0.08)
+	sb.border_width_left = 6
+	sb.border_color = PalettePixel.couleur("pierre_ombre")
+	sb.content_margin_left = 14
+	sb.content_margin_right = 8
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 8
+	cadre.add_theme_stylebox_override("panel", sb)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	cadre.add_child(col)
+	var t := Style.label("NOTE DE %s" % Noms.banquier().to_upper(), 20, Style.capitales(), PalettePixel.couleur("pierre_ombre"))
+	col.add_child(t)
+	var l := Style.label(note, 22 if compact else 24, Style.ui(), Style.ENCRE)
+	l.name = "TexteNote"
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = largeur
+	col.add_child(l)
+	return cadre
 
 
 ## Situation du compte sous la lettre (ou le choix fait, en relecture).
@@ -215,6 +245,23 @@ func _dessiner_timbre(t: Control, picto: String) -> void:
 			t.draw_circle(c + Vector2(-8, -4), 10, PalettePixel.couleur("rouge_auvent"))
 			t.draw_circle(c + Vector2(8, -4), 10, PalettePixel.couleur("rouge_auvent"))
 			t.draw_colored_polygon(PackedVector2Array([c + Vector2(-17, 0), c + Vector2(17, 0), c + Vector2(0, 20)]), PalettePixel.couleur("rouge_auvent"))
+		"deuil":
+			# Ruban de crêpe noir : deux boucles, un nœud, deux pans (le décès d'un parent n'est pas une dépense comme une autre)
+			var noir := PalettePixel.couleur("encre")
+			t.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4), c + Vector2(-22, -16), c + Vector2(-22, 6)]), noir)
+			t.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4), c + Vector2(22, -16), c + Vector2(22, 6)]), noir)
+			t.draw_colored_polygon(PackedVector2Array([c + Vector2(-3, -2), c + Vector2(-11, 18), c + Vector2(-3, 14)]), noir)
+			t.draw_colored_polygon(PackedVector2Array([c + Vector2(3, -2), c + Vector2(11, 18), c + Vector2(3, 14)]), noir)
+			t.draw_circle(c + Vector2(0, -4), 5, PalettePixel.couleur("pierre_ombre"))
+		"maison":
+			# Maison : pignon rouge, façade claire, porte (frigo en panne, dégât des eaux, cambriolage)
+			t.draw_rect(Rect2(c.x - 20, c.y - 4, 40, 22), PalettePixel.couleur("creme"))
+			t.draw_rect(Rect2(c.x - 20, c.y - 4, 40, 22), PalettePixel.couleur("pierre_ombre"), false, 2.0)
+			t.draw_colored_polygon(PackedVector2Array([c + Vector2(-25, -4), c + Vector2(0, -22), c + Vector2(25, -4)]), PalettePixel.couleur("rouge_auvent"))
+			t.draw_rect(Rect2(c.x - 5, c.y + 5, 10, 13), PalettePixel.couleur("bois_sombre"))
+		"mariage":
+			t.draw_arc(c + Vector2(-8, 2), 12, 0.0, TAU, 20, PalettePixel.couleur("neon_rose"), 4.0)
+			t.draw_arc(c + Vector2(8, 2), 12, 0.0, TAU, 20, PalettePixel.couleur("blanc_chaud"), 4.0)
 		"bebe":
 			_dessiner_bebe(t, c, PalettePixel.couleur("neon_rose"), 1.0)
 		"jumeaux":

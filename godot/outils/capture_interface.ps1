@@ -226,6 +226,9 @@ foreach ($e in @("fin_5_titres", "fin_6_titres")) {
         $plan.Add(@($e, ("l13_" + $e + "_" + $t[0]), $t[1], $t[2]))
     }
 }
+foreach ($t in @(@("1080", "1920x1080", ""), @("tel", "1440x648", "1"), @("tel169", "1280x720", "169"))) {
+    $plan.Add(@("deces", ("l13_deces_" + $t[0]), $t[1], $t[2]))
+}
 $echecs = 0
 $script:sorties_bloquees = 0
 $i = 0
