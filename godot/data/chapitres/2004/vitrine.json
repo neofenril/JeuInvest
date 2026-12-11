@@ -1,63 +1,44 @@
 {
-  "_note": "Vitrine du chapitre 1999-2003 : L'ÉCLATEMENT DE LA BULLE INTERNET (lot 12, équipe B ; lot_12.md §5.3, qui prime sur docs/51 §3.7 : le 11 septembre n'est qu'une notification sobre). Cinq notifications sans pause (nouvelle économie 11/2000, glissade 08/2001, 11 septembre 09/2001, confiance 07/2002, Irak 03/2003) et UNE étape à pause : 09/2002, « La bulle a éclaté », avec la courbe de trois fins de mois (08/2000, 09/2001, 09/2002 : 6 625 / 4 079 / 2 777, A, docs/50 §1.1). AUCUNE donnée journalière : seulement des fins de mois. Les chiffres des textes sont CALCULÉS sur la série du jeu ({indice} fin de mois, {indice_avant} fin du mois précédent, {variation} = écart ABSOLU en % avec le mois précédent : le verbe du texte porte le sens ; test_chapitre_1999 vérifie chaque signe). pause : false = notification sans pause (type « -silencieux » : la hausse de 12/1999 est donc dans marche.json > contexte) ; true = modale « marche » avec choix. courbe : mois dont la fin de mois est tracée ; mention : sous la courbe ; lecon : rappel affiché avec la courbe. sobre : l'étape du 11 septembre est sobre (aucune bulle de voisin ce mois et le suivant, aucun effet de choc : lot 12, demande D11) ; la clé « sobre » est ajoutée à la phase 2 (socle).",
+  "_note": "Vitrine du chapitre 2004-2008 : LA CRISE FINANCIÈRE (lot 13, équipe B' ; docs/58 §4.6, docs/57 §2.2 et §2.4). Trois notifications sans pause (fonds gelés 08/2007, janvier noir 01/2008, Lehman Brothers 09/2008) et UNE étape à pause : 10/2008, « La crise financière », avec la courbe de trois fins de mois (05/2007, 09/2008, 10/2008 : 6 104 / 4 032 / 3 487, A, docs/57 §2.1). AUCUNE donnée journalière : seulement des fins de mois. Les chiffres des textes sont CALCULÉS sur la série du jeu ({indice} fin de mois, {variation} = écart ABSOLU en % avec le mois précédent : le verbe du texte porte le sens ; test_chapitre_2004 vérifie chaque signe : 08/2007 −1,5 %, 01/2008 −13,3 %, 09/2008 −10,1 %, 10/2008 −13,5 %). Les deux banques des notifications ne sont pas nommées. pause : false = notification sans pause ; true = modale « marche » avec choix. courbe : mois dont la fin de mois est tracée ; mention : sous la courbe ; lecon : rappel affiché avec la courbe. Le chapitre finit en 12/2008 : pas de « un an après » (krach.json > sans_suite).",
   "etapes": [
     {
-      "mois": "2005-11",
+      "mois": "2007-08",
       "pause": false,
       "source": "media",
-      "date_journal": "novembre 2000",
+      "date_journal": "août 2007",
       "gravite": "baisse",
-      "titre": "Les valeurs internet plongent",
-      "texte": "Les valeurs de la nouvelle économie s'effondrent depuis le printemps. L'indice, lui, ne recule que de {variation} % en novembre : la chute se cache dans quelques titres."
+      "titre": "Des fonds gelés",
+      "texte": "Le 9 août, une grande banque française gèle trois fonds exposés aux crédits immobiliers américains à risque. La Bourse de Paris recule de {variation} % en août."
     },
     {
-      "mois": "2006-08",
+      "mois": "2008-01",
       "pause": false,
       "source": "media",
-      "date_journal": "août 2001",
+      "date_journal": "janvier 2008",
       "gravite": "baisse",
-      "titre": "La Bourse glisse",
-      "texte": "Fin août : la Bourse de Paris recule de {variation} %. Les valeurs de la nouvelle économie n'en finissent plus de baisser."
+      "titre": "Janvier noir",
+      "texte": "Les Bourses du monde chutent, et une banque française découvre des pertes géantes cachées par un de ses traders. Paris perd {variation} % en janvier."
     },
     {
-      "mois": "2006-09",
-      "pause": false,
-      "sobre": true,
-      "source": "media",
-      "date_journal": "septembre 2001",
-      "gravite": "baisse",
-      "titre": "11 septembre",
-      "texte": "Des avions détournés frappent New York et Washington. Wall Street reste fermée quatre jours. Paris termine septembre en recul de {variation} %."
-    },
-    {
-      "mois": "2007-07",
+      "mois": "2008-09",
       "pause": false,
       "source": "media",
-      "date_journal": "juillet 2002",
+      "date_journal": "septembre 2008",
       "gravite": "baisse",
-      "titre": "La confiance s'effondre",
-      "texte": "Scandales comptables aux États-Unis, crise chez Vivendi Universal : la Bourse de Paris perd {variation} % en juillet."
+      "titre": "Lehman Brothers",
+      "texte": "Le 15 septembre, la banque américaine Lehman Brothers fait faillite. La Bourse de Paris recule de {variation} % en septembre."
     },
     {
-      "mois": "2007-09",
+      "mois": "2008-10",
       "pause": true,
       "source": "media",
-      "date_journal": "septembre 2002",
+      "date_journal": "octobre 2008",
       "gravite": "baisse",
-      "titre": "La bulle a éclaté",
-      "texte": "Internet, télécoms, médias : la nouvelle économie a fondu. Fin septembre, l'indice est à {indice} points, moins de la moitié de son niveau de l'été 2000.",
-      "courbe": ["2005-08", "2006-09", "2007-09"],
+      "titre": "La crise financière",
+      "texte": "Les banques ne se prêtent plus entre elles ; les États les sauvent une à une. Fin octobre, l'indice est à {indice} points, loin sous son sommet de 2007.",
+      "courbe": ["2007-05", "2008-09", "2008-10"],
       "mention": "Fins de mois seulement : entre deux, la Bourse a fait des allers-retours.",
-      "lecon": "Une bulle ne se reconnaît qu'après coup : on ne place en actions que l'argent qui peut attendre des années."
-    },
-    {
-      "mois": "2008-03",
-      "pause": false,
-      "source": "media",
-      "date_journal": "mars 2003",
-      "gravite": "baisse",
-      "titre": "La guerre en Irak",
-      "texte": "La guerre en Irak commence. Depuis l'été 2000, la Bourse de Paris a perdu plus de la moitié de sa valeur."
+      "lecon": "Une crise partie d'un recoin du crédit peut toucher toutes les Bourses : on ne place en actions que l'argent qui peut attendre des années."
     }
   ]
 }

@@ -1,0 +1,40 @@
+{
+  "_note": "Vitrine du chapitre 1977-1983 (docs/58 §2.8, docs/57 §1.4-1.5). AUCUNE donnée journalière : seulement des fins de mois de la série du jeu (ancrages de marche.json, C sauf 05/1981 B). Les chiffres des textes sont CALCULÉS sur la série ({indice}, {indice_avant}, {variation} = écart ABSOLU en % avec le mois précédent : le verbe du texte porte le sens ; test_chapitre_1977 vérifie chaque signe). pause : false = notification sans pause ; true = modale « marche ». Phase 2 : étapes de l'or sur la série « or » (1980-01, 1980-03) en plus de trois étapes sur l'indice (1978-03 hausse, 1981-05 « le krach du chapitre », sobre ; la dévaluation de juin 1982 reste au kiosque (la série de 1978-1983 est celle de P1, +1,1 % ce mois-là : aucun texte de baisse)). La vitrine de l'or (1980-01 notification, 1980-03 pause avec courbe, série « or ») s'ajoute en phase 2 (demande M1). Mai 1981 : étape sobre (aucune bulle de voisin ce mois-là et le suivant), texte factuel SANS leçon sur les nationalisations ; sa leçon rappelle que la Bourse avait bondi après les législatives de 1978 (les deux sens, aucun parti pris).",
+  "etapes": [
+    {
+      "mois": "1978-03", "pause": false, "source": "media", "date_journal": "mars 1978", "gravite": "hausse", "_certitude": "B",
+      "titre": "La Bourse s'envole",
+      "texte": "Après les élections législatives, la Bourse de Paris gagne {variation} % en mars."
+    },
+    {
+      "mois": "1980-01", "pause": true, "source": "media", "date_journal": "janvier 1980", "gravite": "hausse", "serie": "or", "_certitude": "A",
+      "titre": "L'or bat tous ses records",
+      "texte": "L'or grimpe de {variation} % en janvier : la ruée vers l'or est lancée.",
+      "courbe": ["1979-11", "1979-12", "1980-01"],
+      "lecon": "Quand tout le monde court vers le même placement, il est souvent déjà cher."
+    },
+    {
+      "mois": "1980-03", "pause": true, "sobre": true, "source": "media", "date_journal": "mars 1980", "gravite": "baisse", "serie": "or", "_certitude": "A",
+      "titre": "L'or dégringole",
+      "texte": "L'or recule de {variation} % en mars, après ses sommets de janvier.",
+      "courbe": ["1980-01", "1980-02", "1980-03"],
+      "mention": "Fins de mois seulement : en janvier 1980, l'once avait dépassé 800 dollars en séance.",
+      "lecon": "Un refuge n'est pas sans risque : l'or peut chuter aussi vite qu'il a grimpé."
+    },
+    {
+      "mois": "1981-05", "pause": true, "sobre": true, "source": "media", "date_journal": "mai 1981", "gravite": "baisse", "_certitude": "B",
+      "titre": "Une élection, une secousse",
+      "texte": "Après l'élection présidentielle, la Bourse de Paris recule de {variation} % en mai.",
+      "courbe": ["1981-03", "1981-04", "1981-05"],
+      "mention": "Fins de mois seulement : le 11 mai, plusieurs grandes valeurs sont restées sans cotation.",
+      "lecon": "Une élection peut secouer la Bourse dans un sens comme dans l'autre : en 1978, elle avait bondi."
+    },
+    {
+      "mois": "1983-01", "pause": true, "sobre": true, "source": "media", "date_journal": "janvier 1983", "gravite": "hausse", "serie": "or", "_certitude": "A",
+      "titre": "L'or repart",
+      "texte": "L'or remonte de {variation} % en janvier, après avoir touché le fond en 1982.",
+      "courbe": ["1982-11", "1982-12", "1983-01"],
+      "lecon": "Personne ne sait d'avance quand un placement repart : celui qui avait tout vendu dans la baisse n'en a pas profité."
+    }
+  ]
+}

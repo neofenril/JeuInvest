@@ -1,9 +1,14 @@
 {
-  "_note": "SQUELETTE (lot 13, S1/S2) : segment de marché « avant » du chapitre 1977 : il prolonge VERS L'ARRIÈRE la période P1 (période P0, data/periode_p0.json). Les cours de 1978 et après ne bougent pas (graine propre : aucun tirage de la période de base n'est consommé). Ancrages de 12/1976 : valeurs de développeur (certitude C) à remplacer par docs/57 ; l'indice de décembre 1976 vient de data/series.json (annuel 1976). Les titres cotés dès 1977 reçoivent ici un ancrage de décembre 1976.",
+  "_note": "Segment « avant » du chapitre 1977-1983 (contrat v3, lot_13.md §9.2) : il prolonge VERS L'ARRIÈRE la période de base P1 ; il ne couvre que 1977 (12 mois, graine 19770101). Les cours de 1978 à 1983 sont ceux de periode_p1.json (identiques au bit, règle C3) : mon projet de corriger mai 1981 (275,6 au lieu de 340) et septembre 1981 (365 au lieu de 320) est abandonné, le contrat l'interdit (demande au moteur / boursier si on y tient). Ancrages de 1977 : docs/57 §1.2, fins de mois de l'indice de Paris (échelle CAC 40, base 1000 au 31/12/1987), certitude C (±5 à 8 %) sauf décembre. 1976-12 = 244,5 vient de series.json > annuel. Les ancrages de titres sont ceux du segment du socle (Elf, L'Oréal, Peugeot en décembre 1976).",
   "segment": { "depuis": "1977-01", "jusqua": "1977-12", "graine": 19770101, "avant": true },
+  "ancragesIndice": [
+    ["1977-01", 240.0], ["1977-02", 226.0], ["1977-03", 210.0], ["1977-04", 198.0], ["1977-05", 189.0], ["1977-06", 200.0],
+    ["1977-07", 205.0], ["1977-08", 213.0], ["1977-09", 228.0], ["1977-10", 244.0], ["1977-11", 241.0], ["1977-12", 229.0]
+  ],
   "produits": {
     "elf": { "ancrages": [["1976-12", 60]] },
     "loreal": { "ancrages": [["1976-12", 75]] },
     "peugeot": { "ancrages": [["1976-12", 340]] }
-  }
+  },
+  "moisCrise": ["1977-03", "1977-05"]
 }

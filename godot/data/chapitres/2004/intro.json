@@ -1,5 +1,5 @@
 {
-  "_note": "Pop-up de début de partie en janvier 1999 (Christine ; docs/51 §3.2). Gabarits : {salaire}, {depart}, {date} puis Gabarits.rendre ({prenom}, {conjoint}, {e}…). Le bloc VOTRE OBJECTIF est celui de docs/48 §1 (objectif choisi à l'écran suivant). Texte modifiable sans code.",
+  "_note": "Pop-up de début de partie en janvier 2004 (Christine ; docs/58 §4.1). Gabarits : {salaire}, {depart}, {date} puis Gabarits.rendre ({prenom}, {conjoint}, {e}…). Le bloc VOTRE OBJECTIF est celui de docs/48 §1 (objectif choisi à l'écran suivant). Texte modifiable sans code.",
   "titre": "{DATE}",
   "sous_titre": "Votre vie d'épargne continue",
   "bouton": "COMMENCER",
@@ -7,11 +7,11 @@
   "blocs": [
     {
       "titre": "QUI VOUS ÊTES",
-      "texte": "Vous êtes {prenom}, 44 ans, secrétaire de direction, marié{e} à {conjoint}, avec deux grands enfants, entre lycée et études. Vous gagnez {salaire} par mois et vous démarrez avec {depart} sur votre compte, plus un Livret A garni."
+      "texte": "Vous êtes {prenom}, 49 ans, secrétaire de direction, marié{e} à {conjoint}. Votre aînée travaille, le cadet fait ses études. Vous gagnez {salaire} par mois et démarrez avec {depart} sur votre compte, plus un Livret A garni."
     },
     {
       "titre": "CE QUI VOUS ATTEND",
-      "texte": "Cinq ans de vie, de 1999 à 2003 : l'euro, internet, des enfants qui prennent leur envol. M. Lefranc vous présentera ses placements, et de nouvelles façons d'investir. Les marchés auront leurs secousses."
+      "texte": "Cinq ans de vie, de 2004 à 2008 : des enfants qui s'envolent, des parents qui vieillissent, des projets pour l'après. Mme Morel vous présentera ses placements. Les marchés auront leurs secousses."
     },
     {
       "titre": "VOTRE OBJECTIF",

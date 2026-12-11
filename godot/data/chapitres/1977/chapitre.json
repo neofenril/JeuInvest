@@ -2,19 +2,21 @@
   "id": "1977",
   "ouvert": false,
   "version_contenu": 1,
-  "_note": "SQUELETTE (lot 13, S1, comme les squelettes du lot 11) : copie décalée de 1984 (dates - 84 mois, sans Saint-Gobain), Gérard à 19 ans, déjà en couple avec Sylvie, période de marché P0 (data/periode_p0.json : mois 0 = janvier 1977). Jouable de bout en bout, jamais visible du joueur (ouvert: false). À remplacer en entier par l'équipe du chapitre (docs/lots/lot_13.md §1.2).",
-  "config": { "periode": "P0", "profil": "technicien", "age": 19, "debut": "1977-01", "fin": "1983-12", "banquier": true, "naissances_aleatoires": false },
+  "_note": "Chapitre 1977-1983 « Les années inflation » (lot 13, instance A' ; docs/58 §2, docs/56 §1, docs/57 §1 ; docs/lots/lot_13.md §9.4 prime). Premier chapitre du jeu : Gérard à 19 ans, technicien débutant, déjà en couple non marié avec Sylvie (Q-J1) ; il arrive en 1984 exactement tel que le chapitre 1984 l'attend (aucun bloc « naissance » ni « mariage », aucun revenu permanent, séparation interdite avant 1989). Aucun prénom ni genre en dur dans les textes : gabarits de data/ (Gabarits.rendre). Certitude : C sauf mention. ouvert reste false jusqu'à l'intégration 13-F.",
+  "config": { "periode": "P0", "profil": "technicien", "age": 19, "debut": "1977-01", "fin": "1983-12", "banquier": true, "naissances_aleatoires": false, "rampe_salaire": { "depart": 0.55, "fin": "1984-01" } },
   "graine_test": 11,
-  "depart_F": { "cc": 11000, "livret": 0 },
-  "_depart_F": "Environ 1,5 mois de salaire sur le compte courant (12 §3.2) ; aucun livret : le Livret A est présenté au premier mois.",
+  "depart_F": { "cc": 3000, "livret": 0 },
+  "_depart_F": "Environ 1,5 mois de salaire (M = 1 950 F nets en 01/1977 : salaire de technicien × 0,55, rampe de chapitre jusqu'à 1,00 en 01/1984) sur le compte courant ; aucun livret : le Livret A est présenté au premier mois (R-DÉPART, à égalité avec Tata Livret).",
   "vitesse_depart": 1,
-  "naissance": { "d": "1978-04", "jumeaux_proba": 0.25 },
-  "_moments": "Moments forts : F8 ou triple toucher sur la date saute au mois qui précède le prochain.",
-  "moments": ["1977-08", "1978-04", "1979-11", "1980-10", "1980-11", "1981-04", "1981-06", "1981-12"],
+  "_moments": "Moments forts : F8 ou triple toucher sur la date saute au mois qui précède le prochain. La Bourse s'envole, l'or, la vitrine de l'or, mai 1981, un an après, LEP, contrôle des changes, fin de chapitre.",
+  "moments": ["1978-03", "1980-01", "1980-03", "1981-05", "1982-05", "1982-07", "1983-03", "1983-12"],
+  "cadence": { "budgets": { "classiques": 21, "cartes": 14, "projets": 6, "gazette": 1 } },
   "banquier": { "nom": "M. LEFRANC" },
-  "journal": { "nom": "LA GAZETTE", "prix": "4,50 F", "bandeau": "SPÉCIAL" },
+  "journal": { "nom": "LA GAZETTE", "prix": "2 F", "prix_dates": [["1980-01", "3 F"], ["1982-01", "4 F"]], "bandeau": "SPÉCIAL" },
+  "_journal": "Prix d'un quotidien (C : ordre de grandeur, docs/56 n'en donne pas) : 2 F en 1977, 3 F en 1980, 4 F en 1982.",
   "titre": {
-    "accroche": "Ma rue, de 1978 à aujourd'hui",
-    "sous_titre": "Les années de crise · janvier 1977 – décembre 1983"
+    "accroche": "Ma rue, de 1977 à aujourd'hui",
+    "qui": "{prenom}, {age} ans, et {proche}",
+    "sous_titre": "Les années inflation · janvier 1977 – décembre 1983"
   }
 }
