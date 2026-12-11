@@ -494,7 +494,7 @@ func _lignes_detail(e: EtatPartie, a: int, compact: bool, interieur: float, dens
 	var frais := e.frais_payes()
 	var infos: BoxContainer = VBoxContainer.new() if compact else HBoxContainer.new()
 	infos.add_theme_constant_override("separation", 30)
-	var lf := Style.label("Frais payés : %s  ·  Tata Livret : 0 F" % Format.entier(frais, a), 26 if compact else 24, Style.chiffres(), Style.CUIVRE)
+	var lf := Style.label("Frais payés : %s  ·  Tata Livret : %s" % [Format.entier(frais, a), Format.entier(0.0, a)], 26 if compact else 24, Style.chiffres(), Style.CUIVRE)
 	lf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	infos.add_child(lf)
 	var utilises: Array = e.stats.get("utilises", [])

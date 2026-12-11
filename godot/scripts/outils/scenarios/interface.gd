@@ -1976,8 +1976,9 @@ func _fin_n_titres(etape: String, jeu: Node) -> void:
 func _deces(jeu: Node) -> void:
 	var modales: Modales = jeu.modales
 	sc.partir_de_la_rue("deces")
+	Donnees.ouvrir_pour_test(["1977"])   # départ 1977, graine 9 : le décès tombe en 07/1983
 	var e := EtatPartie.new()
-	var cfg := Donnees.config_chapitre("1984", 8)
+	var cfg := Donnees.config_chapitre("1977", 9)
 	cfg["banquier"] = true
 	e.demarrer(cfg)
 	var c := {}
@@ -2010,6 +2011,7 @@ func _deces(jeu: Node) -> void:
 	print("UI deces note_affichee=%s dans_ecran=%s incoherences=%d" % ["oui" if bloc != null else "non", "oui" if vue.grow(1.0).encloses(panneau) else "non",
 		0 if (note == "" or bloc != null) else 1])
 	_mesurer("deces", modales.courant)
+	Donnees.fermer_pour_test()
 
 
 ## Lot 13 (docs/59 §1) : l'écran de départ en grille avec les 6 chapitres RÉELS (1977 et 2004 ouverts pour la capture seulement) ;
