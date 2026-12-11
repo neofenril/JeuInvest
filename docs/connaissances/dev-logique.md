@@ -122,3 +122,11 @@ Simulation, calculs financiers, données, état de partie, sauvegarde, tests aut
 - Méthode du journal de re-gel : option `-- --journal` de `test_reference_1984.gd` (lignes `J|` et `A|` par partie) lancée sur un worktree de la base (`git worktree add --detach`) et sur la branche ; tableau PowerShell ; worktree retiré ensuite.
 - Pièges mesurés : une fenêtre de naissance large télescope les créneaux de cartes et la file d'accueil (cartes 8,85 -> 7,65) ; un type de vie `courrier: true` reste une pause ; la pause D08 d'héritage peut glisser d'un mois (écart minimal de 2 mois) ; ne pas tirer l'héritage dans les mois du krach, de la panne ni du « un an après ».
 - PowerShell 5.1 : `rp`, `R`, `rd` sont des alias (nommer `Edit-Un`) ; `Set-Content -Encoding utf8` ajoute un BOM (message de commit : écrire avec `UTF8Encoding($false)`) ; une fonction ne doit pas s'appeler `Grep`.
+
+## Lot 13 vie : corrections V1 à V10 (2026-12-11)
+- Références de test recalées sans toucher à la logique : journal complet dans `docs/lots/reference_1984.md` (« Corrections du lot 13 vie »). Les événements de vie ajoutés décalent la cadence : les seuils « 100 % » se mesurent, pas ne se supposent.
+- R-MIROIR avec des projets : le joueur tire sur le Livret A à l'échéance d'un projet et perd des intérêts que Matelas n'a pas ; poser un coussin de cc dans le test. Face à Tata, l'écart en points bouge de x*L/T : seul le chômage partiel reste <= 0,25 point ; l'identité exacte se vérifie en francs.
+- `snappedf(x, 0.0001)` n'est pas égal à la valeur relue du fichier : comparer avec une tolérance (`Records.EPS_EGALITE`).
+- `e.m` part de `ab_debut` (1978-01 pour la démo 1984 : m = 72 en janvier 1984) ; `Banquier.debut_chapitre(e)` donne la base ; `banque["presentes"]` est en `e.m` absolu.
+- PowerShell : `.Replace` échoue en silence si tabulations ou accents diffèrent (tester `.Contains` avant) ; `Substring` sur une ligne trop courte plante.
+- Ouvert : or <= mois 10 dans 100 % (18/200 à 11, naissance au mois 9), PEL <= 07/1984 (3/200 à 08/1984), voiture en double (forcée après le Golfe + tirée) au même mois en 1992.
