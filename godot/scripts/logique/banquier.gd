@@ -504,8 +504,8 @@ static func dates_connues(e: EtatPartie) -> Dictionary:
 			var p: Dictionary = donnees()["presentations"][id]
 			if p.has("quand") and not _vu(e, str(id)) and not out.has(id) and str(p.get("mode", "")) != "message" and not _par_accueil(p, e.ab_de(debut_chapitre(e))):
 				out[id] = debut_chapitre(e) + int(p.get("echeance", p["quand"]))
-	if not _vu(e, "D08") and donnees().get("heritage", {}).has("av"):
-		out["D08"] = Dates.lire(str(donnees()["heritage"]["av"]["d"])) - e.mk.ab_debut
+	if not _vu(e, "D08") and donnees().get("heritage", {}).has("av") and heritage_ab(e) >= 0:
+		out["D08"] = heritage_ab(e) - e.mk.ab_debut
 	return out
 
 
@@ -623,9 +623,61 @@ static func variables(e: EtatPartie) -> Dictionary:
 		v["av_montant"] = mt.call(hr["av"])
 		v["droits"] = mt.call(hr["droits"])
 		v["succ_net"] = mt.call(hr["net"])
+		var aine := aine_nom(e)
+		v["aine"] = aine
+		v["AINE"] = aine.to_upper()
+		v["donateur"] = VieLourde.donateur(e)   # lot 13 (M11) : donation des parents
 	var p04 := int(e.banque.get("presentes", {}).get("D04", -1))
 	v["annee_d04"] = str(Dates.annee(e.ab_de(p04))) if p04 >= 0 else "1985"
 	return v
+
+
+## Mois absolu de l'héritage (assurance-vie de l'aîné). Date fixe « d », ou (lot 13, M7, docs/58 §5.3) tirée dans « fenetre » à la première
+## demande, une fois par chapitre, dans un flux propre (graine de vie) : hors des « exclusions » [[début, fin]…], au moins « apres_naissance »
+## mois après la naissance du calendrier (D04 vue avant) ; le nom de l'aîné est tiré dans « noms » (jeton {aine}). Mémorisé dans e.banque.
+static func heritage_ab(e: EtatPartie) -> int:
+	var av: Dictionary = donnees().get("heritage", {}).get("av", {})
+	if av.is_empty():
+		return -1
+	if bool(av.get("donateur", false)) and VieLourde.donateur(e) == "":
+		return -1   # donation : plus de donateur vivant (lot 13, M11)
+	if not av.has("fenetre"):
+		return Dates.lire(str(av["d"]))
+	var cle := "heritage_" + e.chapitre
+	var m: Dictionary = e.banque.get("heritage_tire", {})
+	if not m.has(cle):
+		var d0 := Dates.lire(str(av["fenetre"][0]))
+		var d1 := Dates.lire(str(av["fenetre"][1]))
+		var apres := 0
+		for ev: Dictionary in e.calendrier:
+			if str(ev["type"]) == "naissance":
+				apres = e.ab_de(int(ev["m"])) + int(av.get("apres_naissance", 0))
+		var ok: Array = []
+		for x in range(d0, d1 + 1):
+			var exclu := x < apres
+			for ex in av.get("exclusions", []):
+				if x >= Dates.lire(str(ex[0])) and x <= Dates.lire(str(ex[1])):
+					exclu = true
+			if not exclu:
+				ok.append(x)
+		if ok.is_empty():
+			ok.append(d1)
+		var rng := Hasard.new(e.graine_vie * 29 + 7003 + int(e.chapitre))
+		var noms: Array = av.get("noms", [])
+		m[cle] = {"ab": int(ok[int(rng.u() * ok.size())]), "aine": int(rng.u() * maxf(1.0, noms.size())) if not noms.is_empty() else -1}
+		e.banque["heritage_tire"] = m
+	return int((m[cle] as Dictionary)["ab"])
+
+
+## Nom de l'aîné décédé (jeton {aine}) : « tante Odette » ; "" si le chapitre n'en tire pas (texte fixe).
+static func aine_nom(e: EtatPartie) -> String:
+	var av: Dictionary = donnees().get("heritage", {}).get("av", {})
+	var noms: Array = av.get("noms", [])
+	if noms.is_empty():
+		return ""
+	heritage_ab(e)
+	var i := int(((e.banque.get("heritage_tire", {}) as Dictionary).get("heritage_" + e.chapitre, {}) as Dictionary).get("aine", 0))
+	return str(noms[clampi(i, 0, noms.size() - 1)])
 
 
 ## Héritage de tante Odette (euros) : { av, droits, net } — les 60 000 F de l'assurance-vie, et ce qu'il en
@@ -778,13 +830,14 @@ static func contenu(e: EtatPartie, id: String) -> Dictionary:
 	var c := {"kind": "banquier", "id": id, "source": "banque", "ab": a, "date": Dates.texte(a)}
 	if id == "D08":
 		var h: Dictionary = donnees()["heritage"]["D08"]
-		c["titre"] = h["titre"]
+		c["titre"] = Format.gabarit(str(h["titre"]), v)
 		c["texte"] = Format.gabarit(h["texte"], v)
 		var tk := []
 		for t in h["ticket"]:
 			tk.append(Format.gabarit(str(t), v))
 		c["ticket"] = tk
 		c["heritage"] = true
+		c["aine"] = str(v.get("aine", ""))
 		c["montant"] = heritage_chiffres()["av"]
 		c["comparaison_succession"] = bool(heritage_chiffres()["comparaison"])   # faux : ticket sans colonne « succession » (lot 12 D5)
 		c["resume"] = Format.gabarit(str(h.get("resume", "")), v)
@@ -910,9 +963,9 @@ static func messages_du_mois(e: EtatPartie, notifs: Array) -> void:
 			_message(e, notifs, d["L17"]["titre"], Format.gabarit(d["L17"]["texte"], vals2), true)
 	# Héritage de tante Odette (11 §1.7.4) : un seul versement, l'assurance-vie ; les témoins vivent la même vie
 	var h: Dictionary = donnees().get("heritage", {})
-	if h.has("av") and Dates.lire(h["av"]["d"]) == a:
+	if h.has("av") and heritage_ab(e) == a:
 		e.recevoir_tous(heritage_chiffres()["av"])
-		e.journaliser(libelle("journal_heritage", "Héritage (assurance-vie)"))
+		e.journaliser(Format.gabarit(libelle("journal_heritage", "Héritage (assurance-vie)"), {"aine": aine_nom(e)}))
 		_proposer(e, "D08", e.m, true)
 	# Versements automatiques (11 §8) : proposition VP-A, plafond du Livret A relevé
 	Versements.messages_du_mois(e, notifs, v)
@@ -1087,6 +1140,9 @@ static func releve(e: EtatPartie) -> Dictionary:
 
 static func titre_historique(c: Dictionary) -> String:
 	if c.get("heritage", false):
+		var an := str(c.get("aine", ""))
+		if an != "":
+			return an.substr(0, 1).to_upper() + an.substr(1) + " : l'assurance-vie"   # lot 13 : aîné tiré (jeton {aine})
 		return libelle("titre_heritage", "L'héritage")
 	var pids: Array = c.get("produits", [])
 	var noms := []
