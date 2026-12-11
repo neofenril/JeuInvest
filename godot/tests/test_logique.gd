@@ -277,12 +277,13 @@ func _tests_calendrier_et_evenements() -> void:
 	var cal_txt := func(e: EtatPartie) -> String:
 		var s := ""
 		for ev in e.calendrier:
-			if int(ev["m"]) >= 150:   # lot 13 vie : sur 20 ans, ce joueur « actif » fait faillite vers le mois 157 ; on compare les 12 premières années
-				continue
 			s += "%d:%s:%.6f:%.2f|" % [ev["m"], ev["type"], ev["M"], ev.get("montant", 0.0)]
 		return s
 	var passif := jouer({"graine_vie": 31337})
 	var acheteur := func(e: EtatPartie, _r: Dictionary) -> void:
+		# lot 13 vie (V9) : le joueur actif de test vend de la SICAV quand son compte passe sous zéro (sans cela, deux pannes de voiture le même mois, mois 153, le mettaient en faillite au mois 157 : il ne gardait que ~1 100 F de liquidités)
+		if e.joueur.cc < 0.0 and e.valeur_ligne(e.joueur, "sicav") > 0.0:
+			e.vendre(e.joueur, "sicav", minf(e.valeur_ligne(e.joueur, "sicav"), -e.joueur.cc + Produits.f(2000.0)))
 		if e.joueur.cc > 200.0:
 			e.acheter(e.joueur, "sicav", e.joueur.cc * 0.5)
 	var actif := jouer({"graine_vie": 31337}, acheteur)
