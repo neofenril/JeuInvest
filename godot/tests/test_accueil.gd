@@ -110,6 +110,7 @@ func _depart(id: String) -> void:
 	var sp_noms: Array = []
 	var distrib := {}
 	var distrib_tout := {}   # mois de présentation de chaque produit de la file (tous produits)
+	var causes_or := {}   # 1984 : parties où l'or passe le mois 8 -> mois de la naissance
 	var or_mal_place := 0   # 1984 : l'or doit suivre D02 (PEL) et précéder D03 (emprunt d'État)
 	var attendus_ref: Array = []
 	for g in range(1, _nb + 1):
@@ -182,7 +183,12 @@ func _depart(id: String) -> void:
 				distrib[int(mois["or"])] = int(distrib.get(int(mois["or"]), 0)) + 1
 				if int(mois["or"]) <= 8:
 					or_8 += 1
-				if int(mois["or"]) > (11 if id == "1984" else (12 if id == "1994" else 9)):
+				if int(mois["or"]) > 8 and id == "1984":
+					for it4: Dictionary in liste:   # cause : la naissance scriptée (tirée dès 1984-10 = mois 9) bloque le mois 8 (R-CADENCE) ; l'or passe après elle
+						if str(it4["id"]) == "naissance":
+							var cle_n := "naissance@%d -> or@%d" % [int(it4["m"]) - base, int(mois["or"])]
+							causes_or[cle_n] = int(causes_or.get(cle_n, 0)) + 1
+				if int(mois["or"]) > (10 if id == "1984" else (12 if id == "1994" else 9)):
 					or_tard += 1
 				if id == "1984":
 					var m_d2 := -1
@@ -202,12 +208,17 @@ func _depart(id: String) -> void:
 	verifier("Départ %s : chaque produit attendu est présenté (%s), %d graines" % [id, ", ".join(PackedStringArray(attendus_ref)), _nb], manque == 0, "%d manquants" % manque)
 	# CA-AC1 (lot_12.md §10.2) : R-CADENCE (une pause tous les 2 mois) ; livret 1, projet P1 3 : la file de 9 ou 10 présentations occupe les mois impairs 1 à 19.
 	# Tolérance : 5 % des parties aux 200 graines du niveau complet ; au niveau branche (12 graines), une partie (lot_12.md §10.3, sans relâcher le niveau complet).
-	var tol := 1 if Donnees.niveau_branche() else _nb / 20 + (2 if id == "1999" else 0)   # lot 13 vie : 1999 mesure 189/200 (94,5 %) au lieu de 192 : les tirages de vie du monde se décalent (95 % -> 94 %)
+	var tol := _nb / 20 + (2 if id == "1999" else 0)   # identique à tous les niveaux (arbitrage lot_13_fin.md §0) ; les seuils officiels de 1984 et de 1999 sont plus bas, voir plus loin
 	if id == "1994":
 		# Lot 12-F (§10.3) : le krach de 09/1994 (pause, mois 8) et « le krach, un an après » (mois 20) occupent deux créneaux de la file de 9 présentations : dernier produit au mois 24 au plus, dans toutes les parties.
 		# ÉCART SIGNALÉ AU CHEF DE PROJET : le plafond « mois 24 dans 100 % » du §10.3 n'est pas tenu (mesure aux 200 graines : quelques parties à 25, un coup dur
 		# occupant un des mois impairs après le « un an après » du mois 20). Mesuré, jamais relâché en silence : mois 24 dans au moins 95 % et mois 26 au plus dans toutes.
 		verifier("Départ 1994 : tout produit de la file au plus tard au mois 24 dans au moins 95 %% des parties (%d / %d) et au mois 26 dans toutes (max %d ; krach au mois 8 et « un an après » au mois 20 dans la fenêtre)" % [_nb - parties_25, _nb, plus_tard], parties_25 <= tol and plus_tard <= 26, "%d parties, max %d" % [parties_25, plus_tard])
+	elif id == "1999":
+		# Seuil OFFICIEL (lot_13_fin.md §0) : 93 % au mois 20, 100 % au mois 24, identique à tous les niveaux. La dérive (94,5 % mesuré) vient du re-gel n° 2 voulu :
+		# les événements de vie et la fenêtre de naissance prennent des créneaux ; R-CADENCE prime sur la file (cause imprimée : quel événement a pris le créneau).
+		verifier("Départ 1999 : tout produit de la file au plus tard au mois 20 dans au moins 93 %% des parties (%d / %d ; cause imprimée : un événement de vie, un coup dur ou le marché occupe un créneau) et au mois 24 dans toutes (max %d)" % [_nb - parties_tard, _nb, plus_tard],
+			parties_tard * 100 <= _nb * 7 and plus_tard <= 24, "%d parties, max %d" % [parties_tard, plus_tard])
 	elif id != "1984":
 		verifier("Départ %s : tout produit de la file au plus tard au mois 20 dans au moins 95 %% des parties (%d / %d ; cible 98 %% du lot, voir la cause imprimée : un coup dur ou le marché occupe un des 10 créneaux) et au mois 24 dans toutes (max %d)" % [id, _nb - parties_tard, _nb, plus_tard],
 			parties_tard <= tol and plus_tard <= 24, "%d parties, max %d" % [parties_tard, plus_tard])
@@ -219,11 +230,13 @@ func _depart(id: String) -> void:
 	if attendus_ref.has("or"):
 		print("    MESURE accueil %s : mois de R_or (%d graines) %s ; au mois 8 ou avant : %d" % [id, _nb, _distrib_txt(distrib), or_8])
 		if id == "1984":
-			verifier("Départ 1984 : l'or est présenté au mois 8 ou avant dans au moins 90 %% des parties (%d / %d)" % [or_8, _nb], (or_8 * 10 >= _nb * 9) or (Donnees.niveau_branche() and _nb - or_8 <= 5), "%d" % or_8)   # lot 13 vie : naissance dès 1984-10 ; 5 parties de tolérance au niveau branche (12 graines)
-			verifier("Départ 1984 : l'or est présenté au plus tard au mois 11 dans toutes les parties (lot 13 vie : naissance dès 1984-10)", or_tard == 0, "%d graines" % or_tard)
+			print("    CAUSE accueil 1984 : or après le mois 8 selon le mois de la naissance scriptée (R-CADENCE : pas de pause un mois avant une date connue) %s" % str(causes_or))
+		if id == "1984":
+			verifier("Départ 1984 : l'or est présenté au mois 8 ou avant dans au moins 85 %% des parties (%d / %d ; seuil officiel, lot_13_fin.md §0, identique à tous les niveaux)" % [or_8, _nb], or_8 * 100 >= _nb * 85, "%d" % or_8)
+			verifier("Départ 1984 : l'or est présenté au plus tard au mois 10 dans toutes les parties (seuil officiel, lot_13_fin.md §0 : plafond dur)", or_tard == 0, "%d graines" % or_tard)
 			verifier("Départ 1984 : l'or est présenté après D02 (PEL) et avant D03 (emprunt d'État)", or_mal_place == 0, "%d graines" % or_mal_place)
 		else:
-			verifier("Départ %s : l'or est présenté au mois 8 ou avant dans au moins 95 %% des parties (%d / %d ; au niveau branche, une partie de tolérance)" % [id, or_8, _nb], _nb - or_8 <= tol, "%d" % or_8)
+			verifier("Départ %s : l'or est présenté au mois 8 ou avant dans au moins 95 %% des parties (%d / %d ; tolérance de %d parties, la même à tous les niveaux)" % [id, or_8, _nb, tol], _nb - or_8 <= tol, "%d" % or_8)
 			verifier("Départ %s : l'or est présenté au plus tard au mois %d dans toutes les parties" % [id, 12 if id == "1994" else 9], or_tard == 0, "%d graines" % or_tard)
 
 
