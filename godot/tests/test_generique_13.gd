@@ -124,7 +124,9 @@ func _allumage() -> void:
 			e.resolution_auto()
 		e.avancer()
 	var vus: Array = Banquier.produits_vus(e)
-	verifier("Un départ 1984 présente or, SCPI et actions en 80 mois (D06 et R_scpi vus, jamais D07)", vus.has("or") and vus.has("scpi") and vus.has("actions") and not e.banque["presentes"].has("D07"), str(vus))
+	verifier("Un départ 1984 présente or, SCPI et actions en 80 mois (D06 vue, SCPI annoncée par notification sans pause, jamais D07)", vus.has("or") and vus.has("scpi") and vus.has("actions") and not e.banque["presentes"].has("D07"), str(vus))
+	var pauses_scpi: Array = e.banque["interruptions_liste"].filter(func(x: Dictionary) -> bool: return str(x.get("id", "")) == "R_scpi")
+	verifier("SCPI de 1984 : annoncée sans pause (aucune interruption R_scpi), arbitrage du re-gel n° 1 bis", pauses_scpi.is_empty() and Banquier.fenetre_notifications() == 40 and Banquier.fenetre_accueil() == 20)
 
 ## Bout en bout : départ 1977 jusqu'en 12/2008 avec la ligne « actions » (chapitres 1977 et 2004 ouverts pour ce test seulement).
 func _bout_en_bout_1977() -> void:

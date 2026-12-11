@@ -1,8 +1,8 @@
 {
   "_note": "Catalogue de la banque de la démo V2 (11 §1.7, §2.4, §4.0, §5 ; 12 §2.2 ; 13 §1-3). Textes de M. Lefranc : il informe, il ne conseille jamais (A33), 60 mots au plus par présentation (12 R3). Variables entre accolades, calculées par scripts/logique/banquier.gd avec l'argent du joueur. Montants en francs. Cert. : A vérifié, B probable, C reconstitué.",
 
-  "_accueil": "File d'accueil du monde (regles.json > accueil, lot 12) : Gérard garde sa suite D01-D06 ; la SCPI et la SICAV monétaire, nées en 1984 mais écrites pour 1989, entrent dans la file de 1984 depuis le lot 13 (re-gel n° 1, docs/58 §7) : la SICAV monétaire par notification dès le 1er mois, la SCPI derrière les actions D06 ; « fenetre » porte la file à 40 mois pour que la SCPI soit présentée.",
-  "accueil": { "sauf": [], "fenetre": 40 },
+  "_accueil": "File d'accueil du monde (regles.json > accueil, lot 12) : Gérard garde sa suite D01-D06 ; la SCPI et la SICAV monétaire, nées en 1984 mais écrites pour 1989, entrent dans la file de 1984 depuis le lot 13 (re-gel n° 1, docs/58 §7) : la SICAV monétaire par notification dès le 1er mois, la SCPI derrière les actions D06 ; la SCPI est annoncée par une notification SANS pause (arbitrage du 2026-12-11 : une pause de plus faisait perdre des cartes avec les projets allumés), une fois les actions D06 vues ; « fenetre » (40) ne vaut que pour ces notifications.",
+  "accueil": { "sauf": [], "fenetre": 40, "sans_pause": ["scpi"], "apres": { "scpi": "actions" } },
   "appel_client": "Gérard",
   "conjointe": "Sylvie",
 

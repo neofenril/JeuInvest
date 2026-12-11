@@ -1,4 +1,4 @@
-﻿extends SceneTree
+extends SceneTree
 ## Recette du socle du lot 12 (testeur) : l'or (hors krach, hors « déserteur », hors versements, taxe forfaitaire datée),
 ## actions génériques (achat refusé après 12/1993, vente et dividende permis, « Renforcer » sans erreur), sans tirage de plus.
 ## Partie de Gérard (graine 3) jouée de 1984 à 1996 (chapitres 1994 et 1999 ouverts pour le test).
@@ -8,6 +8,7 @@ var _ko := 0
 
 
 func _initialize() -> void:
+	Produits.nommes_achetables_pour_test = true   # lot 13 : titres nommés plus achetables dans le jeu ; ce test vérifie leur mécanique
 	Donnees.ouvrir_pour_test(["1994", "1999"])
 	_scenario()
 	_or_seul_panique()

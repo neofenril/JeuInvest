@@ -25,6 +25,7 @@ func _images(n: int) -> void:
 
 
 func _ready() -> void:
+	Produits.nommes_achetables_pour_test = true   # lot 13 : titres nommés plus achetables dans le jeu ; ce test vérifie leur mécanique
 	if OS.get_environment("TESTEUR_FMT") == "tel":
 		Ecran.basculer_telephone()
 		await get_tree().create_timer(0.5).timeout

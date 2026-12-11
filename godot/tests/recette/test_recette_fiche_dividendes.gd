@@ -23,6 +23,7 @@ func verifier(nom: String, cond: bool, detail := "") -> void:
 
 
 func _ready() -> void:
+	Produits.nommes_achetables_pour_test = true   # lot 13 : titres nommés plus achetables dans le jeu ; ce test vérifie leur mécanique
 	_fiche_juin_1987()
 	_textes()
 	print("")

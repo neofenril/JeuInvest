@@ -77,6 +77,15 @@ Deux commits, comme la procédure de `feuille_de_route_v3.md` §4 : **commit 1**
 Les montants de patrimoine sont des **euros** internes (×6,55957 pour des francs).
 
 ---
+
+## Vague 2, re-gel n° 1 bis (lot 13, branche `lot/13-generique`, arbitrage du chef de projet)
+
+Cause mesurée : avec projets et cartes allumés (`test_projets` CA-L6, 120 parties), la SCPI présentée EN PAUSE dans la file de 1984 (fenêtre portée à 40 mois) faisait passer à 13 les parties sous 8 cartes (limite 8) dont 2 à 6 cartes (limite 1) : cartes S2, S5, S6, S8 abandonnées par fenêtre, S10 par projet. Mesures : accueil d'origine (`sauf` scpi + sicav_monétaire, fenêtre 20) : 6 parties, 0 à 6 ; SICAV monétaire dans la file mais SCPI écartée : 6 ; fenêtre 40 avec SCPI : 13 / 2 ; fenêtre du chapitre retirée : 6.
+
+Correction : la SCPI de 1984 est annoncée par une **notification sans pause**, une fois les actions D06 vues (`banque.json > accueil > sans_pause ["scpi"]`, `apres {"scpi": "actions"}`) ; la clé `fenetre` (40) ne vaut plus que pour ces notifications (`Banquier.fenetre_notifications()`), jamais pour le calendrier des pauses. Après correction : CA-L6 repasse à 6 parties sous 8 cartes, 0 à 6 (identique à main).
+
+Écarts de la référence 1984 par rapport au commit 2 (34 parties) : une interruption de moins partout (R_scpi n'est plus une pause : 12 -> 11 pour `integrale_g7_actif`) ; une entrée d'historique de plus (la notification). Patrimoine inchangé au centime pour 32 parties ; `tout_allume_g7_actif_alterner` +4,81 € ; `tout_peugeot_g7` −1 756 € (même interruptions, décalage du calendrier). Titres : aucun changement. Sauvegarde 0686 de `test_chapitres` : patrimoine 18 987,54 €, 25 interruptions, comme main (seule l'entrée d'historique de la SCPI s'ajoute : 85). `test_foyer` / `test_projets` CA-L7 : 171 614,05 F, 11 interruptions. Limite : la comparaison carte par carte n'a pas été refaite pour le bis (script de mesure supprimé) ; CA-L6 le couvre sur 120 parties.
+---
 ## Lot 12 (branche `lot/12-accueil`) : re-gel de l'or
 
 Trois commits : 1 (a839344, mécanique seule, or absent : référence identique, validé) ; 2 (880e3f2, or au mois 4 : refusé, il chassait la première carte) ; **3 (ce re-gel)**, qui remplace le 2. Tous les écarts ci-dessous sont mesurés **par rapport au commit 1** (34 parties, `-- --figer`).

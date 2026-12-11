@@ -292,13 +292,30 @@ static func accueil_params() -> Dictionary:
 	return Donnees.regles().get("accueil", {})
 
 
-## Fenêtre de la file d'accueil (mois du chapitre) : celle du chapitre (banque.json > accueil > fenetre, lot 13 : 1984 la porte à 40 pour que la SCPI,
-## derrière les actions D06, soit présentée), sinon celle du monde (regles.json).
+## Fenêtre de la file d'accueil EN PAUSE (mois du chapitre) : celle du monde (regles.json).
 static func fenetre_accueil() -> int:
+	return int(accueil_params().get("fenetre", 12))
+
+
+## Fenêtre des présentations SANS pause (notifications) : celle du chapitre (banque.json > accueil > fenetre, lot 13 : 1984 la porte à 40 pour
+## que la SCPI, derrière les actions D06, soit présentée) ; sinon celle du monde. Ne touche jamais le calendrier des pauses.
+static func fenetre_notifications() -> int:
 	var ch: Variant = donnees().get("accueil", {})
 	if ch is Dictionary and (ch as Dictionary).has("fenetre"):
 		return int((ch as Dictionary)["fenetre"])
-	return int(accueil_params().get("fenetre", 12))
+	return fenetre_accueil()
+
+
+## Cases présentées sans pause : celles du monde, plus celles que le chapitre ajoute (banque.json > accueil > sans_pause, avec « apres » :
+## la case n'est annoncée qu'une fois vues les présentations déclarées de la case citée).
+static func _sans_pause() -> Array:
+	var out: Array = (accueil_params().get("sans_pause", []) as Array).duplicate()
+	var ch: Variant = donnees().get("accueil", {})
+	if ch is Dictionary:
+		for x in (ch as Dictionary).get("sans_pause", []):
+			if not out.has(x):
+				out.append(x)
+	return out
 
 
 ## Produit disponible à la date ab : né, pas retiré (`fin`), pas une série cachée.
@@ -313,7 +330,9 @@ static func _produit_dispo(pid: String, ab: int) -> bool:
 static func _cases_accueil() -> Array:
 	var p := accueil_params()
 	var out: Array = (p.get("ordre", []) as Array).duplicate()
-	out.append_array(p.get("sans_pause", []))
+	for x in _sans_pause():
+		if not out.has(x):
+			out.append(x)
 	return out
 
 
@@ -361,7 +380,7 @@ static func _entree_accueil(case_id: String, ab: int) -> Dictionary:
 		# aucun produit de la présentation n'est disponible (titres nommés après leur « fin ») : repli sur la présentation du monde
 	if not _produit_dispo(case_id, ab):
 		return {}
-	return {"id": "R_" + case_id, "pause": not (accueil_params().get("sans_pause", []) as Array).has(case_id), "declaree": false}
+	return {"id": "R_" + case_id, "pause": not _sans_pause().has(case_id), "declaree": false}
 
 
 ## Chapitre à « declencheurs » : une case non déclarée (l'or) qui précède dans l'ordre le produit de la présentation `pres_id` est-elle
@@ -432,15 +451,20 @@ static func _accueil(e: EtatPartie) -> void:
 static func accueil_messages(e: EtatPartie, notifs: Array) -> void:
 	var p := accueil_params()
 	var rel := e.m - debut_chapitre(e)
-	if p.is_empty() or rel < 1 or rel > fenetre_accueil():
+	if p.is_empty() or rel < 1 or rel > fenetre_notifications():
 		return
 	var ab := e.ab_courant()
-	for case_id in p.get("sans_pause", []):
+	var apres: Dictionary = (donnees().get("accueil", {}) as Dictionary).get("apres", {})
+	for case_id in _sans_pause():
 		if _sauf().has(case_id) or _declaree(str(case_id), ab) != "" or not _produit_dispo(str(case_id), ab):
 			continue
 		var vus := produits_vus(e)
 		if vus.has(case_id):
 			continue
+		if apres.has(case_id):
+			var decl := _declaree(str(apres[case_id]), ab)
+			if decl != "" and not (_pres(decl).get("produits", []) as Array).all(func(x: Variant) -> bool: return vus.has(x)):
+				continue
 		var pr := _pres("R_" + str(case_id))
 		vus.append(case_id)
 		e.banque["nouveaux"].append(case_id)
