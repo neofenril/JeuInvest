@@ -115,3 +115,24 @@ Simulation, calculs financiers, données, état de partie, sauvegarde, tests aut
 - La SCPI de 1984 arrive derrière D06 (mois ~33) : la fenêtre de la file d'accueil (12/20 mois, regles.json) est insuffisante ; chapitre 1984 : `accueil.fenetre` 40.
 - Planchers du PEL : `Produits.suivre_rampe(F, e)` (coef de la rampe de salaire, arrondi 10 F, exact à 1,0). L'interface (`panneau_banque.gd` l. 846, 1118, 676) lit encore `mensuel_min_F` / `Versements.montants(pid)` sans `e` : demande à dev-interface.
 - PowerShell : `R`, `rp` sont des alias (Invoke-History, Remove-ItemProperty) : nommer les fonctions auxiliaires `Set-Rempl` ; `String.Replace(a, b, 1)` n'existe pas en 5.1 (utiliser `[regex]::Replace(..., 1)`).
+
+### Lot 13, vie complète (`lot/13-vie`, re-gel n° 2 de test_reference_1984)
+- `VieLourde` (`scripts/logique/vie_lourde.gd`) : décès d'un parent (au plus un par chapitre, jamais deux chapitres de suite, premier à partir du mois `apres_depart_mois` = 21 pour ne pas toucher la file d'accueil), rentrées a/b/c différées, note de transmission (`contenu_modale()["note_transmission"]`), `signes_rue(ab)` (deuil, voiture cabossée ; `separation` toujours faux), `sobre`. Flux aléatoires PRIVÉS (`graine_vie*37+9001+chapitre` ; héritage `*29+7003`) : un nouveau tirage ne décale jamais les anciens.
+- Naissance tirée dans `naissance.fenetre` (mois tiré après les 5 tirages existants), héritage tiré par `Banquier.heritage_ab(e)` (mémorisé dans `banque.heritage_tire`), créneau de carte `relatif_naissance`, `{aine}`/`{donateur}`. `Donnees.vie()` fusionne `data/evenements_vie.json` (monde) et le fragment du chapitre.
+- Méthode du journal de re-gel : option `-- --journal` de `test_reference_1984.gd` (lignes `J|` et `A|` par partie) lancée sur un worktree de la base (`git worktree add --detach`) et sur la branche ; tableau PowerShell ; worktree retiré ensuite.
+- Pièges mesurés : une fenêtre de naissance large télescope les créneaux de cartes et la file d'accueil (cartes 8,85 -> 7,65) ; un type de vie `courrier: true` reste une pause ; la pause D08 d'héritage peut glisser d'un mois (écart minimal de 2 mois) ; ne pas tirer l'héritage dans les mois du krach, de la panne ni du « un an après ».
+- PowerShell 5.1 : `rp`, `R`, `rd` sont des alias (nommer `Edit-Un`) ; `Set-Content -Encoding utf8` ajoute un BOM (message de commit : écrire avec `UTF8Encoding($false)`) ; une fonction ne doit pas s'appeler `Grep`.
+
+## Lot 13 vie : corrections V1 à V10 (2026-12-11)
+- Références de test recalées sans toucher à la logique : journal complet dans `docs/lots/reference_1984.md` (« Corrections du lot 13 vie »). Les événements de vie ajoutés décalent la cadence : les seuils « 100 % » se mesurent, pas ne se supposent.
+- R-MIROIR avec des projets : le joueur tire sur le Livret A à l'échéance d'un projet et perd des intérêts que Matelas n'a pas ; poser un coussin de cc dans le test. Face à Tata, l'écart en points bouge de x*L/T : seul le chômage partiel reste <= 0,25 point ; l'identité exacte se vérifie en francs.
+- `snappedf(x, 0.0001)` n'est pas égal à la valeur relue du fichier : comparer avec une tolérance (`Records.EPS_EGALITE`).
+- `e.m` part de `ab_debut` (1978-01 pour la démo 1984 : m = 72 en janvier 1984) ; `Banquier.debut_chapitre(e)` donne la base ; `banque["presentes"]` est en `e.m` absolu.
+- PowerShell : `.Replace` échoue en silence si tabulations ou accents diffèrent (tester `.Contains` avant) ; `Substring` sur une ligne trop courte plante.
+- Ouvert : or <= mois 10 dans 100 % (18/200 à 11, naissance au mois 9), PEL <= 07/1984 (3/200 à 08/1984), voiture en double (forcée après le Golfe + tirée) au même mois en 1992.
+## Lot 13 vie : arbitrage 2 (2026-12-11)
+- C1 : l'exception de cadence « coup dur juste après une carte » volait au PEL (D02) son créneau (mois 6) : exclue quand `Banquier.dates_connues` date D02 au mois suivant (`Cadence._d02_au_mois_suivant`).
+- C2 : `_relire_vie_chapitre` ne comparait pas le forcé (panne après krach) aux aléatoires voisins et le doublait avec celui du démarrage : seconde passe d'espacement (forcé gardé, un seul par mois, aléatoire à moins de l'écart écarté). Un aléatoire DÉJÀ ARRIVÉ ne s'écarte plus : exception nommée dans `test_espacement_vie` (10 paires par départ).
+- Re-gel : `-- --figer` donne la table, `-- --journal` les lignes A| (abandons) et J| (pauses, cartes) pour les garde-fous (cartes 7,94 ; abandons inchangés). Une cause « unique » annoncée par un plan se vérifie : l'or 1984 au mois 10 a aussi pour cause un coup dur au mois 8 (4/200).
+- Une série complète niveau branche dure ~75 min (test_espacement_vie 300 s, test_faillite_mesure 520 s) ; empreinte des cours : `TESTEUR_OUVRIR=1`, script `tests/recette/recette_empreinte_cours.gd`, ligne EMPTOTAL (P1 et P0) = `bee84d50…`.
+- `test_interface` : 2 KO préexistants (badge non lues, dev-interface), indépendants de ces changements.

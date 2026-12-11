@@ -17,7 +17,7 @@ func _initialize() -> void:
 	Donnees.vider_cache()
 	var e := EtatPartie.new()
 	e.demarrer(Donnees.config_demo(3))
-	verifier("Cadence 1984 : budget « classiques » = 15 (rythme.json)", Cadence.budget("classiques") == 15)
+	verifier("Cadence 1984 : budget « classiques » = 16 (rythme.json ; 15 avant le lot 13 vie)", Cadence.budget("classiques") == 16)
 	e.banque["presentes"] = {"D01": 3, "D02": 8}
 	e.banque.erase("produits_vus")
 	verifier("Migration D0x -> produits_vus : « presentes » {D01, D02} donne livret et pel vus (presente() lit les produits)",

@@ -62,6 +62,14 @@ func _initialize() -> void:
 	var r6 := Records.enregistrer(b5, "p5", c, "2026-11-24")
 	verifier("Hors record (retours) : collection mise à jour, aucun record", r6["hors_record"] and not r6["nouveau_chapitre"] and not r6["nouveau_partie"]
 		and int(Records.lire(c)["chapitres"]["1989"]["collection"]["cigale"]["nombre"]) == 2)
+	# Lot 13 vie (V2) : égalité d'un écart NON arrondi (11,3051347…) : snappedf rend 11.305100000000001, le fichier relit 11.3051 ; l'égalité ne doit pas être un record
+	var ce := _chemin("_egalite")
+	Records.effacer(ce)
+	var be1 := _bilan("1984", 1993, [["1984", "bon_pere"]], 11.3051347479765, 11.3051347479765)
+	var re1 := Records.enregistrer(be1, "e1", ce, "2026-12-01")
+	var re2 := Records.enregistrer(be1.duplicate(true), "e2", ce, "2026-12-02")
+	verifier("Égalité d'un écart non arrondi (11,3051347…) : la première partie est un record, la seconde (identique) n'en est pas un, ni de chapitre ni de partie", re1["nouveau"] and not re2["nouveau"] and not re2["nouveau_chapitre"] and not re2["nouveau_partie"])
+	Records.effacer(ce)
 	# Migration d'un fichier v1 (copie fabriquée à la main)
 	var cv1 := _chemin("_v1")
 	var v1 := "[meta]\n\nversion=1\n\n[record]\n\necart_pct=8.2\nrang=2\ntitre_id=\"bon_pere\"\ntitre_nom=\"Le bon père\"\nprenom=\"Gérard\"\npatrimoine=123456.5\ndate_reelle=\"2026-11-14\"\n\n[collection]\n\nbon_pere={\n\"nombre\": 2,\n\"premiere\": \"2026-11-14\"\n}\nfourmi={\n\"nombre\": 1,\n\"premiere\": \"2026-11-15\"\n}\n\n[parties]\n\nids=[\"a\", \"b\"]\n\n; fin\n"

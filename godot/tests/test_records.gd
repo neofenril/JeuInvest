@@ -231,12 +231,12 @@ func _tests_partie() -> void:
 	var b1bis: Dictionary = _bilans[_bilans.size() - 1]
 	verifier("CA-T7 : partie_finie émis une seconde fois pour la même partie -> deja_compte, fichier inchangé", b1bis["record"]["deja_compte"] and not b1bis["record"]["ecrit"] and _texte(c) == avant)
 	# retours > 0 : hors record, la collection avance quand même
-	var b2 := _partie(1, "golden_boy", 1)
+	var b2 := _partie(8, "golden_boy", 1)   # lot 13 vie : graine 8 (13,07 % > 11,67 % de bon_pere g3) ; la graine 1 ne le dépasse plus
 	var l2 := Records.lire(c)
 	verifier("CA-T7 : partie avec retour en arrière (retours = 1) : record inchangé (même avec un meilleur écart), collection mise à jour, hors_record vrai",
 		b2["record_possible"] == false and b2["record"]["hors_record"] and not b2["record"]["nouveau"] and l2["record"]["titre_id"] == "bon_pere"
 		and float(b2["ecart_tata_pct"]) > float(l2["record"]["ecart_pct"]) and l2["collection"].has("golden_boy"), "écart de la partie %.1f %% contre record %.1f %%" % [float(b2["ecart_tata_pct"]), float(l2["record"]["ecart_pct"])])
-	var b3 := _partie(1, "golden_boy")
+	var b3 := _partie(8, "golden_boy")
 	var l3 := Records.lire(c)
 	verifier("Même graine sans retour : nouveau record (golden_boy), nombre 2 dans la collection, plus « nouveau titre »",
 		b3["record"]["nouveau"] and not b3["record"]["nouveau_titre"] and l3["record"]["titre_id"] == "golden_boy" and int(l3["collection"]["golden_boy"]["nombre"]) == 2

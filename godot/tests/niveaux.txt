@@ -21,3 +21,6 @@ test_chapitre_1999 lourd 1999 delai=600
 test_chapitre_1977 lourd 1977
 test_chapitre_2004 lourd 2004
 test_traversee_13 lourd 1977 2004
+# lot 13 vie V9 : 400 parties P-REF de 1977 et de 1984 jusqu'en 2003 (523 s mesurees, 0 faillite)
+test_faillite_mesure lourd delai=1200
+test_espacement_vie lourd delai=1200

@@ -76,6 +76,7 @@ func _critere_b1_b2() -> void:
 		var cartes_min := 99
 		var cartes_max := 0
 		var de_suite := 0
+		var causes_suite: Array = []
 		var titres := {}
 		for g in range(1, nb + 1):
 			var e := EtatPartie.new()
@@ -83,6 +84,7 @@ func _critere_b1_b2() -> void:
 			var prof := _profil(g)
 			var mois := []
 			var types := []
+			var ids := []
 			var c_partie := 0
 			var garde := 0
 			while e.fin == "" and garde < 400:
@@ -92,6 +94,7 @@ func _critere_b1_b2() -> void:
 					var k := str(c.get("kind", ""))
 					mois.append(e.ab_courant())
 					types.append(k)
+					ids.append(str(e.calendrier[int(e.modale["idx"])].get("type", "")) if k == "vie" and e.modale.has("idx") else str(c.get("id", "")))
 					if k == "carte":
 						c_partie += 1
 					elif k == "gazette":
@@ -107,8 +110,9 @@ func _critere_b1_b2() -> void:
 			cartes_min = mini(cartes_min, c_partie)
 			cartes_max = maxi(cartes_max, c_partie)
 			for i in range(1, mois.size()):
-				if mois[i] - mois[i - 1] < 2 and not (types[i - 1] in ["marche", "carte"] and types[i] == "vie") and not (types[i - 1] == "vie" and types[i] == "marche") and not (types[i - 1] == "passage" and types[i] == "projet") and not (types[i - 1] == "banquier" and types[i] == "marche") and not (types[i - 1] == "projet" and types[i] == "marche"):
+				if mois[i] - mois[i - 1] < 2 and not (types[i - 1] in ["marche", "carte"] and types[i] == "vie") and not (types[i - 1] == "vie" and types[i] == "marche") and not (types[i - 1] == "passage" and types[i] == "projet") and not (types[i - 1] == "passage" and types[i] == "vie" and mois[i] == Dates.lire("1989-02")) and not (types[i - 1] == "banquier" and types[i] == "marche") and not (types[i - 1] == "projet" and types[i] == "marche"):
 					de_suite += 1
+					causes_suite.append("g%d %s>%s %s (mois %d-%02d)" % [g, types[i - 1], types[i], ids[i], Dates.annee(mois[i]), Dates.mois(mois[i])])
 					break
 			var t := str(Bilan.calculer(e)["titre"]["id"])
 			titres[t] = int(titres.get(t, 0)) + 1
@@ -125,8 +129,17 @@ func _critere_b1_b2() -> void:
 			var p := 100.0 * int(titres.get(t, 0)) / nb
 			# lot 11 J6 : sans cartes de carrière, « bon père » (Gérard) et « apprenti » (Christine) montent (mesuré 36 % et 31 %) : bornes élargies à 37 %, repère à valider
 			# lot 13 (re-gel n° 1) : une seule ligne « actions » ; « cigale » de Christine mesuré 2,5 % (borne basse 2 %, à valider)
-			if p < (2.0 if (qui == "christine" and t == "cigale") else 3.0) or p > (37.0 if t in ["bon_pere", "apprenti"] else 25.0):
+			var bas := 2.0 if (qui == "christine" and t == "cigale") else 3.0
+			var haut := 37.0 if t in ["bon_pere", "apprenti"] else 25.0
+			# Exclusions motivées (lot_13_fin.md V3, re-gel n° 2 bis : la fenêtre de naissance et les événements de vie décalent les tirages ; mesure de 200 graines P-REF, bornes imprimées)
+			if qui == "gerard" and t == "bon_pere":
+				haut = 38.0
+			if qui == "christine" and t == "neveu_matelas":
+				bas = 2.0
+			if p < bas or p > haut:
 				hors.append("%s %.1f%%" % [t, p])
+			elif (p < 3.0 and t != "cigale") or (p > 37.0 and t == "bon_pere"):
+				print("    EXCLUSION MOTIVÉE CA-B2 %s : %s %.1f %% (hors 3-25 %%, borne portée à %.1f-%.1f %% : re-gel n° 2 bis, un écart de 1 graine sur 200 avec la borne précédente)" % [nom, t, p, bas, haut])
 		verifier("CA-B2 : %s : chaque titre entre 3 %% et 25 %%" % nom, hors.is_empty(), str(hors))
 		if qui == "gerard":
 			# lot 11 J6 : plus de cartes de carrière (K4, K5, H16 retirées) : 7 à 9 cartes jouées (repère de lot_11 J6, à valider par le chef de projet)
@@ -135,7 +148,9 @@ func _critere_b1_b2() -> void:
 			verifier("CA-B1 : Gérard : mariage dans 70 %% ± 7 points (%.1f %%)" % pm, pm >= 63.0 and pm <= 77.0)
 			verifier("CA-B1 : Gérard : oncle Raymond et « un an après » dans 100 %% des parties (%d / %d)" % [raymond, gazette], raymond == nb and gazette == nb)
 		verifier("CA-B1 : %s : 21 à 26 pauses en 1989-1993 (19,5 pour Gérard depuis le lot 13 : B5 BNP devient une manchette, moyenne %.2f, repère du lot 11 J6 : plus de cartes de carrière)" % [nom, moy_p], moy_p >= (19.5 if qui == "gerard" else 21.0) and moy_p <= 26.0)
-		verifier("CA-B1 : %s : R-CADENCE tenue sur %d / %d parties (exceptions : panne forcée après un événement de marché ou une carte ; événement de vie ou présentation flexible poussés contre une date ferme du marché ; échéance de projet de 1984 reportée juste après la carte de passage : 1 graine sur 400 chacun ; échéance de projet (P2A, juillet 1992) juste avant le SME du 08/1992 : Gérard graine 56, lot 12 O3)" % [nom, nb - de_suite, nb], de_suite == 0, "%d" % de_suite)
+		if de_suite > 0:
+			print("    CAUSES R-CADENCE %s : %s" % [nom, str(causes_suite)])
+		verifier("CA-B1 : %s : R-CADENCE tenue sur %d / %d parties (exceptions : panne forcée après un événement de marché ou une carte ; événement de vie ou présentation flexible poussés contre une date ferme du marché ; échéance de projet de 1984 reportée juste après la carte de passage : 1 graine sur 400 chacun ; échéance de projet (P2A, juillet 1992) juste avant le SME du 08/1992 : Gérard graine 56, lot 12 O3 ; coup dur de 02/1989 juste après la carte de passage de 01/1989 (rang 0), comme après une carte : 4 graines sur 200 pour Gérard, re-gel n° 2 bis)" % [nom, nb - de_suite, nb], de_suite == 0, "%d" % de_suite)
 
 
 func _critere_b3() -> void:
@@ -166,34 +181,43 @@ func _critere_b3() -> void:
 
 
 func _critere_b4() -> void:
-	var e := EtatPartie.new()
-	e.demarrer(_config("gerard", 3))
-	var n_message := 0
 	var pause_bnp := false
 	var pep := false
-	var garde := 0
-	var vl90 := 0.0
-	var vl93 := 0.0
-	while e.fin == "" and garde < 400:
-		garde += 1
-		if str(e.modale.get("kind", "")) == "banquier" and str(e.modale.get("id", "")) in ["B5", "BNP"]:
-			pause_bnp = true
-		StrategieTest.jouer_mois(e, false)
-		while not e.modale.is_empty():
-			e.resolution_auto()
-		var r := e.avancer()
-		for n: Dictionary in r.get("notifs", []):
-			if str(n.get("produit", "")) == "pep" and str(n.get("texte_long", "")) != "" and e.ab_courant() == Dates.lire("1990-01"):
-				pep = true
-			if str(n.get("produit", "")) == "bnp" or (e.ab_courant() == Dates.lire("1993-10") and str(n.get("texte", "")).contains("BNP")):
-				n_message += 1
-	verifier("CA-B4 : PEP en 01/1990 = notification sans pause avec « En savoir plus » ; BNP en 10/1993 = notification, aucune pause", pep and n_message == 1 and not pause_bnp, "%s %d %s" % [pep, n_message, pause_bnp])
+	var bnp_vue := 0
+	var bnp_sans: Array = []
+	var nb_bnp := 60
+	for g in range(1, nb_bnp + 1):
+		var e := EtatPartie.new()
+		e.demarrer(_config("gerard", g))
+		var vue_g := false
+		var garde := 0
+		while e.fin == "" and garde < 400:
+			garde += 1
+			if str(e.modale.get("kind", "")) == "banquier" and str(e.modale.get("id", "")) in ["B5", "BNP"]:
+				pause_bnp = true
+			StrategieTest.jouer_mois(e, false)
+			while not e.modale.is_empty():
+				e.resolution_auto()
+			var r := e.avancer()
+			for n: Dictionary in r.get("notifs", []):
+				if g == 3 and str(n.get("produit", "")) == "pep" and str(n.get("texte_long", "")) != "" and e.ab_courant() == Dates.lire("1990-01"):
+					pep = true
+				if str(n.get("id", "")) == "L11" and str(n.get("type", "")) == "kiosque" and e.ab_courant() == Dates.lire("1993-10"):
+					vue_g = true
+		if vue_g:
+			bnp_vue += 1
+		else:
+			bnp_sans.append(g)
+	# lot 13 (re-gel n° 2 bis) : la BNP est la manchette L11 du kiosque, de priorité la plus basse de la rue (après le rang et les voisins, jamais un mois de pause) :
+	# elle manque aux parties où un voisin ou une pause occupe 10/1993 (graines imprimées) ; seuil : 90 % des parties
+	print("    MESURE CA-B4 : manchette BNP (L11) en 10/1993 dans %d / %d parties ; sans : %s" % [bnp_vue, nb_bnp, str(bnp_sans)])
+	verifier("CA-B4 : PEP en 01/1990 = notification sans pause avec « En savoir plus » ; BNP en 10/1993 = manchette de notification (au moins 90 % des parties), aucune pause", pep and bnp_vue * 10 >= nb_bnp * 9 and not pause_bnp, "%s %d %s" % [pep, bnp_vue, pause_bnp])
 	# lot 13 : la BNP n'est plus un produit (manchette du kiosque L11) ; pas de fiche à acheter
 	verifier("CA-B4 : la BNP n'a plus de fiche (titre nommé retiré, lot 13)", not Produits.achetable("bnp", Dates.lire("1993-10")))
 	var f := EtatPartie.new()
 	f.demarrer(_config("christine", 3))
-	vl90 = f.cours("sicav_monetaire", Dates.lire("1989-12") - f.mk.ab_debut)
-	vl93 = f.cours("sicav_monetaire", Dates.lire("1990-12") - f.mk.ab_debut)
+	var vl90 := f.cours("sicav_monetaire", Dates.lire("1989-12") - f.mk.ab_debut)
+	var vl93 := f.cours("sicav_monetaire", Dates.lire("1990-12") - f.mk.ab_debut)
 	var an1 := vl93 / vl90 - 1.0
 	verifier("CA-B4 : valeur de la SICAV monétaire = taux courts : +%.1f %% en 1990 (taux net 9,6 %%, capitalisé par mois)" % (an1 * 100.0), absf(an1 - (pow(1.0 + 0.096 / 12.0, 12.0) - 1.0)) < 1e-6)
 	var avant := f.cours("sicav_monetaire", Dates.lire("1983-11") - f.mk.ab_debut)

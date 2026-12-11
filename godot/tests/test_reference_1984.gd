@@ -10,46 +10,49 @@ extends SceneTree
 ## RE-GEL du 2026-12-10 (lot 12, accueil, commit 3) : l'or entre dans la file d'accueil de Gérard après le PEL (pause « R_or » au mois 8, ou 10 si un coup dur occupe la fenêtre) ; journal docs/lots/reference_1984.md.
 ## RE-GEL du 2026-12-11 (lot 13, générique, commit 2 « allumage », re-gel n° 1) : actions génériques sur 1984-1993 (D06 -> « actions » ; D07 Saint-Gobain -> manchette du kiosque ; titres nommés « fin » 1976-12), SCPI présentée derrière les actions, SICAV monétaire en notification ; journal docs/lots/reference_1984.md, section « Vague 2, re-gel n° 1 ».
 ## RE-GEL n° 1 bis du 2026-12-11 (lot 13, générique) : la SCPI de 1984 est annoncée par notification sans pause (plus de R_scpi en pause) ; voir docs/lots/reference_1984.md.
+## RE-GEL n° 2 du 2026-12-11 (lot 13, vie complète, commit 2) : naissance tirée dans 1984-10 -> 1985-12 (jumeaux 1/6), héritage tiré dans 1986-06 -> 1988-09, nouveaux types de vie du monde ; voir docs/lots/reference_1984.md.
+## RE-GEL n° 2 ter du 2026-12-11 (lot 13, vie, arbitrage 2 C1/C2) : le PEL n'est plus décalé en 08/1984 par un coup dur tiré après une carte (1 partie sur 34 : pref_g11, voiture au mois 5 -> 8) ; voir docs/lots/reference_1984.md.
 ## Régénérer (seulement si un changement de règle est voulu et validé) :
 ##   Godot_console --headless --path godot --script res://tests/test_reference_1984.gd -- --figer
 
 const REFERENCE := {
-	"integrale_g7_actif": "fin=fin patrimoine=26162.39381893 frais=96.92081791 impots=7.92078241 interruptions=11 titre=apprenti rang=2 historique=36 md5=383151a46d6e774c09063905cf017da8",
-	"integrale_g7_passif": "fin=fin patrimoine=22205.06363415 frais=0.00000000 impots=0.00000000 interruptions=11 titre=neveu_matelas rang=3 historique=27 md5=3cbffe8309c735b46e4a43c754bae011",
-	"tout_allume_g7_actif_alterner": "fin=fin patrimoine=17372.91089371 frais=78.00989354 impots=10.46674819 interruptions=27 titre=bon_pere rang=2 historique=80 md5=a59cefe5fc87b9a80990ae15ef1125d4",
-	"tout_allume_g7_passif_depenser": "fin=fin patrimoine=10664.67302928 frais=0.00000000 impots=0.00000000 interruptions=26 titre=escargots rang=4 historique=69 md5=ea8c39ffbd5071119eae511d5c162e79",
-	"tout_peugeot_g7": "fin=fin patrimoine=26179.95244994 frais=331.27504464 impots=190.54011724 interruptions=28 titre=apprenti rang=2 historique=76 md5=3b3eb74eb9d7efd2898f5ce4ba2a0c5c",
-	"profil_bon_pere_g7": "fin=fin patrimoine=16864.02192955 frais=288.72760741 impots=261.26583987 interruptions=27 titre=bon_pere rang=2 historique=76 md5=84e1f35918ece3861bbf982377fea91e",
-	"profil_golden_boy_g7": "fin=fin patrimoine=20745.72727897 frais=491.78599433 impots=46.21831483 interruptions=26 titre=golden_boy rang=2 historique=74 md5=98b37d7cef544e6b95d9d9e48b8e43f4",
-	"profil_escargots_g7": "fin=fin patrimoine=14647.00163974 frais=0.00000000 impots=0.00000000 interruptions=26 titre=escargots rang=3 historique=70 md5=581cd5648fa2e8473ff5c4695350a1e8",
-	"profil_fourmi_g7": "fin=fin patrimoine=21426.75972760 frais=0.00000000 impots=0.00000000 interruptions=26 titre=fourmi rang=3 historique=73 md5=a032ef98debc9a183bf59b97d2a9248c",
-	"profil_cigale_g7": "fin=fin patrimoine=14365.68190511 frais=0.00000000 impots=0.00000000 interruptions=26 titre=cigale rang=3 historique=71 md5=4fedd7c0c6cc6207518e2e3cf85d028e",
-	"profil_marin_g7": "fin=fin patrimoine=20428.07360492 frais=325.85764530 impots=0.00000000 interruptions=26 titre=marin rang=2 historique=74 md5=e4dd52252220a10c338b36c07e574c7e",
-	"profil_neveu_matelas_g7": "fin=fin patrimoine=13911.83709643 frais=0.00000000 impots=0.00000000 interruptions=26 titre=neveu_matelas rang=3 historique=71 md5=5d4995249c2fc2bbf6be95b02a0b1044",
-	"profil_ecureuil_g7": "fin=fin patrimoine=15871.09110855 frais=0.00000000 impots=0.00000000 interruptions=26 titre=ecureuil rang=3 historique=71 md5=611e8b57b7c656890d93c1ee2464a8e0",
-	"profil_apprenti_g7": "fin=fin patrimoine=19057.19176822 frais=121.54247422 impots=0.00000000 interruptions=26 titre=apprenti rang=2 historique=71 md5=d6e738d6be49f0283e76bbd4e05e41bd",
-	"pref_g01": "fin=fin patrimoine=12743.70145495 frais=76.74961968 impots=19.49827604 interruptions=27 titre=fourmi rang=2 historique=79 md5=fdff4af47670eb70d713df0facb8caba",
-	"pref_g02": "fin=fin patrimoine=14083.72564180 frais=108.18047520 impots=51.11987036 interruptions=26 titre=apprenti rang=2 historique=77 md5=1b8a9d76bdeb8297ac18d6ab845b8d5b",
-	"pref_g03": "fin=fin patrimoine=15827.86107976 frais=93.89129494 impots=48.79209435 interruptions=26 titre=bon_pere rang=2 historique=75 md5=805909bde092c393b62b565aff6871ef",
-	"pref_g04": "fin=fin patrimoine=12870.97758596 frais=397.70564463 impots=51.81853630 interruptions=25 titre=marin rang=2 historique=70 md5=fe38acf10e2519b351dc4eb0fb2d1845",
-	"pref_g05": "fin=fin patrimoine=15113.91745735 frais=217.66400054 impots=0.00000000 interruptions=26 titre=marin rang=2 historique=78 md5=4acb4e36562c66d5a87b2cf50047ad17",
-	"pref_g06": "fin=fin patrimoine=17084.91869957 frais=480.60326859 impots=0.00000000 interruptions=27 titre=bon_pere rang=2 historique=77 md5=73349e07b8290ed5e2faa025a4404097",
-	"pref_g07": "fin=fin patrimoine=12688.05827619 frais=0.00000000 impots=0.00000000 interruptions=27 titre=ecureuil rang=3 historique=74 md5=98506977ab5c744f2a5e9687ae71eb2e",
-	"pref_g08": "fin=fin patrimoine=21290.91782193 frais=63.18339003 impots=21.45152398 interruptions=27 titre=apprenti rang=2 historique=80 md5=81a14361c68d56e3592532e48a632522",
-	"pref_g09": "fin=fin patrimoine=12284.75854607 frais=125.63317134 impots=0.00000000 interruptions=27 titre=fourmi rang=2 historique=70 md5=50d3c58b18eadafcb6a6a680f8f2bc92",
-	"pref_g10": "fin=fin patrimoine=8491.85751670 frais=112.47450333 impots=12.95384116 interruptions=26 titre=fourmi rang=3 historique=76 md5=fbc50e27ef803295afe6a2da71f947c4",
-	"pref_g11": "fin=fin patrimoine=17717.34362206 frais=0.00000000 impots=0.00000000 interruptions=26 titre=escargots rang=3 historique=73 md5=0fbdff9130e8e76c37e1819b6110b7e5",
-	"pref_g12": "fin=fin patrimoine=14461.44477988 frais=110.82218441 impots=10.79478402 interruptions=27 titre=golden_boy rang=2 historique=75 md5=c6ce1c97cb20f98167f64ab4236ff4c1",
-	"pref_g13": "fin=fin patrimoine=25657.16950328 frais=552.57922851 impots=178.03478386 interruptions=26 titre=fourmi rang=2 historique=74 md5=be48332ec49c085f11211bf1e5c31192",
-	"pref_g14": "fin=fin patrimoine=16230.16446437 frais=0.00000000 impots=0.00000000 interruptions=26 titre=ecureuil rang=3 historique=76 md5=5f1c88a9cbc81e80fabfe77320e754f8",
-	"pref_g15": "fin=fin patrimoine=11317.04897830 frais=0.00000000 impots=0.00000000 interruptions=26 titre=escargots rang=4 historique=75 md5=494196cef29a63d8c759ed2d157fed47",
-	"pref_g16": "fin=fin patrimoine=11432.66142074 frais=47.44759781 impots=15.09914703 interruptions=26 titre=escargots rang=4 historique=78 md5=c785e0728ebd2f6ff4c1baac11ef17d8",
-	"pref_g17": "fin=fin patrimoine=14580.74147251 frais=0.00000000 impots=0.00000000 interruptions=25 titre=neveu_matelas rang=3 historique=73 md5=816a52a8ece3338abf242ce38d8ad8ad",
-	"pref_g18": "fin=fin patrimoine=15692.56362781 frais=0.00000000 impots=0.00000000 interruptions=25 titre=fourmi rang=3 historique=74 md5=8fcc3bfefff3ffe75ddb9e78f2c0cf53",
-	"pref_g19": "fin=fin patrimoine=21112.69646417 frais=88.50110763 impots=43.16045722 interruptions=27 titre=fourmi rang=3 historique=77 md5=da1a826c5330f75e0d87cf2c80ed0133",
-	"pref_g20": "fin=fin patrimoine=20311.37616290 frais=226.06049692 impots=0.00000000 interruptions=27 titre=apprenti rang=2 historique=74 md5=4b6f28af93908621d7cd9da99b459d40",
+	"integrale_g7_actif": "fin=fin patrimoine=23421.37546046 frais=57.11113348 impots=7.35501224 interruptions=14 titre=apprenti rang=2 historique=42 md5=ed49a29c127fbc6e6b984cfa7a1a0e16",
+	"integrale_g7_passif": "fin=fin patrimoine=19968.14434949 frais=0.00000000 impots=0.00000000 interruptions=12 titre=neveu_matelas rang=3 historique=34 md5=b5bfd79e6cd8c756d43ce71c845aadc6",
+	"tout_allume_g7_actif_alterner": "fin=fin patrimoine=15228.03115990 frais=55.65421047 impots=5.25713955 interruptions=27 titre=apprenti rang=2 historique=79 md5=03252479adc7743b626eac26622e8b54",
+	"tout_allume_g7_passif_depenser": "fin=fin patrimoine=8122.85571014 frais=0.00000000 impots=0.00000000 interruptions=26 titre=escargots rang=4 historique=74 md5=3f6fc9517e216b89e7bd30b3934bc237",
+	"tout_peugeot_g7": "fin=fin patrimoine=21227.43764567 frais=320.66879102 impots=174.60933991 interruptions=27 titre=apprenti rang=2 historique=84 md5=13a42cf6231cc7f3ad7ce3ad3400169d",
+	"profil_bon_pere_g7": "fin=fin patrimoine=14566.40761246 frais=333.81688636 impots=297.90292719 interruptions=28 titre=marin rang=2 historique=78 md5=f7813257f68c4554e38fe6f9dbb84310",
+	"profil_golden_boy_g7": "fin=fin patrimoine=17956.27475439 frais=578.28102475 impots=0.00000000 interruptions=27 titre=golden_boy rang=2 historique=76 md5=41d01cf64bb8c4c77ca596efba2af452",
+	"profil_escargots_g7": "fin=fin patrimoine=12782.35417694 frais=0.00000000 impots=0.00000000 interruptions=27 titre=escargots rang=3 historique=79 md5=cf6a7e08123f4d424cfcf651ba0afa65",
+	"profil_fourmi_g7": "fin=fin patrimoine=19425.23555985 frais=0.00000000 impots=0.00000000 interruptions=27 titre=fourmi rang=3 historique=74 md5=fed8b8f7cef316b5c4cf7c7b2c9fe3cd",
+	"profil_cigale_g7": "fin=fin patrimoine=10603.53300948 frais=0.00000000 impots=0.00000000 interruptions=27 titre=cigale rang=3 historique=76 md5=d43bb02ab57ce67f3ae3b63186c1025b",
+	"profil_marin_g7": "fin=fin patrimoine=17791.19597570 frais=364.59190629 impots=0.00000000 interruptions=27 titre=marin rang=2 historique=76 md5=cb09d3ea2cd2205db06896d60b5ace80",
+	"profil_neveu_matelas_g7": "fin=fin patrimoine=12391.42819279 frais=0.00000000 impots=0.00000000 interruptions=26 titre=neveu_matelas rang=3 historique=75 md5=c0367b2d7bb179a6124c1f6ca9d3f3a5",
+	"profil_ecureuil_g7": "fin=fin patrimoine=13995.71955296 frais=0.00000000 impots=0.00000000 interruptions=27 titre=ecureuil rang=3 historique=76 md5=66a20e3a52aac122a4039a9a24be79f4",
+	"profil_apprenti_g7": "fin=fin patrimoine=17011.96166340 frais=135.82358879 impots=0.00000000 interruptions=27 titre=apprenti rang=2 historique=76 md5=a19e9c7efdfe08b8bdc2d549f633933a",
+	"pref_g01": "fin=fin patrimoine=13897.25881430 frais=135.95268796 impots=44.66550375 interruptions=24 titre=fourmi rang=2 historique=72 md5=e8ac0674fc850b139fa138c6403ebba7",
+	"pref_g02": "fin=fin patrimoine=21709.85620094 frais=151.66304680 impots=75.98732105 interruptions=26 titre=apprenti rang=2 historique=75 md5=1e6c96eb5a8b0965c7f7c1057c0da4df",
+	"pref_g03": "fin=fin patrimoine=16675.06608485 frais=102.03751116 impots=79.37191170 interruptions=26 titre=apprenti rang=2 historique=76 md5=1188ccf4f912927dabfb4e650b097d21",
+	"pref_g04": "fin=fin patrimoine=15686.39927049 frais=589.09751529 impots=0.00000000 interruptions=25 titre=bon_pere rang=2 historique=75 md5=3c6e32c9436258a3b66e005bb5d2a04a",
+	"pref_g05": "fin=fin patrimoine=13306.27832037 frais=267.29483695 impots=0.00000000 interruptions=28 titre=marin rang=2 historique=79 md5=2b61896ee1fc0a81e02023909d7c9ea3",
+	"pref_g06": "fin=fin patrimoine=17443.21905840 frais=661.60841821 impots=0.00000000 interruptions=24 titre=golden_boy rang=2 historique=75 md5=1dc78de1cd841383f82cae9925940c24",
+	"pref_g07": "fin=fin patrimoine=10356.30673513 frais=0.00000000 impots=0.00000000 interruptions=28 titre=ecureuil rang=3 historique=80 md5=81fefa0d1d22bb528d13d207d3e8d5f3",
+	"pref_g08": "fin=fin patrimoine=18433.66570422 frais=81.51178912 impots=28.61144025 interruptions=26 titre=apprenti rang=2 historique=75 md5=11cdc68b99f356e589b8abc5195f0aba",
+	"pref_g09": "fin=fin patrimoine=13570.20144164 frais=277.35431459 impots=0.00000000 interruptions=26 titre=fourmi rang=2 historique=70 md5=3a2eed8a64a2e5cde4187f755273872e",
+	"pref_g10": "fin=fin patrimoine=8781.63731636 frais=153.77377979 impots=0.00000000 interruptions=24 titre=neveu_matelas rang=3 historique=73 md5=c6763bb2184fb64cb81dcd9c0959f00b",
+	"pref_g11": "fin=fin patrimoine=17481.61205586 frais=0.00000000 impots=0.00000000 interruptions=26 titre=fourmi rang=3 historique=70 md5=bfb2f83c4b0151dc02869c4f99917bff",
+	"pref_g12": "fin=fin patrimoine=14378.19490137 frais=122.09141348 impots=14.32102885 interruptions=24 titre=apprenti rang=2 historique=72 md5=6c28076395a8989c577394394ba9e5ae",
+	"pref_g13": "fin=fin patrimoine=25800.25476239 frais=562.36072254 impots=238.99445873 interruptions=25 titre=fourmi rang=2 historique=71 md5=b5e2e9137dae9879974a96fd194aec0e",
+	"pref_g14": "fin=fin patrimoine=15829.43493391 frais=0.00000000 impots=0.00000000 interruptions=25 titre=ecureuil rang=3 historique=71 md5=18df06f70a48d546c518d421ea36cabb",
+	"pref_g15": "fin=fin patrimoine=13132.98434813 frais=0.00000000 impots=0.00000000 interruptions=25 titre=escargots rang=3 historique=72 md5=5440fd09c2ef67ca3dcd25c0cc359c65",
+	"pref_g16": "fin=fin patrimoine=11282.66611125 frais=48.29828710 impots=25.31765509 interruptions=23 titre=neveu_matelas rang=3 historique=74 md5=59cb990c1ad1f1178838a44ccff04a6c",
+	"pref_g17": "fin=fin patrimoine=12224.28450028 frais=0.00000000 impots=0.00000000 interruptions=25 titre=neveu_matelas rang=3 historique=72 md5=4af145612d899a0249837727dfb8ff5b",
+	"pref_g18": "fin=fin patrimoine=15095.55778961 frais=0.00000000 impots=0.00000000 interruptions=24 titre=ecureuil rang=3 historique=67 md5=7afac3dd79a8103d947158193a295fed",
+	"pref_g19": "fin=fin patrimoine=21059.81169513 frais=115.96742920 impots=59.67985428 interruptions=24 titre=fourmi rang=3 historique=74 md5=1fcb96635aa9de2d8579e6335eb8d520",
+	"pref_g20": "fin=fin patrimoine=16929.45308478 frais=258.98674177 impots=0.00000000 interruptions=26 titre=apprenti rang=2 historique=70 md5=c6e7861a83496c2739d7dca1b44ccb2c",
 }
 
+var _n_journal := 0
 var _ok := 0
 var _ko := 0
 
@@ -151,6 +154,20 @@ func _resume(e: EtatPartie) -> String:
 	var textes := ""
 	for h: Dictionary in e.historique:
 		textes += "%d|%s|%s|%s\n" % [int(h.get("m", 0)), str(h.get("type", "")), str(h.get("titre", "")), str(h.get("resume", ""))]
+	if OS.get_cmdline_user_args().has("--journal"):   # lot 13 vie : une ligne par partie (pauses « mois relatif:id », cartes, titre) pour le journal du re-gel
+		var pauses := []
+		for it: Dictionary in e.banque["interruptions_liste"]:
+			pauses.append("%d:%s" % [int(it.get("m", 0)) - e.m_depart, str(it.get("id", it.get("kind", "?")))])
+		var cartes := []
+		for j: Dictionary in e.foyer.get("jouees", []):
+			cartes.append(str(j["id"]))
+		var abandons := []
+		for sid in (e.foyer.get("creneaux", {}) as Dictionary):
+			if str(e.foyer["creneaux"][sid].get("etat", "")) == "abandonne":
+				abandons.append("%s=%s" % [sid, str(e.foyer["creneaux"][sid].get("abandon", "?"))])
+		print("A|%d|%s" % [_n_journal, " ".join(PackedStringArray(abandons))])
+		print("J|%d|%s|%.2f|%s|%s|%s" % [_n_journal, titre, e.patrimoine(e.joueur), " ".join(PackedStringArray(pauses)), " ".join(PackedStringArray(cartes)), str(e.calendrier.filter(func(x: Dictionary) -> bool: return x["type"] in ["naissance", "deces_parent"]).map(func(x: Dictionary) -> String: return "%s@%d" % [x["type"], int(x["m"]) - e.m_depart]))])
+		_n_journal += 1
 	return "fin=%s patrimoine=%.8f frais=%.8f impots=%.8f interruptions=%d titre=%s rang=%d historique=%d md5=%s" % [
 		e.fin, e.patrimoine(e.joueur), float(e.stats["frais"]), float(e.stats["impots"]),
 		(e.banque["interruptions_liste"] as Array).size(), titre, rang, e.historique.size(), textes.md5_text()]

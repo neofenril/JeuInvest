@@ -1310,10 +1310,14 @@ func _tirer_calendrier() -> Array:
 	cal = cal.filter(func(e: Dictionary) -> bool: return e["m"] > m_depart and e["m"] <= m_fin)
 	if naissances_aleatoires:
 		cal.append_array(_tirer_naissances(cal))
-	if naissance_scriptee.has("d"):   # lot 10a bis : une naissance sans date n'est pas une naissance scriptée
+	if naissance_scriptee.has("d") or naissance_scriptee.has("fenetre"):   # lot 10a bis : une naissance sans date n'est pas une naissance scriptée
 		var n := _naissance_de_scenario()
 		if int(n["m"]) > m_depart and int(n["m"]) <= m_fin:
 			cal.append(n)
+	var chap0 := chapitre_depart
+	for c: Dictionary in Donnees.chapitres(true):
+		if str(c["id"]) == chap0:
+			cal.append_array(VieLourde.tirer(self, m_depart + 1, mini(m_fin, Dates.lire(str(c["fin"])) - mk.ab_debut), chap0))   # lot 13 : décès d'un parent (flux propre)
 	var mm := _tirer_mariage(cal)   # lot 10a : seulement si le chapitre définit evenements_vie.json > mariage
 	if mm >= 0:
 		cal.append({"m": mm, "type": "mariage", "M": 0.0, "force": true})
@@ -1373,6 +1377,7 @@ func _relire_vie_chapitre() -> void:
 			var mg := an * 12 + mo
 			if mg > m and mg <= fin_chap and not _hors_periode(t, mg):
 				nouveaux.append({"m": mg, "type": id, "M": lerpf(float(bornes[0]), float(bornes[1]), r1)})
+	nouveaux.append_array(VieLourde.tirer(self, m + 1, fin_chap, chapitre))   # lot 13 : décès d'un parent, au plus un par chapitre
 	var krachs := []
 	for ev in evenements():
 		var mk_ev := Dates.lire(str(ev["d"])) - mk.ab_debut
@@ -1398,6 +1403,26 @@ func _relire_vie_chapitre() -> void:
 					break
 		if not trop:
 			retenus.append(x)
+	# Lot 13 (C2) : l'espacement vaut pour le calendrier ENTIER. Une panne forcée (après le krach du chapitre) arrive dans les retenus après un tirage aléatoire du même mois
+	# ou à moins de l'écart (le forcé n'est jamais comparé à ce qui le précède) : deuxième passe, le forcé est gardé, l'aléatoire en conflit est écarté. Aucun tirage.
+	if ecart > 0:
+		var finaux: Array = []
+		for x: Dictionary in retenus:
+			var conflit := false
+			if not bool(x.get("force", false)):
+				for g: Dictionary in passes + gardes + retenus + finaux:
+					if g != x and g["type"] == x["type"] and bool(g.get("force", false)) and absi(int(g["m"]) - int(x["m"])) < ecart:
+						conflit = true
+						break
+			else:
+				# deux pannes forcées identiques le même mois (la coïncidence du krach est tirée au démarrage, puis relue à la bascule de chapitre) : une seule est gardée
+				for g: Dictionary in passes + gardes + finaux:
+					if g["type"] == x["type"] and bool(g.get("force", false)) and int(g["m"]) == int(x["m"]):
+						conflit = true
+						break
+			if not conflit:
+				finaux.append(x)
+		retenus = finaux
 	var suite: Array = gardes + retenus
 	suite.sort_custom(func(x: Dictionary, z: Dictionary) -> bool: return x["m"] < z["m"])
 	calendrier = passes + suite
@@ -1521,7 +1546,7 @@ func _tirer_mariage(cal: Array, depuis := -1) -> int:
 	return -1
 
 
-## Naissance scriptée de la démo (12 §3.2) : date fixe, jumeaux tirés par la graine (1 fois sur 4 dans la
+## Naissance scriptée de la démo (12 §3.2) : date fixe (ou tirée dans « fenetre » : lot 13), jumeaux tirés par la graine (1 fois sur 4 dans la
 ## démo, 12 R14). Le budget a été calibré pour rester positif : la règle « budget_positif_requis » du
 ## tirage aléatoire ne s'applique pas à l'événement scripté.
 func _naissance_de_scenario() -> Dictionary:
@@ -1529,7 +1554,15 @@ func _naissance_de_scenario() -> Dictionary:
 	var u_jum := rng.u()
 	var tirages := [rng.u(), rng.u(), rng.u(), rng.u()]
 	var n := 2 if u_jum < float(naissance_scriptee.get("jumeaux_proba", 0.0)) else 1
-	var e := _nouvelle_naissance(Dates.lire(naissance_scriptee["d"]) - mk.ab_debut, n, tirages)
+	var mois_n: int
+	if naissance_scriptee.has("fenetre"):
+		# Lot 13 (M7) : date tirée dans la fenêtre (vie complète, docs/58 §5.3) ; tirage après les cinq précédents, le reste de la séquence ne bouge pas
+		var d0 := Dates.lire(str(naissance_scriptee["fenetre"][0])) - mk.ab_debut
+		var d1 := Dates.lire(str(naissance_scriptee["fenetre"][1])) - mk.ab_debut
+		mois_n = d0 + mini(d1 - d0, int(rng.u() * float(d1 - d0 + 1)))
+	else:
+		mois_n = Dates.lire(naissance_scriptee["d"]) - mk.ab_debut
+	var e := _nouvelle_naissance(mois_n, n, tirages)
 	e["force"] = true
 	e["scriptee"] = true
 	return e
@@ -1627,6 +1660,9 @@ func forcer_naissance(jumeaux: bool) -> Dictionary:
 
 ## Paramètres d'un type d'événement de vie (la naissance a sa propre section).
 func _type_vie(id: String) -> Dictionary:
+	if id == "deces_parent":
+		var p := VieLourde.params(self)
+		return {"effet": "cout", "picto": str(p.get("picto", "coeur")), "source": "maison", "courrier": true, "titre": str(p.get("titre", "Un deuil")), "texte": ""}
 	if id == "naissance":
 		return vie["naissance"]
 	if id == "mariage":
@@ -1636,6 +1672,8 @@ func _type_vie(id: String) -> Dictionary:
 
 func texte_vie(e: Dictionary) -> String:
 	var t := _type_vie(e["type"])
+	if e["type"] == "deces_parent":
+		return VieLourde.texte(self, e)
 	if e["type"] == "mariage":
 		return Gabarits.rendre(Format.gabarit(str(t["texte"]), {"annees": str(_annees_ensemble())}), Gabarits.contexte(self))
 	if str(t.get("effet", "")) == "revenu":
@@ -1698,6 +1736,8 @@ func _declencher_vie(idx: int, notifs: Array) -> void:
 		return
 	var montant: float = float(e["M"]) * salaire_base
 	e["montant"] = montant
+	if bool(e.get("lourd", false)):
+		VieLourde.apres_declenchement(self, e)   # lot 13 : état des parents, rentrées différées, note de transmission
 	var seuil := float(regles["seuilCourrierM"]) * salaire_base
 	_journaliser(t["titre"])
 	var courrier := false
@@ -1967,8 +2007,11 @@ func _contenu_modale_brut() -> Dictionary:
 		var a_vendre := joueur.livret > EPS or valeur_risquee(joueur) > EPS
 		ch = [{"id": "vendre", "titre": "Vendre un placement", "sous": "Livret A d'abord, puis la SICAV", "desactive": not a_vendre},
 			{"id": "decouvert", "titre": "Passer à découvert", "sous": "Agios de %s %% par an" % Format.nombre(Marche.taux_agios(a), 0)}]
-	return {"kind": "vie", "source": modale["source"], "date": Dates.texte(a, true), "titre": t["titre"],
+	var contenu := {"kind": "vie", "source": modale["source"], "date": Dates.texte(a, true), "titre": t["titre"],
 		"texte": texte_vie(e), "montant": montant if t["effet"] == "gain" else -montant, "picto": t.get("picto", ""), "choix": ch}
+	if str(e.get("note", "")) != "":
+		contenu["note_transmission"] = str(e["note"])   # lot 13 (M-UX) : note du banquier sous le courrier (≤ 60 mots), à afficher par l'interface
+	return contenu
 
 
 ## Résout la modale ouverte avec le choix id. Renvoie le résultat utile à l'interface :
@@ -2459,7 +2502,14 @@ func noter_evt_rue(declencheur: String, projet := "") -> void:
 
 ## Le mois ab est-il « sobre » (lot 12 D11) : un événement de vitrine marqué `sobre` a lieu ce mois ou le mois précédent ?
 ## Aucune bulle de la rue (voisin, rang, kiosque) ces deux mois-là.
+## Signes de vie visibles dans la rue au mois ab (-1 : le mois courant) : { deuil, voiture_cabossee, separation } (docs/59 §2.3 ; lot 13).
+func signes_rue(ab := -1) -> Dictionary:
+	return VieLourde.signes_rue(self, ab_courant() if ab < 0 else ab)
+
+
 func mois_sobre(ab: int) -> bool:
+	if VieLourde.sobre(self, ab):
+		return true   # lot 13 : décès d'un parent, ce mois et le suivant
 	for ev: Dictionary in evenements():
 		if bool(ev.get("sobre", false)):
 			var d := Dates.lire(str(ev["d"]))

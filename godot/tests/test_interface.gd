@@ -220,9 +220,9 @@ func _test_courrier() -> void:
 	_verifier("COURRIER : inactif avec une modale ouverte, sans effet au toucher", inactif_modale and not Partie.saut_actif)
 	md.fermer("non")
 	await get_tree().create_timer(0.4).timeout
-	# Saut qui franchit des notifications connues, indépendantes de la vie : départ en janvier 1986 (joueur actif),
-	# le saut franchit « Le Livret A baisse » (mai 1986) avant D07 (novembre 1986). Mois avancés à la main.
-	StrategieTest.aller_a(e, Dates.lire("1986-01"), true)
+	# Saut qui franchit des notifications connues : départ en mars 1986 (joueur actif), après la présentation D06 (actions, février 1986) qui arrêterait le saut
+	# (lot 13 vie : les pauses de la banque et de la vie ne sont plus indépendantes de la date) ; le saut franchit « Le Livret A baisse » (mai 1986) avant D07 (novembre 1986). Mois avancés à la main.
+	StrategieTest.aller_a(e, Dates.lire("1986-03"), true)
 	StrategieTest.jouer_mois(e, true)
 	if not e.modale.is_empty():
 		e.resolution_auto()
@@ -243,8 +243,9 @@ func _test_courrier() -> void:
 	if Partie.saut_actif:
 		scene.call("demander_saut")
 	await _images(2)
+	await get_tree().create_timer(2.0).timeout   # lot 13 vie : plus de fiches en vol (une par notification du saut) ; le badge = non lues - fiches en vol, il faut attendre leur arrivée
 	var n := e.non_lues()
-	_verifier("badge : égal à non_lues() après un saut depuis janvier 1986 qui franchit « Le Livret A baisse » (%d non lue(s) : %s)" % [n, ", ".join(franchis)],
+	_verifier("badge : égal à non_lues() après un saut depuis mars 1986 qui franchit « Le Livret A baisse » (%d non lue(s) : %s)" % [n, ", ".join(franchis)],
 		lance_1986 and franchis.has("Le Livret A baisse") and n > 0 and h.texte_badge_affiche() == Hud.texte_badge(n), "« %s », %s" % [h.texte_badge_affiche(), Dates.texte(e.ab_courant())])
 	await _vider_modale(e, md, scene)
 	h.maj_badge(10)

@@ -113,7 +113,7 @@ func _donnees() -> void:
 	for m: Dictionary in b["messages"]["datees"]:
 		if not _dans(str(m["d"])):
 			hors.append("datee " + str(m["d"]))
-	for d in [b["messages"]["plafond"]["d"], b["heritage"]["av"]["d"]]:
+	for d in [b["messages"]["plafond"]["d"], b["heritage"]["av"]["fenetre"][0], b["heritage"]["av"]["fenetre"][1]]:
 		if not _dans(str(d)):
 			hors.append(str(d))
 	var r := _lire("rue")

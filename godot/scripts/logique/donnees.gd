@@ -342,8 +342,32 @@ static func salaires() -> Dictionary:
 	return charger("salaires")
 
 
+## Événements de vie : fichier du monde (data/evenements_vie.json, facultatif) fusionné avec celui du chapitre (lot 13, M10) : les « types »
+## du chapitre remplacent ceux du monde du même id et s'y ajoutent ; toute autre clé du chapitre l'emporte. Sans fichier du monde : le
+## fichier du chapitre tel quel (comportement d'avant le lot 13).
 static func vie() -> Dictionary:
-	return charger("evenements_vie")
+	var ch := charger("evenements_vie")
+	if not FileAccess.file_exists("res://data/evenements_vie.json"):
+		return ch
+	var cle := "vie|fusion|%s|%s" % [racine_chapitres, chapitre_actif()]
+	if _cache.has(cle):
+		return _cache[cle]
+	var out := fusionner_vie(_lire("res://data/evenements_vie.json"), ch)
+	_cache[cle] = out
+	return out
+
+
+static func fusionner_vie(monde: Dictionary, ch: Dictionary) -> Dictionary:
+	var out := monde.duplicate(true)
+	for k: String in ch:
+		if k == "types":
+			var types: Dictionary = out.get("types", {})
+			for id: String in (ch["types"] as Dictionary):
+				types[id] = (ch["types"] as Dictionary)[id]
+			out["types"] = types
+		else:
+			out[k] = ch[k]
+	return out
 
 
 static func temoins() -> Dictionary:
