@@ -1,7 +1,7 @@
 # Base de connaissances du chef de projet technique
 
 > À lire au début de chaque mission (après `CLAUDE.md`, avec le socle `developpeur.md`). À mettre à jour à la fin. Concise.
-> Dernière mise à jour : 2026-12-11 (arbitrage de la recette 13-vie, `lot_13_fin.md`).
+> Dernière mise à jour : 2026-12-11 (arbitrage 2 des points d'arrêt de 13-vie, `lot_13_fin.md`).
 
 ## 00000. Fin du lot 13 (2026-12-11, `lot_13_fin.md`, prime sur `lot_13.md`)
 
@@ -9,6 +9,8 @@
 - Décisions : seuils de l'accueil acceptés (1984 or ≤ 8 ≥ 85 % / ≤ 10 100 % ; 1999 ≤ 20 ≥ 93 % / ≤ 24 100 %), **identiques à tous les niveaux** ; R-MIROIR non négociable ; tests de `tests/recette/` recalés par dev-logique (valeurs seulement, listées au journal) ; `signes_rue` = dev-ville ; CA-12 (faillite du joueur actif) bloquant pour l'export si > 1 % de P-REF.
 - Fait vérifié : le message « Lefranc part à la retraite 2007-03 » a disparu de `main` avec B' ; mais `presente`/`pas_presente` disent « M. Lefranc » en 1999 et 2004 (`banquier.gd` 1062, `versements.gd` 102) → F2.
 - Leçon : une tolérance de test qui dépend de `-Niveau` masque une dérive au niveau complet : interdire ; un seuil change par décision écrite, pas par le développeur.
+- **Arbitrage 2** (`lot_13_fin.md`, 5 points de vie 6fb383e) : acceptés : or 1984 ≤ 11 en 100 % si cause unique naissance au mois 9 (avant D03 ≥ 90 %) ; R-MIROIR = Matelas au centime + identité en francs face à Tata + points par événement (chômage ≤ 0,25, licenciement et augmentation ≤ 0,75, baisse ≤ 1,0, signe inchangé) car l'excès vient de la formule en % du record ; CA-L6 ≤ 34 sous 8, ≤ 10 à 6, 0 à ≤ 5. Corrigés : C1 PEL ≤ 07/1984 100 % (fait historique : 7 % < Livret 7,5 % dès 08/1984) ; C2 espacement des répétitions après relecture du calendrier (doublon voiture). Re-gel n° 2 ter permis (cartes ≥ 7,85).
+- Leçon : ne pas écrire « non négociable » sur un seuil chiffré avant d'avoir la preuve de sa cause ; relire le verbatim du joueur (ici : un « ok » à une tolérance, pas une exigence absolue).
 - Leçon : les §9.x ajoutés à `lot_13.md` sur des branches font conflit à la fusion si j'écris aussi en fin de fichier sur `main` : plan complémentaire dans un fichier à part.
 
 ## 0000. Lot 13 « vague 2 » (2026-12-10, `lot_13.md`) : 0.8 livrée (552c6ff), feu vert du joueur pour enchaîner
