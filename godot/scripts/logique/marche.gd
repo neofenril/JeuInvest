@@ -98,6 +98,8 @@ func _init(p: Dictionary) -> void:
 		var prive: Hasard = Hasard.new(int(p["graine"]) + ("flux:" + str(pr["id"])).hash()) if (bool(pr.get("flux_propre", false)) or bool(pr.get("cache", false))) else null
 		var sigma_titre := func(_i: int) -> float: return sig
 		var resid := _pont(_trier(pts), sigma_titre, prive)
+		if pr.has("ancrages_precoces") and not pts.is_empty():
+			_pont_precoce(resid, pr, beta, sig, int(_trier(pts)[0][0]))
 		var serie := PackedFloat64Array()
 		serie.resize(n_cases)
 		for k in n_cases:
@@ -118,6 +120,31 @@ func _init(p: Dictionary) -> void:
 			var i_debut := maxi(0, Dates.lire(str(pr["dispo"])) - 1 - ab0) if pr.has("dispo") else _i_base
 			prix[pr["id"]] = _fonds(i_debut, Format.vers_euros(float(pr["vl0"]), pr.get("devise", "€")), gestion, annuel)
 
+
+## Ancrage « précoce » d'un titre (lot 13, actions génériques) : un point de décembre antérieur à la première case de la période (ex. 12/1976,
+## 26 F), relié au premier ancrage ordinaire par un pont brownien tiré dans un flux privé DISTINCT (graine + « flux_pre: » + id) : les tirages des ponts
+## suivants (1994-2008) ne bougent pas d'un bit. Calculé en mois absolus (la valeur d'un mois ne dépend pas de l'origine de la période : P0 et P1
+## donnent les mêmes cours) ; l'indice de l'ancrage est la clôture annuelle de series.json.
+func _pont_precoce(resid: Array, pr: Dictionary, beta: float, sig: float, i1: int) -> void:
+	var a: Array = (pr["ancrages_precoces"] as Array)[0]
+	var ab_p := Dates.lire(str(a[0]))
+	var an := Dates.annee(ab_p)
+	var indice_p := float(Donnees.series()["annuel"][str(an)][0])
+	var x0 := log(Format.vers_euros(float(a[1]), pr.get("devise", "€"))) - beta * log(indice_p)
+	var x1: float = resid[i1]
+	var n := (i1 + ab0) - ab_p
+	if n <= 1:
+		return
+	var tirage := Hasard.new(int(periode["graine"]) + ("flux_pre:" + str(pr["id"])).hash())
+	var w: Array[float] = [0.0]
+	for j in range(1, n + 1):
+		w.append(w[j - 1] + sig * tirage.student4())
+	for j in range(0, n):
+		var k := ab_p + j - ab0
+		if k < 0 or k >= n_cases:
+			continue
+		var t := float(j) / n
+		resid[k] = x0 if j == 0 else x0 + (x1 - x0) * t + w[j] - t * w[n]
 
 ## Pont brownien en log entre des points [[i, x], ...] triés ; cases hors des points = null.
 ## Hasard du flux qui couvre le pont commençant à la case i0 (flux de base, prolongation de 1993, segments de chapitre).

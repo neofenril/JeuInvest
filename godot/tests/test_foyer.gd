@@ -5,10 +5,10 @@ extends SceneTree
 
 const F := 6.55957
 ## Référence de 03-L (test_dividendes, graine 7, StrategieTest actif) : rien ne doit changer cartes éteintes (CA-FO1).
-const REF_PATRIMOINE_F := 169947.55   # 172139.25 avant le lot 12 : l'or (mois 8) retarde D03 (emprunt) du mois 8 au mois 10 (commit 3 de l'accueil)
+const REF_PATRIMOINE_F := 171614.05   # lot 13 (re-gel n° 1) : l'action est la série générique « actions » (169947.55 avant) ; 172139.25 avant le lot 12 : l'or (mois 8) retarde D03 (emprunt) du mois 8 au mois 10 (commit 3 de l'accueil)
 # Lot 05 (D5) : 870,08 F (869,97 F avant les ancrages de Peugeot et de l'indice 1988-10 : les frais de gestion de la SICAV de 1988 suivent la courbe)
 const REF_FRAIS_F := 635.76   # 870.08 avant le lot 12 (même cause)
-const REF_INTERRUPTIONS := 12   # 11 avant le lot 12 : + la pause « R_or » de la file d'accueil
+const REF_INTERRUPTIONS := 11   # lot 13 bis : la SCPI de 1984 est une notification, plus une pause (12 avec R_scpi en pause) ; 11 avant le lot 12 : + la pause « R_or » de la file d'accueil
 
 var _ok := 0
 var _ko := 0
@@ -85,7 +85,7 @@ func _tests_eteint() -> void:
 	var cartes := (e.banque["interruptions_liste"] as Array).filter(func(x: Dictionary) -> bool: return x["kind"] == "carte")
 	var humeur := e.historique.filter(func(h: Dictionary) -> bool: return h["type"] in ["humeur", "escargots"] or h["genre"] == "carte")
 	var patr := e.patrimoine(e.joueur) * F
-	verifier("CA-FO1 : partie intégrale (graine 7, joueur actif) identique à la référence de 03-L : patrimoine 169 947,55 F, frais 635,76 F (172 139,25 / 870,08 avant le lot 12), 12 interruptions (11 + la présentation de l'or)",
+	verifier("CA-FO1 : partie intégrale (graine 7, joueur actif) identique à la référence de 03-L : patrimoine 171 614,05 F, frais 635,76 F (172 139,25 / 870,08 avant le lot 12), 11 interruptions (10 + la présentation de l'or ; la SCPI de 1984 est une notification)",
 		e.fin == "fin" and absf(patr - REF_PATRIMOINE_F) < 0.005 and absf(e.frais_payes() * F - REF_FRAIS_F) < 0.005
 		and int(e.banque["interruptions"]) == REF_INTERRUPTIONS and cartes.is_empty() and humeur.is_empty(),
 		"%s, frais %s, %d interruptions" % [Format.montant(e.patrimoine(e.joueur), a), Format.montant(e.frais_payes(), a), int(e.banque["interruptions"])])

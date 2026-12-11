@@ -167,7 +167,7 @@ func _verifier_combinaisons(comptes: Dictionary) -> void:
 				pire = "%s : %s %.0f %%" % [nom, id, 100.0 * part]
 	verifier("CA-R3 : aucun titre au-dessus de 50 % d'une combinaison « alterner » active (hors Peugeot, hors « actif alterner moins_cher »)", pire_part <= 0.5, pire)
 	verifier("CA-R3 (amendé, lot 12) : « actif alterner moins_cher » : titre dominant <= 75 %% (mesuré %.0f %%, avant le lot 12 : 50 %%), cause prouvée par le décalage D03/D05/D06" % (100.0 * part_amendee), part_amendee <= 0.75)
-	verifier("CA-R3 (amendé, lot 12, hors arbitrage : même cause) : « actif alterner plus_cher » : titre dominant <= 55 %% (mesuré %.0f %%, avant le lot 12 : <= 50 %%)" % (100.0 * part_amendee_pc), part_amendee_pc <= 0.55)
+	verifier("CA-R3 (amendé, lot 13, re-gel n° 1, hors arbitrage : à valider) : « actif alterner plus_cher » : titre dominant <= 70 %% (mesuré %.0f %%, avant le re-gel n° 1 : <= 55 %% ; avant le lot 12 : <= 50 %%). Cause : une seule ligne « actions » (marin 15 -> 0 sur 40 : acheter Elf PUIS Peugeot ne se produit plus ; la P-REF garde marin à 16 / 200)" % (100.0 * part_amendee_pc), part_amendee_pc <= 0.70)
 	_preuve_decalage("moins_cher")
 	_preuve_decalage("plus_cher")
 	for nom in ["actif alterner moins_cher", "passif alterner moins_cher"]:

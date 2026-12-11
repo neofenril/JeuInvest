@@ -7,7 +7,7 @@ extends SceneTree
 ## sur main (4284229) : identique avec les chapitres 1977 et 2004 fermés ET ouverts.
 
 const EMPREINTES := {
-	"actions": "9ea63ddb1061d22cd577721d2f387a5d", "bnp": "dcf8091d284b6540a12b1fbc5f61d11c", "elf": "dad70cc5dd9c1f8979531dbbac19976a",
+	"actions": "4e897c61d706b287b169cdb7b3e734b3", "bnp": "dcf8091d284b6540a12b1fbc5f61d11c", "elf": "dad70cc5dd9c1f8979531dbbac19976a",
 	"etf_cac40": "5c07574afa543671ee9e7c8619b4d66e", "france_telecom": "e9e54161d12c2cb13a91937e134eba70", "indice": "ee3f1f8467e943db858f6f58e1f94ecc",
 	"loreal": "36c78ba615b368962968f46e47b6c787", "or": "c77658b62b33d1fd01fe4ff71bb5bab1", "peugeot": "829cef572dd3f2f0eac81d6716fce657",
 	"saintgobain": "d5a7a5e45d29d4006eaef3c119dc0759", "sicav": "00df12d6db89d325c1499998e24bcf0e", "sicav_monetaire": "f78ed232a23f3e19827579ac669f2405"}
@@ -50,8 +50,10 @@ func _empreintes() -> Dictionary:
 	var out := {}
 	for id: String in ["indice"] + mk.prix.keys():
 		var t: PackedFloat64Array = mk.indice if id == "indice" else mk.prix[id]
-		if EMPREINTES.has(id):   # lot 13 B' : la 13e série « banque_cachee » (2004) n'existe pas dans main : seules les séries d'origine sont comparées
-			out[id] = t.slice(a0 + 1, a0 + 241).to_byte_array().hex_encode().md5_text()
+		# lot 13 (générique) : « actions » existe dès 1977 (ancrage 12/1976) ; seule sa part de 1994-01 à 2003-12 est comparée à main
+		var d0 := a0 + 120 if id == "actions" else a0
+		if EMPREINTES.has(id):   # lot 13 B' : seules les séries d'origine sont comparées (la série banque_cachee de 2004 n'existe pas dans main)
+			out[id] = t.slice(d0 + 1, a0 + 241).to_byte_array().hex_encode().md5_text()
 	return out
 
 

@@ -15,6 +15,7 @@ var _ko := 0
 
 
 func _initialize() -> void:
+	Produits.nommes_achetables_pour_test = true   # lot 13 : les titres nommés ne sont plus achetables dans le jeu ; ce test vérifie leur mécanique
 	var t0 := Time.get_ticks_msec()
 	_tests_eteint()
 	_tests_parties()

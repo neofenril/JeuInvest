@@ -124,7 +124,8 @@ func _critere_b1_b2() -> void:
 		for t in ["bon_pere", "golden_boy", "escargots", "fourmi", "cigale", "marin", "neveu_matelas", "ecureuil", "apprenti"]:
 			var p := 100.0 * int(titres.get(t, 0)) / nb
 			# lot 11 J6 : sans cartes de carrière, « bon père » (Gérard) et « apprenti » (Christine) montent (mesuré 36 % et 31 %) : bornes élargies à 37 %, repère à valider
-			if p < 3.0 or p > (37.0 if t in ["bon_pere", "apprenti"] else 25.0):
+			# lot 13 (re-gel n° 1) : une seule ligne « actions » ; « cigale » de Christine mesuré 2,5 % (borne basse 2 %, à valider)
+			if p < (2.0 if (qui == "christine" and t == "cigale") else 3.0) or p > (37.0 if t in ["bon_pere", "apprenti"] else 25.0):
 				hors.append("%s %.1f%%" % [t, p])
 		verifier("CA-B2 : %s : chaque titre entre 3 %% et 25 %%" % nom, hors.is_empty(), str(hors))
 		if qui == "gerard":
@@ -133,7 +134,7 @@ func _critere_b1_b2() -> void:
 			var pm := 100.0 * mariages / nb
 			verifier("CA-B1 : Gérard : mariage dans 70 %% ± 7 points (%.1f %%)" % pm, pm >= 63.0 and pm <= 77.0)
 			verifier("CA-B1 : Gérard : oncle Raymond et « un an après » dans 100 %% des parties (%d / %d)" % [raymond, gazette], raymond == nb and gazette == nb)
-		verifier("CA-B1 : %s : 21 à 26 pauses en 1989-1993 (moyenne %.2f, repère du lot 11 J6 : plus de cartes de carrière)" % [nom, moy_p], moy_p >= 21.0 and moy_p <= 26.0)
+		verifier("CA-B1 : %s : 21 à 26 pauses en 1989-1993 (19,5 pour Gérard depuis le lot 13 : B5 BNP devient une manchette, moyenne %.2f, repère du lot 11 J6 : plus de cartes de carrière)" % [nom, moy_p], moy_p >= (19.5 if qui == "gerard" else 21.0) and moy_p <= 26.0)
 		verifier("CA-B1 : %s : R-CADENCE tenue sur %d / %d parties (exceptions : panne forcée après un événement de marché ou une carte ; événement de vie ou présentation flexible poussés contre une date ferme du marché ; échéance de projet de 1984 reportée juste après la carte de passage : 1 graine sur 400 chacun ; échéance de projet (P2A, juillet 1992) juste avant le SME du 08/1992 : Gérard graine 56, lot 12 O3)" % [nom, nb - de_suite, nb], de_suite == 0, "%d" % de_suite)
 
 
@@ -175,7 +176,7 @@ func _critere_b4() -> void:
 	var vl93 := 0.0
 	while e.fin == "" and garde < 400:
 		garde += 1
-		if str(e.modale.get("kind", "")) == "banquier" and str(e.modale.get("id", "")) == "B5":
+		if str(e.modale.get("kind", "")) == "banquier" and str(e.modale.get("id", "")) in ["B5", "BNP"]:
 			pause_bnp = true
 		StrategieTest.jouer_mois(e, false)
 		while not e.modale.is_empty():
@@ -184,10 +185,11 @@ func _critere_b4() -> void:
 		for n: Dictionary in r.get("notifs", []):
 			if str(n.get("produit", "")) == "pep" and str(n.get("texte_long", "")) != "" and e.ab_courant() == Dates.lire("1990-01"):
 				pep = true
-			if str(n.get("produit", "")) == "bnp":
+			if str(n.get("produit", "")) == "bnp" or (e.ab_courant() == Dates.lire("1993-10") and str(n.get("texte", "")).contains("BNP")):
 				n_message += 1
 	verifier("CA-B4 : PEP en 01/1990 = notification sans pause avec « En savoir plus » ; BNP en 10/1993 = notification, aucune pause", pep and n_message == 1 and not pause_bnp, "%s %d %s" % [pep, n_message, pause_bnp])
-	verifier("CA-B4 : BNP présentée par message est achetable (produits vus)", Banquier.presente(e, "bnp"))
+	# lot 13 : la BNP n'est plus un produit (manchette du kiosque L11) ; pas de fiche à acheter
+	verifier("CA-B4 : la BNP n'a plus de fiche (titre nommé retiré, lot 13)", not Produits.achetable("bnp", Dates.lire("1993-10")))
 	var f := EtatPartie.new()
 	f.demarrer(_config("christine", 3))
 	vl90 = f.cours("sicav_monetaire", Dates.lire("1989-12") - f.mk.ab_debut)

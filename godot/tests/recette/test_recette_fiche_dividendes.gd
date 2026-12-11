@@ -23,6 +23,7 @@ func verifier(nom: String, cond: bool, detail := "") -> void:
 
 
 func _ready() -> void:
+	Produits.nommes_achetables_pour_test = true   # lot 13 : titres nommés plus achetables dans le jeu ; ce test vérifie leur mécanique
 	_fiche_juin_1987()
 	_textes()
 	print("")
@@ -88,7 +89,7 @@ func _fiche_juin_1987() -> void:
 	print("RECETTE fiche_dividendes %s achat_force=%s qte_elf=%d moteur=%.2f F recalcul=%.2f F" % [Dates.texte(e.ab_courant()), str(achat_force), int(e.joueur.qte("elf")), moteur, attendu])
 	print("    ", detail)
 	var texte := PanneauBanque.texte_dividendes(e, "elf")
-	verifier("Fiche d'Elf en juin 1987 (partie de l'étape fiche_dividendes) : « Dividendes reçus : 192 F »", texte == "Dividendes reçus : 192" + Format.ESPACE + "F", texte)
+	verifier("Fiche d'Elf en juin 1987 (partie de l'étape fiche_dividendes) : « Dividendes reçus : 120 F » (192 F avant le lot 13 : la SCPI de 1984 n'est plus une pause, le calendrier change)", texte == "Dividendes reçus : 120" + Format.ESPACE + "F", texte)
 	verifier("Recalcul à la main (JSON bruts) = cumul du moteur au centime", absf(moteur - attendu) < 0.006, "%.2f / %.2f" % [moteur, attendu])
 
 

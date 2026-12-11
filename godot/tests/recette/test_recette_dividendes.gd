@@ -13,6 +13,7 @@ var _ko := 0
 
 
 func _initialize() -> void:
+	Produits.nommes_achetables_pour_test = true   # lot 13 : titres nommés plus achetables dans le jeu ; ce test vérifie leur mécanique
 	_recalcul_mai_1987()
 	_detenu_au_debut()
 	_peugeot_1986()

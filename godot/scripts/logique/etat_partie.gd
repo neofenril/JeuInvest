@@ -271,6 +271,11 @@ func valeur_table(champ: String, x: float) -> float:
 	return v.call(t[t.size() - 1])
 
 
+## Coefficient de rampe de salaire à la date courante (1,0 hors départ 1977) : les planchers du PEL le suivent (Produits.suivre_rampe).
+func coef_salaire() -> float:
+	return _coef_rampe(ab_courant())
+
+
 ## Rampe de salaire d'un chapitre (lot 13, M-S1 ; config.rampe_salaire = { "depart": 0.55, "fin": "1984-01" }) : coefficient du salaire
 ## du profil, linéaire par mois du début de la partie (valeur « depart ») au mois « fin » (1,0 exactement), puis 1,0. Sans clé : 1,0.
 ## Le salaire (et celui des témoins : salaire_base est partagé) vaut table × coefficient ; les événements de vie le multiplient comme avant.

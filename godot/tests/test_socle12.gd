@@ -55,7 +55,7 @@ func _noms_et_fin() -> void:
 		and Produits.nom("elf", Dates.ab(2003, 5)) != Produits.nom("elf", Dates.ab(2000, 3)), Produits.nom("elf", Dates.ab(1999, 12)) + " / " + Produits.nom("elf", Dates.ab(2000, 3)) + " / " + Produits.nom("elf", Dates.ab(2003, 5)))
 	verifier("D7 : Produits.court suit la même règle (chaîne non vide)", Produits.court("elf", Dates.ab(2003, 5)) != "")
 	for id in ["peugeot", "loreal", "saintgobain", "elf", "bnp"]:
-		verifier("S2 : %s achetable en 12/1993, plus en 01/1994" % id, Produits.achetable(id, Dates.ab(1993, 12)) and not Produits.achetable(id, Dates.ab(1994, 1)))
+		verifier("S2 (lot 13) : %s achetable en 12/1976, plus jamais dès 01/1977 (fin 1976-12 : on peut le vendre, plus l'acheter)" % id, Produits.achetable(id, Dates.ab(1976, 12)) and not Produits.achetable(id, Dates.ab(1977, 1)) and not Produits.achetable(id, Dates.ab(1993, 12)))
 	verifier("S2 : « actions » achetable en 1994, « sicav » toujours achetable", Produits.achetable("actions", Dates.ab(1996, 1)) and Produits.achetable("sicav", Dates.ab(1996, 1)))
 	var e := _depart("1994")
 	var d := e.devis_achat("peugeot", 5000.0)
