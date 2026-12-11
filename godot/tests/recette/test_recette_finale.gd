@@ -69,6 +69,8 @@ func _ready() -> void:
 	Partie.chemin_records = chemin_records
 	if OS.get_environment("TESTEUR_RAZ") == "1":
 		Records.effacer(chemin_records)
+	if OS.get_environment("TESTEUR_OUVRIR") == "1":
+		Donnees.ouvrir_pour_test(["1977", "2004"])
 	var ch := OS.get_environment("TESTEUR_CH") if OS.get_environment("TESTEUR_CH") != "" else "1984"
 	var graine := int(OS.get_environment("TESTEUR_GRAINE")) if OS.get_environment("TESTEUR_GRAINE") != "" else 7
 	var actif := OS.get_environment("TESTEUR_ACTIF") != "0"
