@@ -31,7 +31,7 @@ var _nb_ecarts := 0
 
 
 func _initialize() -> void:
-	Donnees.ouvrir_pour_test(["1994", "1999"])
+	Donnees.restreindre_pour_test(["1984", "1989", "1994", "1999"])   # lot 13-F : 2004 est ouvert dans le jeu ; ce test s'arrête fin 2003
 	Donnees.regler_chapitre("1999")
 	_donnees()
 	_gabarits()
