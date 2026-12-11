@@ -121,6 +121,7 @@ func _scenario() -> void:
 				if l.get("genre", "") == "dividende" and l.get("id", "") == "elf":
 					div_vu = true
 	verifier("Elf détenu : dividende versé en 1994 (mai)", div_vu)
+	Produits.nommes_achetables_pour_test = false   # à partir d'ici : le jeu réel (les titres nommés ne sont plus achetables)
 	var dn := e.devis_achat("elf", 100.0)
 	verifier("Achat d'Elf en 1994 refusé avec un message", not bool(dn["ok"]) and str(dn.get("msg", "")) != "", str(dn))
 	print("INFO message de refus : ", dn.get("msg", ""))

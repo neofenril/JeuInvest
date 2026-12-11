@@ -172,8 +172,8 @@ func _tests_progression() -> void:
 			ordre.append(md["id"])
 	print("    Joueur passif : ", ordre, " aux mois ", dates)
 	verifier("Partie complète de 60 mois sans erreur (joueur passif)", e.fin == "fin" and e.ab_courant() == Dates.ab(1988, 12))
-	verifier("Ordre d'introduction : Livret A, PEL, emprunt d'État, assurance-vie, SICAV, actions, héritage (+ l'or et la SCPI, présentés par la file d'accueil : lots 12 et 13 ; Saint-Gobain est une manchette du kiosque)",
-		ordre.filter(func(x: Variant) -> bool: return not str(x) in ["R_or", "R_scpi"]) == ["D01", "D02", "D03", "D04", "D05", "D06", "D08"] and ordre.has("R_or") and ordre.has("R_scpi"), str(ordre))
+	verifier("Ordre d'introduction : Livret A, PEL, emprunt d'État, assurance-vie, SICAV, actions, héritage (+ l'or, présenté par la file d'accueil en pause ; la SCPI, par notification sans pause : lots 12 et 13 ; Saint-Gobain est une manchette du kiosque)",
+		ordre.filter(func(x: Variant) -> bool: return not str(x) in ["R_or", "R_scpi"]) == ["D01", "D02", "D03", "D04", "D05", "D06", "D08"] and ordre.has("R_or") and not ordre.has("R_scpi"), str(ordre))
 	var mn := mois_de("1985-04", e)
 	verifier("Dates limites tenues : PEL ≤ juillet 1984, emprunt ≤ févr. 1985, SICAV ≤ févr. 1986, actions ≤ août 1986",
 		dates.get("D02", 99) <= 6 and dates.get("D03", 99) <= 13 and dates.get("D05", 99) <= 25 and dates.get("D06", 99) <= 31)
