@@ -14,29 +14,30 @@ const ESSAI := "res://tests/donnees/fragments"
 ## Recette lot 11 (A1, M2) : md5 recalcules le 2026-12-09, patrimoines identiques (titres des cartes du foyer rendus, centimes retires des textes).
 ## Recalée le 2026-12-10 (lot 12, accueil) : la file d'accueil remplace le rattrapage de 1989, les présentations changent de mois.
 ## Recalée le 2026-12-11 (lot 13, générique, re-gel n° 1) : B3 présente « actions » (plus les titres nommés) et la BNP devient une manchette de kiosque (B5 retirée) : seuls les textes de l'historique changent, les patrimoines passifs restent identiques.
+## Recalée le 2026-12-11 (fusion de main dans lot/13-generique) : md5 seuls, patrimoines identiques.
 ## Cette référence garde désormais le moteur (socle et jeu) contre toute dérive involontaire de 1989-1993.
 ## Lot 12 objectif (O3) : md5 recalculés le 2026-12-09 après la correction du marché 1990-1993 (docs/50 §7 : nouvelles fins de mois, SME en 08/1992, notification 09/1992 dans l'historique) ; patrimoines changés : aucun (les joueurs passifs ne détiennent rien en Bourse).
 const CHRISTINE := {
-	"1": "22572.73666880 e4f778876edf7c35cda261a1d8e34534",
-	"2": "22477.16511261 212cb925b182a2045c08f014af60b8a1",
-	"3": "25520.91359360 2997ae067e7a20292848f0b2a902e019",
-	"4": "21023.14759571 806dda61a3e5d34eb51a30e7af63d57b",
-	"5": "22686.22707502 c5b4bdc6d51c3b75a8be0846ffc8cd43",
-	"6": "24534.13321601 78c7488eed1edbc7d5823f869ae0f504",
-	"7": "19297.64061850 e47b8069d13fd6644f670a99fa6ee9ec",
-	"8": "21957.10243114 8c533ae41b0b8781b7f654c85b43b8d4",
-	"9": "23926.05839412 f9f2efde91cd53f63f003dae7ce7fda3",
-	"10": "22404.12351190 59c279b3b6cfa00c834caf5241b256c9",
-	"11": "20558.21828827 8231d7e1d4c5a14b785f31844ee48c42",
-	"12": "20991.87329338 282b0a17017e1a6957c07be356a577ac",
-	"13": "23236.44662328 4b4e043675bc37c35a4b76afcfbcf57d",
-	"14": "20755.09536656 83654a130338294a9f8ea260dcf2e2ae",
-	"15": "25681.10398078 22b93dc65fa6e929e5510b5806c99126",
-	"16": "21666.89550902 e7a416f78a6ecf5bbde5414261e60070",
-	"17": "25312.46273413 985be27c73550d2bfdb091b85bef0aab",
-	"18": "22355.75539778 78f00c83f974ac2517c366a57137e8a8",
-	"19": "22396.10033862 19c700ad40117e675f8d6ce47a8a809e",
-	"20": "25880.56963642 ab4ce949f1a1af930b069edab230fd47",
+	"1": "22572.73666880 0889f46d0a9f15312231ee54108a4c1b",
+	"2": "22477.16511261 f806566617e9abd092b700c64bef5369",
+	"3": "25520.91359360 0fad3a99b3f59ac0718328f0d431bae6",
+	"4": "21023.14759571 a72fbb1a0ea7d0d0ff9c09bc5349863d",
+	"5": "22686.22707502 33ec72eac9d347f0eb30f0939c39eaa9",
+	"6": "24534.13321601 c947edc66f6e4f27e83666a2c844c476",
+	"7": "19297.64061850 34159eeb9a6aa7b7cb46993551e81083",
+	"8": "21957.10243114 4d4f396a19656593797fd5c989c599bb",
+	"9": "23926.05839412 4ba196f79404a5b29c72817b306538f2",
+	"10": "22404.12351190 0d01fb3c452832b9c1da0b762fbe54ed",
+	"11": "20558.21828827 f5c11d96563e9a4189f8781850bbcd7e",
+	"12": "20991.87329338 6f6ce9414e4b799a23e2b927347a49e2",
+	"13": "23236.44662328 71c23c59d44a3fab4275a96581b38b33",
+	"14": "20755.09536656 9ddfd3478fc7044f56dd09faf14054cc",
+	"15": "25681.10398078 349ffcbbaa38e94da8573a64f8d90270",
+	"16": "21666.89550902 4e46444376a283a9498829dd68d4e3ef",
+	"17": "25312.46273413 7abd7cba1b4dd3c670c6e6769269fab0",
+	"18": "22355.75539778 6089e736b4d1a20020daefa64bc59d75",
+	"19": "22396.10033862 27fe9085df2e98440e800f95a13627b4",
+	"20": "25880.56963642 ff711f05af74836affaf18106b8dadb0",
 }
 
 var _ok := 0
