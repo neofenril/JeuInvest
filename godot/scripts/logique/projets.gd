@@ -727,7 +727,7 @@ static func projet_en_cours(e: EtatPartie) -> Dictionary:
 	var o := _option_etat(s)
 	var mt := montant_option(o)
 	var dispo := disponible(e)
-	return {"id": str(o["id"]), "nom": str(o["nom"]), "icone": str(o["icone"]), "montant": mt, "m_echeance": int(s["m_echeance"]),
+	return {"id": str(o["id"]), "nom": e.rendre(str(o["nom"])), "icone": str(o["icone"]), "montant": mt, "m_echeance": int(s["m_echeance"]),
 		"echeance_txt": Dates.texte(e.ab_de(int(s["m_echeance"]))), "mois_restants": maxi(0, int(s["m_echeance"]) - e.m),
 		"report_utilise": bool(s["report_utilise"]), "reportable": _reportable(e, s, o),
 		"disponible": dispo, "revendable": revendable(e), "atteint": dispo >= mt - EPS}
@@ -741,7 +741,7 @@ static func projets_passes(e: EtatPartie) -> Array:
 		var s: Dictionary = _etats(e)[str(p["id"])]
 		if str(s["etat"]) in ["realise", "realise_apres_report", "abandonne"]:
 			var o := _option_etat(s)
-			out.append({"id": str(o["id"]), "nom": str(o["nom"]), "icone": str(o["icone"]), "montant": montant_option(o),
+			out.append({"id": str(o["id"]), "nom": e.rendre(str(o["nom"])), "icone": str(o["icone"]), "montant": montant_option(o),
 				"statut": str(s["etat"]), "m": int(s["m_fin"]), "ab": e.ab_de(int(s["m_fin"]))})
 	return out
 

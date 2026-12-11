@@ -33,7 +33,7 @@ const TYPES_PRODUITS := ["cc", "livret", "pel", "emprunt", "av", "sicav", "actio
 const EXEMPTIONS := {"1984": ["C1v", "C5", "C6"], "1989": ["C6p"], "1994": ["C4fin", "C9rat"], "1999": ["C4fin", "C9rat"],
 	"1977": ["C1v", "C5", "C6"]}   # lot 13 : 1977 est un squelette copié de 1984 (sans vitrine, prénoms de Gérard et de Sylvie en dur, certitudes non portées)
 ## Jetons remplis par Gabarits (genre, prénoms) et par le moteur (Format.gabarit) : toute autre accolade serait une faute de frappe.
-const JETONS := ["donateur", "donateur_fait", "prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p",
+const JETONS := ["banquier", "donateur", "donateur_fait", "prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p",
 	"Prenom", "Proche", "Conjoint", "Le", "La", "Il", "Elle", "Civilite", "De_proche", "De_conjoint",
 	"prix_a", "prix_b", "montant", "vf", "taux", "annee", "x", "echeance", "court", "mois", "disponible", "manque", "dans", "replique",
 	"nom", "net", "ecart", "produit", "frais", "impot", "courtage", "promesse", "rendu", "prete", "indice", "indice_avant", "variation", "levier",
