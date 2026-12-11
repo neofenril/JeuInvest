@@ -159,7 +159,8 @@ func _depart(id: String, n: int) -> void:
 	verifier("%s : jamais deux pauses le meme mois" % id, memes == 0, str(memes))
 	verifier("%s : ordre pedagogique" % id, inversions == 0, str(inversions))
 	if id == "1984":
-		verifier("1984 : or presente dans 100 %% des parties, <= mois 8 dans >= 90 %% (%d/%d), <= mois 10 toujours (%d)" % [or_le8, n, or_le10], or_tot == n and or_le8 * 10 >= n * 9 and or_le10 == n, str(or_dist))
+		# Seuils OFFICIELS du lot 13 (lot_13_fin.md §0) : 85 % au mois 8, 100 % au mois 10 (plafond dur)
+		verifier("1984 : or presente dans 100 %% des parties, <= mois 8 dans >= 85 %% (%d/%d), <= mois 10 toujours (%d)" % [or_le8, n, or_le10], or_tot == n and or_le8 * 100 >= n * 85 and or_le10 == n, str(or_dist))
 	else:
 		# Critères de lot_12.md §10.3 : 1994 (krach au mois 8 et « un an après » au mois 20 dans la fenêtre) = tout produit au mois 24 dans 95 % et au mois 26 dans toutes ;
 		# 1989 et 1999 = mois 20 dans 95 % et mois 24 dans toutes ; l'or au mois 8 dans 95 % (toujours au mois 9 ; 1994 : au mois 12).
@@ -170,5 +171,7 @@ func _depart(id: String, n: int) -> void:
 		if id == "1994":
 			verifier("1994 : tout produit <= mois 24 dans >= 95 %% (%d/%d) et <= mois 26 dans toutes" % [s24, n], s24 * 100 >= n * 95 and manque.is_empty(), str(manque))
 		else:
-			verifier("%s : tout produit <= mois 20 dans >= 95 %% (%d/%d) et 100 %% au mois 24 (%d)" % [id, s20, n, s24], s20 * 100 >= n * 95 and s24 == n, str(manque))
+			# Seuil OFFICIEL de 1999 (lot_13_fin.md §0) : 93 % au mois 20, 100 % au mois 24 ; 1989 : 95 %
+			var seuil20 := 93 if id == "1999" else 95
+			verifier("%s : tout produit <= mois 20 dans >= %d %% (%d/%d) et 100 %% au mois 24 (%d)" % [id, seuil20, s20, n, s24], s20 * 100 >= n * seuil20 and s24 == n, str(manque))
 		verifier("%s : or <= mois 8 dans >= 95 %% (%d/%d), <= mois %d toujours (%d)" % [id, or_le8, n, or_max, or_le_max], or_tot == n and or_le8 * 100 >= n * 95 and or_le_max == n, str(or_dist))

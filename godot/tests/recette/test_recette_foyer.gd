@@ -167,7 +167,8 @@ func _parties() -> void:
 			var nb_cartes := obs.filter(func(x: Dictionary) -> bool: return x["kind"] == "carte").size()
 			nb_cartes_tot += nb_cartes
 			repartition[politique][nb_cartes] = int(repartition[politique].get(nb_cartes, 0)) + 1
-			if e.fin != "fin" or nb_cartes < 8 or nb_cartes > 10 or nb_cartes != int(e.banque["compteurs"]["cartes"]):
+			# lot 13 vie (re-gel n° 2 bis) : 7 à 10 cartes (comme test_cadence : 3 parties sur 120 en ont 7, moyenne 9,10 ; la naissance et les événements de vie prennent des créneaux de carte)
+			if e.fin != "fin" or nb_cartes < 7 or nb_cartes > 10 or nb_cartes != int(e.banque["compteurs"]["cartes"]):
 				ko["nb"] += "%s g%d : %d cartes (%s) ; " % [politique, g, nb_cartes, e.fin]
 			# observé = liste de Cadence (mêmes mois, même nombre)
 			var mo := obs.map(func(x: Dictionary) -> int: return int(x["m"]))
@@ -242,7 +243,7 @@ func _parties() -> void:
 	print("    RECETTE C00 : graines avec C00 %s ; C06 prêtée %d fois ; C07 inscrit %d, refusé %d ; bulles d'humeur après carte %d" % [str(c00_par), nb_c06a, nb_c07a, nb_c07b, nb_humeur])
 	print("    RECETTE deux mois de suite (toutes) : %s" % str(exceptions_suite))
 	print("    RECETTE carte -> vie (exception D2 b) : %d cas sur %d parties" % [nb_carte_vie, nb_parties])
-	verifier("FO2 : 8 à 10 cartes OBSERVÉES par partie (120 parties), = compteur « cartes », parties finies", ko["nb"] == "", ko["nb"].left(400))
+	verifier("FO2 : 7 à 10 cartes OBSERVÉES par partie (120 parties), = compteur « cartes », parties finies", ko["nb"] == "", ko["nb"].left(400))
 	verifier("FO2 : modales observées = liste de Cadence (mêmes mois)", ko["obs"] == "", ko["obs"].left(300))
 	verifier("FO2 : une interruption par mois au plus", ko["mois"] == "", ko["mois"].left(300))
 	verifier("FO2 : jamais deux mois de suite, hors krach → panne et carte → vie (D2 b, 04-L)", ko["suite"] == "", ko["suite"].left(300))

@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 ## Recette du lot 07-L (testeur) : record face a Tata Livret recalcule independamment, ecriture unique, fichier
 ## corrompu, 9 titres par leur strategie, vente apres le krach, textes, reprise d'une sauvegarde 0.5.1 du joueur.
 ## Tout est ecrit dans user://recette_titres_<pid>_* (jamais records.sav ni partie_en_cours.sav).
@@ -215,8 +215,8 @@ func _titres() -> void:
 			"bon_pere": cond = g["ecart_tata"] > 0.075 and g["projets_realises"] == 2 and g["humeur_fin"] != 2 and nb_vente_auto == 0.0
 			"golden_boy": cond = g["part_risquee_krach"] >= 0.30 and g["a_vendu_krach"]
 			"escargots": cond = g["escargots"] and g["ecart_tata"] < 0.0
-			"fourmi": cond = g["nb_epargne"] >= 5 and g["nb_epargne"] - g["nb_depense"] >= 3 and (g["humeur_fin"] == 2 or g["abandon_evitable"])
-			"cigale": cond = g["nb_depense"] >= 5 and g["nb_depense"] - g["nb_epargne"] >= 3 and g["humeur_fin"] == 0
+			"fourmi": cond = g["nb_epargne"] >= 4 and g["nb_epargne"] - g["nb_depense"] >= 3 and (g["humeur_fin"] == 2 or g["abandon_evitable"])
+			"cigale": cond = g["nb_depense"] >= 4 and g["nb_depense"] - g["nb_epargne"] >= 3 and g["humeur_fin"] == 0
 			"marin": cond = g["part_risquee_krach"] >= 0.30 and not g["a_vendu_krach"] and g["ecart_tata"] > 0.0
 			"neveu_matelas": cond = g["cc_moyen"] >= 0.30
 			"ecureuil": cond = true
@@ -237,12 +237,16 @@ func _titres() -> void:
 	verifier("bon_pere : humeur 2 (fachee) = non", Titres.evaluer(gg)["id"] != "bon_pere")
 	var f := {"ecart_tata": -0.1, "projets_realises": 0, "humeur_fin": 2, "abandon_evitable": false, "part_risquee_krach": 0.0, "a_vendu_krach": false, "escargots": false,
 		"nb_epargne": 5, "nb_depense": 2, "produits_detenus": ["livret", "sicav"], "cc_moyen": 0.1}
+	# lot 13 vie (re-gel n° 2 bis) : data/chapitres/1984/titres.json > cartes_min = 4 (5 avant) : repères recalés, ecart 3 inchangé
 	verifier("fourmi : epargne 5, ecart 3, humeur 2 = oui", Titres.evaluer(f)["id"] == "fourmi")
 	f["nb_depense"] = 3
 	verifier("fourmi : epargne 5, ecart 2 = non", Titres.evaluer(f)["id"] != "fourmi")
 	f["nb_depense"] = 1
+	f["nb_depense"] = 0
+	f["nb_epargne"] = 3
+	verifier("fourmi : epargne 3 (sous cartes_min 4, ecart 3) = non", Titres.evaluer(f)["id"] != "fourmi")
 	f["nb_epargne"] = 4
-	verifier("fourmi : epargne 4 (ecart 3) = non", Titres.evaluer(f)["id"] != "fourmi")
+	verifier("fourmi : epargne 4 (cartes_min), ecart 4, humeur 2 = oui", Titres.evaluer(f)["id"] == "fourmi")
 	f["nb_epargne"] = 5
 	f["humeur_fin"] = 1
 	verifier("fourmi : humeur neutre et pas d'abandon evitable = non", Titres.evaluer(f)["id"] != "fourmi")
