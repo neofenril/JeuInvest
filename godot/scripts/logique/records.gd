@@ -78,7 +78,7 @@ static func enregistrer(bilan: Dictionary, id_partie: String, chemin := CHEMIN, 
 			rp = {"ecart_pct": pct, "rang": _rang(bilan), "annee_fin": int(bilan.get("annee_fin", 0))}
 		var ancien: Dictionary = ch["record_chapitre"]
 		var pct_c := snappedf(float(rc["ecart_pct"]), 0.0001)
-		if ancien.is_empty() or pct_c > float(ancien["ecart_pct"]):
+		if ancien.is_empty() or pct_c > float(ancien["ecart_pct"]) + EPS_EGALITE:   # lot 13 vie (V2) : l'égalité se compare à 0,00005 près (snappedf rend 11.305100000000001, le fichier relit 11.3051 : une égalité exacte comptait comme un record)
 			r["nouveau"] = true
 			r["nouveau_chapitre"] = true
 			ch["record_chapitre"] = {"ecart_pct": pct_c, "rang": int(rc.get("rang", 0)), "annee_fin": int(rc.get("annee_fin", 0)),
@@ -87,7 +87,7 @@ static func enregistrer(bilan: Dictionary, id_partie: String, chemin := CHEMIN, 
 				"version_contenu": int(bilan.get("version_contenu", 1))}
 		var parties: Dictionary = ch["records_partie"]
 		var pct_p := snappedf(float(rp["ecart_pct"]), 0.0001)
-		if not parties.has(annee_fin) or pct_p > float((parties[annee_fin] as Dictionary)["ecart_pct"]):
+		if not parties.has(annee_fin) or pct_p > float((parties[annee_fin] as Dictionary)["ecart_pct"]) + EPS_EGALITE:
 			r["nouveau_partie"] = true
 			parties[annee_fin] = {"ecart_pct": pct_p, "rang": int(rp.get("rang", 0)), "annee_fin": int(rp.get("annee_fin", 0))}
 	if id_partie != "":
@@ -167,6 +167,8 @@ static func _charger(chemin: String) -> Dictionary:
 	return d
 
 
+## Tolérance de l'égalité de deux écarts arrondis à 0,0001 point (erreur d'arrondi des flottants relus du fichier).
+const EPS_EGALITE := 0.00005
 const CHAMPS_RECORD := ["ecart_pct", "rang", "titre_id", "titre_nom", "prenom", "patrimoine", "date_reelle"]
 
 
