@@ -1403,6 +1403,26 @@ func _relire_vie_chapitre() -> void:
 					break
 		if not trop:
 			retenus.append(x)
+	# Lot 13 (C2) : l'espacement vaut pour le calendrier ENTIER. Une panne forcée (après le krach du chapitre) arrive dans les retenus après un tirage aléatoire du même mois
+	# ou à moins de l'écart (le forcé n'est jamais comparé à ce qui le précède) : deuxième passe, le forcé est gardé, l'aléatoire en conflit est écarté. Aucun tirage.
+	if ecart > 0:
+		var finaux: Array = []
+		for x: Dictionary in retenus:
+			var conflit := false
+			if not bool(x.get("force", false)):
+				for g: Dictionary in passes + gardes + retenus + finaux:
+					if g != x and g["type"] == x["type"] and bool(g.get("force", false)) and absi(int(g["m"]) - int(x["m"])) < ecart:
+						conflit = true
+						break
+			else:
+				# deux pannes forcées identiques le même mois (la coïncidence du krach est tirée au démarrage, puis relue à la bascule de chapitre) : une seule est gardée
+				for g: Dictionary in passes + gardes + finaux:
+					if g["type"] == x["type"] and bool(g.get("force", false)) and int(g["m"]) == int(x["m"]):
+						conflit = true
+						break
+			if not conflit:
+				finaux.append(x)
+		retenus = finaux
 	var suite: Array = gardes + retenus
 	suite.sort_custom(func(x: Dictionary, z: Dictionary) -> bool: return x["m"] < z["m"])
 	calendrier = passes + suite
