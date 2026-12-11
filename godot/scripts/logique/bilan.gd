@@ -42,7 +42,23 @@ static func _projets(e: EtatPartie) -> Dictionary:
 static func calculer(e: EtatPartie) -> Dictionary:
 	var b := _calculer(e)
 	_ajouts_chapitres(e, b)
+	b["sans_suite"] = _sans_suite(e)
 	return b
+
+
+## Épilogue « sans suite » (lot 13, M5) : krach.json > sans_suite {titre, texte}, lu quand le chapitre n'a pas de « un an après »
+## (aucun mois_un_an_apres), que le krach a eu lieu et que la partie s'arrête avant mois_krach + 12. {} sinon.
+static func _sans_suite(e: EtatPartie) -> Dictionary:
+	var k: Dictionary = Krach.donnees()
+	if not k.has("sans_suite") or k.has("mois_un_an_apres") or not k.has("mois_krach"):
+		return {}
+	var mk_ab := Dates.lire(str(k["mois_krach"]))
+	var a := e.ab_courant()
+	if a < mk_ab or a >= mk_ab + 12:
+		return {}
+	var s: Dictionary = k["sans_suite"]
+	var ctx := Gabarits.contexte(e)
+	return {"titre": Gabarits.rendre(str(s.get("titre", "")), ctx), "texte": Gabarits.rendre(str(s.get("texte", "")), ctx)}
 
 
 static func _calculer(e: EtatPartie) -> Dictionary:

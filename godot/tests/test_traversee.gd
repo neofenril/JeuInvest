@@ -50,8 +50,8 @@ func _cfg_gerard(g: int) -> Dictionary:
 func _sans_ouverture() -> void:
 	print("--- sans ouverture ---")
 	Donnees.restreindre_pour_test(["1984", "1989"])   # lot 12-F : 1994 et 1999 sont ouverts dans le jeu ; on les referme pour ce cas
-	verifier("chapitres() : 1984 et 1989 seulement ; chapitres(true) : 4 ; derniere_annee = 1993",
-		Donnees.chapitres().size() == 2 and Donnees.chapitres(true).size() == 4 and Donnees.derniere_annee() == 1993)
+	verifier("chapitres() : 1984 et 1989 seulement ; chapitres(true) : 6 (1977 et 2004 fermés compris) ; derniere_annee = 1993",
+		Donnees.chapitres().size() == 2 and Donnees.chapitres(true).size() == 6 and Donnees.derniere_annee() == 1993)
 	var e := EtatPartie.new()
 	e.demarrer(_cfg_gerard(3))
 	var garde := 0

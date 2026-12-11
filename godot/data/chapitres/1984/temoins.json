@@ -20,6 +20,7 @@
   },
   "jeanmi": {
     "nom": "Jean-Mi", "initiale": "J",
+    "rearmer": true,
     "regle": "Garde tout sur son compte en attendant le bon tuyau.",
     "regle_apres": "Tout sur Peugeot, à crédit. Sa Porsche compte à son prix d'occasion, moins son crédit.",
     "devant": "Même avec mes dettes, je suis devant ? Il s'est passé quoi chez vous ?",

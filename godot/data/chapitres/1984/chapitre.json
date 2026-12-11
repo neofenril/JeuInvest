@@ -14,11 +14,12 @@
   "banquier": { "nom": "M. LEFRANC" },
   "journal": { "nom": "LA GAZETTE", "prix": "4,50 F", "bandeau": "SPÉCIAL" },
   "passage": {
-    "_note": "Carte de passage de 1977-1983 à 1984-1988 (lot 13, S1 : n'apparaît que pour une partie venue du chapitre 1977 ; un départ en 1984 n'a aucun passage). texte_attente ≤ 15 mots, rendu par Gabarits.rendre ; à reprendre par l'équipe du chapitre 1977.",
-    "texte_attente": "Sept ans ont passé. Les années fric commencent : la Bourse s'ouvre aux particuliers."
+    "_note": "Carte de passage de 1977-1983 à 1984-1988 (lot 13, M4, docs/58 §3 : n'apparaît que pour une partie venue du chapitre 1977 ; un départ en 1984 n'a aucun passage). texte_attente ≤ 15 mots, rendu par Gabarits.rendre.",
+    "texte_attente": "Sept ans à deux déjà : de nouveaux placements, de nouveaux projets, peut-être une famille."
   },
   "titre": {
-    "accroche": "Ma rue, de 1978 à aujourd'hui",
+    "accroche": "Ma rue, de 1977 à aujourd'hui",
+    "qui": "{prenom}, {age} ans, et {proche}",
     "sous_titre": "Les années fric · janvier 1984 – décembre 1988"
   }
 }
