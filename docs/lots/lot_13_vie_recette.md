@@ -90,3 +90,12 @@ Formats téléphone et captures de l'écran de fin ; héritage de 1989 et 1999 v
 
 ### Pour passer à OK
 Corriger A1 (une ligne de test), relancer `test_interface` (plusieurs fois, le KO varie de 1 à 2) puis, par prudence, `tests.ps1 -Recette -Delai 700` ; m1 à corriger au passage. Aucune autre reprise nécessaire.
+## Passage 3 (repasse courte) - 2026-12-11 - branche lot/13-vie - commit 14a08bd
+
+**Verdict : OK**
+
+- Perimetre : `git diff c6fa1e7..14a08bd` ne touche, hors ce rapport, que `godot/tests/test_interface.gd` et `docs/lots/reference_1984.md`. Aucun code du jeu.
+- Correction A1 legitime : depart en mars 1986 (apres D06, fevrier 1986) au lieu de janvier, et attente de 2 s des fiches en vol (badge = non lues - fiches en vol). L'assertion est inchangee : `franchis.has("Le Livret A baisse")`, `n > 0` et `texte_badge_affiche() == Hud.texte_badge(n)` ; le test « 9+ a 10, absent a 0 » est intact. Pas d'assouplissement.
+- `test_interface` seul, 4 lancements consecutifs : 198 verifications, 0 KO, 0 erreur, TOUT EST PROPRE (4/4).
+- Journal `reference_1984.md` : 0 caractere de controle ; md5 et noms de tests en clair ; CA-L6 = 33 coherent (seuil 34) ; note de l'ordre pedagogique 1984 a 90 % presente (18 inversions sur 200). Anomalie A1 et mineure m1 closes ; m2 documentee, a enteriner par le chef de projet.
+- Non rejoue (par consigne) : serie complete, captures.
