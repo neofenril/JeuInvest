@@ -22,7 +22,7 @@ const JETONS_MOTEUR := ["prix_a", "prix_b", "indemnite", "montant", "pct", "dure
 	"decote", "salaire", "depart", "date", "taux_av", "taux_livret", "interets_cc", "cc", "inflation", "plafond", "taux_pel", "v", "fv_pel",
 	"taux_emprunt", "coupon", "coupon_net", "annee10", "enfants", "produit_fixe", "taux_fixe", "detail", "noms", "n", "e_pct", "frais_v", "frais_an",
 	"total", "debut", "recu", "base", "ancien", "nouveau", "depuis", "interets", "frais_annee", "frais_total", "dividendes", "annees", "cout", "titre",
-	"pct_a", "pct_brut", "pct_conge", "poste", "formation", "mise", "m_action", "m_sicav", "frais_m", "nb_sg", "m_sg", "taux_pel_detail", "m_emprunt", "annee_d04", "v12"]
+	"pct_a", "pct_brut", "pct_conge", "poste", "formation", "mise", "m_action", "m_sicav", "frais_m", "nb_sg", "m_sg", "taux_pel_detail", "m_emprunt", "banquier", "annee_d04", "v12"]
 ## Prix en francs des cartes et projets (euros ronds × 6,55957) : l'écran affiche des euros ; le montant en euros doit être un multiple de 10 à 0,1 près.
 const ID_ETOILES := ["UP04", "UP06", "UP08", "UP10", "UP11"]
 
