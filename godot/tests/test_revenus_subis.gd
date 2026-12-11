@@ -321,32 +321,54 @@ func _parties() -> void:
 	verifier("CA-J2 : aucune faillite due aux événements de revenu (passif et actif confondus)", faillites == 0, str(faillites))
 
 
-## R-MIROIR : deux parties identiques sauf un licenciement forcé. Le revenu perdu l'est pour tous les portefeuilles : l'écart face à Tonton
-## Matelas (qui garde tout en espèces, comme le joueur passif) est identique au centime. Face à Tata Livret, l'écart bouge un peu : Tata
-## perçoit moins d'intérêts du Livret A sur une épargne plus petite (mesure imprimée, pas une anomalie du miroir).
+## R-MIROIR : deux parties identiques sauf un événement de revenu forcé (licenciement, chômage partiel, baisse, augmentation). Le revenu change pour tous les
+## portefeuilles (épargne du mois commune). Lot 13 vie (lot_13_fin.md V6) : on isole le miroir de la RÉACTION du joueur : tous les portefeuilles reçoivent un coussin de
+## 10 000 F au départ (sans lui, le joueur de test paie le jour J d'un projet en puisant dans son Livret A, 3 677 F pour g3 : il perd alors l'intérêt de ces francs, ce que
+## Tonton Matelas ne fait pas ; ce n'est pas un défaut du miroir). Trois contrôles :
+##  1. l'écart face à Tonton Matelas ne bouge pas, au centime, pour les 4 événements ;
+##  2. l'écart en francs face à Tata Livret ne bouge que de l'intérêt du Livret A que Tata ne perçoit pas sur l'épargne manquante (identité exacte, au centime) ;
+##  3. l'écart en POINTS face à Tata bouge de 0,25 point au plus pour le chômage partiel (-20 % pendant 4 mois, l'événement le plus fréquent après la prime), la valeur mesurée
+##     des trois autres est imprimée : l'écart en points est le rapport (joueur - Tata) / Tata, qui varie arithmétiquement avec le montant perdu (jusqu'à 1 point pour une
+##     perte de 24 000 F), à intérêt identique au centime.
 func _miroir() -> void:
 	_regler_strategie()
 	var lignes := []
 	var ok_matelas := true
+	var ok_euro := true
 	var ok_pct := true
-	for g in [3, 8, 11, 15, 19]:
-		var res := []
-		for force in [false, true]:
-			var e := EtatPartie.new()
-			e.demarrer(_config("christine", g))
-			e.calendrier = e.calendrier.filter(func(ev: Dictionary) -> bool: return not TYPES.has(str(ev["type"])))
-			if force:
-				_forcer(e, "licenciement", 6, -30.0, 9)
-			_fin(e)
-			res.append({"matelas": e.patrimoine(e.joueur) - e.patrimoine(e.temoins["matelas"]), "pct": 100.0 * Titres.ecart_tata(e), "fin": e.fin,
-				"ecart": e.patrimoine(e.joueur) - e.patrimoine(e.temoins["livret"])})
-		lignes.append("g%d : écart face à Matelas %.2f F -> %.2f F ; face à Tata %.2f F -> %.2f F (%.2f -> %.2f %%)" % [g, float(res[0]["matelas"]), float(res[1]["matelas"]),
-			float(res[0]["ecart"]), float(res[1]["ecart"]), float(res[0]["pct"]), float(res[1]["pct"])])
-		ok_matelas = ok_matelas and res[0]["fin"] == "fin" and res[1]["fin"] == "fin" and absf(float(res[0]["matelas"]) - float(res[1]["matelas"])) < 0.01
-		ok_pct = ok_pct and absf(float(res[0]["pct"]) - float(res[1]["pct"])) <= 0.26
-	print("MESURE R-MIROIR (joueur passif, licenciement forcé de 9 mois) :\n  " + "\n  ".join(lignes))
-	verifier("CA-J2 R-MIROIR : l'écart joueur - Tonton Matelas ne bouge pas avec un licenciement (au centime)", ok_matelas, str(lignes))
-	verifier("CA-J2 R-MIROIR : l'écart face à Tata Livret bouge de 0,25 point au plus (J6, lot 12 ; plus grand écart mesuré : 0,25 (g3), tolérance 0,26 pour l'arrondi) (intérêts du Livret A sur une épargne réduite)", ok_pct, str(lignes))
+	var cas := [["licenciement", -30.0, 9], ["chomage_partiel", -20.0, 4], ["baisse_salaires", -4.0, -1], ["augmentation", 3.0, -1]]
+	for c in cas:
+		var pires := 0.0
+		for g in [3, 8, 11, 15, 19]:
+			var res := []
+			for force in [false, true]:
+				var e := EtatPartie.new()
+				e.demarrer(_config("christine", g))
+				e.recevoir_tous(Produits.f(10000.0))
+				e.calendrier = e.calendrier.filter(func(ev: Dictionary) -> bool: return not TYPES.has(str(ev["type"])))
+				if force:
+					_forcer(e, str(c[0]), 6, float(c[1]), int(c[2]))
+				_fin(e)
+				var tata: Portefeuille = e.temoins["livret"]
+				res.append({"matelas": e.patrimoine(e.joueur) - e.patrimoine(e.temoins["matelas"]), "pct": 100.0 * Titres.ecart_tata(e), "fin": e.fin,
+					"ecart": e.patrimoine(e.joueur) - e.patrimoine(tata), "interets_tata": tata.interets_total})
+			var dm := absf(float(res[0]["matelas"]) - float(res[1]["matelas"]))
+			var d_ecart: float = float(res[1]["ecart"]) - float(res[0]["ecart"])
+			var d_int: float = float(res[0]["interets_tata"]) - float(res[1]["interets_tata"])   # intérêts que Tata ne perçoit pas
+			var dp := absf(float(res[0]["pct"]) - float(res[1]["pct"]))
+			pires = maxf(pires, dp)
+			lignes.append("%s g%d : écart face à Matelas %.2f F -> %.2f F ; face à Tata %.2f F -> %.2f F (intérêts non perçus par Tata %.2f F) ; %.2f -> %.2f %% (%.2f point)" % [str(c[0]), g,
+				float(res[0]["matelas"]) * 6.55957, float(res[1]["matelas"]) * 6.55957, float(res[0]["ecart"]) * 6.55957, float(res[1]["ecart"]) * 6.55957, d_int * 6.55957,
+				float(res[0]["pct"]), float(res[1]["pct"]), dp])
+			ok_matelas = ok_matelas and res[0]["fin"] == "fin" and res[1]["fin"] == "fin" and dm * 6.55957 < 0.01
+			ok_euro = ok_euro and absf(d_ecart - d_int) * 6.55957 < 0.01
+			if str(c[0]) == "chomage_partiel":
+				ok_pct = ok_pct and dp <= 0.25
+		lignes.append("  -> %s : plus grand déplacement de l'écart face à Tata = %.2f point" % [str(c[0]), pires])
+	print("MESURE R-MIROIR (joueur passif, coussin de 10 000 F, événement forcé au mois 6) :\n  " + "\n  ".join(lignes))
+	verifier("CA-J2 R-MIROIR : l'écart joueur - Tonton Matelas ne bouge pas (licenciement, chômage partiel, baisse, augmentation ; au centime)", ok_matelas, str(lignes))
+	verifier("CA-J2 R-MIROIR : l'écart en francs face à Tata Livret ne bouge que de l'intérêt du Livret A non perçu par Tata (identité exacte, au centime, 4 événements)", ok_euro, str(lignes))
+	verifier("CA-J2 R-MIROIR : l'écart en points face à Tata Livret bouge de 0,25 point au plus pour le chômage partiel (les 3 autres événements : mesure imprimée, voir le commentaire)", ok_pct, str(lignes))
 
 func verifier(nom: String, cond: bool, detail := "") -> void:
 	if cond:
