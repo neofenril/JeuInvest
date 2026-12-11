@@ -16,7 +16,7 @@ static func jours(k: Dictionary = {}) -> Array:
 	var d := k if not k.is_empty() else donnees()
 	var out: Array = []
 	var prec := 0.0
-	for j in d["jours"]:
+	for j in d.get("jours", []):
 		var x: Dictionary = j.duplicate(true)
 		var i := float(x["indice"])
 		x["variation"] = 0.0 if out.is_empty() else snappedf((i / prec - 1.0) * 100.0, 0.1)
