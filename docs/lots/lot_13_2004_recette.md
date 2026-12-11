@@ -22,3 +22,10 @@
 
 ### Non vérifié
 Rendu et captures (non demandés) ; calibrage à 200 graines du développeur.
+## Passage 2 (2026-12-11) : branche `lot/13-2004`, commit testé bbc5d7a
+
+**Verdict : OK.**
+
+- `tests.ps1 -Niveau branche -Chapitre 2004 -Delai 700` : 44 étapes, **1 791 vérifications OK, 0 KO, 0 erreur de script, 0 échec**, 436,7 s (autres Godot en parallèle). `test_moteur_13` vert (A1 corrigé), `test_chapitre_2004`, `test_traversee_13` (20 OK) et `test_reference_1984` (35 OK) verts. Sauvegarde et records du joueur inchangés (absents).
+- Diff de `krach.gd` entre 7be3242 et bbc5d7a : une seule ligne (`d["jours"]` devient `d.get("jours", [])`). Le reste du diff : `test_moteur_13.gd` (6 lignes) et ce rapport.
+- Mineure « première carte de dilemme en 12/2005 » : acceptée par le coordinateur (cause moteur : pauses de présentation en file d'accueil), au backlog.
