@@ -341,7 +341,7 @@ Seule modification de code : `Records.enregistrer` (V2) : une égalité d'écart
 
 Valeurs de référence changées :
 - CA-L7 (`test_projets`) et `recette_rue` : 171 614,05 F / 635,76 F / 11 interruptions -> 153 634,15 F / 374,62 F / 14.
-- CA-L6 : parties sous 8 cartes <= 8 -> <= 34 (31 mesurées sur 120 ; arbitrage 2) ; parties à 6 cartes <= 1 -> <= 10 (8 mesurées) ; aucune à 5 ou moins ; moyenne >= 7,5.
+- CA-L6 : parties sous 8 cartes <= 8 -> <= 34 (33 mesurées sur 120 après C1 et C2, 31 avant ; arbitrage 2) ; parties à 6 cartes <= 1 -> <= 10 (8 mesurées) ; aucune à 5 ou moins ; moyenne >= 7,5.
 - CA-L3 : fenêtre de la cause de perte m-6..m+1, et cause « chaîne un mois sur deux » acceptée (g37).
 - CA-L5 : choix du projet 2 admis en 03 ou 04/1987 si D08 tombe en 01 ou 02/1987 (12 graines sur 40).
 - CA-B1 (`test_10a_bis`, R-CADENCE) : exception nommée passage -> vie en 02/1989 (4/200 : Gérard g13, g93, g164, g171).
@@ -369,4 +369,5 @@ Mesure de faillite du joueur actif (V9, `test_faillite_mesure`) : 0 faillite sur
 Plafonds restant à 100 % non tenus : voir la décision de l'arbitrage 2 (point 1 accepté : or <= mois 11 et cause unique ; or avant D03 >= 90 %).
 
 - **Accueil 1984, seconde cause mesurée (hors plan)** : 4 parties sur 200 (g7, g8, g108, g144) ont l'or au mois 10 sans naissance au mois 9 : un coup dur tiré ("voiture" au mois 8) occupe la pause du mois 8 (R-CADENCE, le coup dur passe avant la file). Le test admet cette cause, nommée et comptée, en plus de la naissance au mois 9 ; toute autre cause reste un KO. Ces 4 graines sont à signaler au chef de projet : le plan annonçait une cause unique.
-- Mesures finales : 	est_projets CA-L6 : 33 parties sous 8 cartes (seuil 34), 8 à 6 cartes (seuil 10), 0 à 5 ou moins, moyenne 8,07 ; 	est_espacement_vie : 0 paire sur 400 parties, 20 exceptions nommées ; cours 1978-2003 : md5 d'ensemble des 13 séries ee84d50de21f60dc1df7bdadf324533 (P1 et P0), inchangé.
+- Mesures finales : `test_projets` CA-L6 : 33 parties sous 8 cartes (seuil 34), 8 à 6 cartes (seuil 10), 0 à 5 ou moins, moyenne 8,07 ; `test_espacement_vie` : 0 paire sur 400 parties, 20 exceptions nommées ; cours 1978-2003 : md5 d'ensemble des 13 séries `bee84d50de21f60dc1df7bdadf324533` (P1 et P0), inchangé.
+- **Ordre pédagogique 1984 assoupli de 100 % à 90 %** (arbitrage 2) : 18 inversions sur 200 parties (D04 assurance-vie avant D03 emprunt), les mêmes 18 parties que « or après D03 » (naissance au mois 9). La seconde cause de l'or tardif (g7, g8, g108, g144 : voiture au mois 8) est admise dans `test_accueil`, nommée et comptée.
