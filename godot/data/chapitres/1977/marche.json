@@ -1,0 +1,9 @@
+{
+  "_note": "SQUELETTE (lot 13, S1/S2) : segment de marché « avant » du chapitre 1977 : il prolonge VERS L'ARRIÈRE la période P1 (période P0, data/periode_p0.json). Les cours de 1978 et après ne bougent pas (graine propre : aucun tirage de la période de base n'est consommé). Ancrages de 12/1976 : valeurs de développeur (certitude C) à remplacer par docs/57 ; l'indice de décembre 1976 vient de data/series.json (annuel 1976). Les titres cotés dès 1977 reçoivent ici un ancrage de décembre 1976.",
+  "segment": { "depuis": "1977-01", "jusqua": "1977-12", "graine": 19770101, "avant": true },
+  "produits": {
+    "elf": { "ancrages": [["1976-12", 60]] },
+    "loreal": { "ancrages": [["1976-12", 75]] },
+    "peugeot": { "ancrages": [["1976-12", 340]] }
+  }
+}

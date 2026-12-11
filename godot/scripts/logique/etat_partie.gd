@@ -100,9 +100,9 @@ var chapitre_depart: String:
 func demarrer(config: Dictionary = {}) -> Dictionary:
 	_configurer(config)
 	m = m_depart
-	enfants = (config.get("enfants_initiaux", []) as Array).size()   # lot 10a bis : enfants déjà nés du profil (Christine : 2)
-	salaire_base = valeur_table(profil, Dates.annee(ab_courant()))
-	temoins = {"matelas": Portefeuille.new(), "livret": Portefeuille.new(), "indice": Portefeuille.new(), "jeanmi": Portefeuille.new()}
+	enfants = (config.get("enfants_initiaux", []) as Array).filter(func(x: Variant) -> bool: return bool((x as Dictionary).get("a_charge", true))).size()   # lot 13 (M9) : « a_charge: false » = enfant adulte, indépendant : aucun poids sur le budget   # lot 10a bis : enfants déjà nés du profil (Christine : 2)
+	salaire_base = valeur_table(profil, Dates.annee(ab_courant())) * _coef_rampe(ab_courant())
+	temoins ={"matelas": Portefeuille.new(), "livret": Portefeuille.new(), "indice": Portefeuille.new(), "jeanmi": Portefeuille.new()}
 	for k in ["j", "mis", "matelas", "livret", "indice", "jeanmi"]:
 		var serie := []
 		serie.resize(mk.nb_mois())
@@ -235,7 +235,8 @@ func tous() -> Array:
 
 
 func prenom() -> String:
-	return str(config_depart.get("prenom", sal["profils"][profil]["prenoms"].get(id_periode, "")))
+	var pn: Dictionary = sal["profils"][profil]["prenoms"]
+	return str(config_depart.get("prenom", pn.get(id_periode, pn.get("P1", ""))))   # lot 13 : la période dérivée P0 (chapitre 1977) a les prénoms de P1
 
 
 func journaliser(texte: String) -> void:
@@ -268,6 +269,26 @@ func valeur_table(champ: String, x: float) -> float:
 			var v1: float = v.call(t[i + 1])
 			return v0 * pow(v1 / v0, (x - a0) / (a1 - a0))
 	return v.call(t[t.size() - 1])
+
+
+## Rampe de salaire d'un chapitre (lot 13, M-S1 ; config.rampe_salaire = { "depart": 0.55, "fin": "1984-01" }) : coefficient du salaire
+## du profil, linéaire par mois du début de la partie (valeur « depart ») au mois « fin » (1,0 exactement), puis 1,0. Sans clé : 1,0.
+## Le salaire (et celui des témoins : salaire_base est partagé) vaut table × coefficient ; les événements de vie le multiplient comme avant.
+func _coef_rampe(a: int) -> float:
+	var r: Dictionary = config_depart.get("rampe_salaire", {})
+	if r.is_empty():
+		return 1.0
+	var a0 := m_depart + mk.ab_debut
+	var a1 := Dates.lire(str(r["fin"]))
+	if a >= a1 or a1 <= a0:
+		return 1.0
+	var c0 := float(r["depart"])
+	return c0 + (1.0 - c0) * float(maxi(a, a0) - a0) / float(a1 - a0)
+
+
+## Hausse des prix sur 12 mois à la date courante, en % (lot 13 : bloc des prix de l'interface, seuil 5 %).
+func inflation_12_mois() -> float:
+	return Marche.inflation_12_mois(ab_courant())
 
 
 func smn(annee: int) -> float:
@@ -996,7 +1017,12 @@ func _entrer_mois_brut(initial: bool) -> Dictionary:
 
 	# 2-3. Salaire (indexé en janvier) et dépenses, pour le joueur et les 3 témoins
 	if not initial and Dates.mois(a) == 1:
-		salaire_base *= smn(y) / smn(y - 1)
+		if config_depart.has("rampe_salaire"):
+			salaire_base *= valeur_table(profil, y) / valeur_table(profil, y - 1)   # lot 13 (M-S1) : avec une rampe, le salaire suit la colonne du profil (et non le SMIC) : il arrive EXACTEMENT sur la table à la fin de la rampe
+		else:
+			salaire_base *= smn(y) / smn(y - 1)
+	if not initial and config_depart.has("rampe_salaire"):
+		salaire_base *= _coef_rampe(a) / _coef_rampe(a - 1)
 	Foyer.ajuster_salaire(self)
 	var flux := epargne_du_mois()
 	for w in tous():
@@ -1436,6 +1462,8 @@ func _espacer_repetitions(cal: Array) -> Array:
 		if x.get("force", false):
 			continue
 		var trop_proche := false
+		if bool(_type_vie(str(x["type"])).get("une_fois", false)):   # lot 13 : « une_fois » = au plus une occurrence dans la partie (service militaire)
+			trop_proche = gardes.any(func(g: Dictionary) -> bool: return g["type"] == x["type"])
 		for g: Dictionary in gardes:
 			if g["type"] == x["type"] and absi(int(g["m"]) - int(x["m"])) < ecart:
 				trop_proche = true
@@ -1770,8 +1798,9 @@ func evenements() -> Array:
 		for et: Dictionary in Donnees.charger("vitrine").get("etapes", []):
 			var ab := Dates.lire(str(et["mois"]))
 			var i := ab - mk.ab_debut
-			var v := mk.valeur_indice(i)
-			var av := mk.valeur_indice(i - 1)
+			var serie_id := str(et.get("serie", ""))   # lot 13 (M1) : « serie » = id d'un produit du marché (ex. « or ») : {variation} et la courbe lisent ce cours, pas l'indice
+			var v := mk.valeur_indice(i) if serie_id == "" else mk.cours(serie_id, i)
+			var av := mk.valeur_indice(i - 1) if serie_id == "" else mk.cours(serie_id, i - 1)
 			var vals := {"indice": Format.nombre(roundf(v), 0), "indice_avant": Format.nombre(roundf(av), 0),
 				"variation": Format.nombre(absf((v / av - 1.0) * 100.0), 1)}
 			var pause := bool(et.get("pause", false))
@@ -1781,7 +1810,7 @@ func evenements() -> Array:
 			if et.has("courbe"):
 				var c := []
 				for mm in et["courbe"]:
-					c.append({"mois": str(mm), "valeur": mk.valeur_indice(Dates.lire(str(mm)) - mk.ab_debut)})
+					c.append({"mois": str(mm), "valeur": mk.valeur_indice(Dates.lire(str(mm)) - mk.ab_debut) if serie_id == "" else mk.cours(serie_id, Dates.lire(str(mm)) - mk.ab_debut)})
 				ev["courbe"] = c
 			if et.has("mention"):
 				ev["mention"] = str(et["mention"])
@@ -2455,12 +2484,12 @@ func _notifs_rue(notifs: Array, pause: bool) -> void:
 # --- Krach (10/1987) et « un an après » (10/1988) ---
 
 func _est_krach(ev: Dictionary) -> bool:
-	return str(ev.get("type", "")) == "-" and Dates.lire(ev["d"]) == Dates.lire(str(Krach.donnees()["mois_krach"]))
+	return str(ev.get("type", "")) == "-" and Krach.donnees().has("mois_krach") and Dates.lire(ev["d"]) == Dates.lire(str(Krach.donnees()["mois_krach"]))
 
 
 ## Mois (index) de l'interruption datée « Le krach, un an après » ; -1 si la rue est éteinte ou déjà vue.
 func mois_gazette() -> int:
-	if not rue_active() or bool(quartier.get("gazette_vue", false)):
+	if not rue_active() or bool(quartier.get("gazette_vue", false)) or not Krach.donnees().has("mois_un_an_apres"):   # lot 13 (S3) : un chapitre peut n'avoir aucun « un an après » (2004-2008 : le krach de 2008 tombe en fin de plage)
 		return -1
 	return Dates.lire(str(Krach.donnees()["mois_un_an_apres"])) - mk.ab_debut
 
@@ -2473,9 +2502,9 @@ func _instantane_si_krach() -> void:
 	if ev.is_empty() or not _est_krach(ev):
 		return
 	var inst := Krach.instantane(self)
-	if (inst["lignes"] as Array).is_empty():
+	if (inst["lignes"] as Array).is_empty() and Krach.donnees().has("un_an_apres"):   # lot 13 : sans « un an après » (2004), pas d'exemple à comparer
 		var sicav := _fonds_indiciel()
-		inst = Krach.instantane_exemple(sicav, cours(sicav), float(Krach.donnees()["un_an_apres"]["exemple"]["montant_f"]) / Format.TAUX_EURO, ab_courant())
+		inst = Krach.instantane_exemple(sicav, cours(sicav), float(Krach.donnees().get("un_an_apres", {}).get("exemple", {}).get("montant_f", 10000.0)) / Format.TAUX_EURO, ab_courant())
 	inst["patrimoine"] = patrimoine(joueur)   # patrimoine du joueur au même moment (part risquée, titres)
 	instantane_k = inst
 
@@ -2493,7 +2522,7 @@ func _contenu_gazette() -> Dictionary:
 	var inst: Dictionary = instantane_k.duplicate(true)
 	if inst.is_empty():
 		var sicav := _fonds_indiciel()
-		inst = Krach.instantane_exemple(sicav, cours(sicav, mois_krach_index()), float(Krach.donnees()["un_an_apres"]["exemple"]["montant_f"]) / Format.TAUX_EURO,
+		inst = Krach.instantane_exemple(sicav, cours(sicav, mois_krach_index()), float(Krach.donnees().get("un_an_apres", {}).get("exemple", {}).get("montant_f", 10000.0)) / Format.TAUX_EURO,
 			Dates.lire(str(Krach.donnees()["mois_krach"])))
 	return Krach.contenu_gazette(inst, ctx_gazette(inst), ab_courant())
 

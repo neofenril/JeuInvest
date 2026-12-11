@@ -21,7 +21,8 @@
     "texte_attente": "L'euro arrive, internet aussi : cinq ans de plus, et un nouveau siècle."
   },
   "titre": {
-    "accroche": "Ma rue, de 1978 à aujourd'hui",
+    "accroche": "Ma rue, de 1977 à aujourd'hui",
+    "qui": "{prenom}, {age} ans, et {proche}",
     "sous_titre": "L'euro et la bulle · janvier 1999 – décembre 2003"
   }
 }

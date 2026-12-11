@@ -33,6 +33,8 @@
       "plus": "C'est un prêt à l'État, garanti à l'échéance. Le coupon est versé chaque année, à la date anniversaire, et imposé à 16 %. Revendu avant l'échéance, le titre vaut le prix du jour : plus bas si les taux ont monté, plus haut s'ils ont baissé. Simplifié : dans le jeu, la revente se fait au prix d'achat, plus les intérêts courus." },
     "D04": { "produits": ["av"], "titre": "ASSURANCE-VIE", "bouton": "SOUSCRIRE", "compare": ["livret", "pel", "emprunt"],
       "texte": "Félicitations pour {enfants} ! Une question délicate : si vous disparaissiez, {conjointe}, qui n'est pas votre épouse, n'hériterait de rien de vos {e}. L'assurance-vie verse son capital à qui vous désignez, hors succession et sans droits : {conjointe} recevrait {e}. Le fonds en francs a rapporté {taux_av_an_dernier} % l'an dernier ; 4 % de frais à l'entrée.",
+      "rejouer_si_vu": true,
+      "texte_deja_vu": "Félicitations pour {enfants} ! Une question délicate : si vous disparaissiez, {conjointe}, qui n'est pas votre épouse, n'hériterait de rien par succession. Une assurance-vie, elle, va à qui vous désignez, hors succession : {conjointe} recevrait {e}.",
       "ticket_succession": true,
       "ticket": ["Si vous disparaissiez, {conjointe} recevrait :", "par succession", "0 F", "par assurance-vie", "{e}"],
       "ligne_enfant": "Pour {enfants} : pas d'écart sous 275 000 F.",

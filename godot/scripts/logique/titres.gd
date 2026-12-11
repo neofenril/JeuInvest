@@ -240,7 +240,7 @@ static func _condition(id: String, g: Dictionary, p: Dictionary) -> bool:
 			var h_ok := humeur != 2 if str(p.get("bon_pere_humeur", "pas_fachee")) == "pas_fachee" else humeur == 0
 			return ecart > float(p["ecart_min"]) and int(g["projets_realises"]) == 2 and h_ok
 		"golden_boy":
-			return part >= float(p["part_risquee"]) and bool(g["a_vendu_krach"])
+			return not bool(p.get("golden_boy_eteint", false)) and part >= float(p["part_risquee"]) and bool(g["a_vendu_krach"])   # lot 13 : « golden_boy_eteint » (2004 : vendre en octobre 2008 paraît malin en décembre, le blâmer serait faux)
 		"escargots":
 			return bool(g["escargots"]) and ecart < 0.0
 		"fourmi":

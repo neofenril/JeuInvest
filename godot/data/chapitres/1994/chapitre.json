@@ -20,7 +20,8 @@
     "texte_attente": "Le franc vit ses dernières années, à la banque, les actions deviennent une seule famille."
   },
   "titre": {
-    "accroche": "Ma rue, de 1978 à aujourd'hui",
+    "accroche": "Ma rue, de 1977 à aujourd'hui",
+    "qui": "{prenom}, {age} ans, et {proche}",
     "sous_titre": "La Bourse pour tous · janvier 1994 – décembre 1998"
   }
 }
