@@ -1331,7 +1331,7 @@ func _relire_vie_chapitre() -> void:
 	var passes: Array = []
 	var gardes: Array = []
 	for ev: Dictionary in calendrier:
-		var futur_alea := int(ev["m"]) >= m and not bool(ev.get("declenche", false)) and not bool(ev.get("force", false)) and types.has(str(ev["type"]))
+		var futur_alea := int(ev["m"]) >= m and not bool(ev.get("declenche", false)) and not bool(ev.get("force", false)) and str(ev["type"]) not in ["naissance", "mariage"]
 		if futur_alea:
 			continue
 		if int(ev["m"]) < m or bool(ev.get("declenche", false)):
