@@ -17,6 +17,8 @@ var ab_debut: int        # janvier de la première année
 var ab0: int             # décembre précédent (case 0)
 var _rng: Hasard              # flux de base de la période
 var _flux: Array = []         # [[case de départ, Hasard]] : prolongation (lot 10a) puis segments de chapitre, triés
+var _avant: Hasard = null     # lot 13 (P0) : flux du segment « avant » (cases avant le début de la période de base)
+var _i_base := 0             # case de décembre précédant la période de base (0 sans segment « avant »)
 var indice := PackedFloat64Array()
 var prix: Dictionary = {}    # id -> PackedFloat64Array (NAN avant la disponibilité)
 var infos: Dictionary = {}   # id -> description du produit
@@ -48,6 +50,11 @@ func _init(p: Dictionary) -> void:
 		_flux.append([Dates.ab(int(ext["depuis"]) - 1, 12) - ab0, Hasard.new(int(ext["graine"]))])
 	# Segments de chapitre (lot 11, S4 ; marche.json) : chacun tire dans son propre flux, à partir de décembre qui précède.
 	for s: Dictionary in p.get("segments", []):
+		if bool(s.get("avant", false)):
+			# Lot 13 (S2) : segment placé AVANT la période de base (debut_base) : flux propre, les tirages de la période de base ne bougent pas
+			_avant = Hasard.new(int(s["graine"]))
+			_i_base = Dates.ab(int(p.get("debut_base", debut)) - 1, 12) - ab0
+			continue
 		_flux.append([Dates.lire(str(s["depuis"])) - 1 - ab0, Hasard.new(int(s["graine"]))])
 	_flux.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
 	var annuel: Dictionary = Donnees.series()["annuel"]
@@ -56,6 +63,8 @@ func _init(p: Dictionary) -> void:
 	var anc := {}
 	var annuels := {}
 	for y in range(debut - 1, debut + annees):
+		if not annuel.has(str(y)):
+			continue
 		var i := Dates.ab(y, 12) - ab0
 		anc[i] = log(float(annuel[str(y)][0]))
 		annuels[i] = true
@@ -106,13 +115,15 @@ func _init(p: Dictionary) -> void:
 		elif pr["type"] == "sicav":
 			# gestion : le produit de la période, sinon le catalogue, sinon la règle commune (lot 11, S4)
 			var gestion := float(pr.get("gestion", Donnees.produit(str(pr["id"])).get("gestion", Donnees.regles()["sicav"]["gestion"])))
-			var i_debut := maxi(0, Dates.lire(str(pr["dispo"])) - 1 - ab0) if pr.has("dispo") else 0
+			var i_debut := maxi(0, Dates.lire(str(pr["dispo"])) - 1 - ab0) if pr.has("dispo") else _i_base
 			prix[pr["id"]] = _fonds(i_debut, Format.vers_euros(float(pr["vl0"]), pr.get("devise", "€")), gestion, annuel)
 
 
 ## Pont brownien en log entre des points [[i, x], ...] triés ; cases hors des points = null.
 ## Hasard du flux qui couvre le pont commençant à la case i0 (flux de base, prolongation de 1993, segments de chapitre).
 func _tirage(i0: int) -> Hasard:
+	if _avant != null and i0 < _i_base:
+		return _avant
 	var h := _rng
 	for f: Array in _flux:
 		if i0 >= int(f[0]):
@@ -217,6 +228,9 @@ func _fonds(debut_i: int, vl_debut: float, gestion: float, annuel: Dictionary) -
 	vl.resize(n_cases)
 	vl.fill(NAN)
 	vl[debut_i] = vl_debut
+	for i in range(debut_i - 1, -1, -1) if (_i_base > 0 and debut_i == _i_base) else []:   # lot 13 (P0) : cases avant la base, remontées à partir de la valeur de départ (rien avant sans segment « avant »)
+		var d0 := float(annuel[str(Dates.annee(ab0 + i + 1))][1]) / 100.0
+		vl[i] = vl[i + 1] / (indice[i + 1] / indice[i] * (1.0 + d0 / 12.0) * (1.0 - gestion / 100.0 / 12.0))
 	for i in range(debut_i + 1, n_cases):
 		var d := float(annuel[str(Dates.annee(ab0 + i))][1]) / 100.0
 		vl[i] = vl[i - 1] * indice[i] / indice[i - 1] * (1.0 + d / 12.0) * (1.0 - gestion / 100.0 / 12.0)
@@ -277,6 +291,12 @@ static func rdt_dividende(annee: int) -> float:
 
 static func inflation(annee: int) -> float:
 	return float(Donnees.series()["inflation"].get(str(annee), 0.0))
+
+
+## Hausse des prix « sur 12 mois » lisible par l'interface (lot 13, docs/59 §4.2) : le taux d'inflation de l'année de la date a
+## (series.json > inflation, moyenne annuelle), en %, comme le relevé de décembre (« les prix ont monté de 13,6 % »).
+static func inflation_12_mois(a: int) -> float:
+	return inflation(Dates.annee(a))
 
 
 ## IPC annuel, base 100 en 2025 (valeur placée en janvier).

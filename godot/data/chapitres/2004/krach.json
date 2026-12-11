@@ -1,0 +1,25 @@
+{
+  "_note": "« La bulle, un an après » (09/2003) : même mécanique que « Le krach, un an après » de 1984 (modale à 3 barres, scripts/logique/krach.gd lu par EtatPartie) ; mois_krach = mois de la modale de la vitrine (09/2002, vitrine.json), mois_un_an_apres = 09/2003. Pas de tableau de 7 jours : « jours » est vide. Le texte est SANS CHIFFRE : avec la série (09/2003 = 3 135,0 contre 2 777,4 en 09/2002 : +12,9 %, A), la Bourse a regagné du terrain sans retrouver ses sommets (6 625 en 08/2000) ; le creux de 03/2003 (2 618,5) est sous 09/2002 (docs/55 §3.2) ; test_chapitre_1999 vérifie ces trois comparaisons. C'est l'exemple inverse de 1995 (pas de rebond) : trois « un an après » de signes différents interdisent toute règle de timing (docs/51 §3.7).",
+  "indice_nom": "Indice de la Bourse de Paris",
+  "arrondi_points": 5,
+  "jours": [],
+  "mois_krach": "2007-09",
+  "mois_un_an_apres": "2008-09",
+  "un_an_apres": {
+    "titre": "LA BULLE, UN AN APRÈS",
+    "texte": "Un an après, la Bourse a regagné du terrain, sans retrouver ses sommets. Elle était pourtant descendue plus bas, en mars 2003 : nul ne sait où une baisse s'arrête.",
+    "garde_fou": "Un seul exemple, pas une règle.",
+    "legende_renforce": "{mise} de plus engagés",
+    "mention": "Exemple : vous n'aviez ni actions ni SICAV en septembre 2002.",
+    "bouton": "J'AI COMPRIS",
+    "titres_barres": {
+      "vendu": "TOUT VENDU",
+      "rien": "RIEN FAIT",
+      "renforce": "RENFORCÉ"
+    },
+    "exemple": {
+      "montant_f": 6560,
+      "renfort_part": 0.5
+    }
+  }
+}

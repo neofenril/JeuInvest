@@ -1,0 +1,27 @@
+{
+  "id": "2004",
+  "ouvert": false,
+  "version_contenu": 1,
+  "_note": "SQUELETTE (lot 13, S1, comme les squelettes du lot 11) : copie décalée de 1999 (dates + 60 mois), Christine ou Gérard venus de 1999, période de marché P1 (segment data/chapitres/2004/marche.json sans ancrage de titre : l'indice suit data/series.json). Jouable de bout en bout, jamais visible du joueur (ouvert: false). À remplacer en entier par l'équipe du chapitre (docs/lots/lot_13.md §1.3).",
+  "config": { "periode": "P1", "profil": "christine", "debut": "2004-01", "fin": "2008-12", "banquier": true, "naissances_aleatoires": false, "sexe": "f", "age": 49, "marie": true,
+    "proche": { "prenom": "Patrick", "sexe": "h", "lien": "conjoint", "annees_ensemble": 25 },
+    "enfants_initiaux": [ { "prenom": "Aurélie", "age": 23 }, { "prenom": "Julien", "age": 20 } ] },
+  "graine_test": 11,
+  "depart_F": { "cc": 12000, "livret": 75000 },
+  "_depart_F": "Christine (docs/51 §3.1) : 12 000 F sur le compte courant, 75 000 F sur un Livret A déjà ouvert (départ à égalité avec Tata Livret ; relevé de 60 000 à 75 000 F à la phase 2 : le plafond du Livret A, 100 357 F, est alors atteint par Tata avant la fin du chapitre, ce qui ramène R-MIROIR sous 0,25 point). Le Livret A est présenté en rattrapage au mois 1 (produit de base non vu). Les enfants du profil (Aurélie, 18 ans, et Julien, 15 ans) pèsent 2 x 9 % sur le budget : épargne du profil 30 % - 18 % = 12 % possibles.",
+  "vitesse_depart": 1,
+  "_naissance": "Pas de bloc « naissance » ici : une naissance scriptée exige une date. Jumeaux : evenements_vie.json > naissance > jumeaux_proba ; naissances aléatoires impossibles en pratique (âge de 25 à 40 ans, Gérard a 41 ans en 01/1999).",
+  "_moments": "Moments forts : F8 ou triple toucher sur la date saute au mois qui précède le prochain. 1999-12 : l'an 2000 en fanfare ; 2000-10 : donation ; 2001-01 : ETF ; 2001-09 : 11 septembre ; 2002-09 : la bulle a éclaté ; 2003-09 : un an après ; 2003-12 : fin.",
+  "moments": ["2004-12", "2005-10", "2006-01", "2006-09", "2007-09", "2008-09", "2008-12"],
+  "cadence": { "budgets": { "classiques": 15, "cartes": 10, "projets": 6, "gazette": 1 } },
+  "banquier": { "nom": "M. LEFRANC", "relais": { "d": "2007-03", "nom": "MME MOREL", "portrait": "morel" } },
+  "journal": {  "nom": "LA GAZETTE", "prix": "1,10 €", "bandeau": "SPÉCIAL" },
+  "passage": {
+    "_note": "SQUELETTE (lot 13, S1, comme les squelettes du lot 11) : copie décalée de 1999 (dates + 60 mois), Christine ou Gérard venus de 1999, période de marché P1 (segment data/chapitres/2004/marche.json sans ancrage de titre : l'indice suit data/series.json). Jouable de bout en bout, jamais visible du joueur (ouvert: false). À remplacer en entier par l'équipe du chapitre (docs/lots/lot_13.md §1.3).",
+    "texte_attente": "L'euro arrive, internet aussi : cinq ans de plus, et un nouveau siècle."
+  },
+  "titre": {
+    "accroche": "Ma rue, de 1978 à aujourd'hui",
+    "sous_titre": "Les années subprimes · janvier 2004 – décembre 2008"
+  }
+}

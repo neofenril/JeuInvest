@@ -190,7 +190,13 @@ static func _proposer(e: EtatPartie, id: String, echeance: int, historique := fa
 	# R-UNE-FOIS (lot 10a, C4) : un produit déjà vu n'est jamais représenté
 	var prods: Array = _pres(id).get("produits", [])
 	if not prods.is_empty() and prods.all(func(p: Variant) -> bool: return produits_vus(e).has(p)):
-		return
+		if not bool(_pres(id).get("rejouer_si_vu", false)):
+			return
+		# Lot 13 (M4) : une présentation « rejouer_si_vu » (D04 : l'assurance-vie à la naissance) est rejouée même si le produit a été vu
+		# dans un chapitre précédent, avec son « texte_deja_vu » s'il existe.
+		if not b.has("deja_vu"):
+			b["deja_vu"] = {}
+		b["deja_vu"][id] = true
 	b["en_file"][id] = true
 	e.file.append({"kind": "banquier", "id": id, "m": e.m, "prio": 1 if historique else 3, "source": "banque",
 		"echeance": echeance, "historique": historique, "accueil": accueil})
@@ -537,6 +543,7 @@ static func variables(e: EtatPartie) -> Dictionary:
 	v["taux_livret"] = taux_txt(tl)
 	v["interets_cc"] = mt.call(cc_ex * tl / 100.0)
 	v["inflation"] = str(int(round(Marche.inflation(y))))
+	v["inflation_12m"] = Format.nombre(Marche.inflation_12_mois(a), 1)   # lot 13 : une décimale, comme l'interface (« 13,6 »)
 	v["plafond"] = mt.call(Marche.plafond_livret(a))
 	# PEL : versement d'exemple d'environ 30 % de l'épargne du mois (300 à 1 000 F)
 	var tp: Array = Produits.taux_pel(a)
@@ -755,6 +762,8 @@ static func contenu(e: EtatPartie, id: String) -> Dictionary:
 	var cle_texte := "texte"
 	if id == "D02" and e.joueur.livret < 3.0 * float(e.depenses()["total"]) and pr.has("texte_sans_coussin"):
 		cle_texte = "texte_sans_coussin"
+	if pr.has("texte_deja_vu") and e.banque.get("deja_vu", {}).has(id):
+		cle_texte = "texte_deja_vu"
 	c["texte"] = _remplir(pr[cle_texte], v, id)
 	c["mots"] = nb_mots(c["texte"])
 	c["note"] = str(donnees()["phrase_coussin"]) if pr.get("risque", false) and coussin_mois(e) < 3.0 else ""

@@ -87,8 +87,8 @@
     { "id": "actions", "type": "action", "nom": "Actions individuelles", "court": "Actions", "secteur": "Entreprises cotées",
       "beta": 1.1, "volSpe": 0.22, "ecartDiv": 0, "_certDiv": "C", "devise": "F", "dispo": "1994-01", "flux_propre": true,
       "_note": "Lot 12 S2 (lot_12.md §0.3) : la FAMILLE « actions individuelles » (Peugeot, L'Oréal, BNP… en exemples), un seul produit du joueur à partir de 1994 : une action représentative, bêta 1,1, volatilité propre 0,22, dividende = marché + écart 0. Ancrages docs/53 : 12/1993 = 300 F, 12/1998 = 551 F, 12/2003 = 492 F (C ; les fins de chapitre sont ancrées pour que la dispersion reste raisonnable). Après son ancrage elle suit l'indice avec son bruit propre, tiré dans un flux privé (flux_propre) : aucun cours existant ne change.",
-      "ancrages": [["1993-12", 300], ["1998-12", 551], ["2003-12", 492]] },
-    { "id": "or", "type": "sicav", "suit": "or", "nom": "L'or (pièces et lingots)", "court": "Or", "dispo": "1984-01",
+      "ancrages": [["1993-12", 300], ["1998-12", 551], ["2003-12", 492], ["2008-12", 439.5]] },
+    { "id": "or", "type": "sicav", "suit": "or", "nom": "L'or (pièces et lingots)", "court": "Or", "dispo": "1977-01",
       "entree": 5, "gestion": 0, "pea": false, "courtage": false,
       "_note": "Lot 12 S3 (lot_12.md §0.4) : la valeur de la part suit le cours de l'or (series.json > or, euros par once), sans aucun tirage. Entrée 5 % (prime et commission, C), aucun frais de gestion, aucun dividende ; taxe forfaitaire à la vente (regles.json > metaux)." }
   ],

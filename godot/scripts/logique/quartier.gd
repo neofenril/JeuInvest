@@ -398,12 +398,20 @@ static func notifications_du_mois(ab: int, q_in: Dictionary, ctx: Dictionary, ru
 		else:
 			kio.append(k)
 
+	# Lot 13 (B') : une manchette de kiosque « sobre: true » (ex. le tsunami) rend sobre son mois et le suivant pour les AUTRES bulles
+	# (voisin, rang) ; la manchette elle-même s'affiche à son mois.
+	var calme := false
+	for k2 in r["kiosque"]:
+		if bool(k2.get("sobre", false)):
+			var mk2 := Dates.lire(str(k2["mois"]))
+			if ab == mk2 or ab == mk2 + 1:
+				calme = true
 	var notifs: Array = []
 	if not ctx.get("pause", false) and not ctx.get("sobre", false):   # sobre : lot 12 D11, aucune bulle de la rue ce mois et le suivant
 		var relation := str(ctx.get("relation", q["relation"]))
 		var rang_ok: bool = ab >= Dates.lire(str(b["rang_premier_mois"])) \
 			and ab - int(q["dernier_rang"]) >= int(b["rang_ecart_mois"]) and relation != q["relation"]
-		if rang_ok:
+		if rang_ok and not calme:
 			var devant := relation == "devant"
 			notifs.append({"type": "rang", "source": "rue", "cls": "gain" if devant else "perte",
 				"titre": str(r["classement"]["titre_rang"]),
@@ -411,7 +419,7 @@ static func notifications_du_mois(ab: int, q_in: Dictionary, ctx: Dictionary, ru
 				"rang": int(ctx.get("rang", 0))})
 			q["relation"] = relation
 			q["dernier_rang"] = ab
-		elif not vivants.is_empty() and ab - int(q["dernier_voisin"]) >= int(b["voisin_ecart_mois"]):
+		elif not calme and not vivants.is_empty() and ab - int(q["dernier_voisin"]) >= int(b["voisin_ecart_mois"]):
 			var c: Dictionary = vivants[0]
 			notifs.append(_notif_voisin(c, ctx, r))
 			q["dernier_voisin"] = ab

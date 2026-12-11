@@ -27,7 +27,8 @@
       "sinon_bulle": "Le fils Moreau est passé chef d'atelier. Les cours du soir, paraît-il." }
   },
   "titre": {
-    "accroche": "Ma rue, de 1978 à aujourd'hui",
+    "accroche": "Ma rue, de 1977 à aujourd'hui",
+    "qui": "{prenom}, {age} ans, et {proche}",
     "sous_titre": "Le franc fort · janvier 1989 – décembre 1993"
   }
 }

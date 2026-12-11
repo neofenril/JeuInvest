@@ -137,6 +137,8 @@ static func taux_rachat_av(age: int, ouverture_ab := -1) -> float:
 ## quand la date d'ouverture est connue et postérieure, sinon celle des contrats 1983-1989.
 static func table_rachat_av(ouverture_ab := -1) -> Array:
 	var av: Dictionary = params()["av"]
+	if ouverture_ab >= 0 and av.has("rachat_avant_1983") and ouverture_ab < Dates.lire(str(av.get("rachat_avant_1983_depuis", "1983-01"))):
+		return av["rachat_avant_1983"]   # lot 13 : contrats d'avant 1983, gains exonérés
 	if ouverture_ab >= 0 and av.has("rachat_1990") and ouverture_ab >= Dates.lire(str(av.get("rachat_1990_depuis", "1990-01"))):
 		return av["rachat_1990"]
 	return av["rachat"]

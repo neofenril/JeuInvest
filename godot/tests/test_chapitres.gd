@@ -110,7 +110,7 @@ func _tests_cache() -> void:
 func _tests_index() -> void:
 	_restaurer()   # les quatre chapitres du jeu
 	var tous := Donnees.chapitres(true)
-	verifier("chapitres() : quatre chapitres ouverts (1984, 1989, 1994 et 1999 depuis le lot 12-F) ; chapitres(true) en compte 4 ; « ouvert » lu dans chapitre.json", Donnees.chapitres().size() == 4 and tous.size() == 4 and bool(tous[2]["ouvert"]) and bool(tous[3]["ouvert"]) and str(Donnees.chapitres()[0]["id"]) == "1984" and str(Donnees.chapitres()[1]["id"]) == "1989" and str(Donnees.chapitres()[3]["id"]) == "1999" and str(Donnees.chapitres()[1]["marche"]) == "P1")
+	verifier("chapitres() : quatre chapitres ouverts (1984, 1989, 1994 et 1999 depuis le lot 12-F) ; chapitres(true) en compte 6 (1977 et 2004, squelettes du lot 13, fermés) ; « ouvert » lu dans chapitre.json", Donnees.chapitres().size() == 4 and tous.size() == 6 and not bool(tous[0]["ouvert"]) and not bool(tous[5]["ouvert"]) and bool(tous[3]["ouvert"]) and bool(tous[4]["ouvert"]) and bool(tous[1]["ouvert"]) and str(Donnees.chapitres()[0]["id"]) == "1984" and str(Donnees.chapitres()[1]["id"]) == "1989" and str(Donnees.chapitres()[3]["id"]) == "1999" and str(Donnees.chapitres()[1]["marche"]) == "P1")
 	verifier("premiere_annee = 1977 ; derniere_annee = 2003 (1994 et 1999 ouverts au lot 12-F)", Donnees.premiere_annee() == 1977 and Donnees.derniere_annee() == 2003)
 	verifier("chapitre_de aux bornes : 1983-12 vide, 1984-01 et 1988-12 = 1984, 1989-01 et 1993-12 = 1989, 1994-01 et 1998-12 = 1994, 1999-01 et 2003-12 = 1999, 2004-01 vide",
 		Donnees.chapitre_de(Dates.lire("1983-12")) == "" and Donnees.chapitre_de(Dates.lire("1984-01")) == "1984"
