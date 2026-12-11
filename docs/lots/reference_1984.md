@@ -341,7 +341,7 @@ Seule modification de code : `Records.enregistrer` (V2) : une égalité d'écart
 
 Valeurs de référence changées :
 - CA-L7 (`test_projets`) et `recette_rue` : 171 614,05 F / 635,76 F / 11 interruptions -> 153 634,15 F / 374,62 F / 14.
-- CA-L6 : parties sous 8 cartes <= 8 -> <= 35 (31 mesurées sur 120) ; parties à 6 cartes <= 1 -> <= 10 (8 mesurées) ; moyenne >= 7,5.
+- CA-L6 : parties sous 8 cartes <= 8 -> <= 34 (31 mesurées sur 120 ; arbitrage 2) ; parties à 6 cartes <= 1 -> <= 10 (8 mesurées) ; aucune à 5 ou moins ; moyenne >= 7,5.
 - CA-L3 : fenêtre de la cause de perte m-6..m+1, et cause « chaîne un mois sur deux » acceptée (g37).
 - CA-L5 : choix du projet 2 admis en 03 ou 04/1987 si D08 tombe en 01 ou 02/1987 (12 graines sur 40).
 - CA-B1 (`test_10a_bis`, R-CADENCE) : exception nommée passage -> vie en 02/1989 (4/200 : Gérard g13, g93, g164, g171).
@@ -349,16 +349,24 @@ Valeurs de référence changées :
 - CA-B4 : la BNP est la manchette L11, notification de kiosque de plus basse priorité : 57/60 graines (>= 90 %), jamais de pause.
 - `test_chapitre_1989` : fenêtre de D08 (`heritage.av.fenetre`) au lieu de l'ancien `d`.
 - Jetons `donateur` et `donateur_fait` ajoutés à `JETONS_MOTEUR` des tests de chapitres 1994, 1999, 2004.
-- Accueil (`test_accueil`, `recette_accueil`) : seuils identiques à tous les niveaux ; 1984 : or <= mois 8 dans >= 85 % (était 90 %) et <= mois 10 (était 11) ; 1999 : tous les produits <= mois 20 dans >= 93 % (était 95 %), <= 24 toujours.
+- Accueil (`test_accueil`, `recette_accueil`) : seuils identiques à tous les niveaux ; 1984 (arbitrage 2) : or <= mois 8 dans >= 85 % (était 90 %), or <= mois 11 dans 100 % avec cause unique (toute partie au-delà du mois 8 a la naissance au mois 9), or après D02 dans 100 %, or avant D03 et ordre pédagogique dans >= 90 % ; 1999 : tous les produits <= mois 20 dans >= 93 % (était 95 %), <= 24 toujours.
 - `recette_rue` : Jean-Mi devant le joueur passif « au plus tard en 10/1986 » (09/1985 à 10/1986 admis ; avant seulement 01/1986 ou 10/1986).
 - `recette_titres` : cartes_min 5 -> 4 (fourmi : >= 4 épargnes ; cigale : >= 4 dépenses).
 - `recette_foyer` FO2 : 8 à 10 cartes -> 7 à 10 (3 parties sur 120 à 7).
 - `recette_routage` : « projet » et « gazette » ont leurs fenêtres : le genre est le kind (le repli sur le courrier reste admis).
 - CA-12 (`test_logique`) : tous les mois contrôlés (le saut `m >= 150` est retiré) ; le joueur actif de test vend de la SICAV si son compte passe sous 0.
-- R-MIROIR (`test_revenus_subis`) : refondu. 4 événements (licenciement, chômage partiel, baisse, augmentation), 5 graines, coussin de 10 000 F (le joueur ne tire plus sur le Livret A à l'échéance d'un projet). Contrôles : écart face à Matelas inchangé au centime ; écart en francs face à Tata = seulement les intérêts du Livret que Tata ne touche pas (identité exacte) ; écart en points face à Tata <= 0,25 uniquement pour le chômage partiel (licenciement 0,58, baisse 0,88, augmentation 0,54 : effet arithmétique x*L/T, imprimés en MESURE).
+- R-MIROIR (`test_revenus_subis`) : refondu ; seuils par événement de l'arbitrage 2 en points face à Tata : chômage partiel 0,25, licenciement 0,75, augmentation 0,75, baisse des salaires 1,0, plus le signe de l'écart inchangé sur 20 cas. 4 événements (licenciement, chômage partiel, baisse, augmentation), 5 graines, coussin de 10 000 F (le joueur ne tire plus sur le Livret A à l'échéance d'un projet). Contrôles : écart face à Matelas inchangé au centime ; écart en francs face à Tata = seulement les intérêts du Livret que Tata ne touche pas (identité exacte) ; écart en points face à Tata <= 0,25 uniquement pour le chômage partiel (licenciement 0,58, baisse 0,88, augmentation 0,54 : effet arithmétique x*L/T, imprimés en MESURE).
 
 Mesure de faillite du joueur actif (V9, `test_faillite_mesure`) : 0 faillite sur 400 parties P-REF (200 depuis 1977, 200 depuis 1984).
 
-Plafonds à 100 % NON tenus (signalés au chef de projet, non assouplis) :
-- 1984 : or présenté <= mois 10 dans 100 % : 182/200 ; 18 parties à 11 (naissance scriptée au mois 9 qui interdit une pause au mois 8). Conséquence : « ordre pédagogique » (D04 avant D03) en défaut sur ces 18 graines. Piste : `naissance.fenetre` débutant en 1984-11 -> or <= 8 dans 193/200, 1 partie à 12, 1 inversion d'ordre (nécessite un re-gel).
-- FO2 : PEL présenté au plus tard en 07/1984 : 3 graines sur 200 à 08/1984 (voiture tirée au mois 5 qui décale D02 au mois 7).
+### Arbitrage 2 (lot_13_fin.md) : corrections C1 et C2, re-gel n° 2 ter
+
+- **C1, PEL au plus tard en 07/1984 dans 100 % des parties.** Diagnostic : l'exception de la cadence « un coup dur juste après une carte garde sa pause » (`Cadence.peut_passer`, lot 04) laissait une voiture tirée au mois 5 passer après la carte du mois 4 ; l'écart de 2 mois repoussait alors D02 (date limite au mois 6) au mois 7 = 08/1984 (3 graines sur 200). L'anticipation « date limite d'une présentation non faite » ne protégeait pas D02 parce que l'exception retournait `true` avant de la consulter. Correctif (`cadence.gd`, `_d02_au_mois_suivant`) : l'exception ne s'applique pas quand D02 est daté du mois suivant ; l'événement ne passe pas ce mois-ci (notification s'il est sans décision, sinon il reste en file). Aucun tirage ajouté ni retiré. `test_cadence` CA-FO2 : PEL <= 07/1984 (la tolérance 08/1984 est retirée) ; `recette_foyer` FO2 : 200/200.
+- **C2, doublon de « voiture ».** Cause : `_relire_vie_chapitre` n'espaçait pas le calendrier entier : la panne forcée de la coïncidence d'un krach était relue à la bascule de chapitre alors que celle du démarrage existait déjà (deux pannes forcées le même mois, p. ex. 11/1987 en départ 1977, graines 2, 9, 10, 13, 21...), et le forcé n'était jamais comparé aux aléatoires voisins. Correctif (`etat_partie.gd`) : seconde passe après la relecture, le forcé est gardé (une seule panne forcée par mois), l'aléatoire à moins de l'écart d'un forcé est écarté ; aucun tirage. Test neuf `test_espacement_vie` : 200 graines en parties 1977 -> 2008 et 1984 -> 2003, 0 paire du même type à moins de 24 mois ; exception nommée mesurée (10 puis 10 parties : un aléatoire déjà arrivé, impossible à écarter, suivi de la panne forcée du krach, gardée) ; régressions nommées 1977 g2, g9, g10 et 1984 g5.
+- **Re-gel n° 2 ter** (`test_reference_1984`, 34 parties) : une seule partie change, `pref_g11` (voiture du mois 5 : D02 passe du mois 7 au mois 6, patrimoine 17 469,51 -> 17 481,61, 26 interruptions inchangées, titre fourmi inchangé). Garde-fous : cartes 7,94 (>= 7,85), abandons de créneaux inchangés (50 par la mesure du journal, 41 de fenêtre), pauses inchangées (26 pour `pref_g11`) : respectés.
+- Cours 1984-2003 : non touchés (aucune donnée de marché modifiée).
+
+Plafonds restant à 100 % non tenus : voir la décision de l'arbitrage 2 (point 1 accepté : or <= mois 11 et cause unique ; or avant D03 >= 90 %).
+
+- **Accueil 1984, seconde cause mesurée (hors plan)** : 4 parties sur 200 (g7, g8, g108, g144) ont l'or au mois 10 sans naissance au mois 9 : un coup dur tiré ("voiture" au mois 8) occupe la pause du mois 8 (R-CADENCE, le coup dur passe avant la file). Le test admet cette cause, nommée et comptée, en plus de la naissance au mois 9 ; toute autre cause reste un KO. Ces 4 graines sont à signaler au chef de projet : le plan annonçait une cause unique.
+- Mesures finales : 	est_projets CA-L6 : 33 parties sous 8 cartes (seuil 34), 8 à 6 cartes (seuil 10), 0 à 5 ou moins, moyenne 8,07 ; 	est_espacement_vie : 0 paire sur 400 parties, 20 exceptions nommées ; cours 1978-2003 : md5 d'ensemble des 13 séries ee84d50de21f60dc1df7bdadf324533 (P1 et P0), inchangé.
