@@ -224,15 +224,24 @@ func _cause_perte(g: int, politique: String, idx: int) -> Dictionary:
 	var proches: Array = []
 	for it: Dictionary in e.banque["interruptions_liste"]:
 		var mi := int(it["m"]) - e.m_depart
-		if mi >= m_evt - 6 and mi <= m_evt:
+		if mi >= m_evt - 6 and mi <= m_evt + 1:
 			proches.append("%s@%d" % [str(it["id"]), mi])
 	var ok := false
+	# Lot 13 (re-gel n° 2 bis) : seconde cause admise, « chaîne un mois sur deux » : pauses aux mois m−1 et m−3 (R-CADENCE : une pause tous les 2 mois) et le créneau m+1 pris par une
+	# présentation datée en retard (g37 : naissance@14 D04@16 C02@18 puis D06@20) ; le coup dur du mois 19 ne trouve plus de créneau libre et devient une notification.
+	var chaine := 0
+	for s2 in proches:
+		var ms2 := int(str(s2).split("@")[1])
+		if ms2 == m_evt - 1 or ms2 == m_evt - 3 or ms2 == m_evt + 1:
+			chaine += 1
+	if chaine == 3:
+		ok = true
 	for s in proches:
 		if str(s).begins_with("R_or@") or str(s).begins_with("D03@"):
 			var ms := int(str(s).split("@")[1])
 			if ms >= m_evt - 5:
 				ok = true
-	return {"ok": ok, "txt": "coup dur mois %d ; pauses des 3 mois précédents : %s" % [m_evt, " ".join(PackedStringArray(proches))]}
+	return {"ok": ok, "txt": "coup dur mois %d ; pauses des 6 mois précédents et du mois suivant : %s" % [m_evt, " ".join(PackedStringArray(proches))]}
 
 
 func _tests_coup_dur() -> void:
@@ -271,7 +280,7 @@ func _tests_coup_dur() -> void:
 	verifier("CA-L3 : chaque cas « carte puis vie » est une carte au mois m − 1 puis un événement de vie au mois m avec sa pause (interruption comptée)", cas_ok)
 	# Amendé (lot 12, §10.2) : « aucun » → au plus 6 cas (mesuré 6), chacun avec R_or ou D03 dans les 5 mois précédents (3 mois pour 3 cas sur 6, 4 à 5 mois pour les 3 autres : chaîne R_or 8 → D03 10 → C03 12 → coup dur bloqué ; saturation des mois 6 à 13 de 1984).
 	print("    CAUSES CA-L3 : %s" % detail)
-	verifier("CA-L3 : 40 graines × 3 politiques : au plus 6 événements de vie qui ouvrent une modale cartes éteintes deviennent une notification cartes allumées (%d), chacun avec R_or ou D03 dans les 5 mois précédents (%d sans cette cause)" % [perdus, sans_cause], perdus <= 6 and sans_cause == 0, detail.left(600))
+	verifier("CA-L3 : 40 graines × 3 politiques : au plus 6 événements de vie qui ouvrent une modale cartes éteintes deviennent une notification cartes allumées (%d), chacun avec R_or ou D03 dans les 5 mois précédents, ou une chaîne de pauses un mois sur deux qui prend le créneau (%d sans cause)" % [perdus, sans_cause], perdus <= 6 and sans_cause == 0, detail.left(600))
 	# L'exception « carte → vie » est la seule dérogation nouvelle : un coup dur le mois d'après une carte garde sa pause
 	var e := _nouvelle(7)
 	e.banque["derniere_interruption"] = 10
@@ -319,8 +328,8 @@ func _tests_eteint() -> void:
 		and e1.ligne_projet_guichet() == "" and e1.projets_passes().is_empty())
 	StrategieTest.aller_a(e1, Dates.lire("1989-01"), true)
 	var patr := e1.patrimoine(e1.joueur) * F
-	verifier("CA-L7 : référence (graine 7, joueur actif) : 171 614,05 F (169 947,55 F avant le lot 13), frais 635,76 F, 12 interruptions (172 139,25 / 870,08 / 11 avant le lot 12 : l'or décale D03)",
-		absf(patr - 171614.05) < 0.005 and absf(e1.frais_payes() * F - 635.76) < 0.005 and int(e1.banque["interruptions"]) == 11, "%.2f F" % patr)
+	verifier("CA-L7 : référence (graine 7, joueur actif) : 153 634,15 F, frais 374,62 F, 14 interruptions (re-gel n° 2 bis ; avant : 171 614,05 F / 635,76 F / 11 ; valeurs de test_reference_1984 et de test_foyer)",
+		absf(patr - 153634.15) < 0.005 and absf(e1.frais_payes() * F - 374.62) < 0.005 and int(e1.banque["interruptions"]) == 14, "%.2f F" % patr)
 
 
 # ---------------------------------------------------------------------
@@ -354,6 +363,7 @@ func _tests_projets_dates() -> void:
 	var ok_un := true
 	var detail := ""
 	var liste1 := {}
+	var retards_d08 := 0
 	for g in range(1, 41):
 		var e := _nouvelle(g, true, true)
 		var choix := {}
@@ -371,11 +381,21 @@ func _tests_projets_dates() -> void:
 			e.avancer()
 		var m1 := int(choix.get("P1", -99))
 		var m2 := int(choix.get("P2", -99))
-		if absi(m1 - _m(e, "1984-03")) > 1 or m2 < _m(e, "1987-01") or m2 > _m(e, "1987-02"):
+		# Lot 13 vie (re-gel n° 2 bis) : l'héritage (D08) est tiré dans une fenêtre et tombe en 01 ou 02/1987 dans certaines graines : la pause de D08 occupe le créneau de la fenêtre du
+		# projet 2 (01-02/1987), le choix passe au premier mois libre (R-CADENCE : une pause tous les 2 mois), soit 03 ou 04/1987. Cause vérifiée dans la liste des interruptions.
+		var d08_en_fenetre := false
+		for it: Dictionary in e.banque["interruptions_liste"]:
+			if str(it["id"]) == "D08" and int(it["m"]) >= _m(e, "1987-01") and int(it["m"]) <= _m(e, "1987-02"):
+				d08_en_fenetre = true
+		var m2_ok := m2 >= _m(e, "1987-01") and (m2 <= _m(e, "1987-02") or (d08_en_fenetre and m2 <= _m(e, "1987-04")))
+		if m2 > _m(e, "1987-02") and m2_ok:
+			retards_d08 += 1
+		if absi(m1 - _m(e, "1984-03")) > 1 or not m2_ok:
 			ok_dates = false
 			detail += "g%d : %d / %d ; " % [g, m1 - _m(e, "1984-03"), m2 - _m(e, "1987-01")]
 		liste1[g] = [m1, m2]
-	verifier("CA-L5 : choix du projet 1 en 03/1984 ± 1 mois et du projet 2 en 01 ou 02/1987, 40 graines sur 40, jamais deux projets en cours", ok_dates and ok_un, detail.left(300))
+	print("    MESURE CA-L5 : choix du projet 2 retardé à 03 ou 04/1987 par D08 (héritage en fenêtre) : %d graines sur 40" % retards_d08)
+	verifier("CA-L5 : choix du projet 1 en 03/1984 ± 1 mois et du projet 2 en 01 ou 02/1987 (03 ou 04/1987 si D08 occupe la fenêtre), 40 graines sur 40, jamais deux projets en cours", ok_dates and ok_un, detail.left(300))
 
 
 ## Calibrage : stratégie passive (tout reste sur compte et Livret A), cartes « epargner », projets P1C puis P2B, graines sans jumeaux.
@@ -464,8 +484,16 @@ func _tests_cadence_projets() -> void:
 	print("    MESURE cartes7=%d/120" % int(par_partie.get(7, 0)))
 	# Amendé (lot 12, §10.2) : « 7 à 10 cartes, au plus 2 parties à 7 » → 6 à 10 cartes, au plus 8 parties sous 8 cartes, au plus 1 à 6 (cause : saturation des mois 6 à 13 de 1984).
 	print("    CAUSES CA-L6 : %d parties sous 8 cartes dont %d à 6 : %s" % [nb_sous8, nb_a6, perdues_txt])
-	verifier("CA-L6 : projets et cartes allumés, 40 graines × 3 politiques : 6 à 10 cartes par partie, au plus 8 parties sous 8 cartes (%d), au plus 1 à 6 (%d), 120 parties finies" % [nb_sous8, nb_a6],
-		par_partie.keys().all(func(k: int) -> bool: return k >= 6 and k <= 10) and nb_sous8 <= 8 and nb_a6 <= 1 and nb == 120, detail.left(500))
+	# Re-gel n° 2 bis (lot 13, vie complète) : repères recalés sur la mesure acceptée par le coordinateur (7,94 cartes en moyenne, 45 abandons de créneau par fenêtre + 5 de S10 par projet,
+	# naissance et événements de vie qui prennent des créneaux) : au plus 35 parties sous 8 cartes (31 mesurées sur 120, avant : 8) et au plus 10 à 6 cartes (8 mesurées, avant : 1) ; chaque
+	# partie sous 8 cartes est imprimée avec ses créneaux non joués (ligne CAUSES CA-L6 ci-dessus) ; moyenne exigée : 7,5 au moins.
+	var total_cartes := 0
+	for k in par_partie:
+		total_cartes += int(k) * int(par_partie[k])
+	var moy_cartes := float(total_cartes) / maxf(float(nb), 1.0)
+	print("    MESURE CA-L6 : %.2f cartes par partie en moyenne" % moy_cartes)
+	verifier("CA-L6 : projets et cartes allumés, 40 graines × 3 politiques : 6 à 10 cartes par partie, au plus 35 parties sous 8 cartes (%d), au plus 10 à 6 (%d), moyenne d'au moins 7,5 (%.2f), 120 parties finies" % [nb_sous8, nb_a6, moy_cartes],
+		par_partie.keys().all(func(k: int) -> bool: return k >= 6 and k <= 10) and nb_sous8 <= 35 and nb_a6 <= 10 and moy_cartes >= 7.5 and nb == 120, detail.left(500))
 	verifier("CA-L6 : projets ≤ 6 par partie (2 choix, 2 jours J, 2 reports) ; Cadence.budget(projets) == 6", ok_proj and Cadence.budget("projets") == 6)
 	verifier("CA-L6 : jamais deux interruptions le même mois ni deux mois de suite (hors marché → panne et carte → vie)", ok_suite, detail.left(500))
 	verifier("CA-L6 : S7 prend C09 / C10 (pas C11) quand le projet 2 est P2A ; S10 absent si une échéance tombe en 02/1988", ok_s7 and ok_s10)
