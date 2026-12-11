@@ -11,7 +11,7 @@ func _initialize() -> void:
 	var pers: Array = ["P1"] if OS.get_environment("TESTEUR_P1SEUL") == "1" else ["P1", "P0"]
 	for per: String in pers:
 		var mk := Marche.pour_periode(per)
-		var k0 := Dates.ab(1978, 1) - mk.ab0
+		var k0 := Dates.ab(int(OS.get_environment("TESTEUR_DEBUT")) if OS.get_environment("TESTEUR_DEBUT") != "" else 1978, 1) - mk.ab0
 		var k1 := Dates.ab(2003, 12) - mk.ab0
 		var ids: Array = ["indice"] + mk.prix.keys()
 		ids.sort()
