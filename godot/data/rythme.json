@@ -12,6 +12,6 @@
   "cadence": {
     "ecart_min": 2,
     "plafond_interruptions": 13,
-    "budgets": { "classiques": 15, "cartes": 10, "projets": 6, "gazette": 1 }
+    "budgets": { "classiques": 16, "cartes": 10, "projets": 6, "gazette": 1 }
   }
 }

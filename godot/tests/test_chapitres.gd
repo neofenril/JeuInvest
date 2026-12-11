@@ -139,7 +139,7 @@ func _tests_index() -> void:
 ## Copie figée de l'ancienne Donnees.config_demo(g) (avant le lot 09).
 func _ancienne_config_demo(g: int) -> Dictionary:
 	return {"periode": "P1", "profil": "technicien", "debut": "1984-01", "fin": "1988-12", "banquier": true, "naissances_aleatoires": false,
-		"graine_vie": g, "naissance": {"fenetre": ["1984-10", "1985-12"], "jumeaux_proba": 0.1667},   # lot 13 vie : naissance tirée dans la fenêtre, jumeaux 1/6
+		"graine_vie": g, "naissance": {"fenetre": ["1984-10", "1985-06"], "jumeaux_proba": 0.1667},   # lot 13 vie : naissance tirée dans la fenêtre, jumeaux 1/6
 		"cc_depart": 11000.0 / Format.TAUX_EURO, "livret_depart": 0.0 / Format.TAUX_EURO}
 
 

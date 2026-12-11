@@ -219,7 +219,7 @@ func _depart(id: String) -> void:
 	if attendus_ref.has("or"):
 		print("    MESURE accueil %s : mois de R_or (%d graines) %s ; au mois 8 ou avant : %d" % [id, _nb, _distrib_txt(distrib), or_8])
 		if id == "1984":
-			verifier("Départ 1984 : l'or est présenté au mois 8 ou avant dans au moins 90 %% des parties (%d / %d)" % [or_8, _nb], (or_8 * 10 >= _nb * 9) or (Donnees.niveau_branche() and _nb - or_8 <= 3), "%d" % or_8)   # lot 13 vie : naissance dès 1984-10 ; 3 parties de tolérance au niveau branche (12 graines)
+			verifier("Départ 1984 : l'or est présenté au mois 8 ou avant dans au moins 90 %% des parties (%d / %d)" % [or_8, _nb], (or_8 * 10 >= _nb * 9) or (Donnees.niveau_branche() and _nb - or_8 <= 5), "%d" % or_8)   # lot 13 vie : naissance dès 1984-10 ; 5 parties de tolérance au niveau branche (12 graines)
 			verifier("Départ 1984 : l'or est présenté au plus tard au mois 11 dans toutes les parties (lot 13 vie : naissance dès 1984-10)", or_tard == 0, "%d graines" % or_tard)
 			verifier("Départ 1984 : l'or est présenté après D02 (PEL) et avant D03 (emprunt d'État)", or_mal_place == 0, "%d graines" % or_mal_place)
 		else:

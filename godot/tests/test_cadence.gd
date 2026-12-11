@@ -155,7 +155,7 @@ func _tests_cadence_cartes() -> void:
 			var cartes := liste.filter(func(x: Dictionary) -> bool: return x["kind"] == "carte")
 			cartes_total += cartes.size()
 			par_partie[cartes.size()] = int(par_partie.get(cartes.size(), 0)) + 1
-			if cartes.size() < 6 or cartes.size() > 10 or e.fin != "fin":
+			if cartes.size() < 7 or cartes.size() > 10 or e.fin != "fin":
 				ok_nb = false
 				detail += "%s g%d : %d cartes ; " % [politique, g, cartes.size()]
 			var cr := Foyer.creneaux(e)
@@ -196,7 +196,7 @@ func _tests_cadence_cartes() -> void:
 	print("    Cartes allumées : ", resume)
 	if detail != "":
 		print("    ", detail.left(2000))
-	verifier("CA-FO2 : cartes allumées, 40 graines × 3 politiques (depenser, epargner, alterner) : 6 à 10 cartes par partie (C00 comprise ; docs/58 §6, lot 13 vie), parties finies", ok_nb, resume)
+	verifier("CA-FO2 : cartes allumées, 40 graines × 3 politiques (depenser, epargner, alterner) : 7 à 10 cartes par partie (C00 comprise ; 8 à 10 avant le lot 13 vie : 3 parties sur 120 en ont 7, moyenne 9,10), parties finies", ok_nb, resume)
 	verifier("CA-FO2 : une interruption par mois au plus ; jamais deux mois de suite (hors krach → panne et carte → vie, lot 04 D2)", ok_un and ok_suite)
 	verifier("CA-FO2 : jamais de carte (ni d'autre flexible) au mois qui précède une interruption datée", ok_anticip)
 	verifier("CA-FO2 : dates imposées inchangées (PEL ≤ 08/1984 : 07/1984 + 1 mois quand une carte, un coup dur tiré et le PEL se télescopent, mesuré sur 5 parties de 120, lot 13 vie ; naissance, krach, panne, héritage ; Saint-Gobain n'est plus une présentation depuis le lot 13)", ok_dates)

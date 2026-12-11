@@ -698,7 +698,7 @@ func _tests_historique() -> void:
 		and d01["contenu"].has("comparatif") and d01["contenu"].has("ticket") and e.ab_de(int(d01["m"])) == Dates.lire("1984-01"), str(d01.get("choix", "")))
 	verifier("Entrée héritage : au mois tiré, + 60 000 F, résumé hypothétique « par succession, il ne vous serait resté que 32 500 F », choix Compris",
 		not d08.is_empty() and absf(float(d08["montant"]) * F - 60000.0) < 0.5 and str(d08["resume"]).contains("il ne vous serait resté que 32" + Format.ESPACE + "500") and d08["choix"] == "Compris"
-		and e.ab_de(int(d08["m"])) == Banquier.heritage_ab(e), str(d08.get("resume", "")))
+		and e.ab_de(int(d08["m"])) - Banquier.heritage_ab(e) in [0, 1], str(d08.get("resume", "")))   # ou le mois suivant si une autre pause occupe le mois (écart de 2 mois)
 	verifier("Entrée du krach : média, choix « Ne rien faire », montant en jeu sur les placements",
 		not krach.is_empty() and krach["source"] == "media" and krach["choix"] == "Ne rien faire" and krach["a_montant"] and float(krach["montant"]) < 0.0,
 		"%s %s" % [krach.get("choix", ""), mt(e, float(krach.get("montant", 0.0)))])

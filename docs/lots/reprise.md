@@ -68,3 +68,8 @@ Contenu prévu du lot 11 (vie complète : événements aléatoires, plafond de m
 ## Divers
 - Retours des testeurs externes de la 0.6.x : à classer dans `docs/10`.
 - Décisions du joueur : `decisions_extension_annees.md` et `docs/10_retours_joueur.md`.
+
+## Reporté au backlog par le lot 13 « vie » (2026-12-11)
+
+- **Séparation 1 %/an** (repli de `lot_13.md` §9.2) : `signes_rue.separation` toujours faux ; manquent aussi `passage.texte_attente_seul`, l'instantané du patrimoine au mariage et le filtre de cartes par jetons `{proche}`.
+- **`coup_dur_tempete`** : non implémenté (la « coïncidence » forcée de la voiture après le krach reste).
