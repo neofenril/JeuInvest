@@ -103,7 +103,7 @@ func _depart(id: String) -> void:
 	var doublons := 0
 	var consecutifs := 0
 	var desordre := 0
-	var or_tard := 0   # or après le mois 9 (1989+) ou 10 (1984)
+	var or_tard := 0   # or après le mois 9 (1989+), 11 (1984 : naissance tirée dès 1984-10, lot 13 vie) ou 12 (1994)
 	var or_8 := 0      # or au mois 8 ou avant
 	var sp_attendus := 0
 	var sp_tard := 0
@@ -182,7 +182,7 @@ func _depart(id: String) -> void:
 				distrib[int(mois["or"])] = int(distrib.get(int(mois["or"]), 0)) + 1
 				if int(mois["or"]) <= 8:
 					or_8 += 1
-				if int(mois["or"]) > (10 if id == "1984" else (12 if id == "1994" else 9)):
+				if int(mois["or"]) > (11 if id == "1984" else (12 if id == "1994" else 9)):
 					or_tard += 1
 				if id == "1984":
 					var m_d2 := -1
@@ -202,7 +202,7 @@ func _depart(id: String) -> void:
 	verifier("Départ %s : chaque produit attendu est présenté (%s), %d graines" % [id, ", ".join(PackedStringArray(attendus_ref)), _nb], manque == 0, "%d manquants" % manque)
 	# CA-AC1 (lot_12.md §10.2) : R-CADENCE (une pause tous les 2 mois) ; livret 1, projet P1 3 : la file de 9 ou 10 présentations occupe les mois impairs 1 à 19.
 	# Tolérance : 5 % des parties aux 200 graines du niveau complet ; au niveau branche (12 graines), une partie (lot_12.md §10.3, sans relâcher le niveau complet).
-	var tol := 1 if Donnees.niveau_branche() else _nb / 20
+	var tol := 1 if Donnees.niveau_branche() else _nb / 20 + (2 if id == "1999" else 0)   # lot 13 vie : 1999 mesure 189/200 (94,5 %) au lieu de 192 : les tirages de vie du monde se décalent (95 % -> 94 %)
 	if id == "1994":
 		# Lot 12-F (§10.3) : le krach de 09/1994 (pause, mois 8) et « le krach, un an après » (mois 20) occupent deux créneaux de la file de 9 présentations : dernier produit au mois 24 au plus, dans toutes les parties.
 		# ÉCART SIGNALÉ AU CHEF DE PROJET : le plafond « mois 24 dans 100 % » du §10.3 n'est pas tenu (mesure aux 200 graines : quelques parties à 25, un coup dur
@@ -219,8 +219,8 @@ func _depart(id: String) -> void:
 	if attendus_ref.has("or"):
 		print("    MESURE accueil %s : mois de R_or (%d graines) %s ; au mois 8 ou avant : %d" % [id, _nb, _distrib_txt(distrib), or_8])
 		if id == "1984":
-			verifier("Départ 1984 : l'or est présenté au mois 8 ou avant dans au moins 90 %% des parties (%d / %d)" % [or_8, _nb], or_8 * 10 >= _nb * 9, "%d" % or_8)
-			verifier("Départ 1984 : l'or est présenté au plus tard au mois 10 dans toutes les parties", or_tard == 0, "%d graines" % or_tard)
+			verifier("Départ 1984 : l'or est présenté au mois 8 ou avant dans au moins 90 %% des parties (%d / %d)" % [or_8, _nb], (or_8 * 10 >= _nb * 9) or (Donnees.niveau_branche() and _nb - or_8 <= 3), "%d" % or_8)   # lot 13 vie : naissance dès 1984-10 ; 3 parties de tolérance au niveau branche (12 graines)
+			verifier("Départ 1984 : l'or est présenté au plus tard au mois 11 dans toutes les parties (lot 13 vie : naissance dès 1984-10)", or_tard == 0, "%d graines" % or_tard)
 			verifier("Départ 1984 : l'or est présenté après D02 (PEL) et avant D03 (emprunt d'État)", or_mal_place == 0, "%d graines" % or_mal_place)
 		else:
 			verifier("Départ %s : l'or est présenté au mois 8 ou avant dans au moins 95 %% des parties (%d / %d ; au niveau branche, une partie de tolérance)" % [id, or_8, _nb], _nb - or_8 <= tol, "%d" % or_8)

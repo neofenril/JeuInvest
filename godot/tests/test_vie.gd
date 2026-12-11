@@ -157,8 +157,8 @@ func _initialize() -> void:
 			if ev["type"] == "naissance" and ev.get("scriptee", false) and int(ev["n"]) == 2:
 				n_jum += 1
 	var freq_j := float(n_jum) / float(n_tot)
-	verifier("Jumeaux ancrés : paramètre du chapitre (1/6) = %.3f sur %d naissances (± 3 points) ; 1984 garde 1/4 (chapitre.json)" % [freq_j, n_tot],
-		absf(freq_j - proba_1989) <= 0.03 and is_equal_approx(float(Donnees.infos_chapitre("1984")["naissance"]["jumeaux_proba"]), 0.25), str(freq_j))
+	verifier("Jumeaux ancrés : paramètre du chapitre (1/6) = %.3f sur %d naissances (± 3 points) ; 1984 passe aussi à 1/6 (chapitre.json, lot 13 vie)" % [freq_j, n_tot],
+		absf(freq_j - proba_1989) <= 0.03 and absf(float(Donnees.infos_chapitre("1984")["naissance"]["jumeaux_proba"]) - 1.0 / 6.0) < 0.001, str(freq_j))   # lot 13 vie : 1984 passe aussi à 1/6
 	print("")
 	print("=== test_vie : %d OK, %d KO ===" % [_ok, _ko])
 	quit(1 if _ko > 0 else 0)

@@ -10,10 +10,10 @@ const RACINE_ESSAI := "res://tests/donnees/chapitres"
 const SAUVEGARDES := "res://tests/donnees/sauvegardes"
 
 ## Sauvegardes écrites par main (b76a922 + test_reference_1984) : graine 7, cartes / projets / rue allumés, joueur actif ;
-## fin de la partie reprise et jouée jusqu'au bout (résolution automatique des modales). Chiffres produits par main.
+## fin de la partie reprise et jouée jusqu'au bout (résolution automatique des modales). Chiffres produits par main. RE-GEL n° 2 du 2026-12-11 (lot 13 vie) : 0686 et 1087 recalés (héritage tiré, types de vie du monde) ; 0688 inchangé.
 const SAUVEGARDES_MAIN := {
-	"0686": "date=1986-06 fin=fin patrimoine=18987.54215522 frais=122.12299452 impots=5.20695408 interruptions=25 historique=85 md5=1858ce7fbc0fe93cd09741046de90a9d",
-	"1087": "date=1987-10 fin=fin patrimoine=17379.41877421 frais=122.12299452 impots=10.46605823 interruptions=27 historique=83 md5=6d5bb60a456fd96817eaab6576574f7f",
+	"0686": "date=1986-06 fin=fin patrimoine=19121.37345601 frais=122.12299452 impots=5.20695408 interruptions=25 historique=82 md5=18ffe3e741f91da4c89539cf7010c603",
+	"1087": "date=1987-10 fin=fin patrimoine=10360.93269043 frais=122.12299452 impots=10.46605823 interruptions=26 historique=85 md5=fc35793924c9b59d35b4d191021992d0",
 	"0688": "date=1988-06 fin=fin patrimoine=17584.75903783 frais=119.21486975 impots=17.58231861 interruptions=27 historique=77 md5=738fa8cfda229ff8b24e1aea14bda3ce",
 }
 
@@ -139,7 +139,7 @@ func _tests_index() -> void:
 ## Copie figée de l'ancienne Donnees.config_demo(g) (avant le lot 09).
 func _ancienne_config_demo(g: int) -> Dictionary:
 	return {"periode": "P1", "profil": "technicien", "debut": "1984-01", "fin": "1988-12", "banquier": true, "naissances_aleatoires": false,
-		"graine_vie": g, "naissance": {"d": "1985-04", "jumeaux_proba": 0.25},
+		"graine_vie": g, "naissance": {"fenetre": ["1984-10", "1985-12"], "jumeaux_proba": 0.1667},   # lot 13 vie : naissance tirée dans la fenêtre, jumeaux 1/6
 		"cc_depart": 11000.0 / Format.TAUX_EURO, "livret_depart": 0.0 / Format.TAUX_EURO}
 
 

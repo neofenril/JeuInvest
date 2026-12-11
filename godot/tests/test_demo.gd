@@ -174,7 +174,7 @@ func _tests_progression() -> void:
 	verifier("Partie complète de 60 mois sans erreur (joueur passif)", e.fin == "fin" and e.ab_courant() == Dates.ab(1988, 12))
 	verifier("Ordre d'introduction : Livret A, PEL, emprunt d'État, assurance-vie, SICAV, actions, héritage (+ l'or, présenté par la file d'accueil en pause ; la SCPI, par notification sans pause : lots 12 et 13 ; Saint-Gobain est une manchette du kiosque)",
 		ordre.filter(func(x: Variant) -> bool: return not str(x) in ["R_or", "R_scpi"]) == ["D01", "D02", "D03", "D04", "D05", "D06", "D08"] and ordre.has("R_or") and not ordre.has("R_scpi"), str(ordre))
-	var mn := mois_de("1985-04", e)
+	var mn := _mois_naissance(e)   # lot 13 vie : la naissance est tirée dans 1984-10 -> 1985-12 (plus de date fixe)
 	verifier("Dates limites tenues : PEL ≤ juillet 1984, emprunt ≤ févr. 1985, SICAV ≤ févr. 1986, actions ≤ août 1986",
 		dates.get("D02", 99) <= 6 and dates.get("D03", 99) <= 13 and dates.get("D05", 99) <= 25 and dates.get("D06", 99) <= 31)
 	verifier("Assurance-vie présentée dans les 3 mois qui suivent la naissance (R6)", dates.get("D04", 0) > mn and dates.get("D04", 99) <= mn + 3, "naissance %d, D04 %d" % [mn, dates.get("D04", -1)])
@@ -347,13 +347,14 @@ func _tests_frais() -> void:
 func _tests_heritage() -> void:
 	var e := EtatPartie.new()
 	e.demarrer(Donnees.config_demo())
+	var ah := Banquier.heritage_ab(e)   # lot 13 vie : héritage tiré dans la fenêtre 1986-06 -> 1988-09
 	var ecart_avant := 0.0
 	var modale_d08 := false
 	var extras := {}           # mois -> argent reçu en dehors du salaire, des dépenses et des événements de vie
 	var garde := 0
 	while e.fin == "" and garde < 100:
 		_resoudre(e)
-		if e.ab_courant() == Dates.lire("1988-03"):
+		if e.ab_courant() == ah - 1:
 			ecart_avant = e.ecart_livret()
 		var en0 := e.epargne_nette
 		var enfants0 := e.enfants
@@ -367,9 +368,9 @@ func _tests_heritage() -> void:
 		var extra := e.epargne_nette - en0 - e.epargne_du_mois() - vie
 		if e.enfants == enfants0 and absf(extra) > fr(1.0):
 			extras[Dates.texte_court(e.ab_courant())] = extra * F
-		if e.ab_courant() == Dates.lire("1988-04"):
+		if e.ab_courant() == ah:
 			modale_d08 = r["modale"].get("id", "") == "D08"
-			verifier("Héritage (avril 1988) : la carte D08 arrive, l'écart avec Tata Livret ne bouge pas (même vie)",
+			verifier("Héritage (mois tiré dans la fenêtre) : la carte D08 arrive, l'écart avec Tata Livret ne bouge pas (même vie)",
 				modale_d08 and absf(e.ecart_livret() - ecart_avant) < fr(500.0), "carte %s" % r["modale"].get("id", "?"))
 			var c := e.contenu_modale()
 			var tk := str(c["ticket"])
@@ -380,14 +381,22 @@ func _tests_heritage() -> void:
 			verifier("Comparaison par succession (A) : (60 000 − 10 000) × 55 % = 27 500 F de droits, 32 500 F nets",
 				absf(h["droits"] * F - 27500.0) < 0.01 and absf(h["net"] * F - 32500.0) < 0.01)
 		garde += 1
-	verifier("Un seul versement d'héritage dans toute la démo : 60 000 F en avril 1988, plus rien en septembre",
-		extras.size() == 1 and extras.has(Dates.texte_court(Dates.lire("1988-04"))) and absf(float(extras.values()[0]) - 60000.0) < 0.5, str(extras))
+	verifier("Un seul versement d'héritage dans toute la démo : 60 000 F au mois tiré, rien d'autre",
+		extras.size() == 1 and extras.has(Dates.texte_court(ah)) and absf(float(extras.values()[0]) - 60000.0) < 0.5, str(extras))
 	var d08bis := false
 	for h in e.historique:
 		if str(h["titre"]).contains("Succession"):
 			d08bis = true
 	verifier("Plus de message D08 bis (succession) dans l'historique", not d08bis)
 	verifier("Héritage compté dans l'épargne : Tonton Matelas = épargne nette", proche(e.temoins["matelas"].cc, e.epargne_nette, 1e-9))
+
+
+## Mois (relatif au départ) de la naissance du calendrier de vie de l'état e.
+func _mois_naissance(e: EtatPartie) -> int:
+	for ev: Dictionary in e.calendrier:
+		if str(ev["type"]) == "naissance":
+			return int(ev["m"]) - e.m_depart
+	return -1
 
 
 func _tests_naissance_scriptee() -> void:
@@ -402,7 +411,7 @@ func _tests_naissance_scriptee() -> void:
 		for ev in e.calendrier:
 			if ev["type"] == "naissance":
 				n = ev
-		if n.is_empty() or e.ab_de(int(n["m"])) != Dates.lire("1985-04"):
+		if n.is_empty() or e.ab_de(int(n["m"])) < Dates.lire("1984-10") or e.ab_de(int(n["m"])) > Dates.lire("1985-12"):
 			ok_date = false
 			continue
 		var nb := int(n["n"])
@@ -414,12 +423,12 @@ func _tests_naissance_scriptee() -> void:
 			if part < (0.05 if nb == 2 else 0.10) - 1e-9:
 				ok_budget = false
 				detail += "graine %d : %.1f %% en %d ; " % [g, part * 100.0, y]
-	verifier("Naissance scriptée en avril 1985 pour les 20 graines, malgré « budget_positif_requis »", ok_date)
-	verifier("Jumeaux : 3 à 7 sur 20 graines (1 chance sur 4, R14)", jumeaux >= 3 and jumeaux <= 7, "%d jumeaux sur 20" % jumeaux)
+	verifier("Naissance tirée dans 1984-10 -> 1985-12 pour les 20 graines, malgré « budget_positif_requis »", ok_date)
+	verifier("Jumeaux : 0 à 8 sur 20 graines (1 chance sur 6, R14 ; fréquence mesurée dans test_vie_13)", jumeaux <= 8, "%d jumeaux sur 20" % jumeaux)
 	verifier("Budget positif après la naissance : ≥ 10 % d'épargne avec un enfant, ≥ 5 % avec des jumeaux (A21, R14)", ok_budget, detail)
 	# Le budget du mois reste positif dans une partie avec jumeaux
 	var g_jum := -1
-	for g in range(1, 21):
+	for g in range(1, 201):
 		var e := EtatPartie.new()
 		e.demarrer(Donnees.config_demo(g))
 		for ev in e.calendrier:
@@ -687,9 +696,9 @@ func _tests_historique() -> void:
 	verifier("Entrée Livret A : banque, « M. Lefranc présente : Livret A », choix Ouvrir, contenu complet (texte, ticket, comparatif) pour la relecture",
 		not d01.is_empty() and d01["source"] == "banque" and str(d01["titre"]).contains("Livret A") and str(d01["choix"]).begins_with("Ouvrir")
 		and d01["contenu"].has("comparatif") and d01["contenu"].has("ticket") and e.ab_de(int(d01["m"])) == Dates.lire("1984-01"), str(d01.get("choix", "")))
-	verifier("Entrée héritage : avril 1988, + 60 000 F, résumé hypothétique « par succession, il ne vous serait resté que 32 500 F », choix Compris",
+	verifier("Entrée héritage : au mois tiré, + 60 000 F, résumé hypothétique « par succession, il ne vous serait resté que 32 500 F », choix Compris",
 		not d08.is_empty() and absf(float(d08["montant"]) * F - 60000.0) < 0.5 and str(d08["resume"]).contains("il ne vous serait resté que 32" + Format.ESPACE + "500") and d08["choix"] == "Compris"
-		and e.ab_de(int(d08["m"])) == Dates.lire("1988-04"), str(d08.get("resume", "")))
+		and e.ab_de(int(d08["m"])) == Banquier.heritage_ab(e), str(d08.get("resume", "")))
 	verifier("Entrée du krach : média, choix « Ne rien faire », montant en jeu sur les placements",
 		not krach.is_empty() and krach["source"] == "media" and krach["choix"] == "Ne rien faire" and krach["a_montant"] and float(krach["montant"]) < 0.0,
 		"%s %s" % [krach.get("choix", ""), mt(e, float(krach.get("montant", 0.0)))])

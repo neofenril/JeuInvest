@@ -21,7 +21,7 @@ const DATE_JAMAIS := "2099-12"
 ## Contrat v3 (lot 13) : titre.qui, rampe_salaire {depart, fin}, enfants_initiaux[i].a_charge, evenements_vie.<type>.une_fois, banque.presentations.<id>.rejouer_si_vu / texte_deja_vu,
 ## vitrine.etapes[i].serie, krach.sans_suite {titre, texte}.
 const EXTRAS_V2 := {"chapitre": ["relais", "d", "nom", "portrait", "prix_dates", "qui", "rampe_salaire", "depart", "a_charge"], "evenements_vie": ["periode", "indemnite_mois", "gel_35h", "une_fois", "service_militaire"], "titres": ["bon_pere_humeur", "marin_ecart_min", "golden_boy_eteint"], "rue": ["sobre"],
-	"vitrine": ["sobre", "serie"], "temoins": ["titre", "rearmer"], "catalogue": ["gestion", "courtage", "noms", "courts", "entree", "pea"], "marche": ["cache", "flux_propre"], "banque": ["heritage", "comparaison_succession", "accueil", "sauf", "fenetre", "sans_pause", "apres", "rejouer_si_vu", "texte_deja_vu"], "krach": ["sans_suite", "titre", "texte"]}
+	"vitrine": ["sobre", "serie"], "temoins": ["titre", "rearmer"], "catalogue": ["gestion", "courtage", "noms", "courts", "entree", "pea"], "marche": ["cache", "flux_propre"], "banque": ["heritage", "comparaison_succession", "accueil", "sauf", "fenetre", "sans_pause", "apres", "donateur", "rejouer_si_vu", "texte_deja_vu"], "krach": ["sans_suite", "titre", "texte"]}
 ## Dates qui racontent un fait ANTÉRIEUR au chapitre (début du remboursement d'une dette de Jean-Mi) : permises avant le début.
 const DATES_PASSEES := ["/jeanmi/plan/remboursement/debut"]
 const TYPES_PRODUITS := ["cc", "livret", "pel", "emprunt", "av", "sicav", "action", "pea", "scpi", "message", "canal"]
@@ -33,7 +33,7 @@ const TYPES_PRODUITS := ["cc", "livret", "pel", "emprunt", "av", "sicav", "actio
 const EXEMPTIONS := {"1984": ["C1v", "C5", "C6"], "1989": ["C6p"], "1994": ["C4fin", "C9rat"], "1999": ["C4fin", "C9rat"],
 	"1977": ["C1v", "C5", "C6"]}   # lot 13 : 1977 est un squelette copié de 1984 (sans vitrine, prénoms de Gérard et de Sylvie en dur, certitudes non portées)
 ## Jetons remplis par Gabarits (genre, prénoms) et par le moteur (Format.gabarit) : toute autre accolade serait une faute de frappe.
-const JETONS := ["prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p",
+const JETONS := ["donateur", "donateur_fait", "prenom", "prenoms", "proche", "conjoint", "de_proche", "de_conjoint", "e", "il", "elle", "civilite", "le", "la", "e_p", "il_p", "le_p", "civilite_p",
 	"Prenom", "Proche", "Conjoint", "Le", "La", "Il", "Elle", "Civilite", "De_proche", "De_conjoint",
 	"prix_a", "prix_b", "montant", "vf", "taux", "annee", "x", "echeance", "court", "mois", "disponible", "manque", "dans", "replique",
 	"nom", "net", "ecart", "produit", "frais", "impot", "courtage", "promesse", "rendu", "prete", "indice", "indice_avant", "variation", "levier",

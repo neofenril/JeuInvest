@@ -626,7 +626,9 @@ static func variables(e: EtatPartie) -> Dictionary:
 		var aine := aine_nom(e)
 		v["aine"] = aine
 		v["AINE"] = aine.to_upper()
-		v["donateur"] = VieLourde.donateur(e)   # lot 13 (M11) : donation des parents
+		var don := VieLourde.donateur(e)   # lot 13 (M11) : donation des parents
+		v["donateur"] = don
+		v["donateur_fait"] = don + (" vous font" if don == "vos parents" else " vous fait")
 	var p04 := int(e.banque.get("presentes", {}).get("D04", -1))
 	v["annee_d04"] = str(Dates.annee(e.ab_de(p04))) if p04 >= 0 else "1985"
 	return v

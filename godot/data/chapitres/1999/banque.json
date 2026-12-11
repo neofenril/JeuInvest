@@ -48,10 +48,10 @@
   "_heritage": "Donation des parents (docs/51 §3.6) : bloc « heritage » = mécanisme de l'héritage à un seul pot du moteur (versement au joueur et aux témoins, carte D08). d 2000-10 (reculée de 2000-04 : la file d'accueil occupe tous les mois impairs 1 à 19), 60 000 F (≈ 9 150 €, ≈ 5 mois de salaire, C). En ligne directe, 300 000 F par parent et par enfant sans droit, abattement renouvelé tous les dix ans (A pour l'abattement de 1992, B pour le délai de dix ans). Pas de comparaison avec une succession (même abattement : rien à montrer). Aucun bloc « comparaison_succession » (socle D5 : facultatif), le texte de la carte ne l'utilise pas.",
   "_date_donation": "Pourquoi 2000-10 et non 2000-04 (docs/51) : la file d'accueil du monde (regles.json > accueil, fenêtre 20) présente un produit par mois impair de 1 à 19 pour une partie qui commence en 1999 ; une pause de banque en 2000-04 (mois 15) repoussait le dernier produit au mois 21 et faisait échouer le critère CA-AC1 de test_accueil. 2000-10 est le premier mois impair libre après la file ; le moment de chapitre est déplacé avec elle.",
   "heritage": {
-    "av": { "d": "2000-10", "montant_F": 60000 },
+    "av": { "d": "2000-10", "montant_F": 60000, "donateur": true },
     "D08": {
       "titre": "LA DONATION DE VOS PARENTS",
-      "texte": "{prenom}, vos parents vous font une donation de {av_montant}, de leur vivant. En ligne directe, jusqu'à 300 000 F par parent et par enfant, elle ne coûte aucun droit, et l'abattement se renouvelle tous les dix ans.",
+      "texte": "{prenom}, {donateur_fait} une donation de {av_montant}, du vivant de chacun. En ligne directe, jusqu'à 300 000 F par parent et par enfant, elle ne coûte aucun droit, et l'abattement se renouvelle tous les dix ans.",
       "ticket": ["Reçu en donation", "{av_montant}", "ce mois-ci, sans droits"],
       "resume": "Reçu en donation : {av_montant}, sans droits"
     }

@@ -205,12 +205,13 @@ func _tests_conditions() -> void:
 	# 4 fourmi, 5 cigale : seuils 5 et écart 3
 	var f := {"nb_epargne": 5, "nb_depense": 2, "humeur_fin": 2}
 	verifier("4 fourmi : 5 épargnes, écart 3, fâchée = oui", _titre(f) == "fourmi")
-	verifier("4 fourmi : 4 épargnes (écart 3 pourtant) = non", _titre({"nb_epargne": 4, "nb_depense": 1, "humeur_fin": 2}) != "fourmi")
+	var cmin := int(Titres.parametres()["cartes_min"])   # 5, ou 4 depuis le lot 13 vie (règle D3 : plus de 10 % des graines sous 5 dépenses)
+	verifier("4 fourmi : cartes_min - 1 épargnes (écart 3 pourtant) = non", _titre({"nb_epargne": cmin - 1, "nb_depense": 0, "humeur_fin": 2}) != "fourmi")
 	verifier("4 fourmi : 5 épargnes mais écart 2 = non", _titre({"nb_epargne": 5, "nb_depense": 3, "humeur_fin": 2}) != "fourmi")
 	verifier("4 fourmi : humeur neutre sans abandon évitable = non ; avec abandon évitable = oui",
 		_titre({"nb_epargne": 5, "nb_depense": 2, "humeur_fin": 1}) != "fourmi" and _titre({"nb_epargne": 5, "nb_depense": 2, "humeur_fin": 1, "abandon_evitable": true}) == "fourmi")
-	verifier("5 cigale : 5 dépenses, écart 3, contente (0) = oui ; 4 dépenses = non ; écart 2 = non",
-		_titre({"nb_depense": 5, "nb_epargne": 2, "humeur_fin": 0}) == "cigale" and _titre({"nb_depense": 4, "nb_epargne": 1, "humeur_fin": 0}) != "cigale"
+	verifier("5 cigale : 5 dépenses, écart 3, contente (0) = oui ; cartes_min - 1 dépenses = non ; écart 2 = non",
+		_titre({"nb_depense": 5, "nb_epargne": 2, "humeur_fin": 0}) == "cigale" and _titre({"nb_depense": cmin - 1, "nb_epargne": 0, "humeur_fin": 0}) != "cigale"
 		and _titre({"nb_depense": 5, "nb_epargne": 3, "humeur_fin": 0}) != "cigale")
 	verifier("Humeur : 0 = contente, 2 = fâchée (la cigale exige 0, la fourmi accepte 2)",
 		_titre({"nb_depense": 6, "nb_epargne": 1, "humeur_fin": 0}) == "cigale" and _titre({"nb_depense": 6, "nb_epargne": 1, "humeur_fin": 2}) != "cigale"

@@ -1,0 +1,66 @@
+{
+  "_note": "Événements de vie DU MONDE (lot 13, vie complète, M10 ; docs/58 §5). Le fichier evenements_vie.json d'un chapitre est un FRAGMENT : ses types remplacent ceux d'ici du même id et s'y ajoutent, toute autre clé du chapitre l'emporte (Donnees.fusionner_vie). Montants en mois de salaire (M), probabilités par an, certitude C (convention de jeu). Pause : « courrier » vrai = toujours une modale ; absent = modale si le montant dépasse seuilCourrierM (ou si le compte ne suffit pas), sinon notification. Dans les textes : {montant}.",
+  "types": {
+    "frigo": { "freq": 0.10, "effet": "cout", "coutM": [0.3, 0.5], "picto": "maison", "source": "maison",
+      "titre": "Le réfrigérateur lâche",
+      "texte": "Le réfrigérateur a rendu l'âme pendant la nuit. Le remplacer coûte {montant}." },
+    "degat_eaux": { "freq": 0.05, "effet": "cout", "coutM": [0.3, 0.3], "picto": "maison", "source": "maison",
+      "titre": "Dégât des eaux",
+      "texte": "Une fuite chez le voisin du dessus a abîmé votre plafond. L'assurance paie, sauf la franchise : {montant}." },
+    "accrochage": { "freq": 0.04, "effet": "cout", "coutM": [0.8, 0.8], "picto": "voiture", "source": "maison", "courrier": true,
+      "titre": "L'accrochage",
+      "texte": "Un accrochage sur un parking : votre assurance joue, mais franchise et malus vous coûtent {montant}." },
+    "cambriolage": { "freq": 0.02, "effet": "cout", "coutM": [0.3, 0.8], "picto": "maison", "source": "maison", "courrier": true,
+      "titre": "Le cambriolage",
+      "texte": "Des cambrioleurs sont passés. L'assurance rembourse en partie ; objets non déclarés et franchise : il vous en coûte {montant}." },
+    "heures_sup": { "freq": 0.08, "effet": "gain", "gainM": [0.3, 0.6], "picto": "billet", "source": "maison",
+      "titre": "Heures supplémentaires",
+      "texte": "Gros carnet de commandes : vos heures supplémentaires rapportent {montant} ce mois-ci." },
+    "trop_percu": { "freq": 0.04, "effet": "gain", "gainM": [0.2, 0.4], "picto": "billet", "source": "maison",
+      "titre": "Un trop-perçu",
+      "texte": "Les impôts vous remboursent un trop-perçu : {montant} sur votre compte." },
+    "mariage_cousin": { "freq": 0.06, "effet": "cout", "coutM": [0.15, 0.3], "picto": "mariage", "source": "maison",
+      "titre": "Un mariage dans la famille",
+      "texte": "Votre cousine se marie. Cadeau, tenue et voyage jusqu'à la noce : {montant}." },
+    "arret_maladie": { "effet": "revenu", "freq": 0.02, "freq_recession": 0.02, "conditions": ["salarie"], "courrier": false, "picto": "coeur", "source": "maison", "_certitude": "C",
+      "revenu": [ { "pct": -10, "duree": [3, 3] } ],
+      "titre": "L'arrêt maladie",
+      "texte": "Un mauvais lumbago : trois mois d'arrêt. Indemnités et mutuelle comprises, votre revenu baisse de {pct} pendant {duree}.",
+      "titre_fin": "De retour au travail", "texte_fin": "Vous avez repris le travail : votre salaire d'avant est de retour." }
+  },
+  "_lourds": "Événements lourds, au plus un par chapitre, jamais deux chapitres de suite (VieLourde, docs/58 §5.4). Décès d'un parent : parents du joueur seulement, années de naissance (C) par profil ; probabilité par parent et par an selon l'âge (mortalite : [âge exclu, probabilité]) ; premier décès : obsèques seules ; second décès, trois cas : a assurance-vie du parent le mois suivant, b succession six mois plus tard, c maison en indivision vendue 12 à 24 mois plus tard (gain_M en mois de salaire). La séparation n'est pas livrée (lot 13).",
+  "lourds": {
+    "deces_parent": {
+      "picto": "deuil", "titre": "Un deuil", "obseques_M": 0.3, "apres_depart_mois": 21, "ecart_vitrine_mois": 6,
+      "parents": {
+        "technicien": [ { "qui": "père", "an": 1931 }, { "qui": "mère", "an": 1934 } ],
+        "christine": [ { "qui": "père", "an": 1927 }, { "qui": "mère", "an": 1930 } ]
+      },
+      "mortalite": [ [65, 0.01], [75, 0.02], [85, 0.05], [200, 0.12] ],
+      "cas": { "a": 0.25, "b": 0.45, "c": 0.30 },
+      "gain_M": { "a": [2, 4], "b": [2, 6], "c": [3, 6] },
+      "cas_b_mois": 6, "cas_c_mois": [12, 24],
+      "textes": {
+        "premier": "{Parent} nous a quittés, à {age} ans. {Parent_survivant} garde la maison et l'usage des biens : votre part viendra plus tard.",
+        "a": "{Parent} nous a quittés, à {age} ans. Cette fois, les deux parents sont partis.",
+        "b": "{Parent} nous a quittés, à {age} ans. Cette fois, les deux parents sont partis.",
+        "c": "La maison de vos parents revient à leurs enfants, en indivision : rien ne se décide sans l'accord de tous."
+      },
+      "titre_rentree": "Une succession", "journal_rentree": "Rentrée après un décès",
+      "textes_rentree": {
+        "a": "Votre parent avait une assurance-vie à votre nom : {montant} versés en quelques semaines, hors succession.",
+        "b": "Succession réglée chez le notaire : {montant} sur votre compte. En ligne directe, sous l'abattement, aucun droit à payer.",
+        "c": "La maison de vos parents est vendue : votre part, {montant}."
+      },
+      "notes": {
+        "aide": "Au premier décès, le conjoint survivant garde souvent l'usage de la maison ; les enfants héritent plus tard, parfois en indivision. Une donation de leur vivant, une assurance-vie qui vous désigne et des papiers bien rangés évitent des mois de démarches.",
+        "chez_vous": {
+          "concubin_sans_av": "Et chez vous ? Vous n'êtes pas mariés : si vous disparaissiez, {proche} n'hériterait de rien par succession. Une assurance-vie, elle, va à qui vous désignez.",
+          "concubin_av": "Et chez vous ? Vous n'êtes pas mariés, mais votre assurance-vie ira à qui vous avez désigné, hors succession.",
+          "marie_sans_av": "Et chez vous ? Vous êtes mariés : {proche} et vos enfants hériteraient, avec des abattements. Une assurance-vie transmettrait en plus, hors succession.",
+          "marie_av": "Et chez vous ? Vous êtes mariés et votre assurance-vie désigne ses bénéficiaires : une part de votre patrimoine est déjà organisée."
+        }
+      }
+    }
+  }
+}

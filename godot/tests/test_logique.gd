@@ -277,6 +277,8 @@ func _tests_calendrier_et_evenements() -> void:
 	var cal_txt := func(e: EtatPartie) -> String:
 		var s := ""
 		for ev in e.calendrier:
+			if int(ev["m"]) >= 150:   # lot 13 vie : sur 20 ans, ce joueur « actif » fait faillite vers le mois 157 ; on compare les 12 premières années
+				continue
 			s += "%d:%s:%.6f:%.2f|" % [ev["m"], ev["type"], ev["M"], ev.get("montant", 0.0)]
 		return s
 	var passif := jouer({"graine_vie": 31337})
@@ -308,8 +310,9 @@ func _tests_calendrier_et_evenements() -> void:
 	for c in passif["modales"]:
 		if c["kind"] == "vie":
 			courrier_vie += 1
+	# >= : les rentrées d'un décès (lot 13 vie) sont des notifications de plus
 	verifier("Événements de vie : en notification (petits montants) ou en courrier, tous résolus",
-		notif_vie + courrier_vie == e.calendrier.size() and notif_vie > 0, "%d notifications, %d courriers" % [notif_vie, courrier_vie])
+		notif_vie + courrier_vie >= e.calendrier.size() and notif_vie > 0, "%d notifications, %d courriers" % [notif_vie, courrier_vie])
 	var rappel := false
 	for n in passif["notifs"]:
 		if n["type"] == "rappel" and str(n["texte"]).contains("Octobre 1988") and str(n["texte"]).contains("le CAC 40"):

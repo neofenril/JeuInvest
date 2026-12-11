@@ -9,7 +9,7 @@ var ok_total := 0
 var ko_total := 0
 
 const PARAMS := {
-	"picto": "coeur", "titre": "Un deuil", "obseques_M": 0.3, "apres_depart_mois": 3, "ecart_vitrine_mois": 6,
+	"picto": "coeur", "titre": "Un deuil", "obseques_M": 0.3, "apres_depart_mois": 3,   # (données du jeu : 21, après la file d'accueil) "ecart_vitrine_mois": 6,
 	"parents": {"technicien": [{"qui": "père", "an": 1931}, {"qui": "mère", "an": 1934}], "christine": [{"qui": "père", "an": 1927}, {"qui": "mère", "an": 1930}]},
 	"mortalite": [[65, 0.01], [75, 0.02], [85, 0.05], [200, 0.12]],
 	"cas": {"a": 0.25, "b": 0.45, "c": 0.30}, "gain_M": {"a": [2, 4], "b": [2, 6], "c": [3, 6]}, "cas_b_mois": 6, "cas_c_mois": [12, 24],
@@ -64,13 +64,15 @@ func _naissance() -> void:
 	verifier("%d naissances sur %d, toutes dans 1984-10 -> 1985-12" % [dans, n], dans == n)
 	verifier("la date varie (%d mois différents sur 15)" % mois.size(), mois.size() >= 12)
 	verifier("jumeaux : %d / %d (1 sur 6, 8 à 25 %%)" % [jumeaux, n], jumeaux >= int(0.08 * n) and jumeaux <= int(0.25 * n))
+	var c0 := Donnees.config_demo(3)
+	c0["naissance"] = {"d": "1985-04", "jumeaux_proba": 0.25}
 	var e0 := EtatPartie.new()
-	e0.demarrer(Donnees.config_demo(3))
+	e0.demarrer(c0)
 	var f := 0
 	for ev: Dictionary in e0.calendrier:
 		if str(ev["type"]) == "naissance":
 			f = e0.ab_de(int(ev["m"]))
-	verifier("sans « fenetre » : la naissance reste en 1985-04 (date fixe du chapitre actuel)", f == Dates.lire("1985-04"))
+	verifier("sans « fenetre » : la date fixe « d » reste en 1985-04", f == Dates.lire("1985-04"))
 
 
 func _heritage() -> void:

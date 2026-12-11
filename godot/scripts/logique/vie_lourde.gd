@@ -174,7 +174,7 @@ static func note_transmission(e: EtatPartie, ev: Dictionary) -> String:
 	var cle := ("marie" if marie else "concubin") + ("_av" if av else "_sans_av")
 	var chez := str((notes.get("chez_vous", {}) as Dictionary).get(cle, ""))
 	var premier := str(ev["cas"]) == "premier"
-	var out := (aide + " " if premier else "") + chez
+	var out := aide if premier else chez
 	return Gabarits.rendre(out.strip_edges(), Gabarits.contexte(e))
 
 
