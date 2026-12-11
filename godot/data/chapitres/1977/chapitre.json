@@ -1,6 +1,6 @@
 {
   "id": "1977",
-  "ouvert": false,
+  "ouvert": true,
   "version_contenu": 1,
   "_note": "Chapitre 1977-1983 « Les années inflation » (lot 13, instance A' ; docs/58 §2, docs/56 §1, docs/57 §1 ; docs/lots/lot_13.md §9.4 prime). Premier chapitre du jeu : Gérard à 19 ans, technicien débutant, déjà en couple non marié avec Sylvie (Q-J1) ; il arrive en 1984 exactement tel que le chapitre 1984 l'attend (aucun bloc « naissance » ni « mariage », aucun revenu permanent, séparation interdite avant 1989). Aucun prénom ni genre en dur dans les textes : gabarits de data/ (Gabarits.rendre). Certitude : C sauf mention. ouvert reste false jusqu'à l'intégration 13-F.",
   "config": { "periode": "P0", "profil": "technicien", "age": 19, "debut": "1977-01", "fin": "1983-12", "banquier": true, "naissances_aleatoires": false, "rampe_salaire": { "depart": 0.55, "fin": "1984-01" } },
