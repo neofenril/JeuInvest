@@ -514,9 +514,30 @@ func _afficher_fiche(pid: String) -> void:
 	_droite.add_child(boutons)
 
 
+## Planchers du PEL à l'échelle de la rampe de salaire d'un départ 1977 (Produits.suivre_rampe), en devise de la date (lot 13, recette A1).
+## Le texte des données écrit les planchers du plein salaire (« au moins 300 F par mois, 3 600 F par an ») : ils sont remplacés par ceux de la partie (rampe 1977).
+func _texte_pel_a_l_echelle(texte: String) -> String:
+	var re := RegEx.new()
+	re.compile("au moins [^,]+ par mois, [^.]+ par an")
+	return re.sub(texte, "au moins %s par mois, %s par an" % [_pel_mensuel_min_txt(), _pel_annuel_min_txt()])
+
+
+func _pel_mensuel_min_txt() -> String:
+	return Format.entier(Versements.minimum("pel", e), e.ab_courant())
+
+
+func _pel_annuel_min_txt() -> String:
+	return Format.entier(Produits.f(Produits.suivre_rampe(float(Versements.params()["pel_min_annuel_F"]), e)), e.ab_courant())
+
+
 ## Lot 12 : éléments propres à la fiche de l'or (taxe forfaitaire à la vente) et du fonds coté (« tracker » : éligibilité au PEA, mention
 ## pédagogique sous les critères, cadre « hypothèse » si le catalogue en fournit un). Rien pour les autres produits.
 func _extras_fiche(pid: String, info: Dictionary, a: int) -> void:
+	if pid == "pel":
+		var lpl := _texte("Versement minimum du plan : %s par mois, %s par an." % [_pel_mensuel_min_txt(), _pel_annuel_min_txt()], 18 if compact else 20, Style.ui(), Style.TEXTE_2)
+		lpl.name = "PlancherPel"
+		_droite.add_child(lpl)
+		return
 	if Produits.est_or(pid):
 		var tx := Marche.taxe_metaux(a)
 		var lt := _texte("Taxe forfaitaire à la vente : %s %% du prix de vente, même sans gain." % Format.nombre(tx, 0 if absf(tx - roundf(tx)) < 0.005 else 1), 18 if compact else 20, Style.ui_gras(), Style.CUIVRE)
@@ -660,7 +681,7 @@ func _afficher_automatique(pid: String, textes: Array = []) -> void:
 		_droite.add_child(_texte(Versements.texte_non_eligible(pid), 22 if compact else 24, Style.ui(), Style.TEXTE))
 		return
 	if pid == "pel" and e.joueur.pel.is_empty():
-		_droite.add_child(_texte("Le versement mensuel du PEL se choisit à son ouverture (au moins 300 F par mois, 3 600 F par an).", 22 if compact else 24, Style.ui(), Style.TEXTE))
+		_droite.add_child(_texte("Le versement mensuel du PEL se choisit à son ouverture (au moins %s par mois, %s par an)." % [_pel_mensuel_min_txt(), _pel_annuel_min_txt()], 22 if compact else 24, Style.ui(), Style.TEXTE))
 		return
 	var p := Versements.plan(e, pid)
 	var etat_txt := "Aucun versement automatique pour l'instant."
@@ -668,7 +689,7 @@ func _afficher_automatique(pid: String, textes: Array = []) -> void:
 		etat_txt = _ligne_automatique(pid) + "."
 	_droite.add_child(_texte(etat_txt, 22 if compact else 24, Style.chiffres(), Style.TEXTE))
 	if pid == "pel":
-		_droite.add_child(_texte(Versements.texte_non_eligible("pel"), 18 if compact else 20, Style.ui(), Style.TEXTE_2))
+		_droite.add_child(_texte(_texte_pel_a_l_echelle(Versements.texte_non_eligible("pel")), 18 if compact else 20, Style.ui(), Style.TEXTE_2))
 	# Montants proposés (VP10) : un toucher programme ou modifie le plan, effet le mois suivant
 	var lp := HBoxContainer.new()
 	lp.add_theme_constant_override("separation", 8)
@@ -704,7 +725,7 @@ func _afficher_automatique(pid: String, textes: Array = []) -> void:
 	for t in textes:
 		_droite.add_child(_texte("« %s »" % str(t), 18 if compact else 20, Style.ui(), Style.TEXTE))
 	if textes.is_empty() and pid == "pel":
-		_droite.add_child(_texte("Effet le mois suivant. Si le compte ne suffit pas, le versement est reporté. À chaque anniversaire, le PEL doit avoir reçu 3 600 F dans l'année : le manque est prélevé si le compte le permet, sinon le plan est clos.", 16 if compact else 18, Style.ui(), Style.TEXTE_2))
+		_droite.add_child(_texte("Effet le mois suivant. Si le compte ne suffit pas, le versement est reporté. À chaque anniversaire, le PEL doit avoir reçu %s dans l'année : le manque est prélevé si le compte le permet, sinon le plan est clos." % _pel_annuel_min_txt(), 16 if compact else 18, Style.ui(), Style.TEXTE_2))
 	elif textes.is_empty():
 		_droite.add_child(_texte("Effet le mois suivant. Jamais de découvert : si le compte ne suffit pas, le versement n'est pas fait (suspendu après 3 refus de suite)." + (" " + str(Versements.params()["simplifie_sicav"]) if pid == "sicav" else ""), 16 if compact else 18, Style.ui(), Style.TEXTE_2))
 	_maj_carnet()
