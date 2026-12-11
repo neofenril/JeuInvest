@@ -21,7 +21,7 @@ const DATE_JAMAIS := "2099-12"
 ## Contrat v3 (lot 13) : titre.qui, rampe_salaire {depart, fin}, enfants_initiaux[i].a_charge, evenements_vie.<type>.une_fois, banque.presentations.<id>.rejouer_si_vu / texte_deja_vu,
 ## vitrine.etapes[i].serie, krach.sans_suite {titre, texte}.
 const EXTRAS_V2 := {"chapitre": ["relais", "d", "nom", "portrait", "prix_dates", "qui", "rampe_salaire", "depart", "a_charge"], "evenements_vie": ["periode", "indemnite_mois", "gel_35h", "une_fois", "service_militaire"], "titres": ["bon_pere_humeur", "marin_ecart_min", "golden_boy_eteint"], "rue": ["sobre"],
-	"vitrine": ["sobre", "serie"], "temoins": ["titre", "rearmer"], "catalogue": ["gestion", "courtage", "noms", "courts", "entree", "pea"], "marche": ["cache", "flux_propre"], "banque": ["heritage", "comparaison_succession", "accueil", "sauf", "rejouer_si_vu", "texte_deja_vu"], "krach": ["sans_suite", "titre", "texte"]}
+	"vitrine": ["sobre", "serie"], "temoins": ["titre", "rearmer"], "catalogue": ["gestion", "courtage", "noms", "courts", "entree", "pea"], "marche": ["cache", "flux_propre"], "banque": ["heritage", "comparaison_succession", "accueil", "sauf", "fenetre", "rejouer_si_vu", "texte_deja_vu"], "krach": ["sans_suite", "titre", "texte"]}
 ## Dates qui racontent un fait ANTÉRIEUR au chapitre (début du remboursement d'une dette de Jean-Mi) : permises avant le début.
 const DATES_PASSEES := ["/jeanmi/plan/remboursement/debut"]
 const TYPES_PRODUITS := ["cc", "livret", "pel", "emprunt", "av", "sicav", "action", "pea", "scpi", "message", "canal"]
@@ -563,6 +563,9 @@ func _v2(meta: Dictionary, d: Dictionary, debut: int, fin: int) -> Array:
 		var sauf: Variant = ((d["banque"] as Dictionary)["accueil"] as Dictionary).get("sauf", [])
 		if not (sauf is Array) or (sauf as Array).any(func(x: Variant) -> bool: return Donnees.produit(str(x)).is_empty()):
 			msgs.append("C9 : banque.json accueil.sauf doit être une liste d'ids de produits du catalogue")
+		var fen: Variant = ((d["banque"] as Dictionary)["accueil"] as Dictionary).get("fenetre", 12)
+		if not (fen is float or fen is int) or int(fen) < 1 or int(fen) > 120:
+			msgs.append("C9 : banque.json accueil.fenetre doit être un nombre de mois entre 1 et 120")
 	if d.has("vitrine"):
 		for et: Variant in (d["vitrine"] as Dictionary).get("etapes", []):
 			if et is Dictionary and (et as Dictionary).has("sobre") and not ((et as Dictionary)["sobre"] is bool):
@@ -926,6 +929,8 @@ func _cas_v2() -> void:
 		["C9", "bloc rattrapage (disparu)", {"ajouter": {"banque": {"rattrapage": {"ordre": ["livret"], "fenetre": 24}}}}],
 		["OK", "accueil.sauf bien formé", {"ajouter": {"banque": {"accueil": {"sauf": ["scpi"]}}}}],
 		["C9", "accueil.sauf : produit inconnu", {"ajouter": {"banque": {"accueil": {"sauf": ["inconnu"]}}}}],
+		["OK", "accueil.fenetre bien formée (lot 13 : 40 mois)", {"ajouter": {"banque": {"accueil": {"sauf": [], "fenetre": 40}}}}],
+		["C9", "accueil.fenetre hors bornes", {"ajouter": {"banque": {"accueil": {"sauf": [], "fenetre": 0}}}}],
 		["C9", "relais sans portrait", {"ajouter": {"chapitre": {"banquier": {"nom": "M. LEFRANC", "relais": {"d": "1991-03", "nom": "MME MOREL"}}}}}],
 		["C9", "relais hors du chapitre", {"ajouter": {"chapitre": {"banquier": {"nom": "M. LEFRANC", "relais": {"d": "1999-03", "nom": "X", "portrait": "x"}}}}}],
 		["C9", "prix_dates mal formé", {"ajouter": {"chapitre": {"journal.prix_dates": ["1991-01"]}}}],

@@ -292,6 +292,15 @@ static func accueil_params() -> Dictionary:
 	return Donnees.regles().get("accueil", {})
 
 
+## Fenêtre de la file d'accueil (mois du chapitre) : celle du chapitre (banque.json > accueil > fenetre, lot 13 : 1984 la porte à 40 pour que la SCPI,
+## derrière les actions D06, soit présentée), sinon celle du monde (regles.json).
+static func fenetre_accueil() -> int:
+	var ch: Variant = donnees().get("accueil", {})
+	if ch is Dictionary and (ch as Dictionary).has("fenetre"):
+		return int((ch as Dictionary)["fenetre"])
+	return int(accueil_params().get("fenetre", 12))
+
+
 ## Produit disponible à la date ab : né, pas retiré (`fin`), pas une série cachée.
 static func _produit_dispo(pid: String, ab: int) -> bool:
 	var cat := Donnees.produit(pid)
@@ -389,7 +398,7 @@ static func _accueil(e: EtatPartie) -> void:
 	if p.is_empty():
 		return
 	var rel := e.m - debut_chapitre(e)
-	if rel < 1 or rel > int(p.get("fenetre", 12)):
+	if rel < 1 or rel > fenetre_accueil():
 		return
 	var ab := e.ab_courant()
 	var avec_suite := donnees().has("declencheurs")
@@ -415,7 +424,7 @@ static func _accueil(e: EtatPartie) -> void:
 		if avec_suite and attente:
 			continue   # lot 12 (commit 3) : l'or n'est proposé qu'une fois vues les présentations déclarées qui le précèdent (D02 = PEL)
 		if rel >= k + premier:
-			_proposer(e, id, mini(e.m + int(p.get("echeance", 3)), maxi(e.m, debut_chapitre(e) + int(p.get("fenetre", 12)) - 2)), false, true)   # échéance au plus tard au mois « fenetre » - 2 (marge pour la cadence)
+			_proposer(e, id, mini(e.m + int(p.get("echeance", 3)), maxi(e.m, debut_chapitre(e) + fenetre_accueil() - 2)), false, true)   # échéance au plus tard au mois « fenetre » - 2 (marge pour la cadence)
 		k += 1
 
 
@@ -423,7 +432,7 @@ static func _accueil(e: EtatPartie) -> void:
 static func accueil_messages(e: EtatPartie, notifs: Array) -> void:
 	var p := accueil_params()
 	var rel := e.m - debut_chapitre(e)
-	if p.is_empty() or rel < 1 or rel > int(p.get("fenetre", 12)):
+	if p.is_empty() or rel < 1 or rel > fenetre_accueil():
 		return
 	var ab := e.ab_courant()
 	for case_id in p.get("sans_pause", []):
