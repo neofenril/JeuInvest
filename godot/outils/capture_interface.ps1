@@ -207,6 +207,14 @@ foreach ($e in @("frise_10ans", "mon_argent_10ans", "carnet_13")) {
     }
 }
 # Lot 10b étape 2 : passage, vitrine, bilan à deux titres, départ, collection, PEA / SCPI / PEP (jeu d'essai tests/donnees/chapitres)
+# Lot 12 et objectif (étapes qui n'étaient pas dans la série) + écran de départ en grille (lot 13), préfixe l12_ / l13_
+foreach ($e in @("banque_canal", "banque_canal_vente", "banque_ordre_1995", "fiche_tracker", "carnet_1995", "fiche_or", "ordre_or", "ordre_or_vente", "fiche_actions", "titre_retire", "banquier_2002", "journal_2002", "releve_canaux", "repartition_or",
+    "objectif_choix", "objectif_choix_choisi", "objectif_talon", "objectif_talon_orange", "objectif_talon_rouge", "objectif_talon_grace", "objectif_talon_ecarte", "objectif_talon_rodage", "objectif_notif", "objectif_panneau", "objectif_panneau_toit",
+    "fin_objectif", "fin_objectif_partie", "fin_objectif_manque", "fin_objectif_toit", "fin_objectif_serre", "passage_objectif", "objectif_flux", "objectif_sans", "depart_n", "frise_84")) {
+    foreach ($t in @(@("1080", "1920x1080", ""), @("tel", "1440x648", "1"), @("tel169", "1280x720", "169"))) {
+        $plan.Add(@($e, ("l12_" + $e + "_" + $t[0]), $t[1], $t[2]))
+    }
+}
 foreach ($e in @("intro_christine", "titre_palmares_v2", "golfe_un_an_apres", "passage_1989", "vitrine_golfe", "fin_1993", "fin_1993_long", "choix_depart", "collection_chapitres", "fiche_scpi", "vente_differee", "fiche_pea", "pep_en_savoir_plus")) {
     foreach ($t in @(@("1080", "1920x1080", ""), @("tel", "1440x648", "1"), @("tel169", "1280x720", "169"))) {
         $plan.Add(@($e, ("l10_" + $e + "_" + $t[0]), $t[1], $t[2]))

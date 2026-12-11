@@ -44,6 +44,7 @@ func _ready() -> void:
 	await _test_chapitre_2()
 	await _test_enveloppes()
 	_test_lot12_i()
+	_test_depart_grille()
 	_test_objectif_i()
 	await _test_demo_complete(true)
 	await _test_demo_complete(false)
@@ -92,6 +93,19 @@ func _test_objectif_i() -> void:
 	tal.regler({}, false)
 	_verifier("TalonObjectif : instanciable et réglable à vide", tal != null)
 	tal.free()
+
+# ---------------------------------------------------------------------
+# Lot 13-I : grille de l'écran de départ, ordre chronologique, devise de l'exemple de fin
+# ---------------------------------------------------------------------
+
+func _test_depart_grille() -> void:
+	_verifier("ChoixDepart.colonnes : 1->1, 2->2, 3->3, 4->2, 5->3, 6->3, 9->3", ChoixDepart.colonnes(1) == 1 and ChoixDepart.colonnes(2) == 2 and ChoixDepart.colonnes(3) == 3
+		and ChoixDepart.colonnes(4) == 2 and ChoixDepart.colonnes(5) == 3 and ChoixDepart.colonnes(6) == 3 and ChoixDepart.colonnes(9) == 3)
+	var cartes := ChoixDepart.cartes({"chapitres": {}})
+	var tri := true
+	for i in range(1, cartes.size()):
+		tri = tri and int(cartes[i]["ab"]) > int(cartes[i - 1]["ab"])
+	_verifier("ChoixDepart.cartes : ordre chronologique, durée calculée, « Pas encore joué » sans record", tri and cartes.size() >= 1 and int(cartes[0]["annees"]) >= 1 and is_nan(float(cartes[0]["record"])))
 
 # ---------------------------------------------------------------------
 # a) Scène principale : écran titre
