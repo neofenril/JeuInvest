@@ -50,14 +50,10 @@ func _empreintes() -> Dictionary:
 	var out := {}
 	for id: String in ["indice"] + mk.prix.keys():
 		var t: PackedFloat64Array = mk.indice if id == "indice" else mk.prix[id]
-<<<<<<< HEAD
-		# lot 13 (générique) : « actions » existe désormais dès 1977 (ancrage 12/1976) ; seule sa part de 1994-01 à 2003-12 est comparée à main
+		# lot 13 (générique) : « actions » existe dès 1977 (ancrage 12/1976) ; seule sa part de 1994-01 à 2003-12 est comparée à main
 		var d0 := a0 + 120 if id == "actions" else a0
-		out[id] = t.slice(d0 + 1, a0 + 241).to_byte_array().hex_encode().md5_text()
-=======
-		if EMPREINTES.has(id):   # lot 13 B' : la 13e série « banque_cachee » (2004) n'existe pas dans main : seules les séries d'origine sont comparées
-			out[id] = t.slice(a0 + 1, a0 + 241).to_byte_array().hex_encode().md5_text()
->>>>>>> main
+		if EMPREINTES.has(id):   # lot 13 B' : seules les séries d'origine sont comparées (la série banque_cachee de 2004 n'existe pas dans main)
+			out[id] = t.slice(d0 + 1, a0 + 241).to_byte_array().hex_encode().md5_text()
 	return out
 
 

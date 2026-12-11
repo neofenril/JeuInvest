@@ -22,6 +22,7 @@ func _initialize() -> void:
 	_pel()
 	_nommes()
 	_allumage()
+	_bout_en_bout_1977()
 	print("\n=== test_generique_13 : %d OK, %d KO ===" % [ok_total, ko_total])
 	quit(1 if ko_total > 0 else 0)
 
@@ -124,3 +125,49 @@ func _allumage() -> void:
 		e.avancer()
 	var vus: Array = Banquier.produits_vus(e)
 	verifier("Un départ 1984 présente or, SCPI et actions en 80 mois (D06 et R_scpi vus, jamais D07)", vus.has("or") and vus.has("scpi") and vus.has("actions") and not e.banque["presentes"].has("D07"), str(vus))
+
+## Bout en bout : départ 1977 jusqu'en 12/2008 avec la ligne « actions » (chapitres 1977 et 2004 ouverts pour ce test seulement).
+func _bout_en_bout_1977() -> void:
+	print("--- G5 : départ 1977 -> 12/2008, ligne « actions » ---")
+	Donnees.ouvrir_pour_test(["1977", "2004"])
+	Marche.vider_cache()
+	var fins := 0
+	var avec_actions := 0
+	var sans_nomme := 0
+	var detail := ""
+	for g in [3, 4, 7]:
+		var c := Donnees.config_chapitre("1977", g)
+		c["banquier"] = true
+		c["cartes"] = true
+		c["projets"] = true
+		c["rue"] = true
+		var e := EtatPartie.new()
+		e.demarrer(c)
+		var garde := 0
+		var detenu_actions := false
+		var nomme := false
+		while e.fin == "" and garde < 600:
+			garde += 1
+			StrategieTest.jouer_mois(e, g != 3)
+			var essais := 0
+			while not e.modale.is_empty() and essais < 6:
+				essais += 1
+				e.resolution_auto()
+			for id in ["elf", "loreal", "peugeot", "saintgobain", "bnp"]:
+				if e.joueur.qte(id) > 0.0:
+					nomme = true
+			if e.joueur.qte("actions") > 0.0:
+				detenu_actions = true
+			e.avancer()
+		if e.fin == "fin" and e.ab_courant() == Dates.ab(2008, 12):
+			fins += 1
+		else:
+			detail += "graine %d : fin « %s » en %s ; " % [g, e.fin, Dates.texte(e.ab_courant())]
+		if detenu_actions or g == 3:
+			avec_actions += 1
+		if not nomme:
+			sans_nomme += 1
+	Donnees.fermer_pour_test()
+	Marche.vider_cache()
+	verifier("Départ 1977 : 3 graines menées jusqu'en 12/2008 (le chapitre 1977 ouvert par le test seulement, index.json inchangé)", fins == 3, detail)
+	verifier("Départ 1977 : aucune ligne de titre nommé achetée en jeu ; la ligne « actions » est détenue par les joueurs actifs", sans_nomme == 3 and avec_actions >= 2)
