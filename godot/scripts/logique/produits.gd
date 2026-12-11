@@ -148,18 +148,28 @@ static func table_rachat_av(ouverture_ab := -1) -> Array:
 # PEL
 # =====================================================================
 
+## Un montant en francs de la règle du PEL (300 F par mois…), ramené à la rampe de salaire d'un départ 1977 (coefficient 0,55 → 1,00
+## de 01/1977 à 01/1984), arrondi à 10 F ; coefficient 1,0 (tout départ de 1984 et après, ou sans partie) : la valeur exacte.
+static func suivre_rampe(valeur_f: float, e: EtatPartie) -> float:
+	if e == null:
+		return valeur_f
+	var c := e.coef_salaire()
+	return valeur_f if c >= 1.0 else maxf(10.0, roundf(valeur_f * c / 10.0) * 10.0)
+
+
 static func ouvrir_pel(e: EtatPartie, w: Portefeuille, depot: float, mensuel: float) -> Dictionary:
 	var p: Dictionary = params()["pel"]
 	var a := e.ab_courant()
+	var mini_f := suivre_rampe(float(p["mensuel_min_F"]), e)
 	if not w.pel.is_empty():
 		return {"ok": false, "msg": "Vous avez déjà un PEL."}
-	if depot < f(float(p["mensuel_min_F"])) - EPS:
-		return {"ok": false, "msg": "Un PEL s'ouvre avec %s au moins." % Format.montant(f(float(p["mensuel_min_F"])), a)}
+	if depot < f(mini_f) - EPS:
+		return {"ok": false, "msg": "Un PEL s'ouvre avec %s au moins." % Format.montant(f(mini_f), a)}
 	if depot > w.cc + EPS:
 		return {"ok": false, "msg": "Le compte courant ne suffit pas."}
 	var t := taux_pel(a)
 	w.cc -= depot
-	w.pel = {"ouvert_m": e.m, "taux": t[0], "taux_hp": t[1], "mensuel": maxf(mensuel, f(float(p["mensuel_min_F"]))),
+	w.pel = {"ouvert_m": e.m, "taux": t[0], "taux_hp": t[1], "mensuel": maxf(mensuel, f(mini_f)),
 		"solde": depot, "verse": depot, "interets": 0.0, "courus": 0.0, "verse_annee": depot}
 	return {"ok": true, "montant": depot}
 

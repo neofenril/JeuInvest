@@ -24,9 +24,9 @@ static func reglable(pid: String) -> bool:
 	return eligible(pid) or pid == "pel"
 
 
-static func minimum(pid: String) -> float:
+static func minimum(pid: String, e: EtatPartie = null) -> float:
 	if pid == "pel":
-		return Produits.f(float(Produits.params()["pel"]["mensuel_min_F"]))
+		return Produits.f(Produits.suivre_rampe(float(Produits.params()["pel"]["mensuel_min_F"]), e))   # lot 13 : suit la rampe de salaire d'un départ 1977
 	return Produits.f(float(params()["eligibles"].get(pid, {}).get("min_F", 100.0)))
 
 
@@ -35,12 +35,12 @@ static func frais_pct(pid: String) -> float:
 
 
 ## Montants proposés (euros) : 100, 200, 300, 500, 1 000 F au-dessus du minimum du produit (VP10).
-static func montants(pid: String) -> Array:
+static func montants(pid: String, e: EtatPartie = null) -> Array:
 	var liste: Array = params()["pel_montants_F"] if pid == "pel" else params()["montants_F"]
 	var out := []
 	for x in liste:
-		var v := Produits.f(float(x))
-		if v >= minimum(pid) - EPS:
+		var v := Produits.f(Produits.suivre_rampe(float(x), e) if pid == "pel" else float(x))
+		if v >= minimum(pid, e) - EPS and not out.has(v):
 			out.append(v)
 	return out
 
@@ -100,8 +100,8 @@ static func programmer(e: EtatPartie, pid: String, montant: float) -> Dictionary
 		return {"ok": false, "msg": texte_non_eligible(pid)}
 	if not Banquier.presente(e, pid):
 		return {"ok": false, "msg": Banquier.libelle("pas_presente", "Ce produit ne vous a pas encore été présenté.")}
-	if montant < minimum(pid) - EPS:
-		return {"ok": false, "msg": "Au moins %s par mois." % Format.montant(minimum(pid), a)}
+	if montant < minimum(pid, e) - EPS:
+		return {"ok": false, "msg": "Au moins %s par mois." % Format.montant(minimum(pid, e), a)}
 	var v := _vars(e, pid, montant)
 	if pid == "pel":
 		if e.joueur.pel.is_empty():
@@ -233,7 +233,7 @@ static func _controle_pel(e: EtatPartie, notifs: Array) -> void:
 	if age <= 0 or age % 12 != 0:
 		return
 	var a := e.ab_courant()
-	var mini := Produits.f(float(params()["pel_min_annuel_F"]))
+	var mini := Produits.f(Produits.suivre_rampe(float(params()["pel_min_annuel_F"]), e))
 	var manque := mini - float(w.pel.get("verse_annee", 0.0))
 	w.pel["verse_annee"] = 0.0
 	if manque <= EPS:

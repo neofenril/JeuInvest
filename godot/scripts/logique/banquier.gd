@@ -548,7 +548,7 @@ static func variables(e: EtatPartie) -> Dictionary:
 	# PEL : versement d'exemple d'environ 30 % de l'épargne du mois (300 à 1 000 F)
 	var tp: Array = Produits.taux_pel(a)
 	v["taux_pel"] = taux_txt(float(tp[0]))
-	var mens := exemple(maxf(0.0, e.epargne_du_mois()), 0.3, 100.0, 300.0, 1000.0)
+	var mens := exemple(maxf(0.0, e.epargne_du_mois()), 0.3, 100.0, Produits.suivre_rampe(300.0, e), Produits.suivre_rampe(1000.0, e))
 	v["v"] = mt.call(mens)
 	var i := pow(1.0 + float(tp[0]) / 100.0, 1.0 / 12.0) - 1.0
 	v["fv_pel"] = mt.call(mens * (pow(1.0 + i, 48) - 1.0) / i)
