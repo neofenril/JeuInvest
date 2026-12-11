@@ -22,7 +22,7 @@
     "titre_kiosque": "LA GAZETTE"
   },
 
-  "_passages": "mois = mois du passage ; qui = lopez | matelas | livret | jeanmi | lefranc ; cle = passage ★ (jamais abandonné, historisé) ; long = carte de lecture (texte_long) ; persistant = reste à l'écran jusqu'au toucher. EP11 : mois de la liquidation du plan en or (provisoire 1982-06, fixé par la mesure du creux de l'or).",
+  "_passages": "mois = mois du passage ; qui = lopez | matelas | livret | jeanmi | lefranc ; cle = passage ★ (jamais abandonné, historisé) ; long = carte de lecture (texte_long) ; persistant = reste à l'écran jusqu'au toucher. EP11 : mois de la liquidation du plan en or (1982-03 : creux de l'or en francs, series.json > or_mensuel).",
   "passages": [
     { "id": "EP01", "mois": "1977-02", "qui": "lopez", "cle": true, "long": true,
       "texte": "Bienvenue dans la rue ! Ici, chacun a sa façon de garder ses sous.",
@@ -45,7 +45,7 @@
       "texte": "Le TGV relie Paris à Lyon. Le monde va trop vite !" },
     { "id": "EP10", "mois": "1981-11", "qui": "jeanmi", "persistant": true, "cle": true, "long": false,
       "texte": "L'or n'en finit plus de baisser. J'en ai des sueurs froides." },
-    { "id": "EP11", "mois": "1982-06", "qui": "jeanmi", "persistant": true, "cle": true, "long": true,
+    { "id": "EP11", "mois": "1982-03", "qui": "jeanmi", "persistant": true, "cle": true, "long": true,
       "texte": "J'ai tout revendu. Entre la baisse, la prime et la taxe…",
       "texte_long": "Jean-Mi a acheté de l'or au sommet de la fièvre, puis l'a revendu dans la baisse : prime à l'achat, taxe à la vente, et la chute entre les deux. Un refuge peut aussi faire perdre." },
     { "id": "EP12", "mois": "1982-10", "qui": "matelas", "cle": false, "long": false,

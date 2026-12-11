@@ -30,14 +30,15 @@
   "creneaux": [
     { "id": "ET1", "fenetre": ["1978-05", "1978-08"], "prefere": "1978-07", "candidates": ["E13", "E03"] },
     { "id": "ET2", "fenetre": ["1978-10", "1979-01"], "prefere": "1978-12", "candidates": ["E04", "E02"] },
-    { "id": "ET3", "fenetre": ["1979-03", "1979-04"], "prefere": "1979-04", "candidates": ["E01", "E13"], "sauf_echeance_projet": "1979-06" },
-    { "id": "ET4", "fenetre": ["1979-10", "1979-12"], "prefere": "1979-11", "candidates": ["E07"], "fixe": true },
+    { "id": "ET3", "fenetre": ["1979-03", "1979-04"], "prefere": "1979-04", "candidates": ["E01", "E13"] },
+    { "id": "ET4", "fenetre": ["1979-08", "1979-09"], "prefere": "1979-09", "candidates": ["E07"], "fixe": true },
+    { "id": "ET13", "fenetre": ["1979-06", "1979-07"], "prefere": "1979-07", "candidates": ["E06", "E09"] },
     { "id": "ET5", "fenetre": ["1980-06", "1980-08"], "prefere": "1980-07", "candidates": ["E05"], "fixe": true },
     { "id": "ET6", "fenetre": ["1980-12", "1981-03"], "prefere": "1981-01", "candidates": ["E09", "E11"] },
     { "id": "ET7", "fenetre": ["1981-08", "1981-11"], "prefere": "1981-09", "candidates": ["E12", "E06"] },
     { "id": "ET8", "fenetre": ["1981-12", "1982-01"], "prefere": "1982-01", "candidates": ["E10", "E11"] },
     { "id": "ET9", "fenetre": ["1982-03", "1982-03"], "prefere": "1982-03", "candidates": ["E08"], "fixe": true },
-    { "id": "ET10", "fenetre": ["1982-09", "1983-01"], "prefere": "1982-11", "candidates": ["E15", "E02"], "sauf_echeance_projet": "1982-09" },
+    { "id": "ET10", "fenetre": ["1982-09", "1982-12"], "prefere": "1982-11", "candidates": ["E15", "E02"], "sauf_echeance_projet": "1982-09" },
     { "id": "ET11", "fenetre": ["1983-04", "1983-06"], "prefere": "1983-05", "candidates": ["E14"], "fixe": true },
     { "id": "ET12", "fenetre": ["1983-07", "1983-10"], "prefere": "1983-08", "candidates": ["E11", "E15"] }
   ],

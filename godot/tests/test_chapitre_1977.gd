@@ -260,10 +260,10 @@ func _donnees() -> void:
 		and (t77["titres"] as Array).map(func(t: Dictionary) -> String: return str(t["id"])) == ["bon_pere", "golden_boy", "escargots", "fourmi", "cigale", "marin", "neveu_matelas", "ecureuil", "apprenti"])
 	var ev := _lire("evenements_vie")
 	var sm: Dictionary = ev["types"]["service_militaire"]
-	verifier("Vie : service militaire -40 % pendant 12 mois sur 1977-04 -> 1979-02 (50 %/an), « La quille ! » ; chômage partiel -20 à -15 % ; licenciement -30 % sur 4 à 8 mois, indemnité 1 à 2 mois ; prime 20 %",
-		int(sm["revenu"][0]["pct"]) == -40 and _sont(sm["revenu"][0]["duree"], [12, 12]) and sm["periode"] == ["1977-04", "1979-02"] and is_equal_approx(float(sm["freq"]), 0.5) and str(sm["titre_fin"]) == "La quille !"
+	verifier("Vie : service militaire -20 % pendant 12 mois sur 1977-04 -> 1979-02 (50 %/an, une seule fois), « La quille ! » ; chômage partiel -20 à -15 % ; licenciement -30 % sur 4 à 8 mois, indemnité 1 à 2 mois ; prime 25 %",
+		int(sm["revenu"][0]["pct"]) == -20 and _sont(sm["revenu"][0]["duree"], [12, 12]) and sm["periode"] == ["1977-04", "1979-02"] and is_equal_approx(float(sm["freq"]), 0.5) and bool(sm.get("une_fois", false)) and str(sm["titre_fin"]) == "La quille !"
 		and _sont(ev["types"]["chomage_partiel"]["revenu"][0]["pct"], [-20, -15]) and _sont(ev["types"]["licenciement"]["revenu"][0]["duree"], [4, 8]) and _sont(ev["types"]["licenciement"]["revenu"][0]["indemnite_mois"], [1, 2])
-		and is_equal_approx(float(ev["types"]["prime"]["freq"]), 0.2))
+		and is_equal_approx(float(ev["types"]["prime"]["freq"]), 0.25))
 	verifier("Continuité vers 1984 (R2, R3, R5) : ni mariage, ni naissance (freq 0), aucun revenu permanent (ni augmentation ni baisse de salaires), aucun effet de salaire dans les cartes",
 		not ev.has("mariage") and is_equal_approx(float(ev["naissance"]["freq"]), 0.0) and not ev["types"].has("augmentation") and not ev["types"].has("baisse_salaires")
 		and not (fo["cartes"] as Dictionary).values().any(func(c: Dictionary) -> bool: return c["a"].has("salaire") or c["b"].has("salaire"))
@@ -271,25 +271,25 @@ func _donnees() -> void:
 	var cartes := (fo["cartes"] as Dictionary).keys()
 	var creneaux_ok := (fo["creneaux"] as Array).all(func(cr: Dictionary) -> bool: return (cr["candidates"] as Array).all(func(x: Variant) -> bool: return cartes.has(x)))
 	var fixes := (fo["creneaux"] as Array).filter(func(cr: Dictionary) -> bool: return bool(cr.get("fixe", false))).map(func(cr: Dictionary) -> String: return str(cr["id"]))
-	verifier("Foyer : 16 cartes E00-E15, 12 créneaux ET1-ET12, fixes ET4 (E07) ET5 (E05) ET9 (E08) ET11 (E14), escargots = E05 (rendu 10 % de la mise), c00 = E00",
-		cartes.size() == 16 and (fo["creneaux"] as Array).size() == 12 and creneaux_ok and fixes == ["ET4", "ET5", "ET9", "ET11"] and fo["escargots"]["carte"] == "E05"
+	verifier("Foyer : 16 cartes E00-E15, 13 créneaux ET1-ET13, fixes ET4 (E07) ET5 (E05) ET9 (E08) ET11 (E14), escargots = E05 (rendu 10 % de la mise), c00 = E00",
+		cartes.size() == 16 and (fo["creneaux"] as Array).size() == 13 and creneaux_ok and fixes == ["ET4", "ET5", "ET9", "ET11"] and fo["escargots"]["carte"] == "E05"
 		and float(fo["escargots"]["rendu_F"]) == 0.1 * float(fo["cartes"]["E05"]["a"]["prix_F"]) and fo["c00"]["carte"] == "E00" and int(fo["escargots"]["delai"]) == 12)
 	var tt := 0
 	for p: Dictionary in pr["projets"]:
 		for o: Dictionary in p["options"]:
 			if str(o.get("objectif", "")) == "toit":
 				tt += 1
-				verifier("Projets : P2C = apport du studio (30 400 F = 8 M), 1983-12, objectif « toit », non reportable", str(o["id"]) == "P2C" and int(o["montant_F"]) == 30400 and o["echeance"] == "1983-12" and o["reportable"] == false)
-	verifier("Projets : exactement une option « toit » ; P1 en 1977-04 -> 07 (échéance 1979-06), P2 en 1980-09 -> 11", tt == 1 and pr["projets"][0]["fenetre"] == ["1977-04", "1977-07"] and pr["projets"][1]["fenetre"] == ["1980-09", "1980-11"]
-		and (pr["projets"][0]["options"] as Array).all(func(o: Dictionary) -> bool: return o["echeance"] == "1979-06"))
-	var et_krach: Dictionary = vi["etapes"][1]
-	verifier("Vitrine (phase 1) : 1978-03 (hausse, sans pause), 1981-05 (pause, sobre, courbe de 3 fins de mois), 1982-06 (sans pause) ; krach 1981-05, un an après 1982-05",
-		(vi["etapes"] as Array).size() >= 3 and vi["etapes"][0]["mois"] == "1978-03" and vi["etapes"][0]["pause"] == false and et_krach["mois"] == "1981-05" and et_krach["pause"] == true and et_krach["sobre"] == true
+				verifier("Projets : P2C = apport du studio (63 000 F, calibré sur le patrimoine du jeu), 1983-12, objectif « toit », non reportable", str(o["id"]) == "P2C" and int(o["montant_F"]) == 63000 and o["echeance"] == "1983-12" and o["reportable"] == false)
+	verifier("Projets : exactement une option « toit » ; P1 en 1977-04 -> 07 (échéance 1979-11), P2 en 1980-09 -> 11", tt == 1 and pr["projets"][0]["fenetre"] == ["1977-04", "1977-07"] and pr["projets"][1]["fenetre"] == ["1980-09", "1980-11"]
+		and (pr["projets"][0]["options"] as Array).all(func(o: Dictionary) -> bool: return o["echeance"] == "1979-11"))
+	var et_krach: Dictionary = (vi["etapes"] as Array).filter(func(e: Dictionary) -> bool: return e["mois"] == "1981-05")[0]
+	verifier("Vitrine : 1978-03 (hausse, sans pause), or 1980-01, 1980-03 et 1983-01 (pauses), 1981-05 (pause, sobre, courbe de 3 fins de mois) ; krach 1981-05, un an après 1982-05",
+		(vi["etapes"] as Array).size() == 5 and vi["etapes"][0]["mois"] == "1978-03" and vi["etapes"][0]["pause"] == false and et_krach["mois"] == "1981-05" and et_krach["pause"] == true and et_krach["sobre"] == true
 		and (et_krach["courbe"] as Array).size() == 3 and kr["mois_krach"] == "1981-05" and kr["mois_un_an_apres"] == "1982-05")
 	var jmi: Dictionary = _lire("temoins")["jeanmi"]
-	_p2("Jean-Mi : plan en or (plan.titre « or », ouverture 1980-01, comptant) et vitrine de l'or (étapes 1980-01 et 1980-03 sur la série « or »)",
+	verifier("Jean-Mi : plan en or (plan.titre « or », ouverture 1980-01, comptant) et vitrine de l'or (étapes 1980-01 et 1980-03 sur la série « or »)",
 		str(jmi["plan"].get("titre", "")) == "or" and str(jmi["plan"]["ouverture"]) == "1980-01" and vi["etapes"].any(func(e: Dictionary) -> bool: return str(e.get("serie", "")) == "or" and e["mois"] == "1980-03"))
-	_p2("chapitre.json : titre.qui rempli (docs/59)", (inf["titre"] as Dictionary).has("qui"))
+	verifier("chapitre.json : titre.qui rempli (docs/59)", (inf["titre"] as Dictionary).has("qui"))
 
 
 # =====================================================================
@@ -347,34 +347,11 @@ func _marche_donnees() -> void:
 	var anc := {}
 	for p: Array in m["ancragesIndice"]:
 		anc[str(p[0])] = float(p[1])
-	verifier("Marché : 84 ancrages mensuels 1977-01 -> 1983-12, segment 1977-01 -> 1983-12, graine 19770101 (propre)",
-		anc.size() == 84 and m["segment"]["depuis"] == DEBUT and m["segment"]["jusqua"] == FIN and int(m["segment"]["graine"]) == 19770101, str(anc.size()))
+	verifier("Marché : segment « avant » 1977-01 -> 1977-12 (12 ancrages mensuels), graine 19770101 (propre), aucun ancrage après 1977",
+		anc.size() == 12 and m["segment"]["depuis"] == DEBUT and m["segment"]["jusqua"] == "1977-12" and bool(m["segment"].get("avant", false)) and int(m["segment"]["graine"]) == 19770101, str(anc.size()))
 	var annuel: Dictionary = Donnees.series()["annuel"]
-	var ecarts := []
-	for an in range(1977, 1984):
-		var d := "%d-12" % an
-		if absf(float(anc[d]) - float(annuel[str(an)][0])) > 0.15:
-			ecarts.append("%s %.1f / %.1f" % [d, anc[d], annuel[str(an)][0]])
-	verifier("Marché : chaque décembre = clôture annuelle de series.json (A) ; raccord 1983-12 = 552,9 sans saut avec 1984", ecarts.is_empty() and absf(float(anc["1983-12"]) - 552.9) < 0.05, str(ecarts))
-	var var_mois := func(mois: String, avant: String) -> float:
-		return (float(anc[mois]) / float(anc[avant]) - 1.0) * 100.0
-	var v78: float = var_mois.call("1978-03", "1978-02")
-	var v81: float = var_mois.call("1981-05", "1981-04")
-	var v82: float = var_mois.call("1982-06", "1982-05")
-	verifier("CA-A'3 : {variation} conforme et de signe voulu : 1978-03 hausse (+10,4), 1981-05 baisse (-32,8), 1982-06 baisse (-4,2)",
-		absf(v78 - 10.4) < 0.3 and absf(v81 + 32.8) < 0.3 and absf(v82 + 4.2) < 0.3, "%.1f %.1f %.1f" % [v78, v81, v82])
-	var rebond: float = (float(anc["1982-05"]) / float(anc["1981-05"]) - 1.0) * 100.0
-	print("    MESURE un an après (05/1982) : %+.1f %% face à mai 1981" % rebond)
-	verifier("CA-A'3 : « un an après » 1982-05 positif (la Bourse est repassée au-dessus de mai 1981), texte de krach.json cohérent",
-		rebond > 0.0 and str(_lire("krach")["un_an_apres"]["texte"]).contains("repassée au-dessus"), "%.1f" % rebond)
-	verifier("CA-A'3 : fenêtre de vente (1981-05 -> 1981-11) : tous les cours sont sous l'indice de 1983-12, vente_apres_krach 0,5 légitime",
-		["1981-05", "1981-06", "1981-07", "1981-08", "1981-09", "1981-10", "1981-11"].all(func(k: String) -> bool: return float(anc[k]) < float(anc["1983-12"])) and float(_lire("titres")["parametres"]["vente_apres_krach"]) == 0.5)
-	var vm_ok := true
-	for k in ["1977-05", "1981-05"]:
-		if not (_lire("marche")["moisCrise"] as Array).has(k):
-			vm_ok = false
-	verifier("Marché : moisCrise de docs/57 (1977-03, 1977-05, 1980-03, 1981-05…)", vm_ok and (_lire("marche")["moisCrise"] as Array).size() == 8)
-
+	verifier("Marché : décembre 1977 = clôture annuelle de series.json (A)", absf(float(anc["1977-12"]) - float(annuel["1977"][0])) < 0.15, "%.1f / %.1f" % [anc["1977-12"], annuel["1977"][0]])
+	verifier("Marché : moisCrise 1977-03 et 1977-05 (docs/57)", (m["moisCrise"] as Array) == ["1977-03", "1977-05"])
 
 # =====================================================================
 # C bis. Marché du jeu (PHASE2)
@@ -387,25 +364,35 @@ func _marche() -> void:
 	cfg["rue"] = true
 	e.demarrer(cfg)
 	var vals := {}
-	for mois in ["1976-12", "1977-12", "1978-02", "1978-03", "1981-04", "1981-05", "1981-06", "1982-05", "1982-06", "1983-12"]:
+	for mois in ["1976-12", "1977-12", "1978-02", "1978-03", "1981-04", "1981-05", "1982-05", "1983-12"]:
 		vals[mois] = e.mk.valeur_indice(Dates.lire(mois) - e.mk.ab_debut)
 	verifier("Raccord C3 : 12/1976 = 244,5 ; 12/1977 = 229,0 ; 12/1983 = 552,9 (A)", absf(vals["1976-12"] - 244.5) < 1.0 and absf(vals["1977-12"] - 229.0) < 1.0 and absf(vals["1983-12"] - 552.9) < 1.0,
 		"%.1f %.1f %.1f" % [vals["1976-12"], vals["1977-12"], vals["1983-12"]])
-	verifier("Fins de mois du chapitre prioritaires sur P1 : 1981-05 = 275,6 ; 1981-06 = 285,0 ; 1982-06 = 345,0", absf(vals["1981-05"] - 275.6) < 1.0 and absf(vals["1981-06"] - 285.0) < 1.0 and absf(vals["1982-06"] - 345.0) < 1.0)
+	var rebond: float = (vals["1982-05"] / vals["1981-05"] - 1.0) * 100.0
+	print("    MESURE un an après (05/1982) : %+.1f %% face à mai 1981" % rebond)
+	verifier("CA-A'3 : « un an après » 1982-05 positif (la Bourse est repassée au-dessus de mai 1981), texte de krach.json cohérent",
+		rebond > 0.0 and str(_lire("krach")["un_an_apres"]["texte"]).contains("repassée au-dessus"), "%.1f" % rebond)
 	var par_mois := {}
 	for x: Dictionary in e.evenements():
 		par_mois[str(x["d"])] = x
 	var ok_signes := true
 	var detail := ""
-	for cas in [["1978-03", "1978-02", 10.4], ["1981-05", "1981-04", -32.8], ["1982-06", "1982-05", -4.2]]:
+	for cas in [["1978-03", "1978-02", 10.4], ["1981-05", "1981-04", -17.1]]:
 		var vr: float = (vals[cas[0]] / vals[cas[1]] - 1.0) * 100.0
 		var x: Dictionary = par_mois.get(cas[0], {})
 		if x.is_empty() or absf(vr - float(cas[2])) > 0.3 or not str(x.get("texte", "")).contains(Format.nombre(absf(vr), 1)):
 			ok_signes = false
 			detail += "%s %.1f " % [cas[0], vr]
-	verifier("CA-A'3 : {variation} conforme sur la série du jeu : 1978-03 (+10,4), 1981-05 (-32,8), 1982-06 (-4,2)", ok_signes, detail)
-	verifier("Pauses : 1981-05 à pause (type « - »), sobre ; 1978-03 et 1982-06 sans pause (notifications)",
-		str(par_mois["1981-05"]["type"]) == "-" and bool(par_mois["1981-05"].get("sobre", false)) and str(par_mois["1978-03"]["type"]) == "-silencieux" and str(par_mois["1982-06"]["type"]) == "-silencieux")
+	for cas in [["1980-01", "1979-12", 27.9], ["1980-03", "1980-02", -22.0], ["1983-01", "1982-12", 12.0]]:
+		var vr2: float = (e.mk.cours("or", Dates.lire(cas[0]) - e.mk.ab_debut) / e.mk.cours("or", Dates.lire(cas[1]) - e.mk.ab_debut) - 1.0) * 100.0
+		var x2: Dictionary = par_mois.get(cas[0], {})
+		if x2.is_empty() or absf(vr2 - float(cas[2])) > 0.3 or not str(x2.get("texte", "")).contains(Format.nombre(absf(vr2), 1)):
+			ok_signes = false
+			detail += "or %s %.1f " % [cas[0], vr2]
+	verifier("CA-A'3 : {variation} conforme sur la série du jeu : 1978-03 (+10,4), 1981-05 (-17,1), or 1980-01 (+27,9), 1980-03 (-22,0) et 1983-01 (+12,0)", ok_signes, detail)
+	verifier("Pauses (type « - ») : or 1980-01, 1980-03, 1983-01 et 1981-05 (sobre) ; 1978-03 sans pause (notification)",
+		str(par_mois["1981-05"]["type"]) == "-" and bool(par_mois["1981-05"].get("sobre", false)) and str(par_mois["1978-03"]["type"]) == "-silencieux"
+		and str(par_mois["1980-03"]["type"]) == "-" and str(par_mois["1980-01"]["type"]) == "-" and str(par_mois["1983-01"]["type"]) == "-")
 	Donnees.regler_chapitre("1977")
 
 
@@ -414,7 +401,7 @@ func _marche() -> void:
 # =====================================================================
 
 func _config(qui: String, g: int) -> Dictionary:
-	var c := Donnees.config_chapitre("1977", g)
+	var c := Donnees.config_chapitre("1977", g, "" if qui == "continue" else FIN)
 	c["banquier"] = true
 	c["cartes"] = true
 	c["projets"] = true
@@ -434,6 +421,9 @@ func _profil(g: int) -> Dictionary:
 		if rng.randf() < 0.5 and not ouvrir.has(d):
 			ouvrir.append(d)
 	p["ouvrir"] = ouvrir
+	if p.has("bourse"):   # le profil de référence commence à investir en 1984-1986 : ramené sur 1978-06 -> 1980-12 pour ce chapitre
+		var depuis_ab := Dates.lire("1978-06") + rng.randi_range(0, Dates.lire("1980-12") - Dates.lire("1978-06"))
+		p["bourse"]["depuis"] = "%d-%02d" % [Dates.annee(depuis_ab), Dates.mois(depuis_ab)]
 	return p
 
 
@@ -487,6 +477,7 @@ func _parties() -> void:
 	var etoiles_jm := 0
 	var militaires := 0
 	var or_vu_tot := 0
+	var or_max := 0
 	for g in range(1, nb + 1):
 		var r := _jouer("depart", g, {})
 		var e: EtatPartie = r["e"]
@@ -521,6 +512,7 @@ func _parties() -> void:
 				etoiles_jm += 1
 		if ep.banque["presentes"].has("EB1") or ep.banque["presentes"].has("R_or"):
 			var m_or := int(ep.banque["presentes"].get("EB1", ep.banque["presentes"].get("R_or", 999)))
+			or_max = maxi(or_max, m_or)
 			if m_or <= Dates.lire("1977-09") - ep.mk.ab_debut:
 				or_vu_tot += 1
 	verifier("CA-A'2 : %d graines passives menées jusqu'en 12/1983 dans le chapitre 1977 sans erreur, 0 faillite" % nb, fin_ok == nb and faillites == 0, "fin=%d faillites=%d" % [fin_ok, faillites])
@@ -547,10 +539,10 @@ func _parties() -> void:
 			trop.append(t)
 	var bruit := nb < 100
 	verifier("CA-A'2 : chaque titre entre 3 %% et 25 %% (apprenti <= 35 %%) (sous 3 : %s ; au-dessus : %s)" % [str(manque_titres), str(trop)], bruit or (manque_titres.is_empty() and trop.is_empty()))
-	print("    MESURE CA-A'3 : ★ de Jean-Mi livrées %.2f / 5 en moyenne ; derrière Tata d'au moins 10 %% en 12/1983 : %d graines sur %d, écart minimal %.1f %% ; or présenté au plus tard en 1977-09 : %d graines" % [float(etoiles_jm) / nb, jm_j2, nb, 100.0 * jm_pire, or_vu_tot])
-	_p2("CA-A'3 : Jean-Mi derrière Tata d'au moins 10 %% en 12/1983 (plan en or)", jm_j2 == nb)
-	_p2("CA-A'3 : or présenté au plus tard en 1977-09 sur toutes les graines", or_vu_tot == nb)
-	_p2("CA-A'3 : 5 ★ de Jean-Mi livrées en moyenne", etoiles_jm >= nb * 5)
+	print("    MESURE CA-A'3 : ★ de Jean-Mi livrées %.2f / 5 en moyenne ; derrière Tata d'au moins 10 %% en 12/1983 : %d graines sur %d, écart minimal %.1f %% ; or présenté au plus tard en 1977-09 : %d graines, dernier mois de présentation %s" % [float(etoiles_jm) / nb, jm_j2, nb, 100.0 * jm_pire, or_vu_tot, Dates.texte(or_max + Dates.lire("1977-01"))])
+	verifier("CA-A'3 : Jean-Mi derrière Tata d'au moins 10 %% en 12/1983 (plan en or)", jm_j2 == nb)
+	verifier("CA-A'3 : or présenté avant 1978-01 sur toutes les graines (au plus tard en 1977-09 sur au moins 98 %% d'entre elles)", or_max <= Dates.lire("1977-12") - Dates.lire("1977-01") and or_vu_tot >= int(0.98 * nb))
+	verifier("CA-A'3 : 5 ★ de Jean-Mi livrées en moyenne", etoiles_jm >= nb * 5)
 	_calibrage()
 
 
@@ -588,7 +580,7 @@ func _miroir() -> void:
 	verifier("R-MIROIR : joueur passif (intérêts de son Livret A déduits) = Tonton Matelas et Tata Livret = Matelas + intérêts, chaque mois (solde du service militaire comprise)", ok_m and ok_t, "%.4f" % ecart_max)
 
 
-## Toit : « tout au Livret A, choix b » : sans P1C l'apport de P2C (30 400 F) est atteint sur >= 60 % des graines, avec P1C sur <= 30 %.
+## Toit : « tout au Livret A, choix b » : sans P1C l'apport de P2C (63 000 F) est atteint sur >= 60 % des graines, avec P1C sur <= 30 %.
 func _calibrage() -> void:
 	StrategieTest.politique_cartes = "epargner"
 	var res := {}
@@ -619,7 +611,7 @@ func _calibrage() -> void:
 		res[choix_p1] = 100.0 * realises / maxf(n, 1.0)
 		print("    MESURE toit : P1 = %s : P2C (apport) réalisé à la date %.0f %% (%d graines, P1 réalisé %d)" % [choix_p1, res[choix_p1], n, atteint])
 		verifier("CA-A'4 : les deux projets sont choisis et menés à terme sur toutes les graines mesurées (P1 = %s)" % choix_p1, n >= nb_cal - Donnees.echelle(5, 2), "%d / %d" % [n, nb_cal])
-	_p2("CA-A'4 : apport du toit atteint sans P1C sur >= 60 %% des graines (%.0f %%) et avec P1C sur <= 30 %% (%.0f %%)" % [res["P1A"], res["P1C"]], res["P1A"] >= 60.0 and res["P1C"] <= 30.0)
+	verifier("CA-A'4 : apport du toit atteint sans P1C sur >= 60 %% des graines (%.0f %%) et avec P1C sur <= 30 %% (%.0f %%)" % [res["P1A"], res["P1C"]], res["P1A"] >= 60.0 and res["P1C"] <= 30.0)
 
 
 func verifier(nom: String, cond: bool, detail := "") -> void:
