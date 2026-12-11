@@ -1,5 +1,5 @@
 {
-	"_note": "Thème « 1990 » (lot 12, docs/52 §6 ; un seul thème pour les chapitres 1994 et 1999, de 1994-01 à 2003-12). Mêmes emplacements, mêmes silhouettes et mêmes ancres que « 1980 » ; palette de 67 couleurs inchangée. Clés : « batiments » (x gauche de BATIMENTS -> champs de Facades.batiment : caisson, lettres, loto, vitrine, panneau…), « banque » (Edifices.banque : porte vitrée, enseigne en caisson), « distributeur » (gris), « combine » (sans_fil), « voitures » (modèle d'origine -> modèle du thème), « variantes_datees » (effets de rue.appliquer_variantes ; fin vide = sans fin). Les affiches du panneau 4 x 3 changent avec les années (pub_*), jamais un événement de marché (A5).",
+	"_note": "Thème « 1990 » (lot 12, docs/52 §6 ; un seul thème pour les chapitres 1994 et 1999, de 1994-01 à 2003-12). Mêmes emplacements, mêmes silhouettes et mêmes ancres que « 1980 » ; palette de 67 couleurs inchangée. Clés : « batiments » (x gauche de BATIMENTS -> champs de Facades.batiment : caisson, lettres, loto, vitrine, panneau…), « banque » (Edifices.banque : porte vitrée, enseigne en caisson), « distributeur » (gris), « combine » (sans_fil), « voitures » (modèle d'origine -> modèle du thème), « variantes_datees » (effets de rue.appliquer_variantes ; fin vide = sans fin). panneaux_election : élections de 1995, 1997 et 2002 (lot 13 : ce n'étaient pas des référendums). Les affiches du panneau 4 x 3 changent avec les années (pub_*), jamais un événement de marché (A5).",
 	"batiments": {
 		"-1380": {"caisson": true, "lettres": "ambre"},
 		"-375": {"enseigne": "VIDEO CLUB", "caisson": true, "lettres": "neon_rose", "vitrine": "video"},
@@ -27,9 +27,9 @@
 		{"debut": "2000-01", "fin": "2001-12", "effet": "pub_point_com"},
 		{"debut": "2002-01", "fin": "2002-06", "effet": "pub_euro"},
 		{"debut": "2002-07", "fin": "2003-12", "effet": "pub_internet"},
-		{"debut": "1995-04", "fin": "1995-05", "effet": "panneaux_vote"},
-		{"debut": "1997-05", "fin": "1997-06", "effet": "panneaux_vote"},
-		{"debut": "2002-04", "fin": "2002-06", "effet": "panneaux_vote"},
+		{"debut": "1995-04", "fin": "1995-05", "effet": "panneaux_election"},
+		{"debut": "1997-05", "fin": "1997-06", "effet": "panneaux_election"},
+		{"debut": "2002-04", "fin": "2002-06", "effet": "panneaux_election"},
 		{"debut": "1998-07", "fin": "1998-07", "effet": "coupe_du_monde"},
 		{"debut": "1998-10", "fin": "", "effet": "smart"},
 		{"debut": "1999-01", "fin": "2001-12", "effet": "double_affichage"},
