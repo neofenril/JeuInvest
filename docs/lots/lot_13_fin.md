@@ -63,3 +63,53 @@ Depuis `main` après l'étape 4.
 - F4 Version **0.9** : `export_presets.cfg` (dev-logique) et `project.godot config/version` (prêté à dev-logique pour cette ligne seulement).
 - **Recette complète (testeur)** : `tests.ps1 -Recette -Delai 700` vert ; parties de bout en bout au PC : Gérard 1977 → 2008 et chaque départ (1977, 1984, 1989, 1994, 1999, 2004) jusqu'au bilan final, 0 erreur de script, 0 jeton visible, écran de fin dans l'écran, héritage et décès vus ; `capture_interface.ps1 -Serie` et `capture_ville.ps1 -Serie` (≈ 1 h 30, seules sur la machine) aux formats PC 1920 × 1080 et téléphones 1440 × 648 / 1280 × 720 ; exe et APK régénérés, exe vérifié (`--etape=titre|reprise|raccourcis`), sauvegarde 0.8 relue (migration douce).
 - Validation : je coche `lot_13.md` §8 ; fusion, push, exports 0.9 ; CLAUDE.md mis à jour par le coordinateur.
+
+## Arbitrage 2 (2026-12-11) : 5 points d'arrêt de dev-logique sur `lot/13-vie` (6fb383e)
+
+Base : journal `reference_1984.md` « Corrections du lot 13 vie » ; `test_revenus_subis` relancé par moi sur 6fb383e (27 OK). Arbitrage déjà pris et rappelé : on garde la naissance `1984-10 → 1985-06` et ses **7,94 cartes** (34 parties) ; aucun levier qui touche la fenêtre de naissance. Prime sur le §0 (« plafond à 100 % : correction ») pour les points acceptés ci-dessous.
+
+| # | point | décision |
+|---|---|---|
+| 1 | or 1984 ≤ mois 10 : 182/200, 18 à 11 ; or avant D03 en défaut sur les mêmes 18 | **accepté**, seuils ci-dessous |
+| 2 | PEL (D02) à 08/1984 sur 3 graines / 200 | **corrigé** (C1) |
+| 3 | R-MIROIR en points : licenciement 0,58, baisse 0,88, augmentation 0,54 | **accepté**, seuils par événement |
+| 4 | « voiture » deux fois le même mois (panne forcée + tirage, mois 153) | **corrigé** (C2) |
+| 5 | CA-L6 : 31/120 parties sous 8 cartes | **accepté**, seuils resserrés |
+
+### Point 1 (accepté)
+Cause unique et prouvée : la naissance scriptée au mois 9 (10/1984) interdit le mois 8 (anticipation R-CADENCE) et le mois 10 ; l'or passe au 11, après D03. La seule piste (fenêtre de naissance dès 1984-11) est exclue par l'arbitrage des 7,94 cartes et ne tient pas non plus le plafond (1 partie à 12). Un mois de retard sur l'or ne se voit pas ; l'emprunt d'État avant l'or n'enlève rien à la leçon (deux familles indépendantes).
+Seuils officiels 1984, identiques à tous les niveaux (remplacent ceux du §0 pour 1984) :
+- or au mois ≤ 8 dans **≥ 85 %** des parties (inchangé) ;
+- or au mois ≤ 11 dans **100 %** ; **toute** partie où l'or passe le mois 8 a la naissance au mois 9 (cause unique admise : une autre cause = KO) ;
+- or après D02 dans **100 %** ; or avant D03 dans **≥ 90 %** (mesure : 182/200), les exceptions ayant la même cause (naissance au mois 9) ;
+- causes imprimées (déjà fait). 1999 inchangé (§0).
+
+### Point 2 (corrigé, C1)
+Fait historique, pas un réglage : à partir d'août 1984 un PEL neuf rapporte 7,0 % contre 7,5 % au Livret A (`1984/banque.json` l. 58, `_echeance`) ; une présentation en 08/1984 enseigne le contraire de la leçon. Écart validé par le coordinateur (CLAUDE.md) : PEL au plus tard en 07/1984.
+- **C1** : D02 présenté au plus tard au mois relatif 6 (07/1984) dans **100 %** des parties (200 graines P-REF, 120 parties de `test_cadence`, toutes politiques). Correctif dans la cadence (`cadence.gd` / `etat_partie.gd`), **sans toucher aux tirages** (aucun appel de hasard ajouté ni retiré) : un événement de vie aléatoire (avec ou sans décision, accrochage, voiture, cambriolage…) ne passe jamais au mois m quand D02 n'est pas encore présenté et que m + 1 ≥ son échéance ; il glisse au premier mois libre après D02 (ou devient notification selon la règle existante s'il n'a pas de décision). Diagnostiquer pourquoi l'anticipation actuelle (« date limite d'une présentation non faite ») ne protège pas D02 et le dire dans le journal.
+- Tests : `test_cadence` CA-FO2 revient à **PEL ≤ 07/1984** (la tolérance 08/1984 « 5 parties sur 120 » est retirée) ; `recette_foyer` FO2 200/200.
+
+### Point 3 (accepté, R-MIROIR redéfini en trois contrôles chiffrés)
+Ce que le joueur a dit (`10_retours_joueur.md`, 2026-12-07, question 6 du lot 11) : « ok (écart Tata Livret ≤ 0,25 point) », en réponse à une mesure de 0,1-0,25 point due aux intérêts du Livret A que Tata ne touche pas. Son intention : les voisins vivent la même vie, l'écart ne vient que des choix. Mesure du 2026-12-11 (5 graines, Christine passive, coussin 10 000 F) : **le miroir est exact** (Tonton Matelas au centime ; face à Tata, l'écart en francs bouge exactement des intérêts non perçus : c'est le vrai coût d'opportunité de l'argent perdu, chacun selon sa stratégie). Le reste vient de la formule du record choisie par le joueur (écart en % = (joueur − Tata) / Tata, 2026-11-13) : quand tout le monde perd x F, le dénominateur baisse et le pourcentage grossit. Corriger demanderait de changer la formule du record ou de priver Tata de ses intérêts : deux décisions du joueur en contradiction, pour un effet < 1 point. On garde les deux décisions ; je retire mon « non négociable » du §0, posé avant que la preuve en francs existe.
+Contrôles de CA-J2 (`test_revenus_subis`, 4 événements × 5 graines, identiques à tous les niveaux) :
+- face à Tonton Matelas : écart inchangé **au centime** (inchangé) ;
+- face à Tata en francs : Δ écart = intérêts non perçus par Tata, **au centime** (inchangé) ;
+- face à Tata en points : **chômage partiel ≤ 0,25** (mesure 0,15), **licenciement ≤ 0,75** (0,58), **augmentation ≤ 0,75** (0,54), **baisse des salaires ≤ 1,0** (0,88) ; le **signe** de l'écart face à Tata ne change jamais (20/20) ;
+- mesures imprimées en `MESURE` (déjà fait). Le coordinateur l'écrit dans les notes de la 0.9 au joueur (information, pas une question).
+
+### Point 4 (corrigé, C2)
+Défaut réel : contredit la règle du joueur (2026-10-27) « un même événement de vie ne se répète pas en moins de 24 mois ». Probable : la relecture à la bascule de chapitre (`_relire_vie_chapitre`) ajoute la panne forcée et les nouveaux tirages sans repasser par `_espacer_repetitions`.
+- **C2** : après toute construction ou relecture du calendrier, l'espacement `ecartRepetitionMois` s'applique au calendrier entier (événements déjà arrivés, forcés, nouveaux tirages) ; le forcé est gardé, l'aléatoire en conflit est écarté ; aucun tirage ajouté ni retiré du hasard.
+- Test neuf (ou extension de `test_vie_13`) : parties continues 1977 → 2008 et 1984 → 2003, 200 graines chacune : **0** paire d'événements de vie de même type à moins de `ecartRepetitionMois` (forcés compris), **0** doublon le même mois ; la graine du mois 153 en régression nommée.
+
+### Point 5 (accepté, seuils resserrés)
+Conséquence directe de l'arbitrage des 7,94 cartes. CA-L6 (`test_projets`, 120 parties), identiques à tous les niveaux : parties sous 8 cartes **≤ 34** (mesure 31) ; à 6 cartes **≤ 10** (8) ; **aucune** à 5 ou moins (si une existe : point d'arrêt) ; moyenne **≥ 7,5**, valeur mesurée imprimée. Le journal remplace « ≤ 35 » par ces valeurs.
+
+### Re-gel n° 2 ter (si C1 ou C2 bouge la référence)
+Un seul commit dédié qui régénère `test_reference_1984`, journal « re-gel n° 2 ter » dans `reference_1984.md` (parties changées, cause C1 / C2, Δ patrimoine) ; garde-fous sur les 34 parties : cartes **≥ 7,85**, abandons **≤ 48**, pauses 24-26 ; sinon point d'arrêt. Les références de recette qui bougent sont recalées dans le même commit et listées.
+
+### Ce qui reste exigé avant la recette (CA-VC inchangé, précisé)
+- `tests.ps1 -Recette -Delai 700`, niveau complet, **seul Godot sur la machine** : 0 KO, 0 erreur de script, ≥ 2 575 vérifications, résumé collé dans le compte rendu.
+- `.uid` non suivis commités avec leur script (`test_faillite_mesure.gd.uid`, `test_heritage_ecran.gd.uid`, et tout `.uid` neuf) ; `git status` propre à la fin.
+- Cours : md5 d'ensemble des 13 séries 1978-2003 (`banque_cachee` ouverte), même méthode que le testeur (`lot_13_generique_recette.md` l. 12) = `bee84d50de21f60dc1df7bdadf324533`, valeur affichée dans le compte rendu.
+- Puis recette du testeur, passage 2 de `lot_13_vie_recette.md` (avec les points 1-5 ci-dessus comme critères).

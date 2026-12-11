@@ -134,7 +134,8 @@ func _test() -> void:
 		seq.jouer_modale(c2)
 		var o := await _attendre(func() -> bool: return modales.ouverte(), 5.0)
 		var d := (Time.get_ticks_msec() - t1) / 1000.0
-		verifier("%s : repli sur le courrier (appel=courrier)" % kind, o and modales.genre_courant == "courrier", "genre=%s %.2f s" % [modales.genre_courant, d])
+		# Référence recalée (lot 13) : les kinds « projet » et « gazette » ont leurs fenêtres (Modales.projet, Modales.gazette, lots 04-I et 05-I) : le repli sur le courrier n'est plus emprunté (genre = kind)
+		verifier("%s : la séquence ouvre la fenêtre du kind (ou, à défaut, le courrier)" % kind, o and modales.genre_courant in [kind, "courrier"], "genre=%s %.2f s" % [modales.genre_courant, d])
 		modales.fermer("fermer")
 		var fini := await _attendre(func() -> bool: return not seq.occupe, 10.0)
 		verifier("%s : la séquence se termine, ville de nouveau interactive" % kind, fini and not modales.ouverte())

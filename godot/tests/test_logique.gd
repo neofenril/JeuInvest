@@ -281,6 +281,9 @@ func _tests_calendrier_et_evenements() -> void:
 		return s
 	var passif := jouer({"graine_vie": 31337})
 	var acheteur := func(e: EtatPartie, _r: Dictionary) -> void:
+		# lot 13 vie (V9) : le joueur actif de test vend de la SICAV quand son compte passe sous zéro (sans cela, deux pannes de voiture le même mois, mois 153, le mettaient en faillite au mois 157 : il ne gardait que ~1 100 F de liquidités)
+		if e.joueur.cc < 0.0 and e.valeur_ligne(e.joueur, "sicav") > 0.0:
+			e.vendre(e.joueur, "sicav", minf(e.valeur_ligne(e.joueur, "sicav"), -e.joueur.cc + Produits.f(2000.0)))
 		if e.joueur.cc > 200.0:
 			e.acheter(e.joueur, "sicav", e.joueur.cc * 0.5)
 	var actif := jouer({"graine_vie": 31337}, acheteur)
@@ -308,8 +311,9 @@ func _tests_calendrier_et_evenements() -> void:
 	for c in passif["modales"]:
 		if c["kind"] == "vie":
 			courrier_vie += 1
+	# >= : les rentrées d'un décès (lot 13 vie) sont des notifications de plus
 	verifier("Événements de vie : en notification (petits montants) ou en courrier, tous résolus",
-		notif_vie + courrier_vie == e.calendrier.size() and notif_vie > 0, "%d notifications, %d courriers" % [notif_vie, courrier_vie])
+		notif_vie + courrier_vie >= e.calendrier.size() and notif_vie > 0, "%d notifications, %d courriers" % [notif_vie, courrier_vie])
 	var rappel := false
 	for n in passif["notifs"]:
 		if n["type"] == "rappel" and str(n["texte"]).contains("Octobre 1988") and str(n["texte"]).contains("le CAC 40"):

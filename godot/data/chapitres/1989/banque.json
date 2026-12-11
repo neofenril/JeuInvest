@@ -41,7 +41,8 @@
 
   "_heritage": "Oncle Raymond, version « un seul pot » comme tante Odette (docs/38 §7.1, docs/47) : oncle par le sang, veuf, sans enfant ; l'assurance-vie (contrat de 1978, antérieur au 20/11/1991) verse 70 000 F en avril 1991, au joueur comme aux témoins. Même somme par succession : abattement de 10 000 F pour un neveu ou une nièce, puis 55 % (A) : 33 000 F de droits, 37 000 F nets. Frais de notaire ignorés (C). Le montant (≈ 8 mois de salaire) est de certitude C.",
   "heritage": {
-    "av": { "d": "1991-04", "montant_F": 70000 },
+    "av": { "fenetre": ["1990-11", "1992-01"], "exclusions": [["1991-08", "1991-10"]], "montant_F": 70000,
+      "_fenetre": "Lot 13 (docs/58 §5.3) : oncle Raymond, date tirée dans 1990-11 -> 1992-01, hors ± 1 mois de 1991-09 (étape de vitrine) ; jamais dans les 6 mois avant l'étape SME de 1992-08." },
     "comparaison_succession": { "abattement_F": 10000, "droits_pct": 55, "_cert": "A (règles de 1991), C (montant du scénario)" },
     "D08": { "titre": "ONCLE RAYMOND",
       "texte": "{prenom}, toutes mes condoléances pour votre oncle Raymond. Vous étiez bénéficiaire de son assurance-vie : {av_montant}, versés ce mois-ci, sans un centime de droits. Passée par sa succession, la même somme aurait coûté {droits} de droits : il vous serait resté {succ_net}, six mois plus tard.",

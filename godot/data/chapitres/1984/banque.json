@@ -14,7 +14,7 @@
     "cc": "8c96a8", "livret": "4ea8de", "pel": "8f8cf2", "emprunt": "d9b44a", "av": "c48bd6", "sicav": "5cc8a0", "action": "ff8a65"
   },
 
-  "libelles": { "journal_heritage": "Héritage de tante Odette (assurance-vie)", "titre_heritage": "Tante Odette : l'assurance-vie", "presente": "M. Lefranc présente : ", "pas_presente": "M. Lefranc ne vous a pas encore présenté ce produit." },
+  "libelles": { "journal_heritage": "Héritage de {aine} (assurance-vie)", "titre_heritage": "Tante Odette : l'assurance-vie", "presente": "M. Lefranc présente : ", "pas_presente": "M. Lefranc ne vous a pas encore présenté ce produit." },
   "_produits": "Les fiches des produits et leurs paramètres datés (pel, av, emprunt, succession) sont dans le catalogue du monde data/produits.json depuis le lot 10a (C1) : un produit est identifié par son id.",
   "_presentations": "Une présentation = un appel de M. Lefranc (13 §1). declencheur et echeance : 12 §2.2 (mois comptés à partir de 0 = janvier 1984). compare : produits de référence, dans l'ordre (le premier détenu, sinon le premier déjà présenté). risque : true = phrase du coussin si le coussin fait moins de 3 mois (11 §2.5).",
   "presentations": {
@@ -66,10 +66,12 @@
 
   "_heritage": "Tante Odette, version « un seul pot » (11 §1.7.4, décision du coordinateur après le retour du joueur du 27/10/2026) : l'assurance-vie verse 60 000 F en avril 1988 (appel D08, pause), au joueur comme aux témoins ; plus aucun versement de succession. La carte compare, sur la même somme, ce qu'il serait resté par succession : abattement de 10 000 F pour un neveu (art. 788 CGI, A), puis 55 % (A) : 27 500 F de droits, 32 500 F nets. Frais de notaire ignorés (C).",
   "heritage": {
-    "av": { "d": "1988-04", "montant_F": 60000 },
+    "av": { "fenetre": ["1986-06", "1988-09"], "exclusions": [["1987-04", "1987-11"], ["1988-01", "1988-10"]], "apres_naissance": 7, "montant_F": 60000,
+      "noms": ["tante Odette", "tante Josiane", "oncle Marcel", "tante Lucienne"],
+      "_fenetre": "Lot 13 (docs/58 §5.3) : date tirée dans la fenêtre, hors 6 mois avant le krach et le mois d'après (1987-04 -> 1987-11) et hors ± 1 mois de 1988-02 (échéance P2B, carte S10) ; au moins 7 mois après la naissance (D04 vue avant) ; aîné tiré (jeton {aine})." },
     "comparaison_succession": { "abattement_F": 10000, "droits_pct": 55, "_cert": "A (règles de 1988), C (montant du scénario)" },
-    "D08": { "titre": "TANTE ODETTE",
-      "texte": "{prenom}, toutes mes condoléances pour votre tante Odette. Elle vous avait désigné sur son assurance-vie : {av_montant}, versés ce mois-ci, sans un centime de droits. Si cette somme était passée par sa succession, l'État aurait pris {droits}, car un neveu est peu favorisé : il vous serait resté {succ_net}, six mois plus tard.",
+    "D08": { "titre": "{AINE}",
+      "texte": "{prenom}, toutes mes condoléances pour {aine}. Son assurance-vie vous désignait : {av_montant}, versés ce mois-ci, sans un centime de droits. Par sa succession, l'État aurait pris {droits} : un neveu est peu favorisé. Il vous serait resté {succ_net}, six mois plus tard.",
       "_ticket": "Colonne de droite hypothétique (retour du coordinateur : ne pas laisser croire à un second versement) : titre conditionnel, montant atténué.",
       "ticket": ["Reçu par assurance-vie", "{av_montant}", "ce mois-ci, sans droits", "Si ça avait été par succession", "{succ_net} nets", "vous auriez attendu 6 mois et payé {droits} de droits"],
       "resume": "Reçu par assurance-vie : {av_montant} ; par succession, il ne vous serait resté que {succ_net}" }

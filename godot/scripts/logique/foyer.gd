@@ -171,8 +171,8 @@ static func fenetre_condamnee(e: EtatPartie, mm: int) -> bool:
 		var s: Dictionary = e.foyer["creneaux"].get(str(cr["id"]), {})
 		if s.is_empty() or not (s["etat"] in ["attente", "en_file"]):
 			continue
-		var deb := maxi(e.m, _mois_de(e, cr["fenetre"][0]))
-		var fin := _mois_de(e, cr["fenetre"][1])
+		var deb := maxi(e.m, _deb(e, cr))
+		var fin := _fin(e, cr)
 		var touche := false
 		var libre := false
 		for x in range(deb, fin + 1):
@@ -339,6 +339,7 @@ static func metier(e: EtatPartie) -> String:
 ## négative ; une humeur négative ne remonte que par un choix, la naissance ou la réconciliation (C00).
 static func debut_mois(e: EtatPartie, notifs: Array) -> void:
 	promotion_du_mois(e, notifs)
+	VieLourde.rentrees_du_mois(e, notifs)   # lot 13 : assurance-vie, succession ou vente de la maison après un décès
 	fins_de_revenu(e, notifs)
 	if Dates.mois(e.ab_courant()) == 1:
 		var h := int(e.foyer.get("humeur", 0))
@@ -365,6 +366,30 @@ static func debut_mois(e: EtatPartie, notifs: Array) -> void:
 static func _mois_de(e: EtatPartie, d: String) -> int:
 	return Dates.lire(d) - e.mk.ab_debut
 
+## Lot 13 (M7) : un créneau « relatif_naissance » [a, b] s'ouvre de a à b mois après la naissance du calendrier (préféré : le milieu) ;
+## sans naissance au calendrier, sa fenêtre datée s'applique.
+static func _naissance_m(e: EtatPartie) -> int:
+	for ev: Dictionary in e.calendrier:
+		if str(ev["type"]) == "naissance":
+			return int(ev["m"])
+	return -1
+
+
+static func _relatif(e: EtatPartie, cr: Dictionary) -> bool:
+	return cr.has("relatif_naissance") and _naissance_m(e) >= 0
+
+
+static func _deb(e: EtatPartie, cr: Dictionary) -> int:
+	return _naissance_m(e) + int(cr["relatif_naissance"][0]) if _relatif(e, cr) else _mois_de(e, str(cr["fenetre"][0]))
+
+
+static func _fin(e: EtatPartie, cr: Dictionary) -> int:
+	return _naissance_m(e) + int(cr["relatif_naissance"][1]) if _relatif(e, cr) else _mois_de(e, str(cr["fenetre"][1]))
+
+
+static func _pref(e: EtatPartie, cr: Dictionary) -> int:
+	return _naissance_m(e) + (int(cr["relatif_naissance"][0]) + int(cr["relatif_naissance"][1])) / 2 if _relatif(e, cr) else _mois_de(e, str(cr["prefere"]))
+
 
 ## Interruption datée connue à mm − 1, mm ou mm + 1 (le créneau ne pourrait pas partir à mm). Lot 04 (D2) : les
 ## événements de vie aléatoires déjà tirés comptent aussi (carte → vie : un coup dur garde sa pause, mais la carte
@@ -378,8 +403,8 @@ static func _bloque(e: EtatPartie, mm: int, strict := true) -> bool:
 
 ## Mois à partir duquel la carte du créneau attend dans la file (D14).
 static func _depart(e: EtatPartie, cr: Dictionary) -> int:
-	var deb := _mois_de(e, cr["fenetre"][0])
-	var p := _mois_de(e, cr["prefere"])
+	var deb := _deb(e, cr)
+	var p := _pref(e, cr)
 	for strict in [true, false]:
 		if not _bloque(e, p, strict):
 			return p
@@ -405,7 +430,7 @@ static func preparer(e: EtatPartie) -> void:
 		var s: Dictionary = etats.get(sid, {})
 		if s.is_empty() or s["etat"] in ["joue", "abandonne"]:
 			continue
-		var fin := _mois_de(e, cr["fenetre"][1])
+		var fin := _fin(e, cr)
 		var it := _item_en_file(e, sid)
 		if s["etat"] == "attente":
 			if cr.has("sauf_echeance_projet") and _echeance_projet_en(e, Dates.lire(cr["sauf_echeance_projet"])):
@@ -416,7 +441,7 @@ static func preparer(e: EtatPartie) -> void:
 				s["etat"] = "abandonne"
 				s["abandon"] = "fenetre"
 				continue
-			if e.m < _mois_de(e, cr["fenetre"][0]) or e.m < _depart(e, cr):
+			if e.m < _deb(e, cr) or e.m < _depart(e, cr):
 				continue
 			it = {"kind": "carte", "id": "", "creneau": sid, "m": e.m, "prio": 6, "source": "maison", "fin_fenetre": fin, "fixe": bool(cr.get("fixe", false))}
 			e.file.append(it)
