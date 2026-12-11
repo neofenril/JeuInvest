@@ -23,3 +23,11 @@
 
 ### Non vérifié
 Téléphone réel, panneau PEL de 1977 aux formats téléphone (texte identique, non rejoué), série complète de captures (non demandée).
+
+## Passage 2 (2026-12-11) : commit testé a1d5fc5 (correctif de A1)
+
+**Verdict : OK.**
+- `tests.ps1 -Filtre test_interface` : 198 vérifications, 0 KO, 0 erreur (56 s).
+- `capture_interface.ps1 -Etape pel_1977` PC (1920x1080) et téléphone (1440x648) : code 0, `en_dur_absent=oui`, `dans_ecran=oui`, `hors_ecran=0`, cibles >= 60 (PC) / 72 (tel). Images relues : écran « Versement automatique » du PEL d'août 1977 : « au moins 180 F par mois, 2 120 F par an » et « le PEL doit avoir reçu 2 120 F dans l'année », boutons 180 F / 290 F / 590 F ; plus de « 3 600 » ni de « 300 F ». La fiche du PEL porte « Versement minimum du plan : 180 F par mois, 2 120 F par an. » (mineure du passage 1 levée).
+- **Écart 180 F / 2 120 F contre 170 F / 2 000 F : il vient du mois, pas de la graine.** Mes 170/2 000 avaient été mesurés en février 1977 (coefficient de rampe 0,5554 : 300 x 0,5554 = 167 F arrondi à 170 F ; 3 600 x 0,5554 = 2 000 F) ; en janvier 1977 le coefficient vaut 0,55 (170 F, 1 980 F). La rampe croît d'environ 0,0054 par mois : en août (0,588) on obtient 176 F arrondi à 180 F et 2 116 F arrondi à 2 120 F, valeurs que le scénario lit dans `Versements.minimum` et `Produits.suivre_rampe` à la date de l'écran. Cohérent.
+- Non vérifié : téléphone 1280x720 pour ce scénario.
