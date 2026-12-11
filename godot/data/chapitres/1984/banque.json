@@ -1,13 +1,13 @@
 {
   "_note": "Catalogue de la banque de la démo V2 (11 §1.7, §2.4, §4.0, §5 ; 12 §2.2 ; 13 §1-3). Textes de M. Lefranc : il informe, il ne conseille jamais (A33), 60 mots au plus par présentation (12 R3). Variables entre accolades, calculées par scripts/logique/banquier.gd avec l'argent du joueur. Montants en francs. Cert. : A vérifié, B probable, C reconstitué.",
 
-  "_accueil": "File d'accueil du monde (regles.json > accueil, lot 12) : Gérard garde sa suite D01-D06 ; la SCPI et la SICAV monétaire, nées en 1984 mais écrites pour 1989, n'entrent pas dans la file de 1984 (lot 11 : SCPI dès 1984).",
-  "accueil": { "sauf": ["scpi", "sicav_monetaire"] },
+  "_accueil": "File d'accueil du monde (regles.json > accueil, lot 12) : Gérard garde sa suite D01-D06 ; la SCPI et la SICAV monétaire, nées en 1984 mais écrites pour 1989, entrent dans la file de 1984 depuis le lot 13 (re-gel n° 1, docs/58 §7) : la SICAV monétaire par notification dès le 1er mois, la SCPI derrière les actions D06 ; « fenetre » porte la file à 40 mois pour que la SCPI soit présentée.",
+  "accueil": { "sauf": [], "fenetre": 40 },
   "appel_client": "Gérard",
   "conjointe": "Sylvie",
 
   "_ordre_carnet": "Les 9 lignes de la démo (12 §3.3) dans l'ordre de la grille 3 × 3 du carnet (13 §2.2).",
-  "ordre_carnet": ["livret", "pel", "emprunt", "av", "sicav", "elf", "loreal", "peugeot", "saintgobain"],
+  "ordre_carnet": ["livret", "pel", "emprunt", "av", "sicav", "sicav_monetaire", "scpi", "actions"],
 
   "_familles": "Couleur de famille (cartes du carnet, tuiles, répartition).",
   "familles": {
@@ -44,14 +44,10 @@
       "texte": "Votre {produit_fixe} vous rapporte {taux_fixe} %, garanti. La SICAV actions, elle, ne garantit rien : avec {m}, vous possédez un morceau de dizaines d'entreprises françaises. Une année peut faire +50 % comme −30 % (1974). Comptez {frais_m} de droits d'entrée et 1,5 % de frais par an, pour de l'argent qui peut attendre 8 à 10 ans.",
       "ticket": ["{m}", "{frais_m} de droits d'entrée, puis 1,5 % par an"],
       "plus": "Personne, moi compris, ne sait ce que fera la Bourse l'an prochain. Un mot sur les frais : sur 10 000 F et 20 ans, avec 7 % de hausse par an (une hypothèse, pas une promesse), 0,5 % de frais par an laissent 35 236 F ; 2,5 % n'en laissent que 24 117 F. Un frais annuel se prend chaque année sur tout le capital, gains compris." },
-    "D06": { "produits": ["elf", "loreal", "peugeot"], "titre": "ACTIONS", "bouton": "ACHETER", "compare": ["sicav"], "risque": true,
-      "texte": "Après la SICAV, les actions en direct : Elf, L'Oréal, Peugeot. Vous choisissez votre entreprise, sans frais de gestion annuels, et touchez ses dividendes. Mais une entreprise peut chuter seule, alors que la SICAV en mélange des dizaines. Chaque ordre coûte 1,3 %, au moins 50 F : sur {m}, {courtage_m}.",
+    "D06": { "produits": ["actions"], "titre": "ACTIONS INDIVIDUELLES", "bouton": "ACHETER", "compare": ["sicav"], "risque": true,
+      "texte": "Après la SICAV, les actions en direct : Peugeot, L'Oréal, Michelin… Vous choisissez votre entreprise, sans frais de gestion annuels, et touchez ses dividendes. Mais une entreprise peut chuter seule, alors que la SICAV en mélange des dizaines. Chaque ordre coûte 1,3 %, au moins 50 F : sur {m}, {courtage_m}.",
       "ticket": ["Un ordre de {m}", "{courtage_m} de courtage ({pct_courtage})"],
-      "plus": "Chaque ordre passe par l'agent de change. Avec le minimum de 50 F, un petit ordre coûte cher : pour 1 000 F, 50 F à l'achat et 50 F à la revente, l'action doit monter d'environ 10,5 % avant de vous rapporter un franc. Un ordre de 10 000 F ne coûte que 130 F. Mieux vaut des ordres moins nombreux et plus gros." },
-    "D07": { "produits": ["saintgobain"], "titre": "SAINT-GOBAIN", "bouton": "SOUSCRIRE", "compare": ["elf", "loreal", "peugeot", "sicav"], "historique": "1986-11", "risque": true,
-      "texte": "Grande première : l'État vend Saint-Gobain au public, 310 F l'action, prix fixe, au guichet jusqu'au début décembre. Par rapport aux achats en Bourse : pas de courtage, et le prix est connu d'avance. Mais c'est une action comme les autres : son cours pourra monter ou baisser. Avec {m}, vous pourriez en prendre {nb_sg}.",
-      "ticket": ["{m}", "{nb_sg} actions à 310 F, sans courtage"],
-      "plus": "On fait la queue au guichet jusque sur le trottoir ! C'est une privatisation : l'État vend au public une entreprise qu'il possédait. Ensuite, l'action est cotée et son prix bouge comme les autres. Simplifié : l'action gratuite pour 10 conservées 18 mois n'est pas dans la démo." }
+      "plus": "Chaque ordre passe par l'agent de change. Avec le minimum de 50 F, un petit ordre coûte cher : pour 1 000 F, 50 F à l'achat et 50 F à la revente, l'action doit monter d'environ 10,5 % avant de vous rapporter un franc. Un ordre de 10 000 F ne coûte que 130 F. Mieux vaut des ordres moins nombreux et plus gros. Et une entreprise peut réduire ou supprimer son dividende une mauvaise année : Peugeot n'en a pas versé de 1984 à 1986." }
   },
 
   "_garde_fou_coussin": "Phrase ajoutée quand une présentation de produit risqué arrive alors que le coussin fait moins de 3 mois de dépenses (11 §2.5).",

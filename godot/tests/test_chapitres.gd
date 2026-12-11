@@ -12,7 +12,7 @@ const SAUVEGARDES := "res://tests/donnees/sauvegardes"
 ## Sauvegardes écrites par main (b76a922 + test_reference_1984) : graine 7, cartes / projets / rue allumés, joueur actif ;
 ## fin de la partie reprise et jouée jusqu'au bout (résolution automatique des modales). Chiffres produits par main.
 const SAUVEGARDES_MAIN := {
-	"0686": "date=1986-06 fin=fin patrimoine=18987.54215522 frais=122.12299452 impots=5.20695408 interruptions=26 historique=84 md5=e39529eee9c30b55475c19ef44ce4472",
+	"0686": "date=1986-06 fin=fin patrimoine=19036.41025938 frais=122.12299452 impots=5.20695408 interruptions=26 historique=85 md5=188c8feb7c3217ad0ee0bd6c1e09e79f",
 	"1087": "date=1987-10 fin=fin patrimoine=17379.41877421 frais=122.12299452 impots=10.46605823 interruptions=27 historique=83 md5=6d5bb60a456fd96817eaab6576574f7f",
 	"0688": "date=1988-06 fin=fin patrimoine=17584.75903783 frais=119.21486975 impots=17.58231861 interruptions=27 historique=77 md5=738fa8cfda229ff8b24e1aea14bda3ce",
 }

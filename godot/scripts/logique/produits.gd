@@ -73,6 +73,12 @@ static func _fiche_marche(id: String) -> Dictionary:
 	return {}
 
 
+## Lot 13 : les titres nommés (elf, loreal, peugeot, saintgobain, bnp) ne sont plus jamais achetables (« fin » 1976-12) ; les tests qui vérifient la
+## mécanique d'un titre nommé (dividendes, enveloppes, krach…) lèvent ce verrou ; le jeu ne le touche jamais.
+const TITRES_NOMMES := ["elf", "loreal", "peugeot", "saintgobain", "bnp"]
+static var nommes_achetables_pour_test := false
+
+
 ## Le produit peut-il être acheté (ou présenté) à la date a (lot 12 S2) ? Faux après son « fin » (catalogue ou fiche de marché ; un titre
 ## détenu reste coté et se vend), et faux pour une série cachée (« cache », marche.json : coté seulement pour Jean-Mi).
 static func achetable(id: String, a: int) -> bool:
@@ -80,6 +86,8 @@ static func achetable(id: String, a: int) -> bool:
 	var fiche := _fiche_marche(id)
 	if bool(cat.get("cache", false)) or bool(fiche.get("cache", false)):
 		return false
+	if nommes_achetables_pour_test and TITRES_NOMMES.has(id):
+		return true
 	var fin: String = str(cat.get("fin", fiche.get("fin", "")))
 	return fin == "" or a <= Dates.lire(fin)
 

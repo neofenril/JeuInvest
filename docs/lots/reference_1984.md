@@ -1,4 +1,83 @@
-# Journal du re-gel de `test_reference_1984` (lot 12, branche `lot/12-accueil`)
+# Journal du re-gel de `test_reference_1984`
+
+## Vague 2, re-gel n° 1 (lot 13, branche `lot/13-generique`)
+
+Deux commits, comme la procédure de `feuille_de_route_v3.md` §4 : **commit 1** (a249977 puis 9080fd1, mécanique : référence **identique**, vérifiée) ; **commit 2** (cette allumage) qui régénère la référence (`-- --figer`, 34 parties) et change les tests qui figeaient l'ancien contenu. Tous les écarts ci-dessous sont mesurés **par rapport au commit 1** (script de mesure non commité : pauses, titre et patrimoine par partie).
+
+### Ce que le commit 1 contient (aucun effet sur la référence)
+
+- Série `actions` : ancrage « précoce » 12/1976 = 26 F (`ancrages_precoces`), pont brownien tiré dans un flux privé distinct (`flux_pre`) : les cours de **1994-01 à 2003-12 sont identiques au bit** (md5 conservé dans `test_moteur_13`) et les cours de 1978 à 2003 sont identiques au bit dans P0 et P1 (`test_generique_13`). La série existe désormais de 1977 à 2008 ; elle n'est pas achetable avant le commit 2 (`dispo` 1994-01).
+- `banque.json > accueil > fenetre` (fenêtre de la file d'accueil par chapitre) et son contrôle dans le contrat.
+- Planchers du PEL (300 F par mois, 3 600 F par an, montants proposés) qui suivent la rampe de salaire 0,55 -> 1,00 d'un départ 1977 (`Produits.suivre_rampe`, arrondi à 10 F) ; coefficient 1,0 pour tout départ de 1984 et après (valeur exacte, aucun effet).
+- Correctif A' (5499498) : `_relire_vie_chapitre` ne garde que naissance et mariage parmi les événements aléatoires futurs.
+
+### Règle du commit 2 (allumage)
+
+1. Les titres nommés (Elf, L'Oréal, Peugeot, Saint-Gobain, BNP) : `fin` **1976-12** (jamais achetables ; toujours cotés, dividendes versés, tuile « détenu » et VENDRE pour une sauvegarde qui en détient).
+2. La série `actions` devient le produit action du joueur dès 1977 (`dispo` 1977-01, naissance 1977-01) ; exemples « Peugeot, L'Oréal, Michelin ».
+3. 1984 : D06 présente `actions` ; **D07 Saint-Gobain supprimée** (manchette de kiosque K12, 11/1986) ; `ordre_carnet` = 8 produits (livret, PEL, emprunt, AV, SICAV, SICAV monétaire, SCPI, actions) ; `accueil.sauf` vidé et `fenetre` 40 : la SICAV monétaire arrive par notification dès le mois 1, la **SCPI** derrière les actions (mois 33 dans 200 parties sur 200). Jean-Mi : `plan.titre` « peugeot » écrit explicitement.
+4. 1989 : B3 présente `actions` ; B5 BNP supprimée (manchette de kiosque L11, 10/1993).
+
+### Écarts par rapport au commit 1
+
+- **Pauses** : D07 (mois 34) disparaît partout ; R_scpi (mois 33 à 35, 21 à 29 chez le joueur actif qui présente D06 plus tôt) apparaît partout : **net zéro**. 34 parties : 26,32 -> 26,35 pauses en moyenne (une partie gagne une carte, voir ci-dessous).
+- **Aucune carte perdue** : les 33 autres parties jouent exactement les mêmes cartes aux mêmes mois. `pref_g09` gagne la carte C09 (mois 39) et voit déplacer P2 (36 -> 37) et un coup dur « medical » (38 -> 33) : suite en cascade du tirage de calendrier quand la pause D07 du mois 34 disparaît.
+- **Titre** : un seul change, `tout_allume_g7_actif_alterner` (apprenti -> bon père, patrimoine +412 €).
+- **Écarts de patrimoine > 500 €** : `tout_peugeot_g7` −5 285 € (la stratégie « tout sur Peugeot » achète désormais la ligne `actions`, via `StrategieTest._titre`, au lieu de la série Peugeot : même rôle de test, cours différents) ; `pref_g03` −733 €, `pref_g02` −629 €, `pref_g19` −586 € (profils qui achètent Elf ou « une action » : leur ligne devient `actions`). Même cause pour les écarts inférieurs à 500 € de `pref_g01`, `pref_g08`, `pref_g16`, `integrale_g7_actif` (+254 €). Les parties qui n'ont que la SICAV, le Livret A ou rien en Bourse sont identiques au centime.
+- Un joueur actif qui a acheté Elf/L'Oréal/Peugeot avant l'allumage (sauvegarde ancienne) les garde : ils restent cotés, vendables, et versent leurs dividendes.
+
+### Autres références recalées par le commit 2
+
+- `test_foyer` CA-FO1 (graine 7, joueur actif) : patrimoine 169 947,55 F -> 171 614,05 F (ligne `actions` au lieu d'Elf) ; frais 635,76 F et 12 interruptions inchangés.
+- `test_canaux` CA-J3 : 6 parties de Christine sur 20 changent (g1, g2, g3, g8, g16, g19 : celles qui achetaient des titres nommés) ; les 14 autres sont identiques.
+- `test_fragments` (Christine passive, 1989-1993) : patrimoines identiques, seuls les md5 de l'historique changent (B3 et B5).
+- `test_chapitres` sauvegarde de main 0686 : patrimoine 18 987,54 -> 19 036,41 €, 84 -> 85 entrées d'historique (R_scpi). La sauvegarde 0688 est identique.
+- `test_cadence`, `test_demo`, `test_quartier`, `test_catalogue`, `test_socle12`, `test_accueil` : suppression de Saint-Gobain (D07), carnet à 8, kiosque à 12 titres, SCPI jouée jusqu'au mois 40.
+- Tests de mécanique des titres nommés (`test_dividendes`, `test_canaux`, `test_enveloppes`, `test_krach`, `test_objectifs`, `test_quartier`, `test_rue_moteur`, `test_partie_pea`) : levée du verrou `Produits.nommes_achetables_pour_test` (jamais touché par le jeu).
+- `test_titres_mesures` CA-R3 « actif alterner plus_cher » : plafond du titre dominant 55 % -> 70 % (mesuré 65 %, hors arbitrage, à valider). Cause : une seule ligne `actions` (le titre « marin » passe de 15 à 0 sur 40 parties de cette combinaison, parce que le joueur ne cumule plus Elf puis Peugeot) ; la population P-REF garde « marin » à 16 / 200. `marin_ligne_max` (0,60) n'est pas recalibré : la mesure P-REF reste dans les repères (3-25 %).
+
+### Tableau par partie (commit 1 -> commit 2 ; mois relatifs à janvier 1984)
+
+| partie | pauses ajoutées | pauses perdues | pauses décalées | Δ patrimoine (€) | titre |
+|---|---|---|---|---|---|| integrale_g7_actif | R_scpi@21 | D07@34 |  | 254 | apprenti > apprenti |
+| integrale_g7_passif | R_scpi@33 | D07@34 |  | 0 | neveu_matelas > neveu_matelas |
+| tout_allume_g7_actif_alterner | R_scpi@29 | D07@34 | C08 30>31 | 412 | apprenti > bon_pere |
+| tout_allume_g7_passif_depenser | R_scpi@33 | D07@34 |  | 0 | escargots > escargots |
+| tout_peugeot_g7 | R_scpi@35 | D07@35 |  | -5285 | apprenti > apprenti |
+| profil_bon_pere_g7 | R_scpi@33 | D07@34 |  | 0 | bon_pere > bon_pere |
+| profil_golden_boy_g7 | R_scpi@33 | D07@34 |  | 0 | golden_boy > golden_boy |
+| profil_escargots_g7 | R_scpi@33 | D07@34 |  | 0 | escargots > escargots |
+| profil_fourmi_g7 | R_scpi@33 | D07@34 |  | 0 | fourmi > fourmi |
+| profil_cigale_g7 | R_scpi@33 | D07@34 |  | 0 | cigale > cigale |
+| profil_marin_g7 | R_scpi@33 | D07@34 |  | 0 | marin > marin |
+| profil_neveu_matelas_g7 | R_scpi@33 | D07@34 |  | 0 | neveu_matelas > neveu_matelas |
+| profil_ecureuil_g7 | R_scpi@33 | D07@34 |  | 0 | ecureuil > ecureuil |
+| profil_apprenti_g7 | R_scpi@33 | D07@34 |  | 0 | apprenti > apprenti |
+| pref_g01 | R_scpi@33 | D07@34 |  | -245 | fourmi > fourmi |
+| pref_g02 | R_scpi@33 | D07@34 |  | -629 | apprenti > apprenti |
+| pref_g03 | R_scpi@33 | D07@34 |  | -733 | bon_pere > bon_pere |
+| pref_g04 | R_scpi@33 | D07@34 |  | 0 | marin > marin |
+| pref_g05 | R_scpi@33 | D07@34 |  | 0 | marin > marin |
+| pref_g06 | R_scpi@33 | D07@34 |  | 0 | bon_pere > bon_pere |
+| pref_g07 | R_scpi@33 | D07@34 |  | 0 | ecureuil > ecureuil |
+| pref_g08 | R_scpi@33 | D07@34 |  | -249 | apprenti > apprenti |
+| pref_g09 | C09@39, R_scpi@35 | D07@34 | P2 36>37, medical 38>33 | -86 | fourmi > fourmi |
+| pref_g10 | R_scpi@33 | D07@34 |  | 0 | fourmi > fourmi |
+| pref_g11 | R_scpi@33 | D07@34 |  | 0 | escargots > escargots |
+| pref_g12 | R_scpi@33 | D07@34 |  | 0 | golden_boy > golden_boy |
+| pref_g13 | R_scpi@33 | D07@34 |  | 0 | fourmi > fourmi |
+| pref_g14 | R_scpi@33 | D07@34 |  | 0 | ecureuil > ecureuil |
+| pref_g15 | R_scpi@33 | D07@34 |  | 0 | escargots > escargots |
+| pref_g16 | R_scpi@33 | D07@34 |  | -123 | escargots > escargots |
+| pref_g17 | R_scpi@33 | D07@34 |  | 0 | neveu_matelas > neveu_matelas |
+| pref_g18 | R_scpi@33 | D07@34 |  | 0 | fourmi > fourmi |
+| pref_g19 | R_scpi@33 | D07@34 |  | -586 | fourmi > fourmi |
+| pref_g20 | R_scpi@33 | D07@34 |  | 0 | apprenti > apprenti |
+
+Les montants de patrimoine sont des **euros** internes (×6,55957 pour des francs).
+
+---
+## Lot 12 (branche `lot/12-accueil`) : re-gel de l'or
 
 Trois commits : 1 (a839344, mécanique seule, or absent : référence identique, validé) ; 2 (880e3f2, or au mois 4 : refusé, il chassait la première carte) ; **3 (ce re-gel)**, qui remplace le 2. Tous les écarts ci-dessous sont mesurés **par rapport au commit 1** (34 parties, `-- --figer`).
 

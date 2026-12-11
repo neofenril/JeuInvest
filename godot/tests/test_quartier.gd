@@ -15,6 +15,7 @@ var _ko := 0
 
 
 func _initialize() -> void:
+	Produits.nommes_achetables_pour_test = true   # lot 13 : les titres nommés ne sont plus achetables dans le jeu ; ce test vérifie leur mécanique
 	var t0 := Time.get_ticks_msec()
 	_tests_donnees()
 	_tests_jeanmi()
@@ -68,7 +69,7 @@ func _tests_donnees() -> void:
 		if p["cle"]:
 			cles.append(p["id"])
 	verifier("5 passages ★ : V01, V07, V09, V13, V16", cles == ["V01", "V07", "V09", "V13", "V16"], str(cles))
-	verifier("11 titres de kiosque, sans « LUNDI NOIR » ni « CAC 40 »", r["kiosque"].size() == 11
+	verifier("12 titres de kiosque (lot 13 : + Saint-Gobain 11/1986), sans « LUNDI NOIR » ni « CAC 40 »", r["kiosque"].size() == 12
 		and not str(r["kiosque"]).contains("LUNDI") and not str(r["kiosque"]).contains("CAC"))
 	var ok_mots := true
 	for p in r["passages"]:
@@ -321,7 +322,7 @@ func _tests_notifications() -> void:
 	verifier("Kiosque : à sa date ou 1 mois après", ok_k)
 	verifier("Kiosque : aucun titre en double", _uniques(kio))
 	var q: Dictionary = s["q"]
-	verifier("Kiosque : titres vus + abandonnés = 11", q["kiosque_vus"].size() + q["kiosque_abandonnes"].size() == 11,
+	verifier("Kiosque : titres vus + abandonnés = 12", q["kiosque_vus"].size() + q["kiosque_abandonnes"].size() == 12,
 		"vus %d, abandonnés %d" % [q["kiosque_vus"].size(), q["kiosque_abandonnes"].size()])
 	print("INFO passages abandonnés : ", q["abandonnes"], " ; kiosque abandonnés : ", q["kiosque_abandonnes"])
 	# Structure d'une notification de voisin et de kiosque

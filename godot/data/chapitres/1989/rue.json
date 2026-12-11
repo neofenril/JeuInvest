@@ -77,7 +77,7 @@
     "vous_devant": "Vous repassez devant Jean-Mi au classement de la rue."
   },
 
-  "_kiosque": "10 titres de la Gazette (docs/47 §6.3, docs/37 §8) ; (docs/47 §6.3, docs/37 §8) ; privatisations retirées (docs/47 §5) ; l'invasion du Koweït (08/1990) et Maastricht (09/1992) sont portés par la vitrine. cert = certitude de la date.",
+  "_kiosque": "11 titres de la Gazette (L11 : la BNP entre en Bourse en 10/1993, manchette sans leçon ni le mot « privatisation » interdit par CA-N1, remplace la présentation B5 depuis le lot 13) (docs/47 §6.3, docs/37 §8) ; (docs/47 §6.3, docs/37 §8) ; privatisations retirées (docs/47 §5) ; l'invasion du Koweït (08/1990) et Maastricht (09/1992) sont portés par la vitrine. cert = certitude de la date.",
   "kiosque": [
     { "id": "L01", "mois": "1989-07", "texte": "Le Bicentenaire de la Révolution en grande pompe", "cert": "A" },
     { "id": "L02", "mois": "1989-11", "texte": "Le mur de Berlin est tombé", "cert": "A" },
@@ -88,7 +88,8 @@
     { "id": "L07", "mois": "1992-07", "texte": "Le PEA : une enveloppe pour les actions, exonérée après cinq ans", "cert": "A" },
     { "id": "L08", "mois": "1993-03", "texte": "Cohabitation : la droite revient à Matignon", "cert": "A" },
     { "id": "L09", "mois": "1993-05", "texte": "L'OM champion d'Europe", "cert": "A" },
-    { "id": "L10", "mois": "1993-07", "texte": "La Twingo arrive dans les concessions", "cert": "A" }
+    { "id": "L10", "mois": "1993-07", "texte": "La Twingo arrive dans les concessions", "cert": "A" },
+    { "id": "L11", "mois": "1993-10", "texte": "La BNP entre en Bourse : les petits porteurs en masse", "cert": "B" }
   ],
   "_etapes_jeanmi": "Libellé court de l'étape de Jean-Mi (jeanmi_resume()[etape_texte]). Le moteur n'a pas encore d'étape SCPI : « attend » vaut pour toute la saison 2.",
   "etapes_jeanmi": { "attend": "garde son argent", "position": "tout dans la pierre", "porsche": "tout dans la pierre", "liquide": "a tout vendu", "rembourse": "rembourse" },

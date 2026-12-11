@@ -30,7 +30,7 @@ func _initialize() -> void:
 		var ok_p := TYPES.has(str(p.get("type", ""))) and MODES.has(str(p.get("mode_defaut", ""))) and p.has("nom") and p.has("court") and p.has("famille") \
 			and p.has("notes") and p.has("mots") and Dates.lire(str(p.get("naissance", "0000-00"))) > 0 and ["A", "B", "C"].has(str(p.get("certitude", "")))
 		if p.has("fin"):
-			ok_p = ok_p and Dates.lire(str(p["fin"])) >= Dates.lire(str(p["naissance"]))
+			ok_p = ok_p and (Dates.lire(str(p["fin"])) >= Dates.lire(str(p["naissance"])) or Produits.TITRES_NOMMES.has(id))   # lot 13 : « fin » 1976-12 = jamais achetable
 		if not ok_p:
 			champs_ok = false
 			detail += id + " "

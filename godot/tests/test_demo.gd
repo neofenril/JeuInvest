@@ -89,8 +89,8 @@ func actif(e: EtatPartie, c: Dictionary) -> void:
 			e.acheter(e.joueur, "sicav", minf(fr(5000.0), e.joueur.cc * 0.8))
 		"elf":
 			e.acheter(e.joueur, "elf", minf(fr(3000.0), e.joueur.cc * 0.8))
-		"saintgobain":
-			e.acheter(e.joueur, "saintgobain", fr(3100.0))
+		"actions":
+			e.acheter(e.joueur, "actions", minf(fr(3000.0), e.joueur.cc * 0.8))
 
 
 ## Chaque mois du joueur actif : il range l'excédent du compte sur le Livret A.
@@ -147,16 +147,16 @@ func _tests_depart() -> void:
 	for pid in Banquier.ordre_carnet():
 		if Banquier.etat_carte(e, pid) == "silhouette":
 			silhouettes += 1
-	verifier("Au départ : 9 cartes en silhouette, rien d'achetable, présentation du Livret A au 1er mois (R5, R7)",
-		silhouettes == 9 and e.produits_achetables().is_empty() and res["modale"].get("kind", "") == "banquier" and res["modale"].get("id", "") == "D01")
+	verifier("Au départ : toutes les cartes du carnet (8 depuis le lot 13) en silhouette, rien d'achetable, présentation du Livret A au 1er mois (R5, R7)",
+		silhouettes == Banquier.ordre_carnet().size() and silhouettes == 8 and e.produits_achetables().is_empty() and res["modale"].get("kind", "") == "banquier" and res["modale"].get("id", "") == "D01")
 	e.resoudre_modale("plus_tard")
-	verifier("Après la présentation (même refusée) : seul le Livret A est achetable, carte « nouveau », 8 silhouettes",
+	verifier("Après la présentation (même refusée) : seul le Livret A est achetable, carte « nouveau », 7 silhouettes",
 		e.produits_achetables() == ["livret"] and Banquier.etat_carte(e, "livret") == "nouveau" and Banquier.nb_decouverts(e) == 1)
 	var pas_de_pea := true
 	for pid in Banquier.ordre_carnet():
 		if pid.contains("pea"):
 			pas_de_pea = false
-	verifier("Aucun produit postérieur à la date jouée dans le carnet (pas de PEA)", pas_de_pea and Banquier.ordre_carnet().size() == 9)
+	verifier("Aucun produit postérieur à la date jouée dans le carnet (pas de PEA)", pas_de_pea and Banquier.ordre_carnet().size() == 8)
 
 
 func _tests_progression() -> void:
@@ -172,13 +172,12 @@ func _tests_progression() -> void:
 			ordre.append(md["id"])
 	print("    Joueur passif : ", ordre, " aux mois ", dates)
 	verifier("Partie complète de 60 mois sans erreur (joueur passif)", e.fin == "fin" and e.ab_courant() == Dates.ab(1988, 12))
-	verifier("Ordre d'introduction : Livret A, PEL, emprunt d'État, assurance-vie, SICAV, actions, Saint-Gobain, héritage (+ l'or, présenté par la file d'accueil, lot 12)",
-		ordre.filter(func(x: Variant) -> bool: return str(x) != "R_or") == ["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08"] and ordre.has("R_or"), str(ordre))
+	verifier("Ordre d'introduction : Livret A, PEL, emprunt d'État, assurance-vie, SICAV, actions, héritage (+ l'or et la SCPI, présentés par la file d'accueil : lots 12 et 13 ; Saint-Gobain est une manchette du kiosque)",
+		ordre.filter(func(x: Variant) -> bool: return not str(x) in ["R_or", "R_scpi"]) == ["D01", "D02", "D03", "D04", "D05", "D06", "D08"] and ordre.has("R_or") and ordre.has("R_scpi"), str(ordre))
 	var mn := mois_de("1985-04", e)
 	verifier("Dates limites tenues : PEL ≤ juillet 1984, emprunt ≤ févr. 1985, SICAV ≤ févr. 1986, actions ≤ août 1986",
 		dates.get("D02", 99) <= 6 and dates.get("D03", 99) <= 13 and dates.get("D05", 99) <= 25 and dates.get("D06", 99) <= 31)
 	verifier("Assurance-vie présentée dans les 3 mois qui suivent la naissance (R6)", dates.get("D04", 0) > mn and dates.get("D04", 99) <= mn + 3, "naissance %d, D04 %d" % [mn, dates.get("D04", -1)])
-	verifier("Saint-Gobain : appel en novembre 1986 (date historique)", dates.get("D07", 0) == mois_de("1986-11", e))
 	verifier("Les 6 familles vues avant le krach d'octobre 1987", dates.get("D06", 99) < mois_de("1987-10", e) and dates.get("D05", 99) < mois_de("1987-10", e))
 	verifier("Aucun produit achetable avant sa présentation (R2)", not p["achetable_avant"])
 	# Joueur actif : présentations plus tôt (R4)
@@ -198,9 +197,7 @@ func _tests_progression() -> void:
 	for md in a["modales"]:
 		if md["kind"] == "banquier" and md["id"] == "D04" and int(md["m"]) - ea.m_depart <= mn:
 			avant = false
-		if md["kind"] == "banquier" and md["id"] == "D07" and int(md["m"]) - ea.m_depart != mois_de("1986-11", ea):
-			avant = false
-	verifier("Aucune présentation avant sa date : assurance-vie après la naissance, Saint-Gobain en nov. 1986", avant)
+	verifier("Aucune présentation avant sa date : assurance-vie après la naissance", avant)
 	print("    Patrimoine final : passif %s, actif %s ; Tata Livret %s" % [mt(e, e.patrimoine(e.joueur)), mt(ea, ea.patrimoine(ea.joueur)), mt(ea, ea.patrimoine(ea.temoins["livret"]))])
 
 
@@ -343,15 +340,6 @@ func _tests_frais() -> void:
 		proche(e.cout_frais_total(e.joueur), e.frais_payes() + e.manque_a_gagner(), 1e-9))
 	# Courtage : avertissement au-delà de 2 % (F03) — 50 F sur 1 000 F = 5 %
 	verifier("Courtage minimum : 50 F sur un ordre de 1 000 F = 5 % (> 2 %, F03)", Marche.frais_courtage(a, fr(1000.0)) / fr(1000.0) > float(Banquier.donnees()["frais_pedagogie"]["seuil_alerte"]))
-	# Saint-Gobain pendant l'offre : sans courtage, 310 F
-	var s := EtatPartie.new()
-	s.demarrer(Donnees.config_demo())
-	_resoudre(s)
-	while s.ab_courant() < Dates.lire("1986-11"):
-		s.avancer()
-		_resoudre(s)
-	var ds := s.devis_achat("saintgobain", fr(3100.0))
-	verifier("Saint-Gobain à l'offre (nov. 1986) : 10 actions à 310 F, sans courtage", ds["ok"] and int(ds["qte"]) == 10 and float(ds["frais"]) == 0.0)
 
 
 ## Héritage « un seul pot » (retour du joueur du 27/10/2026, 11 §1.7.4) : un seul versement, 60 000 F en avril
@@ -980,10 +968,10 @@ func _tests_strategie() -> void:
 		else:
 			detail += "graine %d : fin « %s » en %s ; " % [g, e.fin, Dates.texte(e.ab_courant())]
 		min_detenus = mini(min_detenus, detenus.size())
-		if detenus.size() < 7:
+		if detenus.size() < 6:
 			detail += "graine %d : %d produits détenus %s ; " % [g, detenus.size(), str(detenus.keys())]
-	verifier("StrategieTest, joueur actif sur 20 graines : démo finie sans faillite, au moins 7 des 9 produits détenus (minimum %d)" % min_detenus,
-		sans_faillite == 20 and min_detenus >= 7, detail)
+	verifier("StrategieTest, joueur actif sur 20 graines : démo finie sans faillite, au moins 6 des 8 produits du carnet détenus (minimum %d)" % min_detenus,
+		sans_faillite == 20 and min_detenus >= 6, detail)
 	# Le choix par défaut annoncé (choix_modale) est bien celui d'EtatPartie.resolution_auto
 	var ok_choix := true
 	var n_modales := 0

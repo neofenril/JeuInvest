@@ -19,7 +19,7 @@
     { "id": "NB1", "produit": "actions", "mode": "jouable", "titre": "ACTIONS INDIVIDUELLES", "bouton": "ACHETER", "compare": ["sicav"], "risque": true, "_certitude": "B",
       "texte": "Acheter directement des actions, c'est devenir copropriétaire d'une entreprise cotée : Peugeot, L'Oréal, Michelin, Saint-Gobain… Son cours monte et descend avec ses résultats et l'humeur de la Bourse ; un dividende peut être versé. Une seule entreprise concentre le risque : elle peut perdre beaucoup. Chaque achat et chaque vente supportent des frais de courtage.",
       "ticket": ["Un ordre coûte 1,3 %, 50 F au moins", "Pas de frais de gestion annuels"],
-      "plus": "Une entreprise peut aussi réduire ou supprimer son dividende une mauvaise année. Ici, vos actions en direct forment une seule ligne : un petit panier de quelques entreprises, qui s'écarte de l'indice en bien ou en mal. Les titres que vous détenez déjà restent à vous." },
+      "plus": "Une entreprise peut aussi réduire ou supprimer son dividende une mauvaise année. Ici, vos actions en direct forment une seule ligne : un petit panier de quelques entreprises, qui s'écarte de l'indice en bien ou en mal." },
     { "id": "NB2", "produit": "scpi", "quand": 14, "echeance": 16, "mode": "jouable", "titre": "LA PIERRE EN PARTS", "bouton": "OUVRIR", "compare": ["livret", "av"], "risque": true, "_certitude": "C",
       "texte": "Une SCPI permet de détenir une part d'immeubles de bureaux ou de commerces pour quelques milliers de francs. Frais d'entrée élevés, revente non garantie.",
       "ticket": ["Des loyers chaque trimestre", "Frais d'entrée élevés ; revente : il faut un acheteur"],

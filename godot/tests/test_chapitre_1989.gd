@@ -171,11 +171,11 @@ func _donnees() -> void:
 		for prod: String in b["presentations"][id]["produits"]:
 			dates[prod] = base + int(b["presentations"][id]["quand"])
 	var pep: Array = b["messages"]["datees"].filter(func(m: Dictionary) -> bool: return str(m.get("produit", "")) == "pep")
-	verifier("CA-N1 : PEA jamais avant 07/1992, PEP jamais avant 01/1990, BNP jamais avant 10/1993 ; le PEP est un message (aucune fiche jouable)",
-		dates["pea"] >= Dates.lire("1992-07") and dates["bnp"] >= Dates.lire("1993-10") and pep.size() == 1 and Dates.lire(str(pep[0]["d"])) >= Dates.lire("1990-01")
+	verifier("CA-N1 : PEA jamais avant 07/1992, PEP jamais avant 01/1990, BNP : manchette du kiosque en 10/1993 (lot 13, plus de présentation) ; le PEP est un message (aucune fiche jouable)",
+		dates["pea"] >= Dates.lire("1992-07") and not dates.has("bnp") and r["kiosque"].any(func(k: Dictionary) -> bool: return str(k["texte"]).contains("BNP") and str(k["mois"]) == "1993-10") and pep.size() == 1 and Dates.lire(str(pep[0]["d"])) >= Dates.lire("1990-01")
 		and not dates.has("pep") and str(pep[0]["mode"]) == "message" and str(pep[0]["texte_long"]) != "")
 	verifier("A3 : SCPI présentée en 02/1990 (limite 04/1990), toujours avant la vitrine et l'achat de Jean-Mi (10/1990) ; actions avant la SCPI",
-		dates["scpi"] == Dates.lire("1990-02") and base + int(b["presentations"]["B2"]["echeance"]) <= Dates.lire("1990-04") and dates["scpi"] < Dates.lire("1990-08") and dates["elf"] < dates["scpi"])
+		dates["scpi"] == Dates.lire("1990-02") and base + int(b["presentations"]["B2"]["echeance"]) <= Dates.lire("1990-04") and dates["scpi"] < Dates.lire("1990-08") and dates["actions"] < dates["scpi"])
 	verifier("Accueil (lot 12, §0.6) : plus de bloc « rattrapage » ni « declencheurs » (chemin générique : la file d'accueil du monde présente livret, PEL, emprunt, assurance-vie, SICAV, actions, SCPI, un par mois)",
 		not b.has("rattrapage") and not b.has("declencheurs") and not Banquier.accueil_params().is_empty())
 	# Mots interdits et longueurs
