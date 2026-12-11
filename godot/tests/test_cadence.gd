@@ -183,7 +183,7 @@ func _tests_cadence_cartes() -> void:
 			var at := {}
 			for x: Dictionary in liste:
 				at[str(x["id"])] = int(x["m"])
-			if int(e.banque["presentes"].get("D02", 999)) > _m(e, "1984-08") or int(at.get("naissance", -1)) < _m(e, "1984-10") or int(at.get("naissance", -1)) > _m(e, "1985-12") \
+			if int(e.banque["presentes"].get("D02", 999)) > _m(e, "1984-07") or int(at.get("naissance", -1)) < _m(e, "1984-10") or int(at.get("naissance", -1)) > _m(e, "1985-12") \
 					or int(at.get("p1e6", -1)) != _m(e, "1987-10") \
 					or not _panne_forcee(liste, _m(e, "1987-11")) or not (int(at.get("D08", -1)) - (Banquier.heritage_ab(e) - e.mk.ab_debut) in [0, 1]):
 				ok_dates = false
@@ -199,7 +199,7 @@ func _tests_cadence_cartes() -> void:
 	verifier("CA-FO2 : cartes allumées, 40 graines × 3 politiques (depenser, epargner, alterner) : 7 à 10 cartes par partie (C00 comprise ; 8 à 10 avant le lot 13 vie : 3 parties sur 120 en ont 7, moyenne 9,10), parties finies", ok_nb, resume)
 	verifier("CA-FO2 : une interruption par mois au plus ; jamais deux mois de suite (hors krach → panne et carte → vie, lot 04 D2)", ok_un and ok_suite)
 	verifier("CA-FO2 : jamais de carte (ni d'autre flexible) au mois qui précède une interruption datée", ok_anticip)
-	verifier("CA-FO2 : dates imposées inchangées (PEL ≤ 08/1984 : 07/1984 + 1 mois quand une carte, un coup dur tiré et le PEL se télescopent, mesuré sur 5 parties de 120, lot 13 vie ; naissance, krach, panne, héritage ; Saint-Gobain n'est plus une présentation depuis le lot 13)", ok_dates)
+	verifier("CA-FO2 : dates imposées inchangées (PEL ≤ 07/1984 dans 100 % des parties, lot 13 C1 ; naissance, krach, panne, héritage ; Saint-Gobain n'est plus une présentation depuis le lot 13)", ok_dates)
 	verifier("CA-FO2 : classiques ≤ %d, cartes ≤ %d et comptées dans leur catégorie" % [Cadence.budget("classiques"), Cadence.budget("cartes")], ok_budget)
 
 

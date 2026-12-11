@@ -163,8 +163,8 @@ static func peut_passer(e: EtatPartie, it: Dictionary) -> bool:
 	var derniere := int(b.get("derniere_interruption", -99))
 	if it["kind"] == "vie" and it.get("force", false) and derniere == e.m - 1 and str(b.get("derniere_kind", "")) == "marche":
 		return true   # la panne forcée qui suit le krach
-	if it["kind"] == "vie" and derniere == e.m - 1 and str(b.get("derniere_kind", "")) == "carte":
-		return true   # lot 04 (D2) : un coup dur juste après une carte garde sa pause
+	if it["kind"] == "vie" and derniere == e.m - 1 and str(b.get("derniere_kind", "")) == "carte" and not _d02_au_mois_suivant(e):
+		return true   # lot 04 (D2) : un coup dur juste après une carte garde sa pause (lot 13 : sauf si elle prive le PEL de son mois, C1)
 	var ecart := int(params()["ecart_min"])
 	if it.get("accueil", false) and bool(b.get("derniere_accueil", false)):
 		ecart = mini(ecart, int(Banquier.accueil_params().get("ecart_min", ecart)))   # lot 12 : la file d'accueil peut enchaîner ses présentations (un produit par mois)
@@ -176,6 +176,12 @@ static func peut_passer(e: EtatPartie, it: Dictionary) -> bool:
 	if not datee(e, it) and date_connue(e, e.m + 1, it):
 		return false
 	return true
+
+
+## Lot 13 (C1) : la présentation du PEL (D02) est datée du mois suivant et pas encore faite. L'exception « un coup dur juste après une carte garde sa pause » lui volait son créneau
+## (carte au mois 4, coup dur au mois 5, écart de 2 mois : D02 glissait en 08/1984, quand un PEL neuf rapporte moins que le Livret A).
+static func _d02_au_mois_suivant(e: EtatPartie) -> bool:
+	return e.banquier_actif() and int(Banquier.dates_connues(e).get("D02", -1)) == e.m + 1
 
 
 ## Choisit l'interruption du mois parmi e.file (au plus une) et la retire de la file ; les événements de vie
