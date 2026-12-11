@@ -258,7 +258,7 @@ func _titre_qui() -> void:
 	verifier("Accroche M13 : « Ma rue, de 1977 à aujourd'hui » dans les chapitres 1984 à 1999", ["1984", "1989", "1994", "1999"].all(func(id: String) -> bool: return str(Donnees.infos_chapitre(id)["titre"]["accroche"]) == "Ma rue, de 1977 à aujourd'hui"))
 	var e := _etat_1984()
 	verifier("{age} dans une partie : Gérard a 26 ans en 01/1984", Gabarits.rendre("{age} ans", Gabarits.contexte(e)) == "26 ans", Gabarits.rendre("{age} ans", Gabarits.contexte(e)))
-	verifier("Chapitre sans titre.qui (1977, fermé) : ligne masquée (chaîne vide)", Gabarits.titre_qui("1977") == "")
+	verifier("Chapitre 1977 : titre.qui rendu non vide (posé en phase 2)", Gabarits.titre_qui("1977") != "")
 	verifier("Prénom de Gérard en période dérivée P0 (chapitre 1977) : « Gérard » et non vide", Gabarits.contexte_chapitre("1977")["joueur"]["prenom"] == "Gérard")
 	verifier("Inflation sur 12 mois lisible : 1980 = 13,6 ; 1981 = 13,4 (series.json)", is_equal_approx(Marche.inflation_12_mois(Dates.lire("1980-01")), 13.6) and is_equal_approx(Marche.inflation_12_mois(Dates.lire("1981-12")), 13.4))
 
