@@ -492,8 +492,8 @@ func _tests_cadence_projets() -> void:
 		total_cartes += int(k) * int(par_partie[k])
 	var moy_cartes := float(total_cartes) / maxf(float(nb), 1.0)
 	print("    MESURE CA-L6 : %.2f cartes par partie en moyenne" % moy_cartes)
-	verifier("CA-L6 : projets et cartes allumés, 40 graines × 3 politiques : 6 à 10 cartes par partie, au plus 35 parties sous 8 cartes (%d), au plus 10 à 6 (%d), moyenne d'au moins 7,5 (%.2f), 120 parties finies" % [nb_sous8, nb_a6, moy_cartes],
-		par_partie.keys().all(func(k: int) -> bool: return k >= 6 and k <= 10) and nb_sous8 <= 35 and nb_a6 <= 10 and moy_cartes >= 7.5 and nb == 120, detail.left(500))
+	verifier("CA-L6 : projets et cartes allumés, 40 graines × 3 politiques : 6 à 10 cartes par partie, au plus 34 parties sous 8 cartes (%d), au plus 10 à 6 (%d), aucune à 5 ou moins, moyenne d'au moins 7,5 (%.2f), 120 parties finies" % [nb_sous8, nb_a6, moy_cartes],
+		par_partie.keys().all(func(k: int) -> bool: return k >= 6 and k <= 10) and nb_sous8 <= 34 and nb_a6 <= 10 and moy_cartes >= 7.5 and nb == 120, detail.left(500))
 	verifier("CA-L6 : projets ≤ 6 par partie (2 choix, 2 jours J, 2 reports) ; Cadence.budget(projets) == 6", ok_proj and Cadence.budget("projets") == 6)
 	verifier("CA-L6 : jamais deux interruptions le même mois ni deux mois de suite (hors marché → panne et carte → vie)", ok_suite, detail.left(500))
 	verifier("CA-L6 : S7 prend C09 / C10 (pas C11) quand le projet 2 est P2A ; S10 absent si une échéance tombe en 02/1988", ok_s7 and ok_s10)

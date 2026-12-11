@@ -4,7 +4,9 @@ extends SceneTree
 
 var _ok := 0
 var _ko := 0
-const TYPES := ["licenciement", "chomage_partiel", "baisse_salaires", "augmentation"]
+## Seuils officiels (lot_13_fin.md, arbitrage 2, point 3) du déplacement de l'écart face à Tata Livret, en points de pourcentage, par événement de revenu.
+const SEUIL_POINTS := {"chomage_partiel": 0.25, "licenciement": 0.75, "augmentation": 0.75, "baisse_salaires": 1.0}
+const TYPES :=["licenciement", "chomage_partiel", "baisse_salaires", "augmentation"]
 var NB_FREQ := Donnees.echelle(3000, 1000)   # événements rares (1 % à 4 % par an) : 1 000 graines donnent ± 25 % de bruit statistique (niveau branche : tolérance élargie)
 var NB_PARTIES := Donnees.echelle(200, 12)   # niveau branche (tests.ps1 -Niveau branche) : 12 parties ; les vérifications sont exactes, pas statistiques
 
@@ -336,7 +338,9 @@ func _miroir() -> void:
 	var ok_matelas := true
 	var ok_euro := true
 	var ok_pct := true
-	var cas := [["licenciement", -30.0, 9], ["chomage_partiel", -20.0, 4], ["baisse_salaires", -4.0, -1], ["augmentation", 3.0, -1]]
+	var nb_cas := 0
+	var meme_signe := 0
+	var cas :=[["licenciement", -30.0, 9], ["chomage_partiel", -20.0, 4], ["baisse_salaires", -4.0, -1], ["augmentation", 3.0, -1]]
 	for c in cas:
 		var pires := 0.0
 		for g in [3, 8, 11, 15, 19]:
@@ -362,13 +366,16 @@ func _miroir() -> void:
 				float(res[0]["pct"]), float(res[1]["pct"]), dp])
 			ok_matelas = ok_matelas and res[0]["fin"] == "fin" and res[1]["fin"] == "fin" and dm * 6.55957 < 0.01
 			ok_euro = ok_euro and absf(d_ecart - d_int) * 6.55957 < 0.01
-			if str(c[0]) == "chomage_partiel":
-				ok_pct = ok_pct and dp <= 0.25
+			ok_pct = ok_pct and dp <= float(SEUIL_POINTS[str(c[0])])   # arbitrage 2 (lot_13_fin.md) : seuil par événement
+			nb_cas += 1
+			if (float(res[0]["ecart"]) >= 0.0) == (float(res[1]["ecart"]) >= 0.0):
+				meme_signe += 1
 		lignes.append("  -> %s : plus grand déplacement de l'écart face à Tata = %.2f point" % [str(c[0]), pires])
 	print("MESURE R-MIROIR (joueur passif, coussin de 10 000 F, événement forcé au mois 6) :\n  " + "\n  ".join(lignes))
 	verifier("CA-J2 R-MIROIR : l'écart joueur - Tonton Matelas ne bouge pas (licenciement, chômage partiel, baisse, augmentation ; au centime)", ok_matelas, str(lignes))
 	verifier("CA-J2 R-MIROIR : l'écart en francs face à Tata Livret ne bouge que de l'intérêt du Livret A non perçu par Tata (identité exacte, au centime, 4 événements)", ok_euro, str(lignes))
-	verifier("CA-J2 R-MIROIR : l'écart en points face à Tata Livret bouge de 0,25 point au plus pour le chômage partiel (les 3 autres événements : mesure imprimée, voir le commentaire)", ok_pct, str(lignes))
+	verifier("CA-J2 R-MIROIR : l'écart en points face à Tata Livret bouge de 0,25 point au plus (chômage partiel), 0,75 (licenciement, augmentation), 1,0 (baisse des salaires) ; seuils officiels, arbitrage 2 de lot_13_fin.md ; mesures imprimées", ok_pct, str(lignes))
+	verifier("CA-J2 R-MIROIR : le signe de l'écart face à Tata Livret ne change jamais (%d / %d cas)" % [meme_signe, nb_cas], meme_signe == nb_cas and nb_cas == 20, "%d / %d" % [meme_signe, nb_cas])
 
 func verifier(nom: String, cond: bool, detail := "") -> void:
 	if cond:

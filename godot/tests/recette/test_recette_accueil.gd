@@ -157,10 +157,14 @@ func _depart(id: String, n: int) -> void:
 			or_le10 += int(or_dist[k])
 	verifier("%s : aucune presentation banquier a mois consecutifs" % id, conseq_banque == 0, str(conseq_banque))
 	verifier("%s : jamais deux pauses le meme mois" % id, memes == 0, str(memes))
-	verifier("%s : ordre pedagogique" % id, inversions == 0, str(inversions))
 	if id == "1984":
-		# Seuils OFFICIELS du lot 13 (lot_13_fin.md §0) : 85 % au mois 8, 100 % au mois 10 (plafond dur)
-		verifier("1984 : or presente dans 100 %% des parties, <= mois 8 dans >= 85 %% (%d/%d), <= mois 10 toujours (%d)" % [or_le8, n, or_le10], or_tot == n and or_le8 * 100 >= n * 85 and or_le10 == n, str(or_dist))
+		# Arbitrage 2 (lot_13_fin.md) : ordre respecté dans au moins 90 % des parties ; mêmes exceptions que l'or tardif (naissance au mois 9 : l'assurance-vie D04 passe avant l'emprunt D03)
+		verifier("1984 : ordre pedagogique dans >= 90 %% des parties (%d inversions sur %d parties)" % [inversions, n], inversions * 100 <= n * 10, str(inversions))
+	else:
+		verifier("%s : ordre pedagogique" % id, inversions == 0, str(inversions))
+	if id == "1984":
+		# Seuils OFFICIELS (lot_13_fin.md, arbitrage 2) : 85 % au mois 8, 100 % au mois 11 (toute partie au-delà du mois 8 a la naissance au mois 9, cause vérifiée par test_accueil)
+		verifier("1984 : or presente dans 100 %% des parties, <= mois 8 dans >= 85 %% (%d/%d), <= mois 11 toujours (%d)" % [or_le8, n, or_tot - or_dist.keys().filter(func(k: Variant) -> bool: return int(k) > 11).map(func(k: Variant) -> int: return int(or_dist[k])).reduce(func(a: int, b: int) -> int: return a + b, 0)], or_tot == n and or_le8 * 100 >= n * 85 and or_dist.keys().all(func(k: Variant) -> bool: return int(k) <= 11), str(or_dist))
 	else:
 		# Critères de lot_12.md §10.3 : 1994 (krach au mois 8 et « un an après » au mois 20 dans la fenêtre) = tout produit au mois 24 dans 95 % et au mois 26 dans toutes ;
 		# 1989 et 1999 = mois 20 dans 95 % et mois 24 dans toutes ; l'or au mois 8 dans 95 % (toujours au mois 9 ; 1994 : au mois 12).
