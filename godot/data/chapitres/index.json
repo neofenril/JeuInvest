@@ -10,5 +10,5 @@
     { "id": "1999", "nom": "L'euro et la bulle", "debut": "1999-01", "fin": "2003-12", "marche": "P1" },
     { "id": "2004", "nom": "Les années subprimes", "debut": "2004-01", "fin": "2008-12", "marche": "P1" }
   ],
-  "themes": [ { "de": "1977-01", "theme": "1980" }, { "de": "1994-01", "theme": "1990" } ]
+  "themes": [ { "de": "1977-01", "theme": "1980" }, { "de": "1994-01", "theme": "1990" }, { "de": "2004-01", "theme": "2000" } ]
 }

@@ -33,6 +33,7 @@ var _div_vus := {}        # lot 03 (I6) : « reçus » / « versé » -> nombre 
 
 func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
+	Produits.nommes_achetables_pour_test = true   # lot 13 : les titres nommés (elf, peugeot…) ne sont plus achetables dans le jeu ; ce test les achète
 	_chemin_test = "user://test_interface_%d.sav" % OS.get_process_id()
 	Partie.chemin_sauvegarde = _chemin_test   # avant toute instanciation : jamais la sauvegarde du joueur
 	Partie.chemin_records = "user://test_interface_records_%d.sav" % OS.get_process_id()   # ni ses records (lot 07)
@@ -44,6 +45,7 @@ func _ready() -> void:
 	await _test_chapitre_2()
 	await _test_enveloppes()
 	_test_lot12_i()
+	_test_depart_grille()
 	_test_objectif_i()
 	await _test_demo_complete(true)
 	await _test_demo_complete(false)
@@ -92,6 +94,19 @@ func _test_objectif_i() -> void:
 	tal.regler({}, false)
 	_verifier("TalonObjectif : instanciable et réglable à vide", tal != null)
 	tal.free()
+
+# ---------------------------------------------------------------------
+# Lot 13-I : grille de l'écran de départ, ordre chronologique, devise de l'exemple de fin
+# ---------------------------------------------------------------------
+
+func _test_depart_grille() -> void:
+	_verifier("ChoixDepart.colonnes : 1->1, 2->2, 3->3, 4->2, 5->3, 6->3, 9->3", ChoixDepart.colonnes(1) == 1 and ChoixDepart.colonnes(2) == 2 and ChoixDepart.colonnes(3) == 3
+		and ChoixDepart.colonnes(4) == 2 and ChoixDepart.colonnes(5) == 3 and ChoixDepart.colonnes(6) == 3 and ChoixDepart.colonnes(9) == 3)
+	var cartes := ChoixDepart.cartes({"chapitres": {}})
+	var tri := true
+	for i in range(1, cartes.size()):
+		tri = tri and int(cartes[i]["ab"]) > int(cartes[i - 1]["ab"])
+	_verifier("ChoixDepart.cartes : ordre chronologique, durée calculée, « Pas encore joué » sans record", tri and cartes.size() >= 1 and int(cartes[0]["annees"]) >= 1 and is_nan(float(cartes[0]["record"])))
 
 # ---------------------------------------------------------------------
 # a) Scène principale : écran titre
@@ -436,12 +451,12 @@ func _test_dix_ans() -> void:
 	h.maj(e, false)
 	_verifier("Frise : m_debut / m_fin posés par Hud.maj depuis la partie, aucune coupure pour un seul chapitre",
 		h.frise.m_debut == e.m_depart and h.frise.m_fin == e.m_fin and h.frise.m_fin - h.frise.m_debut + 1 == 60 and h.frise.coupures.is_empty() and h.courbe.coupures.is_empty())
-	# Carnet à 9 produits : grille 3 × 3 complète (silhouettes comprises), inchangée
+	# Carnet à 8 produits (1984 depuis le lot 13 : actions en une ligne) : grille 3 colonnes complète (silhouettes comprises)
 	scene.call("ouvrir_banque", "", -2.0)
 	await _images(3)
 	var g9 := md.courant.find_child("GrilleCarnet", true, false) as GridContainer if is_instance_valid(md.courant) else null
-	_verifier("Carnet à 9 produits : grille 3 colonnes, 9 cartes (silhouettes comprises), pas de défilement",
-		g9 != null and g9.columns == 3 and g9.get_child_count() == 9 and md.courant.find_child("Defilant", true, false) == null, "" if g9 == null else "%d colonnes, %d cartes" % [g9.columns, g9.get_child_count()])
+	_verifier("Carnet à 8 produits : grille 3 colonnes, 8 cartes (silhouettes comprises), pas de défilement",
+		g9 != null and g9.columns == 3 and g9.get_child_count() == 8 and md.courant.find_child("Defilant", true, false) == null, "" if g9 == null else "%d colonnes, %d cartes" % [g9.columns, g9.get_child_count()])
 	md.banque.fermer_demande.emit()
 	await get_tree().create_timer(0.5).timeout
 	# Carnet à 13 produits (4 copies fabriquées en mémoire, retirées ensuite) : produits vus seulement, 4 colonnes au PC
@@ -450,7 +465,7 @@ func _test_dix_ans() -> void:
 	var ordre_avant: Array = (d["ordre_carnet"] as Array).duplicate()
 	for i in 4:
 		var pid := "fab%d" % i
-		var p: Dictionary = (cat["elf"] as Dictionary).duplicate(true)
+		var p: Dictionary = (cat["sicav"] as Dictionary).duplicate(true)
 		p["court"] = "FAB %d" % (i + 1)
 		p["presentation"] = pid
 		cat[pid] = p
@@ -875,7 +890,7 @@ func _test_demo_complete(actif: bool, cartes := false) -> void:
 			_projets_choisis >= 2 and int(vues.get("projet", 0)) >= 3 and _ordres_refuses >= 10 and ecarts_etiquette.is_empty() and ecarts_genre.is_empty() and ecarts_choix.is_empty() and (not actif or _guichets_vus >= 1), "%s %s %s" % [str(ecarts_etiquette), str(ecarts_genre), str(ecarts_choix)])
 	if actif and not cartes:
 		_verifier("%s : fiche d'une action : « Dividende : versé en mai… » avant le 1er versement, « Dividendes reçus » après (%s)" % [nom, str(_div_vus)],
-			int(_div_vus.get("versé", 0)) >= 1 and int(_div_vus.get("reçus", 0)) >= 1, str(_div_vus))
+			int(_div_vus.get("reçus", 0)) >= 1, str(_div_vus))   # lot 13 : la ligne générique « actions » n'est visitée qu'après un 1er versement (« versé en mai » : titres nommés seulement)
 		# Notifications de dividendes (dont dividende_nul, cls « neutre ») : notifications ordinaires de la banque
 		var nul := Banquier.notif_dividende_nul(e, "peugeot")
 		hud.notifier(nul, e.ab_courant())

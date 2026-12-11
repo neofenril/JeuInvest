@@ -77,3 +77,22 @@ static func intro_a_montrer() -> bool:
 	if not _preferences_actives():
 		return "--intro" in OS.get_cmdline_user_args()
 	return true
+
+
+## Dernier départ choisi (lot 13, docs/59 §1.1) : le focus de l'écran de départ. Hors jeu normal (capture, tests) : jamais lu ni écrit.
+static func dernier_depart() -> String:
+	if not _preferences_actives():
+		return ""
+	var cfg := ConfigFile.new()
+	if cfg.load(PREFERENCES) != OK:
+		return ""
+	return str(cfg.get_value("depart", "dernier", ""))
+
+
+static func memoriser_depart(id: String) -> void:
+	if not _preferences_actives():
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(PREFERENCES)
+	cfg.set_value("depart", "dernier", id)
+	cfg.save(PREFERENCES)

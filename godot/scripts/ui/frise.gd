@@ -76,7 +76,9 @@ func _draw() -> void:
 				draw_rect(Rect2(x, y - 33, 3, 27), Style.TEXTE_2 if passe else Style.PANNEAU_SURVOL)
 			else:
 				draw_rect(Rect2(x, y - 18, 3, 12), Style.TEXTE_2 if passe else Style.PANNEAU_SURVOL)
-			if annee_ecrite(Dates.annee(a), px_mois * 12.0, coupure or m == m_debut):
+			# Année voisine d'un début de chapitre (écrit en gras) : omise si elle le toucherait (« 1988 » collé à « 1989 » sur 20 ans au téléphone)
+			var collee := not coupure and px_mois * 12.0 < 80.0 and (est_coupure(m + 12) or est_coupure(m - 12))
+			if not collee and annee_ecrite(Dates.annee(a), px_mois * 12.0, coupure or m == m_debut):
 				var f := Style.ui_gras() if coupure else police
 				draw_string(f, Vector2(x + 6, y - 12), str(Dates.annee(a)), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Style.TEXTE if passe else Style.TEXTE_2)
 		elif Dates.mois(a) % 3 == 1:

@@ -37,7 +37,7 @@ static func textes(c: Dictionary) -> Dictionary:
 	var promesse := ""
 	if prec != "":
 		promesse = "Votre titre d'époque %s vous attend au bilan final." % Noms.annees_chapitre(prec)
-	var fin := Dates.texte(Dates.lire(str(c.get("fin_partie", "1993-12"))))
+	var fin := Dates.texte(Dates.lire(str(c.get("fin_partie", "%d-12" % Donnees.derniere_annee()))))
 	return {"titre": str(c.get("date", "")).to_upper(), "sous_titre": str(c.get("nom_chapitre", "")), "vignettes": vign, "promesse": promesse,
 		"attente": str(c.get("texte_attente", "")), "objectif": "Jusqu'en %s : continuez à faire mieux que Tata Livret." % fin,
 		"objectif_ligne": str(c.get("objectif_ligne", ""))}   # lot 12 (objectif-I) : « Votre objectif : bonne direction » ; "" sans objectif

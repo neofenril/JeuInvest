@@ -488,8 +488,8 @@ func _lignes_detail(e: EtatPartie, a: int, compact: bool, interieur: float) -> A
 	out.append(infos)
 	if frais <= 0.005:
 		var ex := Banquier.piles("sicav", Produits.f(10000.0), a)
-		var lx := Style.label("Exemple : 10 000 F placés 20 ans à 7 %% par an (une hypothèse, pas une promesse) : %s sans frais, %s avec une SICAV à 2 %% + 1,5 %%/an, %s avec une plus chargée." % [
-			Format.entier(ex["sans"], a), Format.entier(ex["produit"], a), Format.entier(ex["charge"], a)], 22 if compact else 20, Style.ui(), Style.TEXTE_2)
+		var lx := Style.label("Exemple : %s placés 20 ans à 7 %% par an (une hypothèse, pas une promesse) : %s sans frais, %s avec une SICAV à 2 %% + 1,5 %%/an, %s avec une plus chargée." % [
+			Format.entier(Produits.f(10000.0), a), Format.entier(ex["sans"], a), Format.entier(ex["produit"], a), Format.entier(ex["charge"], a)], 22 if compact else 20, Style.ui(), Style.TEXTE_2)
 		lx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lx.custom_minimum_size.x = interieur - (24.0 if compact else 0.0)
 		out.append(lx)
@@ -696,10 +696,18 @@ func _liste_projets(b: Dictionary, avec: bool, taille := 20, largeur := 0.0) -> 
 		return null
 	var col := VBoxContainer.new()
 	col.name = "ListeProjets"
+	var nb_nom := {}   # un même projet repris dans une autre période (« Les Antilles » deux fois) : numéroté "(1/2)", jamais deux lignes identiques
+	for it0: Dictionary in liste:
+		nb_nom[str(it0.get("nom", ""))] = int(nb_nom.get(str(it0.get("nom", "")), 0)) + 1
+	var vu_nom := {}
 	for it: Dictionary in liste:
 		var etat := str(it.get("etat", ""))
 		var mot := "réalisé" if etat.begins_with("realise") else ("abandonné" if etat.begins_with("abandon") else "pas réalisé")
-		var l := Style.label("%s : %s" % [str(it.get("nom", "")), mot], taille, Style.ui(), Style.TEXTE_2 if taille <= 20 else Style.TEXTE)
+		var nom_p := str(it.get("nom", ""))
+		vu_nom[nom_p] = int(vu_nom.get(nom_p, 0)) + 1
+		if int(nb_nom[nom_p]) > 1:
+			nom_p += " (%d/%d)" % [int(vu_nom[nom_p]), int(nb_nom[nom_p])]
+		var l := Style.label("%s : %s" % [nom_p, mot], taille, Style.ui(), Style.TEXTE_2 if taille <= 20 else Style.TEXTE)
 		if largeur > 0.0:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = largeur

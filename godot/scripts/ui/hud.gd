@@ -1835,7 +1835,7 @@ func notifier(n: Dictionary, a: int, depart := Vector2(-1, -1)) -> void:
 	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texte.custom_minimum_size = Vector2(320, 0)
 	v.add_child(texte)
-	if source == "rue" and bool(n.get("long", false)) and str(n.get("texte_long", "")) != "":
+	if source == "rue" and ModaleOutils.notif_longue(n) and str(n.get("texte_long", "")) != "":
 		var lire := Style.label("Lire  ›", 20, Style.ui_gras(), Style.SOURCES["rue"])
 		lire.name = "Lire"
 		v.add_child(lire)
