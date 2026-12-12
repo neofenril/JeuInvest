@@ -306,6 +306,13 @@ func _page_essentiel(e: EtatPartie, a: int, b: Dictionary, val: Label, rec: Dict
 	barres.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	barres.regler([["VOUS", patr, Style.ACCENT], ["TATA LIVRET", e.patrimoine(e.temoins["livret"]), Courbe.COULEUR_REF]], a)
 	barres_tata = barres
+	var avec_titre := VBoxContainer.new()
+	avec_titre.add_theme_constant_override("separation", 0 if compact else 6)
+	var lt := Style.label("VOUS ET TATA LIVRET (TOUT AU LIVRET A)", 24 if compact else 20, Style.capitales(), Style.TEXTE_2)
+	lt.name = "TitreBarresTata"
+	lt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	avec_titre.add_child(lt)
+	avec_titre.add_child(barres)
 	if compact:
 		var rang := HBoxContainer.new()
 		rang.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -313,10 +320,10 @@ func _page_essentiel(e: EtatPartie, a: int, b: Dictionary, val: Label, rec: Dict
 		rang.add_child(tete)
 		rang.add_child(comparaison)
 		v.add_child(rang)
-		v.add_child(barres)
+		v.add_child(avec_titre)
 	else:
 		v.add_child(tete)
-		v.add_child(barres)
+		v.add_child(avec_titre)
 		v.add_child(comparaison)
 	# Record de partie : avec plusieurs chapitres, la ligne du record de partie (celui de chapitre est sous sa plaque, onglet des titres)
 	var larg_record := minf(1200.0, interieur)
@@ -540,7 +547,7 @@ func _page_comptes(e: EtatPartie, a: int, duree: String, compact: bool, largeur:
 	var exemple: Label = null
 	if frais <= 0.005:
 		var ex := Banquier.piles("sicav", Produits.f(10000.0), a)
-		exemple = Style.label("Exemple : %s placés 20 ans à 7 %% par an (une hypothèse, pas une promesse) : %s sans frais, %s avec une SICAV à 2 %% + 1,5 %%/an, %s avec une plus chargée." % [
+		exemple = Style.label("Exemple : %s placés 20 ans à 7\u00A0%% par an (une hypothèse, pas une promesse) : %s sans frais, %s avec une SICAV à 2\u00A0%% + 1,5\u00A0%%\u2060/\u2060an, %s avec une plus chargée." % [
 			Format.entier(Produits.f(10000.0), a), Format.entier(ex["sans"], a), Format.entier(ex["produit"], a), Format.entier(ex["charge"], a)], 24 if compact else 22, Style.ui(), Style.TEXTE_2)
 		exemple.name = "ExempleVingtAns"
 		exemple.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -874,16 +881,26 @@ func _courbe_cinq_ans(e: EtatPartie, duree: String, haut: float, etire: bool) ->
 	var vals: Array = e.hist["j"].slice(e.m_depart, e.m + 1)
 	var ref: Array = e.hist["livret"].slice(e.m_depart, e.m + 1)
 	courbe.regler(vals, [], e.ab_de(e.m_depart), 0.0, ref)
-	courbe.ecart_impose = e.ecart_livret()
+	courbe.ecart_impose = _ecart_vu(e, e.ab_courant())
 	bloc.add_child(courbe)
 	leg.add_child(Style.label("— Vous", 24 if m.compact else 20, Style.ui(), Style.ACCENT))
 	leg.add_child(Style.label("— Tata Livret", 24 if m.compact else 20, Style.ui(), Courbe.COULEUR_REF))
 	return bloc
 
 
+## Écart avec Tata Livret tel qu'écrit à l'écran (euros) : différence des deux montants AFFICHÉS, chacun arrondi à l'unité dans la devise
+## de la date, pour que VOUS − TATA LIVRET tombe juste (lot 14, m2).
+static func ecart_affiche(vous: float, tata: float, a: int) -> float:
+	return Format.vers_euros(arrondi_affiche(vous, a) - arrondi_affiche(tata, a), Format.devise(a))
+
+
+func _ecart_vu(e: EtatPartie, a: int) -> float:
+	return ecart_affiche(e.patrimoine(e.joueur), e.patrimoine(e.temoins["livret"]), a)
+
+
 ## Une seule phrase de synthèse, choisie par règle, jamais de reproche (13 §4.3).
 func _phrase_synthese(e: EtatPartie, a: int) -> String:
-	var ecart := e.ecart_livret()
+	var ecart := _ecart_vu(e, a)
 	var x := Format.ecart(absf(ecart), a).trim_prefix("+")
 	if Format.en_devise(ecart, Format.devise(a)) >= 0.5:
 		var an_krach := Noms.annee_krach_traverse(e)
@@ -911,7 +928,7 @@ static func texte_perte(x: String, frais: float, krach: bool) -> String:
 
 ## Fin de démo (12 §3.5) : une seule comparaison, avec « tout au Livret A » (Tata Livret).
 func _bloc_comparaison_livret(e: EtatPartie, a: int, pct := 0.0, larg := 400.0) -> PanelContainer:
-	var ecart := e.ecart_livret()
+	var ecart := _ecart_vu(e, a)
 	var sens := 0
 	if Format.en_devise(ecart, Format.devise(a)) >= 0.5:
 		sens = 1

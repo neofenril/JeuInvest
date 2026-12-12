@@ -44,6 +44,7 @@ func _ready() -> void:
 	await _test_lot11()
 	await _test_chapitre_2()
 	await _test_carnet_or_passage()
+	_test_ecart_affiche()
 	await _test_enveloppes()
 	_test_lot12_i()
 	_test_depart_grille()
@@ -579,8 +580,19 @@ func _verifier_onglets(md: Modales, nom: String, e: EtatPartie, attendus: Array)
 	var au_carnet := Banquier.carnet(e).size()
 	_verifier("%s : « Produits découverts » sur %d, les produits du carnet à la date" % [nom, au_carnet],
 		lprod != null and lprod.text.begins_with("Produits découverts %d/%d" % [Banquier.nb_decouverts(e), au_carnet]), lprod.text if lprod != null else "?")
+	# m1 : l'intitulé des deux barres est là, rue allumée ou éteinte
+	var lt := o.page("essentiel").find_child("TitreBarresTata", true, false) as Label
+	_verifier("%s%s : « VOUS ET TATA LIVRET (TOUT AU LIVRET A) » au-dessus des 2 barres" % [nom, " (sans rue)" if mf.barres_fin == null else ""],
+		lt != null and lt.is_visible_in_tree() and lt.text == "VOUS ET TATA LIVRET (TOUT AU LIVRET A)")
+	# m2 : l'écart écrit == montant VOUS affiché − montant TATA LIVRET affiché
+	var af := e.ab_courant()
+	var diff := _lire_entier(Format.entier(e.patrimoine(e.joueur), af)) - _lire_entier(Format.entier(e.patrimoine(e.temoins["livret"]), af))
+	var verdict := (p.find_child("ComparaisonTata", true, false).find_children("*", "Label", true, false)[0] as Label).text
+	var attendu := "à égalité" if diff == 0 else "%s de %s" % [Format.nombre(absi(diff), 0), "plus" if diff > 0 else "moins"]
+	var montant_lu := verdict if diff == 0 else verdict.replace(Format.ESPACE + Format.devise(af) + " de ", " de ")
+	_verifier("%s : écart écrit == VOUS affiché − TATA affiché (%d)" % [nom, diff], montant_lu.contains(attendu), verdict)
 	# Aucune information perdue
-	var noms := ["TitreFin", "Patrimoine", "ComparaisonTata", "BarresTata", "PhraseSynthese", "BlocCourbe", "CourbeFin", "FraisPayes", "ArgentMisDeCote", "ProduitsDecouverts", "BoutonsFin"]
+	var noms := ["TitreFin", "Patrimoine", "ComparaisonTata", "BarresTata", "TitreBarresTata", "PhraseSynthese", "BlocCourbe", "CourbeFin", "FraisPayes", "ArgentMisDeCote", "ProduitsDecouverts", "BoutonsFin"]
 	if attendus.has("titres"):
 		noms.append_array(["PlaquesTitres", "NomTitre", "PourquoiTitre"])
 	if mf.barres_fin != null:
@@ -595,6 +607,22 @@ func _verifier_onglets(md: Modales, nom: String, e: EtatPartie, attendus: Array)
 		noms.append("ExempleVingtAns")
 	var perdus := noms.filter(func(x: String) -> bool: return p.find_child(x, true, false) == null)
 	_verifier("%s : tous les blocs de l'écran de fin sont là (%d noms)" % [nom, noms.size()], perdus.is_empty(), str(perdus))
+
+
+## Lot 14 (m2) : 79 693 F affichés moins 64 019 F affichés font 15 674 F, même si l'écart exact (15 674,8) s'arrondirait à 15 675.
+func _test_ecart_affiche() -> void:
+	var a := Dates.ab(1988, 12)
+	var ec := ModaleReleveFin.ecart_affiche(Format.vers_euros(79693.4, "F"), Format.vers_euros(64018.6, "F"), a)
+	_verifier("écart de l'écran de fin : 79 693 − 64 019 = 15 674 (différence des montants affichés)",
+		Format.ecart(ec, a) == "+" + Format.nombre(15674.0, 0) + Format.ESPACE + "F", Format.ecart(ec, a))
+
+
+func _lire_entier(s: String) -> int:
+	var chiffres := ""
+	for c in s:
+		if c >= "0" and c <= "9":
+			chiffres += c
+	return -int(chiffres) if s.begins_with(Format.MOINS) else int(chiffres)
 
 
 ## Lot 14 (CA-I5, retour 2 du joueur) : départ 1977, or acheté en 1980, passage en 1984 : la tuile de l'or reste au carnet, « détenu », VENDRE actif.
