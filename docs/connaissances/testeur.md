@@ -373,3 +373,4 @@ Tirées des ratés du lot 10 (erreur de script vue seulement au 2e passage, list
 - Photographier tous les onglets : dans une copie, ajouter à `controler_onglets` (`scenarios/interface.gd`) un `save_png` après `_mesurer` (tag par variable d'environnement) ; `TESTEUR_DEPART=1989` sur `fin_5_titres` donne 4 titres. Lancer par `capture_interface.ps1 -Etape x -Nom y -Format pc|tel1|tel2` (~19 s).
 - `integrale` et `fin` s'arrêtent à la carte de passage de 1989 (le filtre de sortie masque aussi la ligne « Intégrale » : script lu en ANSI) : ne pas compter dessus pour la fin de partie.
 - Zones fragiles : arrondi en euros de l'écart contre les barres VOUS / TATA ; contenu sous la ligne de flottaison des onglets au téléphone.
+- Passage 2 (0f9c6a6 : OK) : `interface` 246 OK. Onglet 1 de l'écran de fin à 1280×720 : **6 px de marge** (cas 6 ou 5 titres), à remesurer à chaque ajout (imprimer `place - besoin` dans `controler_onglets` d'une copie).

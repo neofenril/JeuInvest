@@ -114,3 +114,20 @@ Chiffres identiques d'un onglet à l'autre (ex. 112 918 € patrimoine, barre VO
 
 ### Non vérifié
 Vrai téléphone et défilement au doigt ; ressenti en mouvement (roulement, animation des barres) ; étapes `integrale` et `fin` (elles s'arrêtent à la carte de passage de 1989 sans atteindre l'écran de fin, scénarios inchangés par le lot) ; série de captures complète ; export.
+
+## Partie interface, passage 2, recette courte (2026-12-12)
+
+Branche `lot/14-interface`, commit testé `0f9c6a6` (mineures m1, m2, m3, arbitrage lot_14.md §11).
+
+### Verdict : **OK** pour le push
+
+- **Périmètre** (depuis cc0f238) : 2 fichiers, `modale_releve_fin.gd` et `test_interface.gd`.
+- **Tests** : `interface` 246 OK, `ecran` 120 OK, 0 KO, 0 erreur de script.
+- **Captures** : `fin_onglet_1` à `4` et `fin_sans_rue` en 1920 × 1080, 1440 × 648 et 1280 × 720 : code 0, images relues. Onglet 1 vérifié aussi en 1920 × 1009 et 1152 × 648.
+- **m1 corrigée** : l'intitulé « VOUS ET TATA LIVRET (TOUT AU LIVRET A) » est au-dessus des 2 barres, rue allumée ou éteinte.
+- **m2 corrigée** (cas d'origine rejoué) : 64 019 € et 79 693 €, écart écrit 15 674 € dans le bloc et dans la phrase.
+- **m3 corrigée** : « 1,5 %/an » ne se coupe plus au PC ; aucun caractère manquant à l'image.
+- **m4** : non corrigée, voulu (§11).
+- **Onglet 1 en 1280 × 720** : il tient sans défiler, avec **6 px de marge** dans le cas le plus chargé (départs 1977 et 1984 : record de partie, objectif, phrase sur 2 lignes). Marge des autres cas mesurés : 25 px et plus. Toute ligne ajoutée à cet onglet le ferait déborder.
+- Observation : l'écran de fin calcule l'écart sur les montants arrondis ; la pastille « VS LIVRET A » du HUD, assombrie derrière, garde l'écart exact et peut différer de 1 F ou 1 €.
+- Non vérifié : vrai téléphone, série complète, export.
