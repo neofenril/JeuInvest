@@ -1,7 +1,15 @@
 # Base de connaissances du chef de projet technique
 
 > À lire au début de chaque mission (après `CLAUDE.md`, avec le socle `developpeur.md`). À mettre à jour à la fin. Concise.
-> Dernière mise à jour : 2026-12-11 (arbitrage 2 des points d'arrêt de 13-vie, `lot_13_fin.md`).
+> Dernière mise à jour : 2026-12-12 (plan du lot 14, `lot_14.md`, version 0.9.1).
+
+## 000000. Lot 14 : retours du joueur sur la 0.9 (2026-12-12, `lot_14.md`)
+
+- 0.9 sur `main` (af80190, 2 656 vérif.). Joueur : (1) actions AVANT la SICAV ; (2) or acheté en 1980 disparu du carnet au passage 1984 ; (3) écran de récap (fin de partie) trop chargé → onglets. Aucune nouvelle période.
+- **Diagnostic (2)** : le carnet (`panneau_banque.ordre_courant`) ne lit que `ordre_carnet` du chapitre actif + repli « action détenue » ; `or` manque dans `1984/banque.json` et `1989/banque.json` (oubli du lot 12) ; l'or est de type `sicav` → pas rattrapé. Aussi : `produits_achetables`, `nb_detenus`, `nb_decouverts` itèrent `ordre_carnet` → l'or présenté en 1984-1993 n'était même pas achetable. Correction : `Banquier.carnet(e)` (ordre du chapitre + tout produit détenu ou présenté), règle C-CARNET dans `test_contrat_chapitres`, `test_passages_produits` sur les 5 passages. `panneau_banque.ordre_courant` prêté à dev-logique.
+- **(1)** : `regles.json > accueil > ordre` actions avant sicav ; en 1984 on GARDE les ids D05 (SICAV) / D06 (actions), seul l'enchaînement s'inverse ; conditions de la suite 1984 exprimées en produits vus (venue de 1977 : produits vus sous `R_*`, `_vu("D03")` restait faux). Re-gel n° 3, garde-fous de `lot_13_fin.md` repris tels quels.
+- **(3)** : 4 onglets L'ESSENTIEL (patrimoine, écart Tata, record de partie, objectif 1 ligne, synthèse ; jamais de défilement) / VOS TITRES / LA RUE ET LE FOYER / VOS COMPTES ; boutons fixes. Carte de passage non touchée (Q-J1).
+- Leçon : une liste d'affichage par chapitre (`ordre_carnet`) sans contrat de continuité finit par perdre un produit : toute liste par chapitre de ce qui est détenu/vu doit avoir un repli « détenu ou vu » dans le moteur et une règle de contrat d'un chapitre au suivant.
 
 ## 00000. Fin du lot 13 (2026-12-11, `lot_13_fin.md`, prime sur `lot_13.md`)
 
