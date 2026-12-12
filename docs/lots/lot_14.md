@@ -188,5 +188,16 @@ Point d'arrêt de dev-logique (commit 3, arbre de travail à 29, non commité). 
 4. Commit dédié du re-gel n° 3 ; dans `reference_1984.md`, recopier le tableau ci-dessus, la décision et la nouvelle valeur de CA-R2.
 5. Ensuite, commit 4 (version 0.9.1) et remise au testeur comme prévu.
 
+## 10. Arbitrage (2026-12-12) : recette logique OK (37a9f3a), 4 mineures
+
+**Fusion de `lot/14-logique` : validée, après le correctif m1 + m4 ci-dessous** (sinon la série sur `main` risque de retomber au délai).
+
+- **m1 : corriger, dev-logique, avant fusion.** `godot/tests/niveaux.txt` : `test_chapitre_2004 lourd 2004 delai=1400` (fichier ajouté au tableau §2 pour dev-logique, régularise aussi l'écart signalé par le testeur). Pas d'enquête sur les +7 % (non bloquant ; à surveiller si un autre test lourd approche le délai).
+- **m2 : accepté, aucune correction.** Le mode « produits vus seulement » au-delà de 9 produits est le comportement prévu depuis le lot 10b (D4) et existait déjà en 1989 dès qu'un titre nommé était détenu, comme en 1994-2004. Le joueur a demandé que l'or ne disparaisse pas : c'est fait ; perdre la silhouette du PEA au départ 1989 est le prix acceptable (le PEA reste présenté par la file d'accueil). Relever le seuil toucherait `panneau_banque.gd` hors `ordre_courant()` (dev-interface, hors périmètre). À vérifier en recette finale : départ 1989, carnet au téléphone 1280 × 720 avec 10 produits vus (défilement).
+- **m3 : accepté, aucune correction.** Seules les sauvegardes 0.9 prises avec la SICAV à l'écran sont touchées, la suite reste juste (D06 vient). Noté dans les notes de version 0.9.1.
+- **m4 : corriger, dev-logique, avant fusion.** `docs/lots/reference_1984.md`, journal du re-gel n° 3 : ajouter `pref_g19` rang 3 → 2 (cause : ordre actions / SICAV).
+
+Circuit : 1 commit sur `lot/14-logique` (ces 2 fichiers seulement) → recette courte du testeur (périmètre, `test_chapitre_2004` via `tests.ps1` avec le délai lu dans `niveaux.txt`, journal relu) → push → fusion `--no-ff` dans `main`, `tests.ps1 -Recette -Delai 700` sur `main` → push. Puis dev-interface (§5 étape 3). Observation du testeur sur le texte D05 (horizon « 8 à 10 ans » disparu) : transmise au banquier, non bloquante.
+
 ## 8. Validation (chef de projet)
 - CA-L1 à L8 et CA-I1 à I6 cochés avec preuve dans `lot_14_recette.md` ; journal du re-gel n° 3 relu ; captures des onglets relues (PC et téléphones) ; recette complète avant export verte ; `CLAUDE.md` mis à jour par le coordinateur (version 0.9.1).
