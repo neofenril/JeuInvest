@@ -5,9 +5,9 @@ extends SceneTree
 
 const F := 6.55957
 ## Référence de 03-L (test_dividendes, graine 7, StrategieTest actif) : rien ne doit changer cartes éteintes (CA-FO1).
-const REF_PATRIMOINE_F := 153634.15   # lot 13 (re-gel n° 1) : l'action est la série générique « actions » (169947.55 avant) ; 172139.25 avant le lot 12 : l'or (mois 8) retarde D03 (emprunt) du mois 8 au mois 10 (commit 3 de l'accueil)
+const REF_PATRIMOINE_F := 154150.58   # lot 14 (re-gel n° 3, actions avant la SICAV) ; avant : 153634.15 ; lot 13 (re-gel n° 1) : l'action est la série générique « actions » (169947.55 avant) ; 172139.25 avant le lot 12 : l'or (mois 8) retarde D03 (emprunt) du mois 8 au mois 10 (commit 3 de l'accueil)
 # Lot 05 (D5) : 870,08 F (869,97 F avant les ancrages de Peugeot et de l'indice 1988-10 : les frais de gestion de la SICAV de 1988 suivent la courbe)
-const REF_FRAIS_F := 374.62   # lot 13 vie (re-gel n° 2) ; avant : 635.76 ;   # 870.08 avant le lot 12 (même cause)
+const REF_FRAIS_F := 401.3   # lot 14 (re-gel n° 3) ; avant : 374.62 ; lot 13 vie (re-gel n° 2) ; avant : 635.76 ;   # 870.08 avant le lot 12 (même cause)
 const REF_INTERRUPTIONS := 14   # lot 13 vie (re-gel n° 2) : accrochage + une pause de plus ; avant : 11 ;   # lot 13 bis : la SCPI de 1984 est une notification, plus une pause (12 avec R_scpi en pause) ; 11 avant le lot 12 : + la pause « R_or » de la file d'accueil
 
 var _ok := 0

@@ -4,8 +4,8 @@
   "conjointe": "Sylvie",
   "_conjointe": "Prénom du conjoint par défaut d'une partie venue de 1984 (continuité de Gérard) ; une partie de Christine porte son proche (Patrick) dans sa configuration. Aucun texte du chapitre ne l'écrit : gabarits {conjoint}, {proche}.",
 
-  "_ordre_carnet": "Ordre d'affichage du carnet : produits de base, puis nouveautés de 1989-1993 (SICAV monétaire, SCPI, PEA) ; les actions forment une seule ligne (lot 13) ; la BNP (10/1993) est une manchette du kiosque (rue.json).",
-  "ordre_carnet": ["livret", "pel", "sicav_monetaire", "emprunt", "av", "sicav", "scpi", "pea", "actions"],
+  "_ordre_carnet": "Ordre d'affichage du carnet : produits de base, puis nouveautés de 1989-1993 (SICAV monétaire, SCPI, PEA) ; l'or depuis le lot 14 (il manquait depuis le lot 12) ; les actions forment une seule ligne (lot 13) ; la BNP (10/1993) est une manchette du kiosque (rue.json).",
+  "ordre_carnet": ["livret", "pel", "or", "sicav_monetaire", "emprunt", "av", "actions", "sicav", "scpi", "pea"],
 
   "familles": {
     "cc": "8c96a8", "livret": "4ea8de", "pel": "8f8cf2", "emprunt": "d9b44a", "av": "c48bd6", "sicav": "5cc8a0", "action": "ff8a65"
@@ -20,7 +20,7 @@
       "texte": "Une SICAV monétaire place votre argent à très court terme, au rythme des taux courts, aujourd'hui bien au-dessus du Livret A. Disponible en quelques jours ; gains imposables.",
       "ticket": ["Au rythme des taux courts", "Disponible en quelques jours"],
       "plus": "Les taux courts suivent la politique de la Banque de France : ils peuvent baisser. La valeur est stable mais non garantie. Simplifié : en vrai, les gains sont souvent exonérés sous un seuil de cessions ; le jeu applique 16 %." },
-    { "id": "B3", "produits": ["actions"], "quand": 11, "echeance": 13, "mode": "jouable", "titre": "ACTIONS INDIVIDUELLES", "bouton": "ACHETER", "compare": ["sicav"], "risque": true,
+    { "id": "B3", "produits": ["actions"], "quand": 11, "echeance": 13, "mode": "jouable", "titre": "ACTIONS INDIVIDUELLES", "bouton": "ACHETER", "compare": ["emprunt", "pel", "livret"], "risque": true,
       "texte": "Les actions en direct : Peugeot, L'Oréal, Michelin… Vous choisissez l'entreprise et touchez ses dividendes, mais elle peut chuter seule. Chaque ordre coûte 1,3 %, au moins 50 F.",
       "ticket": ["Un ordre coûte 1,3 %, 50 F au moins", "Pas de frais de gestion annuels"],
       "plus": "Depuis le 1er juillet 1989, les tarifs de courtage ne sont plus réglementés : chaque intermédiaire fixe les siens, et votre agence reste le passage habituel. Avec le minimum de 50 F, un petit ordre coûte cher : mieux vaut des ordres moins nombreux et plus gros." },

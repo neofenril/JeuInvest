@@ -166,6 +166,14 @@ Tirées des ratés du lot 10 (erreur de script vue seulement au 2e passage, list
 - Plusieurs Godot du coordinateur / d'autres agents tournent en même temps : ne jamais en tuer ; la série de captures reste verte.
 - Zone fragile : un courrier projet / gazette passe par la séquence enveloppe (1,9 s) ; ligne `RUE fiche … appel=` du plan jamais imprimée.
 
+## Lot 14 logique (2026-12-12, `lot/14-logique` 326de28 : OK, 4 mineures ; rapport commité 37a9f3a sur la branche)
+- Références : `tests.ps1 -Recette -Delai 700` = 82 étapes, **2 729** vérifications, **6 873 s** (1 h 55 ; `test_ordre_actions` 1 289 s) ; `test_chapitre_2004` 634-643 s seul sur main, 680 s sur la branche, > 700 s en série (pas de `delai=` dans `niveaux.txt`). md5 des cours inchangé `bee84d50…`.
+- Lancer la série par `Start-Process powershell ... -RedirectStandardOutput`, puis `Wait-Process -Id` par tranches de 175 s. Contre-épreuves dans un script de fond (copies `git archive` main / commit intermédiaire / tête).
+- Vraies sauvegardes d'avant lot : scène (`.tscn`, pas `--script` si `PanneauBanque`) écrite sur la copie de main, relue sur la copie de la branche. Toujours typer `var x: String = ...` (sinon Parse Error et Godot ne quitte pas).
+- Md5 d'état recalé : dumper `vers_dict()` clé par clé sur main et branche, puis normaliser le champ attendu (`rang` / `total`) et vérifier qu'il ne reste aucun écart.
+- Photo du carnet à une date : harnais `test_recette_finale` (`TESTEUR_FINALE=1 CH GRAINE ACTIF INSTANTS=1990-06 STOP=1 IMG FMT=pc|tel2`) ; ne quitte pas seul : `WaitForExit(80000)` puis `Kill`.
+- Zone fragile : `PanneauBanque.CARNET_PLEIN = 9` ; tout ajout à `ordre_carnet` peut basculer un chapitre en mode « produits vus seulement » (silhouettes perdues) : 1989 depuis le lot 14.
+
 ## 5. Anomalies récurrentes / à surveiller
 - Fichiers « recopiés de main » dans une branche (tests.ps1, trouver_godot.ps1 sur px0-ville) : vérifier `git diff main <branche> -- <fichier>` vide → sans conflit, mineur.
 - Ce que le développeur marque « non vérifié » : le vérifier en priorité (lot 01 : `Jouer_Godot.bat` cassé sans variable).

@@ -158,9 +158,42 @@ static func ordre_carnet() -> Array:
 	return donnees()["ordre_carnet"]
 
 
+## Produits à montrer au carnet à la date jouée (lot 14), dans l'ordre : l'ordre_carnet du chapitre, sans série cachée (un produit qui n'est
+## plus en vente n'y reste que s'il est détenu, compte-titres, PEA ou parts) ; puis tout produit détenu ou déjà présenté absent de cet ordre
+## (accueil > ordre du monde, puis catalogue). Un produit détenu ou présenté et encore en vente ne disparaît jamais, quel que soit le chapitre.
+static func carnet(e: EtatPartie) -> Array:
+	var a := e.ab_courant()
+	var res: Array = []
+	for pid: String in ordre_carnet():
+		if Produits.cache(pid) or (not Produits.achetable(pid, a) and not possede(e, pid)):
+			continue
+		res.append(pid)
+	var autres: Array = (accueil_params().get("ordre", []) as Array).duplicate()
+	autres.append_array(Donnees.charger("produits").keys())
+	for pid: String in autres:
+		if res.has(pid) or pid == "cc" or pid.begins_with("_") or Produits.cache(pid):
+			continue
+		# Un « message » (PEP) n'a pas de fiche : jamais de tuile
+		if possede(e, pid) or (presente(e, pid) and Produits.achetable(pid, a) and str(Donnees.produit(pid).get("type", "")) not in ["", "message"]):
+			res.append(pid)
+	return res
+
+
+## Le joueur a-t-il de l'argent sur ce produit, toutes enveloppes comprises (compte-titres, PEA, parts de SCPI, PEA ouvert) ?
+static func possede(e: EtatPartie, pid: String) -> bool:
+	match pid:
+		"cc":
+			return true
+		"pea":
+			return Enveloppes.a_pea(e.joueur)
+		"scpi":
+			return Enveloppes.parts(e.joueur) > 0.0
+	return detenu(e, pid) or (e.joueur.pea.get("lignes", {}) as Dictionary).has(pid)
+
+
 static func nb_decouverts(e: EtatPartie) -> int:
 	var n := 0
-	for pid in ordre_carnet():
+	for pid in carnet(e):
 		if presente(e, pid):
 			n += 1
 	return n
@@ -185,7 +218,7 @@ static func detenu(e: EtatPartie, pid: String) -> bool:
 
 static func nb_detenus(e: EtatPartie) -> int:
 	var n := 0
-	for pid in ordre_carnet():
+	for pid in carnet(e):
 		if detenu(e, pid):
 			n += 1
 	return n
@@ -278,12 +311,13 @@ static func verifier(e: EtatPartie) -> void:
 	var rel := e.m - e.m_depart
 	var w := e.joueur
 	var dep := float(e.depenses()["total"])
+	# Lot 14 : la suite se lit en produits vus, pas en ids D0x : un joueur venu de 1977 (produits vus sous R_*) ne la bloque jamais
 	_proposer(e, "D01", e.m_depart)
-	if _vu(e, "D01"):
+	if presente(e, "livret"):
 		var d2: Dictionary = dd["D02"]
 		if w.livret >= float(d2["coussin_livret_mois"]) * dep or rel >= int(d2["echeance"]):
 			_proposer(e, "D02", e.m_depart + int(d2["echeance"]))
-	if _vu(e, "D02") and not _accueil_avant(e, "D03"):   # D03 après l'or (file d'accueil)
+	if presente(e, "pel") and not _accueil_avant(e, "D03"):   # D03 après l'or (file d'accueil)
 		var d3: Dictionary = dd["D03"]
 		if nb_detenus(e) >= int(d3["produits_detenus"]) or w.cc >= float(d3["cc_mois_salaire"]) * e.salaire_base or rel >= int(d3["echeance"]):
 			_proposer(e, "D03", e.m_depart + int(d3["echeance"]))
@@ -292,16 +326,17 @@ static func verifier(e: EtatPartie) -> void:
 		var d4: Dictionary = dd["D04"]
 		if e.m >= mn + int(d4["apres_naissance_mois"]):
 			_proposer(e, "D04", mn + int(d4["echeance_apres_naissance"]))
-	if _vu(e, "D03"):
-		var d5: Dictionary = dd["D05"]
-		if anciennete_taux_fixe(e) >= int(d5["taux_fixe_depuis_mois"]) or rel >= int(d5["echeance"]):
-			_proposer(e, "D05", e.m_depart + int(d5["echeance"]))
-	# Les actions en dernier (12 §2.2) : après la SICAV et après l'assurance-vie si un enfant est né
-	if _vu(e, "D05") and (_vu(e, "D04") or not naissance_prevue(e)):
+	# Lot 14 : les actions d'abord (D06), puis la SICAV (D05), qui les regroupe
+	if presente(e, "emprunt"):
 		var d6: Dictionary = dd["D06"]
-		var sicav_age := e.m - int(w.lignes["sicav"].get("depuis", e.m)) if w.lignes.has("sicav") else -1
-		if sicav_age >= int(d6["sicav_depuis_mois"]) or rel >= int(d6["echeance"]):
+		if anciennete_taux_fixe(e) >= int(d6["taux_fixe_depuis_mois"]) or rel >= int(d6["echeance"]):
 			_proposer(e, "D06", e.m_depart + int(d6["echeance"]))
+	# La SICAV après les actions, et après l'assurance-vie si un enfant est né
+	if presente(e, "actions") and (presente(e, "av") or not naissance_prevue(e)):
+		var d5: Dictionary = dd["D05"]
+		var actions_age := e.m - int(w.lignes["actions"].get("depuis", e.m)) if w.lignes.has("actions") else -1
+		if actions_age >= int(d5["actions_depuis_mois"]) or rel >= int(d5["echeance"]):
+			_proposer(e, "D05", e.m_depart + int(d5["echeance"]))
 	# Dates historiques
 	for id in donnees()["presentations"]:
 		var h: String = donnees()["presentations"][id].get("historique", "")
@@ -526,19 +561,19 @@ static func dates_connues(e: EtatPartie) -> Dictionary:
 	var b := e.banque
 	if dd.is_empty():
 		pass
-	elif not _vu(e, "D01"):
+	elif not presente(e, "livret"):
 		out["D01"] = e.m_depart
-	if not dd.is_empty() and _vu(e, "D01") and not _vu(e, "D02"):
+	if not dd.is_empty() and presente(e, "livret") and not presente(e, "pel"):
 		out["D02"] = e.m_depart + int(dd["D02"]["echeance"])
-	if not dd.is_empty() and _vu(e, "D02") and not _vu(e, "D03") and not _accueil_avant(e, "D03"):
+	if not dd.is_empty() and presente(e, "pel") and not presente(e, "emprunt") and not _accueil_avant(e, "D03"):
 		out["D03"] = e.m_depart + int(dd["D03"]["echeance"])
 	var mn := int(b.get("naissance_m", -1))
 	if not dd.is_empty() and mn >= 0 and not _vu(e, "D04"):
 		out["D04"] = mn + int(dd["D04"]["echeance_apres_naissance"])
-	if not dd.is_empty() and _vu(e, "D03") and not _vu(e, "D05"):
-		out["D05"] = e.m_depart + int(dd["D05"]["echeance"])
-	if not dd.is_empty() and _vu(e, "D05") and (_vu(e, "D04") or not naissance_prevue(e)) and not _vu(e, "D06"):
+	if not dd.is_empty() and presente(e, "emprunt") and not presente(e, "actions"):
 		out["D06"] = e.m_depart + int(dd["D06"]["echeance"])
+	if not dd.is_empty() and presente(e, "actions") and (presente(e, "av") or not naissance_prevue(e)) and not presente(e, "sicav"):
+		out["D05"] = e.m_depart + int(dd["D05"]["echeance"])
 	for id in donnees()["presentations"]:
 		var h: String = donnees()["presentations"][id].get("historique", "")
 		if h != "" and not _vu(e, id):
@@ -914,7 +949,7 @@ static func contenu(e: EtatPartie, id: String) -> Dictionary:
 	c["comparatif"] = comparatif(e, id)
 	# « NOUVEAU PRODUIT · k sur 9 » : rang du produit dans la découverte
 	c["rang"] = nb_decouverts(e) + pr["produits"].size()
-	c["total"] = ordre_carnet().size()
+	c["total"] = maxi(carnet(e).size(), int(c["rang"]))
 	c["choix"] = [{"id": "ouvrir", "titre": pr.get("bouton", "OUVRIR")}, {"id": "plus_tard", "titre": "PAS MAINTENANT"}]
 	return c
 

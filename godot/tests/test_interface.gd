@@ -454,12 +454,12 @@ func _test_dix_ans() -> void:
 	h.maj(e, false)
 	_verifier("Frise : m_debut / m_fin posés par Hud.maj depuis la partie, aucune coupure pour un seul chapitre",
 		h.frise.m_debut == e.m_depart and h.frise.m_fin == e.m_fin and h.frise.m_fin - h.frise.m_debut + 1 == 60 and h.frise.coupures.is_empty() and h.courbe.coupures.is_empty())
-	# Carnet à 8 produits (1984 depuis le lot 13 : actions en une ligne) : grille 3 colonnes complète (silhouettes comprises)
+	# Carnet à 9 produits (1984 depuis le lot 14 : l'or au carnet) : grille 3 colonnes complète (silhouettes comprises)
 	scene.call("ouvrir_banque", "", -2.0)
 	await _images(3)
 	var g9 := md.courant.find_child("GrilleCarnet", true, false) as GridContainer if is_instance_valid(md.courant) else null
-	_verifier("Carnet à 8 produits : grille 3 colonnes, 8 cartes (silhouettes comprises), pas de défilement",
-		g9 != null and g9.columns == 3 and g9.get_child_count() == 8 and md.courant.find_child("Defilant", true, false) == null, "" if g9 == null else "%d colonnes, %d cartes" % [g9.columns, g9.get_child_count()])
+	_verifier("Carnet à 9 produits : grille 3 colonnes, 9 cartes (silhouettes comprises), pas de défilement",
+		g9 != null and g9.columns == 3 and g9.get_child_count() == 9 and md.courant.find_child("Defilant", true, false) == null, "" if g9 == null else "%d colonnes, %d cartes" % [g9.columns, g9.get_child_count()])
 	md.banque.fermer_demande.emit()
 	await get_tree().create_timer(0.5).timeout
 	# Carnet à 13 produits (4 copies fabriquées en mémoire, retirées ensuite) : produits vus seulement, 4 colonnes au PC

@@ -13,6 +13,7 @@ func _initialize() -> void:
 	var t0 := Time.get_ticks_msec()
 	_tests_depart()
 	_tests_progression()
+	_tests_suite_produits_vus()
 	_tests_textes()
 	_tests_pel_emprunt()
 	_tests_assurance_vie()
@@ -147,17 +148,33 @@ func _tests_depart() -> void:
 	for pid in Banquier.ordre_carnet():
 		if Banquier.etat_carte(e, pid) == "silhouette":
 			silhouettes += 1
-	verifier("Au départ : toutes les cartes du carnet (8 depuis le lot 13) en silhouette, rien d'achetable, présentation du Livret A au 1er mois (R5, R7)",
-		silhouettes == Banquier.ordre_carnet().size() and silhouettes == 8 and e.produits_achetables().is_empty() and res["modale"].get("kind", "") == "banquier" and res["modale"].get("id", "") == "D01")
+	verifier("Au départ : toutes les cartes du carnet (9 depuis le lot 14 : l'or) en silhouette, rien d'achetable, présentation du Livret A au 1er mois (R5, R7)",
+		silhouettes == Banquier.ordre_carnet().size() and silhouettes == 9 and e.produits_achetables().is_empty() and res["modale"].get("kind", "") == "banquier" and res["modale"].get("id", "") == "D01")
 	e.resoudre_modale("plus_tard")
-	verifier("Après la présentation (même refusée) : seul le Livret A est achetable, carte « nouveau », 7 silhouettes",
+	verifier("Après la présentation (même refusée) : seul le Livret A est achetable, carte « nouveau », 8 silhouettes",
 		e.produits_achetables() == ["livret"] and Banquier.etat_carte(e, "livret") == "nouveau" and Banquier.nb_decouverts(e) == 1)
 	var pas_de_pea := true
 	for pid in Banquier.ordre_carnet():
 		if pid.contains("pea"):
 			pas_de_pea = false
-	verifier("Aucun produit postérieur à la date jouée dans le carnet (pas de PEA)", pas_de_pea and Banquier.ordre_carnet().size() == 8)
+	verifier("Aucun produit postérieur à la date jouée dans le carnet (pas de PEA)", pas_de_pea and Banquier.ordre_carnet().size() == 9)
 
+
+## Lot 14 (L2.1) : la suite de 1984 se lit en produits vus. Un joueur venu de 1977 (Livret A vu sous « R_livret ») reçoit le PEL, et la
+## banque n'annonce plus la présentation D01 qui ne viendra pas.
+func _tests_suite_produits_vus() -> void:
+	var e := EtatPartie.new()
+	e.demarrer(Donnees.config_demo(7))
+	e.modale = {}
+	e.file = []
+	e.banque["presentes"] = {"R_livret": e.m}
+	e.banque["en_file"] = {}
+	e.banque["produits_vus"] = []
+	e.joueur.livret = 10.0 * float(e.depenses()["total"])
+	Banquier.verifier(e)
+	var connues := Banquier.dates_connues(e)
+	verifier("Suite 1984 en produits vus : Livret A vu sous R_livret, le PEL (D02) entre en file, D01 n'est plus attendue",
+		e.banque["en_file"].has("D02") and not e.banque["en_file"].has("D01") and not connues.has("D01") and connues.has("D02"), "%s %s" % [e.banque["en_file"], connues])
 
 func _tests_progression() -> void:
 	var p := jouer(7, passif)
@@ -172,11 +189,11 @@ func _tests_progression() -> void:
 			ordre.append(md["id"])
 	print("    Joueur passif : ", ordre, " aux mois ", dates)
 	verifier("Partie complète de 60 mois sans erreur (joueur passif)", e.fin == "fin" and e.ab_courant() == Dates.ab(1988, 12))
-	verifier("Ordre d'introduction : Livret A, PEL, emprunt d'État, assurance-vie, SICAV, actions, héritage (+ l'or, présenté par la file d'accueil en pause ; la SCPI, par notification sans pause : lots 12 et 13 ; Saint-Gobain est une manchette du kiosque)",
-		ordre.filter(func(x: Variant) -> bool: return not str(x) in ["R_or", "R_scpi"]) == ["D01", "D02", "D03", "D04", "D05", "D06", "D08"] and ordre.has("R_or") and not ordre.has("R_scpi"), str(ordre))
+	verifier("Ordre d'introduction : Livret A, PEL, emprunt d'État, assurance-vie, actions, SICAV, héritage (+ l'or, présenté par la file d'accueil en pause ; la SCPI, par notification sans pause : lots 12 et 13 ; Saint-Gobain est une manchette du kiosque)",
+		ordre.filter(func(x: Variant) -> bool: return not str(x) in ["R_or", "R_scpi"]) == ["D01", "D02", "D03", "D04", "D06", "D05", "D08"] and ordre.has("R_or") and not ordre.has("R_scpi"), str(ordre))
 	var mn := _mois_naissance(e)   # lot 13 vie : la naissance est tirée dans 1984-10 -> 1985-12 (plus de date fixe)
-	verifier("Dates limites tenues : PEL ≤ juillet 1984, emprunt ≤ févr. 1985, SICAV ≤ févr. 1986, actions ≤ août 1986",
-		dates.get("D02", 99) <= 6 and dates.get("D03", 99) <= 13 and dates.get("D05", 99) <= 25 and dates.get("D06", 99) <= 31)
+	verifier("Dates limites tenues : PEL ≤ juillet 1984, emprunt ≤ févr. 1985, actions ≤ févr. 1986, SICAV ≤ août 1986",
+		dates.get("D02", 99) <= 6 and dates.get("D03", 99) <= 13 and dates.get("D06", 99) <= 25 and dates.get("D05", 99) <= 31)
 	verifier("Assurance-vie présentée dans les 3 mois qui suivent la naissance (R6)", dates.get("D04", 0) > mn and dates.get("D04", 99) <= mn + 3, "naissance %d, D04 %d" % [mn, dates.get("D04", -1)])
 	verifier("Les 6 familles vues avant le krach d'octobre 1987", dates.get("D06", 99) < mois_de("1987-10", e) and dates.get("D05", 99) < mois_de("1987-10", e))
 	verifier("Aucun produit achetable avant sa présentation (R2)", not p["achetable_avant"])
@@ -192,7 +209,7 @@ func _tests_progression() -> void:
 	print("    Joueur actif : ", ordre_a, " aux mois ", dates_a)
 	verifier("Partie complète de 60 mois sans erreur (joueur actif, tous les produits ouverts)", ea.fin == "fin" and not ea.joueur.pel.is_empty() and not ea.joueur.av.is_empty() and not ea.joueur.emprunts.is_empty())
 	verifier("R4 : deux comportements différents, présentations à des dates (ou dans un ordre) différentes", dates_a != dates or ordre_a != ordre)
-	verifier("Actions toujours en dernier, Livret A toujours en premier", ordre_a[0] == "D01" and ordre_a.find("D06") > ordre_a.find("D05") and ordre_a.find("D06") > ordre_a.find("D04"))
+	verifier("Actions avant la SICAV, SICAV après l'assurance-vie, Livret A toujours en premier", ordre_a[0] == "D01" and ordre_a.find("D05") > ordre_a.find("D06") and ordre_a.find("D05") > ordre_a.find("D04"))
 	var avant := true
 	for md in a["modales"]:
 		if md["kind"] == "banquier" and md["id"] == "D04" and int(md["m"]) - ea.m_depart <= mn:

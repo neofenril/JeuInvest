@@ -108,8 +108,8 @@ func _t_eteint() -> void:
 	print("RECETTE eteint graine7 actif patrimoine=%.2f frais=%.2f interruptions=%d rue_active=%s" % [patr, e.frais_payes() * F, int(e.banque["interruptions"]), str(e.rue_active())])
 	# Référence re-gelée au lot 12-F : la file d'accueil (lot 12, R_or au mois 8 de 1984) ajoute une pause (12 au lieu de 11) et change les achats de StrategieTest ;
 	# anciennes valeurs : 172 139,25 F / 870,08 F / 11. Mesurée identique avec 1994 et 1999 ouverts ou non.
-	verifier("rue eteinte : reference graine 7 actif 153 634,15 F / 374,62 F / 14 interruptions (re-gel n° 2 bis ; 171 614,05 F / 635,76 F / 11 avant) ; accesseurs vides",
-		absf(patr - 153634.15) < 0.005 and absf(e.frais_payes() * F - 374.62) < 0.005 and int(e.banque["interruptions"]) == 14
+	verifier("rue eteinte : reference graine 7 actif 154 150,58 F / 401,3 F / 14 interruptions (re-gel n° 3, lot 14 ; 153 634,15 F avant ; 171 614,05 F / 635,76 F / 11 avant) ; accesseurs vides",
+		absf(patr - 154150.58) < 0.005 and absf(e.frais_payes() * F - 401.3) < 0.005 and int(e.banque["interruptions"]) == 14
 		and not e.rue_active() and e.classement_rue().is_empty() and e.jeanmi_resume().is_empty())
 	# Allumer la rue ne change pas l'argent du joueur (passif, 12 graines) : la rue ne touche que des notifications et une modale a lire
 	var ident := true
