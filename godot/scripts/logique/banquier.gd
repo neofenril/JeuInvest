@@ -311,12 +311,13 @@ static func verifier(e: EtatPartie) -> void:
 	var rel := e.m - e.m_depart
 	var w := e.joueur
 	var dep := float(e.depenses()["total"])
+	# Lot 14 : la suite se lit en produits vus, pas en ids D0x : un joueur venu de 1977 (produits vus sous R_*) ne la bloque jamais
 	_proposer(e, "D01", e.m_depart)
-	if _vu(e, "D01"):
+	if presente(e, "livret"):
 		var d2: Dictionary = dd["D02"]
 		if w.livret >= float(d2["coussin_livret_mois"]) * dep or rel >= int(d2["echeance"]):
 			_proposer(e, "D02", e.m_depart + int(d2["echeance"]))
-	if _vu(e, "D02") and not _accueil_avant(e, "D03"):   # D03 après l'or (file d'accueil)
+	if presente(e, "pel") and not _accueil_avant(e, "D03"):   # D03 après l'or (file d'accueil)
 		var d3: Dictionary = dd["D03"]
 		if nb_detenus(e) >= int(d3["produits_detenus"]) or w.cc >= float(d3["cc_mois_salaire"]) * e.salaire_base or rel >= int(d3["echeance"]):
 			_proposer(e, "D03", e.m_depart + int(d3["echeance"]))
@@ -325,12 +326,12 @@ static func verifier(e: EtatPartie) -> void:
 		var d4: Dictionary = dd["D04"]
 		if e.m >= mn + int(d4["apres_naissance_mois"]):
 			_proposer(e, "D04", mn + int(d4["echeance_apres_naissance"]))
-	if _vu(e, "D03"):
+	if presente(e, "emprunt"):
 		var d5: Dictionary = dd["D05"]
 		if anciennete_taux_fixe(e) >= int(d5["taux_fixe_depuis_mois"]) or rel >= int(d5["echeance"]):
 			_proposer(e, "D05", e.m_depart + int(d5["echeance"]))
 	# Les actions en dernier (12 §2.2) : après la SICAV et après l'assurance-vie si un enfant est né
-	if _vu(e, "D05") and (_vu(e, "D04") or not naissance_prevue(e)):
+	if presente(e, "sicav") and (presente(e, "av") or not naissance_prevue(e)):
 		var d6: Dictionary = dd["D06"]
 		var sicav_age := e.m - int(w.lignes["sicav"].get("depuis", e.m)) if w.lignes.has("sicav") else -1
 		if sicav_age >= int(d6["sicav_depuis_mois"]) or rel >= int(d6["echeance"]):
@@ -559,18 +560,18 @@ static func dates_connues(e: EtatPartie) -> Dictionary:
 	var b := e.banque
 	if dd.is_empty():
 		pass
-	elif not _vu(e, "D01"):
+	elif not presente(e, "livret"):
 		out["D01"] = e.m_depart
-	if not dd.is_empty() and _vu(e, "D01") and not _vu(e, "D02"):
+	if not dd.is_empty() and presente(e, "livret") and not presente(e, "pel"):
 		out["D02"] = e.m_depart + int(dd["D02"]["echeance"])
-	if not dd.is_empty() and _vu(e, "D02") and not _vu(e, "D03") and not _accueil_avant(e, "D03"):
+	if not dd.is_empty() and presente(e, "pel") and not presente(e, "emprunt") and not _accueil_avant(e, "D03"):
 		out["D03"] = e.m_depart + int(dd["D03"]["echeance"])
 	var mn := int(b.get("naissance_m", -1))
 	if not dd.is_empty() and mn >= 0 and not _vu(e, "D04"):
 		out["D04"] = mn + int(dd["D04"]["echeance_apres_naissance"])
-	if not dd.is_empty() and _vu(e, "D03") and not _vu(e, "D05"):
+	if not dd.is_empty() and presente(e, "emprunt") and not presente(e, "sicav"):
 		out["D05"] = e.m_depart + int(dd["D05"]["echeance"])
-	if not dd.is_empty() and _vu(e, "D05") and (_vu(e, "D04") or not naissance_prevue(e)) and not _vu(e, "D06"):
+	if not dd.is_empty() and presente(e, "sicav") and (presente(e, "av") or not naissance_prevue(e)) and not presente(e, "actions"):
 		out["D06"] = e.m_depart + int(dd["D06"]["echeance"])
 	for id in donnees()["presentations"]:
 		var h: String = donnees()["presentations"][id].get("historique", "")

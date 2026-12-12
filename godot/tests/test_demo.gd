@@ -13,6 +13,7 @@ func _initialize() -> void:
 	var t0 := Time.get_ticks_msec()
 	_tests_depart()
 	_tests_progression()
+	_tests_suite_produits_vus()
 	_tests_textes()
 	_tests_pel_emprunt()
 	_tests_assurance_vie()
@@ -158,6 +159,22 @@ func _tests_depart() -> void:
 			pas_de_pea = false
 	verifier("Aucun produit postérieur à la date jouée dans le carnet (pas de PEA)", pas_de_pea and Banquier.ordre_carnet().size() == 9)
 
+
+## Lot 14 (L2.1) : la suite de 1984 se lit en produits vus. Un joueur venu de 1977 (Livret A vu sous « R_livret ») reçoit le PEL, et la
+## banque n'annonce plus la présentation D01 qui ne viendra pas.
+func _tests_suite_produits_vus() -> void:
+	var e := EtatPartie.new()
+	e.demarrer(Donnees.config_demo(7))
+	e.modale = {}
+	e.file = []
+	e.banque["presentes"] = {"R_livret": e.m}
+	e.banque["en_file"] = {}
+	e.banque["produits_vus"] = []
+	e.joueur.livret = 10.0 * float(e.depenses()["total"])
+	Banquier.verifier(e)
+	var connues := Banquier.dates_connues(e)
+	verifier("Suite 1984 en produits vus : Livret A vu sous R_livret, le PEL (D02) entre en file, D01 n'est plus attendue",
+		e.banque["en_file"].has("D02") and not e.banque["en_file"].has("D01") and not connues.has("D01") and connues.has("D02"), "%s %s" % [e.banque["en_file"], connues])
 
 func _tests_progression() -> void:
 	var p := jouer(7, passif)
