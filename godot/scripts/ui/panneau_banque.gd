@@ -189,24 +189,9 @@ func construire(etat: EtatPartie, id: String, montant_initial: float) -> void:
 	_reveler_nouveaux()
 
 
-## Produits du carnet à la date jouée (lot 12, I3) : l'ordre du chapitre, sans série cachée ; un titre dont la `fin` est passée n'y reste
-## que si le joueur le détient (tuile « détenu », VENDRE seul) ; un titre détenu qui n'est plus dans l'ordre du chapitre (1994 et
-## après) y est ajouté à la fin. Avant 1994 : exactement l'ordre du chapitre.
+## Produits du carnet à la date jouée : règle dans la logique (lot 14).
 func ordre_courant() -> Array:
-	var a := e.ab_courant()
-	var res: Array = []
-	for pid: String in Banquier.ordre_carnet():
-		if Produits.cache(pid):
-			continue
-		if not Produits.achetable(pid, a) and not _detient(pid):
-			continue
-		res.append(pid)
-	var lignes: Array = e.joueur.lignes.keys()
-	lignes.append_array((e.joueur.pea.get("lignes", {}) as Dictionary).keys())
-	for pid: String in lignes:
-		if not res.has(pid) and not Produits.cache(pid) and not Produits.achetable(pid, a) and str(Donnees.produit(pid).get("type", "")) == "action":
-			res.append(pid)
-	return res
+	return Banquier.carnet(e)
 
 
 ## Le joueur détient ce produit, en compte-titres ou dans son PEA.

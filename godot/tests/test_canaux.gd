@@ -8,8 +8,9 @@ var _ko := 0
 ## Référence (graines 1 à 20, Christine 1989-1993, P-REF + produits de 1989) mesurée sur le code du commit J1-J2, avant tout changement de frais.
 ## Lot 12 accueil : recalée une dernière fois après la fusion de main (file d'accueil + marché 1990-1993 corrigé).
 ## Lot 12 objectif (O3) : 14 parties sur 20 recalculées le 2026-12-09 (correction du marché 1990-1993, docs/50 §7 ; les 6 autres ne détiennent rien en Bourse).
+## Lot 14 (2026-12-12) : 14 parties recalées (actions avant la SICAV : Christine achète dans un autre ordre), voir docs/lots/reference_1984.md.
 ## RE-GEL n° 2 du 2026-12-11 (lot 13 vie) : héritage tiré (1990-11 -> 1992-01), types de vie du monde, décès éventuel : patrimoines et frais de Christine changés, voir docs/lots/reference_1984.md.
-const REF_20 := "1:33946.2286:180.6725;2:29884.9556:203.4868;3:32980.8570:180.1404;4:20828.0533:941.7394;5:18826.8786:424.0960;6:23871.8780:981.3755;7:18836.4444:0.0000;8:25437.9683:95.0261;9:26123.6274:471.5356;10:18445.5847:267.1269;11:20977.1862:0.0000;12:23484.6203:217.7830;13:32158.2868:1045.1575;14:19755.0164:0.0000;15:22133.4186:0.0000;16:18608.4690:65.6209;17:15338.2120:0.0000;18:19288.8819:0.0000;19:29836.5644:100.9769;20:20585.9885:443.8496"
+const REF_20 := "1:34122.0906:173.0353;2:30212.3344:200.8195;3:33259.0358:162.9310;4:20511.8007:921.6127;5:18694.4717:418.3769;6:23593.1517:961.7097;7:18836.4444:0.0000;8:25522.5818:94.8894;9:25987.6579:464.9328;10:18379.5453:264.7285;11:20977.1862:0.0000;12:23419.7843:215.4244;13:31866.5651:1026.1764;14:19755.0164:0.0000;15:22133.4186:0.0000;16:18701.4066:64.9543;17:15338.2120:0.0000;18:19288.8819:0.0000;19:29950.9811:101.7586;20:20444.2022:437.8812"
 
 
 func _initialize() -> void:

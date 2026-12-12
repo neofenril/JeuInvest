@@ -328,8 +328,8 @@ func _tests_eteint() -> void:
 		and e1.ligne_projet_guichet() == "" and e1.projets_passes().is_empty())
 	StrategieTest.aller_a(e1, Dates.lire("1989-01"), true)
 	var patr := e1.patrimoine(e1.joueur) * F
-	verifier("CA-L7 : référence (graine 7, joueur actif) : 153 634,15 F, frais 374,62 F, 14 interruptions (re-gel n° 2 bis ; avant : 171 614,05 F / 635,76 F / 11 ; valeurs de test_reference_1984 et de test_foyer)",
-		absf(patr - 153634.15) < 0.005 and absf(e1.frais_payes() * F - 374.62) < 0.005 and int(e1.banque["interruptions"]) == 14, "%.2f F" % patr)
+	verifier("CA-L7 : référence (graine 7, joueur actif) : 154 150,58 F, frais 401,3 F, 14 interruptions (re-gel n° 3, lot 14 ; avant : 153 634,15 F, puis 171 614,05 F / 635,76 F / 11 ; valeurs de test_reference_1984 et de test_foyer)",
+		absf(patr - 154150.58) < 0.005 and absf(e1.frais_payes() * F - 401.3) < 0.005 and int(e1.banque["interruptions"]) == 14, "%.2f F" % patr)
 
 
 # ---------------------------------------------------------------------

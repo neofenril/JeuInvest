@@ -45,6 +45,8 @@ func _initialize() -> void:
 		var a: Dictionary = ancien["produits"][id]
 		var n: Dictionary = cat.get(id, {})
 		for k in a:
+			if id == "sicav" and k == "presentation":   # lot 14 : la SICAV a sa propre présentation du monde (elle suit désormais les actions), plus le renvoi "D05"
+				continue
 			if not n.has(k) or JSON.stringify(n[k]) != JSON.stringify(a[k]):
 				egal = false
 				diff += "%s.%s " % [id, k]

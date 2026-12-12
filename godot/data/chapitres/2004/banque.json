@@ -3,7 +3,7 @@
   "conjointe": "Sylvie",
   "_conjointe": "Prénom du conjoint par défaut d'une partie venue de 1984 (continuité de Gérard) ; une partie de Christine porte son proche (Patrick) dans sa configuration. Aucun texte du chapitre ne l'écrit : gabarits {conjoint}, {proche}.",
   "_ordre_carnet": "Ordre d'affichage du carnet : produits de base, puis nouveautés (SICAV monétaire, SCPI, PEA, tracker CAC 40). Les titres nommés (elf, loreal, peugeot, saintgobain, bnp) ne sont plus présentés mais restent au carnet (détenus). Aucun produit neuf en 2004-2008 : « pas de nouveauté de produit pour les actions entre 2004 et 2008 » (docs/56 §2.5).",
-  "ordre_carnet": ["livret", "pel", "or", "emprunt", "sicav_monetaire", "av", "sicav", "actions", "pea", "scpi", "etf_cac40", "courtage_en_ligne", "elf", "loreal", "peugeot", "saintgobain", "bnp"],
+  "ordre_carnet": ["livret", "pel", "or", "emprunt", "sicav_monetaire", "av", "actions", "sicav", "pea", "scpi", "etf_cac40", "courtage_en_ligne", "elf", "loreal", "peugeot", "saintgobain", "bnp"],
   "familles": {
     "cc": "8c96a8",
     "livret": "4ea8de",

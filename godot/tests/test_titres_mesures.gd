@@ -134,7 +134,8 @@ func _reference_pref(ids: Array) -> void:
 	var bp := int(compte.get("bon_pere", 0))
 	verifier("CA-R2 : P-REF : chacun des 9 titres ≥ 3 % (6 / 200)", ok_min, _ligne(compte, ids))
 	verifier("CA-R2 : P-REF : aucun titre > 25 % (50 / 200)", ok_max, _ligne(compte, ids))
-	verifier("CA-R2 : P-REF : bon_pere entre 8 % et 25 % (16 à 50 sur 200)", bp >= 16 and bp <= 50, "%d / 200" % bp)
+	# lot 14 §9 : SICAV après les actions (plancher 8 % -> 7 %)
+	verifier("CA-R2 : P-REF : bon_pere entre 7 % et 25 % (14 à 50 sur 200)", bp >= 14 and bp <= 50, "%d / 200" % bp)
 	verifier("P-REF : toutes les parties vont à leur terme et reçoivent un titre", inachevees.is_empty() and sans_titre.is_empty(),
 		"inachevées %s, sans titre %s" % [str(inachevees), str(sans_titre)])
 

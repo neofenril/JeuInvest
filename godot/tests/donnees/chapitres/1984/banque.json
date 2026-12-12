@@ -413,11 +413,7 @@
       "plus": "Personne, moi compris, ne sait ce que fera la Bourse l'an prochain. Un mot sur les frais : sur 10 000 F et 20 ans, avec 7 % de hausse par an (une hypothèse, pas une promesse), 0,5 % de frais par an laissent 35 236 F ; 2,5 % n'en laissent que 24 117 F. Un frais annuel se prend chaque année sur tout le capital, gains compris."
     },
     "D06": {
-      "produits": [
-        "elf",
-        "loreal",
-        "peugeot"
-      ],
+      "produits": ["actions"],
       "titre": "ACTIONS",
       "bouton": "ACHETER",
       "compare": [
@@ -469,12 +465,12 @@
       "echeance_apres_naissance": 3.0
     },
     "D05": {
-      "taux_fixe_depuis_mois": 6.0,
-      "echeance": 25.0
+      "actions_depuis_mois": 3.0,
+      "echeance": 31.0
     },
     "D06": {
-      "sicav_depuis_mois": 3.0,
-      "echeance": 31.0
+      "taux_fixe_depuis_mois": 6.0,
+      "echeance": 25.0
     }
   },
   "heritage": {

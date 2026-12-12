@@ -5,7 +5,7 @@
   "_conjointe": "Prénom du conjoint par défaut du chapitre (le profil « technicien » n'a pas de proche) : continuité de Gérard vers 1984. Aucun texte du chapitre ne l'écrit : gabarits {conjoint}, {proche}.",
 
   "_ordre_carnet": "Ordre d'affichage du carnet : produits de base, puis les actions, puis l'or. Ni LEP ni CODEVI (messages, pas de produit).",
-  "ordre_carnet": ["livret", "pel", "emprunt", "av", "sicav", "sicav_monetaire", "actions", "scpi", "or"],
+  "ordre_carnet": ["livret", "pel", "emprunt", "av", "actions", "sicav", "sicav_monetaire", "scpi", "or"],
 
   "familles": {
     "cc": "8c96a8", "livret": "4ea8de", "pel": "8f8cf2", "emprunt": "d9b44a", "av": "c48bd6", "sicav": "5cc8a0", "action": "ff8a65"

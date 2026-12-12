@@ -220,7 +220,7 @@ func en_offre(id: String) -> bool:
 func produits_achetables() -> Array:
 	var out := []
 	if banquier_actif():
-		for id in Banquier.ordre_carnet():
+		for id in Banquier.carnet(self):
 			if Banquier.presente(self, id) and (id in ["livret", "pel", "emprunt", "av"] or (mk.disponible(id, ab_courant()) and Produits.achetable(id, ab_courant()))):
 				out.append(id)
 		return out

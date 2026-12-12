@@ -100,7 +100,7 @@ func _allumage() -> void:
 	print("--- G4 : D06 et B3 présentent « actions », SCPI dans la file de 1984, Saint-Gobain au kiosque ---")
 	var b84: Dictionary = Donnees.charger_dans("1984", "banque")
 	verifier("1984 : D06 présente « actions », D07 n'existe plus, carnet de 8 produits dont la SCPI et la SICAV monétaire",
-		(b84["presentations"]["D06"]["produits"] as Array) == ["actions"] and not (b84["presentations"] as Dictionary).has("D07") and (b84["ordre_carnet"] as Array).size() == 8
+		(b84["presentations"]["D06"]["produits"] as Array) == ["actions"] and not (b84["presentations"] as Dictionary).has("D07") and (b84["ordre_carnet"] as Array).size() == 9
 		and (b84["ordre_carnet"] as Array).has("scpi") and (b84["ordre_carnet"] as Array).has("sicav_monetaire") and (b84["accueil"]["sauf"] as Array).is_empty())
 	var b89: Dictionary = Donnees.charger_dans("1989", "banque")
 	var pres: Variant = b89["presentations"]

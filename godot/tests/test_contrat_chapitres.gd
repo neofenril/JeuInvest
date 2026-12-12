@@ -66,6 +66,7 @@ func _initialize() -> void:
 	_index = _json(RACINE + "/index.json")
 	_preparer_references()
 	_chapitres_reels()
+	_carnets()
 	_cas_casses()
 	_cas_internes()
 	_cas_v2()
@@ -810,6 +811,39 @@ func _chapitres_reels() -> void:
 		if ouvert:
 			an_max = maxi(an_max, Dates.annee(Dates.lire(str(c["fin"]))))
 	verifier("C8 : un chapitre fermé ne figure ni dans Donnees.chapitres() ni dans derniere_annee (%d)" % Donnees.derniere_annee(), ok_c8 and Donnees.derniere_annee() == an_max)
+
+
+## C-CARNET (lot 14) : un produit ne quitte pas le carnet d'un chapitre à l'autre. Pour tout chapitre, ordre_carnet contient celui du chapitre
+## précédent (hors titres nommés après leur « fin ») et tout produit de la file d'accueil (ordre + sans_pause) disponible pendant le chapitre.
+func _carnets() -> void:
+	print("--- C-CARNET (lot 14) ---")
+	var accueil: Dictionary = _json("res://data/regles.json").get("accueil", {})
+	var file: Array = (accueil.get("ordre", []) as Array) + (accueil.get("sans_pause", []) as Array)
+	var precedent: Array = []
+	var id_precedent := ""
+	for c: Dictionary in _index.get("chapitres", []):
+		var id := str(c["id"])
+		var debut := Dates.lire(str(c["debut"]))
+		var fin := Dates.lire(str(c["fin"]))
+		var d := _lire_chapitre(RACINE, id)
+		var ordre: Array = (d.get("banque", {}) as Dictionary).get("ordre_carnet", [])
+		var msgs: Array = []
+		for pid: String in precedent:
+			var fiche := _fiche_produit(d, pid)
+			var retire: bool = fiche.has("fin") and Dates.lire(str(fiche["fin"])) < debut
+			if not ordre.has(pid) and not retire:
+				msgs.append("C-CARNET : chapitre %s : « %s » (au carnet de %s) manque à l'ordre_carnet" % [id, pid, id_precedent])
+		for pid: String in file:
+			var fiche := _fiche_produit(d, pid)
+			if fiche.is_empty() or _caches(d).has(pid) or Dates.lire(str(fiche.get("naissance", "1950-01"))) > fin:
+				continue
+			if fiche.has("fin") and Dates.lire(str(fiche["fin"])) < debut:
+				continue
+			if not ordre.has(pid):
+				msgs.append("C-CARNET : chapitre %s : « %s » (file d'accueil, disponible pendant le chapitre) manque à l'ordre_carnet" % [id, pid])
+		verifier("Chapitre %s : C-CARNET, aucun produit ne quitte le carnet" % id, msgs.is_empty(), "\n      " + "\n      ".join(msgs))
+		precedent = ordre
+		id_precedent = id
 
 
 func _appliquer(fichiers: Dictionary, patch: Dictionary) -> void:
