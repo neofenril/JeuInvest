@@ -158,9 +158,42 @@ static func ordre_carnet() -> Array:
 	return donnees()["ordre_carnet"]
 
 
+## Produits à montrer au carnet à la date jouée (lot 14), dans l'ordre : l'ordre_carnet du chapitre, sans série cachée (un produit qui n'est
+## plus en vente n'y reste que s'il est détenu, compte-titres, PEA ou parts) ; puis tout produit détenu ou déjà présenté absent de cet ordre
+## (accueil > ordre du monde, puis catalogue). Un produit détenu ou présenté et encore en vente ne disparaît jamais, quel que soit le chapitre.
+static func carnet(e: EtatPartie) -> Array:
+	var a := e.ab_courant()
+	var res: Array = []
+	for pid: String in ordre_carnet():
+		if Produits.cache(pid) or (not Produits.achetable(pid, a) and not possede(e, pid)):
+			continue
+		res.append(pid)
+	var autres: Array = (accueil_params().get("ordre", []) as Array).duplicate()
+	autres.append_array(Donnees.charger("produits").keys())
+	for pid: String in autres:
+		if res.has(pid) or pid == "cc" or pid.begins_with("_") or Produits.cache(pid):
+			continue
+		# Un « message » (PEP) n'a pas de fiche : jamais de tuile
+		if possede(e, pid) or (presente(e, pid) and Produits.achetable(pid, a) and str(Donnees.produit(pid).get("type", "")) not in ["", "message"]):
+			res.append(pid)
+	return res
+
+
+## Le joueur a-t-il de l'argent sur ce produit, toutes enveloppes comprises (compte-titres, PEA, parts de SCPI, PEA ouvert) ?
+static func possede(e: EtatPartie, pid: String) -> bool:
+	match pid:
+		"cc":
+			return true
+		"pea":
+			return Enveloppes.a_pea(e.joueur)
+		"scpi":
+			return Enveloppes.parts(e.joueur) > 0.0
+	return detenu(e, pid) or (e.joueur.pea.get("lignes", {}) as Dictionary).has(pid)
+
+
 static func nb_decouverts(e: EtatPartie) -> int:
 	var n := 0
-	for pid in ordre_carnet():
+	for pid in carnet(e):
 		if presente(e, pid):
 			n += 1
 	return n
@@ -185,7 +218,7 @@ static func detenu(e: EtatPartie, pid: String) -> bool:
 
 static func nb_detenus(e: EtatPartie) -> int:
 	var n := 0
-	for pid in ordre_carnet():
+	for pid in carnet(e):
 		if detenu(e, pid):
 			n += 1
 	return n
@@ -914,7 +947,7 @@ static func contenu(e: EtatPartie, id: String) -> Dictionary:
 	c["comparatif"] = comparatif(e, id)
 	# « NOUVEAU PRODUIT · k sur 9 » : rang du produit dans la découverte
 	c["rang"] = nb_decouverts(e) + pr["produits"].size()
-	c["total"] = ordre_carnet().size()
+	c["total"] = maxi(carnet(e).size(), int(c["rang"]))
 	c["choix"] = [{"id": "ouvrir", "titre": pr.get("bouton", "OUVRIR")}, {"id": "plus_tard", "titre": "PAS MAINTENANT"}]
 	return c
 

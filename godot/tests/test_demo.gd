@@ -147,16 +147,16 @@ func _tests_depart() -> void:
 	for pid in Banquier.ordre_carnet():
 		if Banquier.etat_carte(e, pid) == "silhouette":
 			silhouettes += 1
-	verifier("Au départ : toutes les cartes du carnet (8 depuis le lot 13) en silhouette, rien d'achetable, présentation du Livret A au 1er mois (R5, R7)",
-		silhouettes == Banquier.ordre_carnet().size() and silhouettes == 8 and e.produits_achetables().is_empty() and res["modale"].get("kind", "") == "banquier" and res["modale"].get("id", "") == "D01")
+	verifier("Au départ : toutes les cartes du carnet (9 depuis le lot 14 : l'or) en silhouette, rien d'achetable, présentation du Livret A au 1er mois (R5, R7)",
+		silhouettes == Banquier.ordre_carnet().size() and silhouettes == 9 and e.produits_achetables().is_empty() and res["modale"].get("kind", "") == "banquier" and res["modale"].get("id", "") == "D01")
 	e.resoudre_modale("plus_tard")
-	verifier("Après la présentation (même refusée) : seul le Livret A est achetable, carte « nouveau », 7 silhouettes",
+	verifier("Après la présentation (même refusée) : seul le Livret A est achetable, carte « nouveau », 8 silhouettes",
 		e.produits_achetables() == ["livret"] and Banquier.etat_carte(e, "livret") == "nouveau" and Banquier.nb_decouverts(e) == 1)
 	var pas_de_pea := true
 	for pid in Banquier.ordre_carnet():
 		if pid.contains("pea"):
 			pas_de_pea = false
-	verifier("Aucun produit postérieur à la date jouée dans le carnet (pas de PEA)", pas_de_pea and Banquier.ordre_carnet().size() == 8)
+	verifier("Aucun produit postérieur à la date jouée dans le carnet (pas de PEA)", pas_de_pea and Banquier.ordre_carnet().size() == 9)
 
 
 func _tests_progression() -> void:

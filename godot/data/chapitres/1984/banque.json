@@ -6,8 +6,8 @@
   "appel_client": "Gérard",
   "conjointe": "Sylvie",
 
-  "_ordre_carnet": "Les 9 lignes de la démo (12 §3.3) dans l'ordre de la grille 3 × 3 du carnet (13 §2.2).",
-  "ordre_carnet": ["livret", "pel", "emprunt", "av", "sicav", "sicav_monetaire", "scpi", "actions"],
+  "_ordre_carnet": "Les 9 lignes du carnet (grille 3 × 3, 13 §2.2), or compris (lot 14 : il manquait depuis le lot 12). Un produit détenu ou présenté absent de cette liste reste au carnet (Banquier.carnet).",
+  "ordre_carnet": ["livret", "pel", "or", "emprunt", "av", "sicav", "sicav_monetaire", "scpi", "actions"],
 
   "_familles": "Couleur de famille (cartes du carnet, tuiles, répartition).",
   "familles": {

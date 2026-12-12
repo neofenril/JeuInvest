@@ -4,8 +4,8 @@
   "conjointe": "Sylvie",
   "_conjointe": "Prénom du conjoint par défaut d'une partie venue de 1984 (continuité de Gérard) ; une partie de Christine porte son proche (Patrick) dans sa configuration. Aucun texte du chapitre ne l'écrit : gabarits {conjoint}, {proche}.",
 
-  "_ordre_carnet": "Ordre d'affichage du carnet : produits de base, puis nouveautés de 1989-1993 (SICAV monétaire, SCPI, PEA) ; les actions forment une seule ligne (lot 13) ; la BNP (10/1993) est une manchette du kiosque (rue.json).",
-  "ordre_carnet": ["livret", "pel", "sicav_monetaire", "emprunt", "av", "sicav", "scpi", "pea", "actions"],
+  "_ordre_carnet": "Ordre d'affichage du carnet : produits de base, puis nouveautés de 1989-1993 (SICAV monétaire, SCPI, PEA) ; l'or depuis le lot 14 (il manquait depuis le lot 12) ; les actions forment une seule ligne (lot 13) ; la BNP (10/1993) est une manchette du kiosque (rue.json).",
+  "ordre_carnet": ["livret", "pel", "or", "sicav_monetaire", "emprunt", "av", "sicav", "scpi", "pea", "actions"],
 
   "familles": {
     "cc": "8c96a8", "livret": "4ea8de", "pel": "8f8cf2", "emprunt": "d9b44a", "av": "c48bd6", "sicav": "5cc8a0", "action": "ff8a65"
