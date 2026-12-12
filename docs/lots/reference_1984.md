@@ -447,3 +447,8 @@ Base avant le lot : abandons de fenêtre 45, pauses 25,09, cartes 7,94, `bon_per
 - Actions avant la SICAV : 200/200 sur les départs 1977, 1984, 1989, 1994, 1999, 2004.
 - Valeurs graine 7 (foyer, projets, recette rue) : 154 150,58 F / 401,30 F / 14 interruptions.
 - Cours : md5 `bee84d50de21f60dc1df7bdadf324533` (P1 et P0).
+
+### Références figées recalées après la série complète (valeurs seulement)
+
+- `test_canaux` CA-J3 (REF_20, Christine 1989-1993, patrimoine / frais) : 14 parties sur 20, cause : actions avant la SICAV (le test était vert au commit 2). g1 33946.2286/180.6725 -> 34122.0906/173.0353 ; g2 29884.9556/203.4868 -> 30212.3344/200.8195 ; g3 32980.8570/180.1404 -> 33259.0358/162.9310 ; g4 20828.0533/941.7394 -> 20511.8007/921.6127 ; g5 18826.8786/424.0960 -> 18694.4717/418.3769 ; g6 23871.8780/981.3755 -> 23593.1517/961.7097 ; g8 25437.9683/95.0261 -> 25522.5818/94.8894 ; g9 26123.6274/471.5356 -> 25987.6579/464.9328 ; g10 18445.5847/267.1269 -> 18379.5453/264.7285 ; g12 23484.6203/217.7830 -> 23419.7843/215.4244 ; g13 32158.2868/1045.1575 -> 31866.5651/1026.1764 ; g16 18608.4690/65.6209 -> 18701.4066/64.9543 ; g19 29836.5644/100.9769 -> 29950.9811/101.7586 ; g20 20585.9885/443.8496 -> 20444.2022/437.8812.
+- `test_fragments` (Christine, 20 parties, md5 de l'état) : 20 md5 recalculés, 20 patrimoines identiques à la référence précédente. Causes : l'or au carnet (`rang` / `total` des cartes, commit 1 ; vert sur main) puis l'ordre actions / SICAV (commit 3).
