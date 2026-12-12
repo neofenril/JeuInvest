@@ -17,7 +17,7 @@ var _ko := 0
 
 func _initialize() -> void:
 	_sans_ouverture()
-	Donnees.ouvrir_pour_test(["1994", "1999"])
+	Donnees.restreindre_pour_test(["1984", "1989", "1994", "1999"])   # lot 13-F : 1977 et 2004 sont ouverts dans le jeu ; ce test mesure 1984-2003
 	_chapitres_ouverts()
 	_marche()
 	_traversees()
@@ -65,7 +65,7 @@ func _sans_ouverture() -> void:
 
 func _apres_fermeture() -> void:
 	print("--- après fermeture ---")
-	verifier("fermer_pour_test : retour aux 4 chapitres ouverts du jeu (lot 12-F), 313 cases (1978-2003)", Donnees.chapitres().size() == 4 and Marche.pour_periode("P1").n_cases == 313 and Donnees.derniere_annee() == 2003)
+	verifier("fermer_pour_test : retour aux 6 chapitres ouverts du jeu (lot 13-F), 373 cases (1978-2008)", Donnees.chapitres().size() == 6 and Marche.pour_periode("P1").n_cases == 373 and Donnees.derniere_annee() == 2008)
 
 
 func _chapitres_ouverts() -> void:
