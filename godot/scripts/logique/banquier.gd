@@ -45,11 +45,31 @@ static func _pres(id: String) -> Dictionary:
 		var mon: Variant = cat.get("presentation", null)   # présentation du monde (lot 12) : {titre, texte, ticket, plus, compare, risque} ; une chaîne = ancien id « D0x »
 		if mon is Dictionary:
 			var q: Dictionary = (mon as Dictionary).duplicate(true)
-			q.merge({"id": id, "produit": pid, "produits": [pid], "titre": str(cat.get("nom", pid)).to_upper(), "bouton": "OUVRIR", "compare": ["livret"], "ticket": [], "plus": ""}, false)
+			q.merge({"id": id, "produit": pid, "produits": [pid], "titre": _nom_catalogue(cat, pid, -1).to_upper(), "titre_auto": true, "bouton": "OUVRIR", "compare": ["livret"], "ticket": _ticket_auto(cat), "plus": ""}, false)
 			return q
-		return {"id": id, "produit": pid, "produits": [pid], "titre": str(cat.get("nom", pid)).to_upper(), "bouton": "OUVRIR", "compare": ["livret"],
-			"texte": str(cat.get("fiche", cat.get("definition", ""))), "ticket": [], "plus": "", "rattrapage": true}
+		return {"id": id, "produit": pid, "produits": [pid], "titre": _nom_catalogue(cat, pid, -1).to_upper(), "titre_auto": true, "bouton": "OUVRIR", "compare": ["livret"],
+			"texte": str(cat.get("fiche", cat.get("definition", ""))), "ticket": _ticket_auto(cat), "plus": "", "rattrapage": true}
 	return {}
+
+
+## Nom d'un produit du catalogue : chaîne, ou liste datée [[AAAA-MM, nom], …] (ab < 0 : le dernier nom).
+## Bloc « AVEC VOTRE ARGENT » d'une carte fabriquée (sans présentation écrite) : l'indice et les frais du catalogue, jamais vide.
+static func _ticket_auto(cat: Dictionary) -> Array:
+	var tk: Array = []
+	for cle in ["indice", "frais"]:
+		var s := str(cat.get(cle, "")).strip_edges()
+		if s != "":
+			tk.append(s)
+	if tk.is_empty():
+		tk.append(str(cat.get("definition", cat.get("fiche", "Voir la fiche du produit"))))
+	return tk
+
+
+static func _nom_catalogue(cat: Dictionary, pid: String, ab: int) -> String:
+	var n: Variant = cat.get("nom", pid)
+	if n is Array and not (n as Array).is_empty():
+		return str(((n as Array).back() as Array)[1]) if ab < 0 else Produits.nom(pid, ab)
+	return str(n)
 
 
 ## Produits déjà présentés (identité = id de produit, lot 10a C2). Les sauvegardes d'avant le lot sont migrées depuis `presentes`.
@@ -887,7 +907,7 @@ static func contenu(e: EtatPartie, id: String) -> Dictionary:
 	if c["ticket_succession"]:
 		c["ligne_enfant"] = Format.gabarit(pr["ligne_jumeaux"] if jumeaux(e) else pr["ligne_enfant"], v)
 	c["plus"] = _remplir(str(pr.get("plus", "")), v, id)
-	c["titre"] = pr["titre"]
+	c["titre"] = Produits.nom(str(pr["produits"][0]), a).to_upper() if bool(pr.get("titre_auto", false)) else pr["titre"]   # lot 13-F (A3) : nom daté du produit à la date de la carte
 	c["bouton"] = pr.get("bouton", "OUVRIR")
 	c["produits"] = pr["produits"]
 	c["couleur"] = couleur(pr["produits"][0])

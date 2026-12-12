@@ -43,6 +43,9 @@ func _scanner(v: Variant, chemin: String, jetons: Array, lefranc: Array, apres_r
 		for m in _rx.search_all(v):
 			if m.get_string() != "{mise}":   # rempli par l'interface au moment d'afficher la gazette
 				jetons.append("%s %s" % [chemin, m.get_string()])
+		for motif in ["[[", "{\"", "Array", "Dictionary", "<null>"]:   # lot 13-F (A3) : tableau ou dictionnaire brut affiché
+			if (v as String).contains(motif):
+				jetons.append("%s brut « %s » : %s" % [chemin, motif, (v as String).left(60)])
 		if apres_relais and ((v as String).contains("Lefranc") or (v as String).contains("LEFRANC")) and not (v as String).contains("retraite"):
 			lefranc.append("%s : %s" % [chemin, (v as String).left(70)])
 	elif v is Dictionary:
@@ -75,7 +78,10 @@ func _depart(chap: String) -> void:
 			garde += 1
 			var relais := e.ab_courant() >= Dates.ab(2002, 3)
 			if not e.modale.is_empty():
-				_scanner(e.contenu_modale(), "g%d %s modale" % [g, Dates.texte(e.ab_courant())], jetons, lefranc, relais)
+				var cm: Dictionary = e.contenu_modale()
+				_scanner(cm, "g%d %s modale" % [g, Dates.texte(e.ab_courant())], jetons, lefranc, relais)
+				if str(cm.get("kind", "")) == "banquier" and (cm.get("ticket", []) as Array).is_empty():   # bloc « AVEC VOTRE ARGENT » jamais vide
+					jetons.append("g%d %s carte du banquier %s : ticket vide" % [g, Dates.texte(e.ab_courant()), str(cm.get("id", ""))])
 			if passif:
 				StrategieTest.jouer_mois(e, false)
 			else:

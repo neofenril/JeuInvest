@@ -2,7 +2,7 @@
   "id": "2004",
   "ouvert": true,
   "version_contenu": 1,
-  "_note": "Chapitre 2004-2008 « Le crédit roi » (lot 13, équipe B' ; docs/58 §4, lot_13.md §9.5 qui prime). Deux entrées : Gérard (et son conjoint) venus de 1999, ou une nouvelle partie en janvier 2004 avec Christine, 49 ans. Aucun prénom ni genre en dur dans les textes : gabarits de data/ (Gabarits.rendre). ouvert reste faux jusqu'à l'intégration 13-F. Le chapitre finit en 12/2008, au creux de la crise (Q-J2) : pas de « un an après » (krach.json > sans_suite). Certitude : C sauf mention.",
+  "_note": "Chapitre 2004-2008 « Le crédit roi » (lot 13, équipe B' ; docs/58 §4, lot_13.md §9.5 qui prime). Deux entrées : Gérard (et son conjoint) venus de 1999, ou une nouvelle partie en janvier 2004 avec Christine, 49 ans. Aucun prénom ni genre en dur dans les textes : gabarits de data/ (Gabarits.rendre). Ouvert au joueur depuis le lot 13-F. Le chapitre finit en 12/2008, au creux de la crise (Q-J2) : pas de « un an après » (krach.json > sans_suite). Certitude : C sauf mention.",
   "config": { "periode": "P1", "profil": "christine", "debut": "2004-01", "fin": "2008-12", "banquier": true, "naissances_aleatoires": false, "sexe": "f", "age": 49, "marie": true,
     "proche": { "prenom": "Patrick", "sexe": "h", "lien": "conjoint", "annees_ensemble": 25 },
     "enfants_initiaux": [ { "prenom": "Aurélie", "age": 23, "a_charge": false }, { "prenom": "Julien", "age": 20 } ] },

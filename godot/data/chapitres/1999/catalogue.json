@@ -18,6 +18,12 @@
     "naissance": "2001-01",
     "mode_defaut": "jouable",
     "certitude": "B",
-    "_certitude": "B"
+    "_certitude": "B",
+    "presentation": {
+      "titre": "UN FONDS QUI COPIE L'INDICE", "compare": ["sicav"], "risque": true,
+      "texte": "Un fonds qui reproduit simplement le CAC 40, coté comme une action. Frais de gestion : 0,25 % par an, sans droit d'entrée. Logeable dans un PEA.",
+      "ticket": ["Copie le CAC 40", "0,25 % par an, courtage à l'achat"],
+      "plus": "Une SICAV classique choisit ses actions et prélève environ 1,5 % par an ; ce fonds suit l'indice, sans plus. Sur vingt ans, l'écart de frais pèse lourd. Il baisse quand la Bourse baisse."
+    }
   }
 }
