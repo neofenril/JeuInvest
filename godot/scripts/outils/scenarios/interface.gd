@@ -15,17 +15,27 @@ const ETAPES := ["planche_cadres", "cibles", "hud", "polices_jeu", "etiquettes_b
 	"rue_bloc", "rue_pastille", "rue_eteinte", "rue_notifs", "historique_rue", "krach_jours", "krach_sans_jours", "un_an_apres", "un_an_apres_vendu", "un_an_apres_renforce", "un_an_apres_exemple", "fin_rue", "fin_rue_negatif", "fin_sans_rue", "fin_titre", "fin_record", "fin_hors_record", "fin_sans_titre", "titre_record", "titre_sans_records", "titres_collection", "intro",
 	"frise_10ans", "mon_argent_10ans", "carnet_13", "depart_n", "frise_84", "pel_1977", "chapitre",
 	"portraits_foyer", "fin_1988", "intro_christine", "titre_palmares_v2", "golfe_un_an_apres", "passage_1989", "vitrine_golfe", "fiche_scpi", "vente_differee", "fiche_pea", "pep_en_savoir_plus", "choix_depart", "fin_1993", "fin_1993_long", "collection_chapitres", "fin_6_titres", "fin_5_titres", "deces",
-	"courrier_licenciement", "courrier_augmentation"]
+	"courrier_licenciement", "courrier_augmentation",
+	# Lot 14 : onglets de l'écran de fin (l'image montre l'onglet nommé, tous les onglets sont contrôlés)
+	"fin_onglet_1", "fin_onglet_2", "fin_onglet_3", "fin_onglet_4", "fin_titre_onglet_2", "fin_titre_onglet_3", "fin_titre_onglet_4",
+	"fin_1993_onglet_2", "fin_rue_onglet_3", "fin_sans_rue_onglet_3", "fin_sans_titre_onglet_3"]
 const RACINE_ESSAI := "res://tests/donnees/chapitres"   # jeu d'essai à deux chapitres ouverts (en attendant les données de 1989)
 const MOIS_COURRIER := "1986-01"   # départ des étapes du bouton COURRIER (prochain arrêt : novembre 1986, D07)
 const ACCENTS := "ÉÈÊÀÇÔŒÙÎ àéèêçôœùî « » ‹ › · − ×"   # « → » : absent des polices, plus jamais affiché (F1-L)
 
 var sc: ScenariosCapture
 var _pix_min := 999
+var _onglet_final := 1   # écran de fin : rang (1 à 4) de l'onglet montré sur l'image
 
 
 func jouer(etape: String) -> void:
 	var jeu := sc.jeu
+	# Étapes « ..._onglet_N » de l'écran de fin : même partie que l'étape de base, l'image montre l'onglet N
+	if etape.contains("_onglet_"):
+		_onglet_final = int(etape.get_slice("_onglet_", 1))
+		etape = etape.get_slice("_onglet_", 0)
+		if etape == "fin":
+			etape = "fin_6_titres"
 	match etape:
 		"planche_cadres":
 			await _planche_cadres()
@@ -962,7 +972,7 @@ func _fin_rue(etape: String, jeu: Node) -> void:
 		for l in lus:
 			print("UI fin ligne « %s »" % l)
 		print("UI fin pastille=« %s » replique=« %s » projets=%s visage=%s" % [tr.text if tr != null else "?", rep.text if rep != null else "-", str(mf.infos_rue.get("projets", "-")), str(mf.infos_rue.get("visage", false))])
-	_mesurer(etape, modales.courant)
+	await controler_onglets(etape, modales)
 	print("UI polices pixelify_min=%d atkinson_min=%d chiffres_pixelify=%d" % [_pix_min, _atk_min, _chiffres_pixelify])
 
 
@@ -1005,11 +1015,6 @@ func _fin_titre(etape: String, jeu: Node) -> void:
 	if nl != null:
 		vu = nl.text
 	var coherent := (nl == null and nom_titre == "") or (nl != null and vu == nom_titre.to_upper() and pl != null and pl.text == "« %s »" % str((fab["titre"] as Dictionary)["pourquoi"]))
-	var bd := modales.courant.find_child("Defilant", true, false) as Control
-	var defilant := 0
-	if bd is ScrollContainer:
-		var vis := (bd as Control).get_global_rect().intersection(modales.courant.get_global_rect())
-		defilant = int(vis.size.y)
 	var bt := modales.courant.find_children("*", "Button", true, false)
 	var vp := Rect2(Vector2.ZERO, sc.get_viewport().get_visible_rect().size).grow(1.0)
 	var boutons_ok := not bt.is_empty()
@@ -1023,7 +1028,7 @@ func _fin_titre(etape: String, jeu: Node) -> void:
 	var panneau_ok := vp.encloses(modales.courant.get_global_rect())
 	print("UI fin titre=« %s » pourquoi=%s record=%s projets=%s humeur=%d pct=%s collection=%s coherent_bilan=%s etoile=%s" % [str(f.get("titre", "")), "oui" if f.get("pourquoi", false) else "non", str(f.get("record", "?")),
 		str(f.get("projets", "?")), int(f.get("humeur", -1)), str(f.get("pct", "")), "oui" if f.get("collection", false) else "non", "oui" if coherent and ok_titre else "non incoherences=1", "OUI incoherences=1" if etoile else "non"])
-	print("UI fin defilant_visible=%d boutons_visibles=%s panneau_dans_ecran=%s" % [defilant, "oui" if boutons_ok else "non", "oui" if panneau_ok else "non"])
+	print("UI fin boutons_visibles=%s panneau_dans_ecran=%s" % ["oui" if boutons_ok else "non", "oui" if panneau_ok else "non"])
 	# Recette 0.6 (écran de fin lisible au téléphone) : taille minimale des textes à chiffres du récap
 	var min_chiffres := 999
 	var min_texte := 999
@@ -1037,7 +1042,7 @@ func _fin_titre(etape: String, jeu: Node) -> void:
 			min_chiffres = mini(min_chiffres, fs)
 	var seuil := 24 if Ecran.compact() else 20
 	print("UI fin texte_min=%d chiffres_min=%d seuil=%d%s" % [min_texte, min_chiffres, seuil, "" if min_chiffres >= seuil else " incoherences=1"])
-	_mesurer(etape, modales.courant)
+	await controler_onglets(etape, modales)
 	print("UI polices pixelify_min=%d atkinson_min=%d chiffres_pixelify=%d" % [_pix_min, _atk_min, _chiffres_pixelify])
 
 ## Écran titre avec palmarès et collection (07-I, CA-T12, CA-T13) : records fabriqués dans un fichier isolé (jamais records.sav).
@@ -1814,7 +1819,7 @@ func _chapitres(etape: String, jeu: Node) -> void:
 			Partie.chemin_records = "user://capture_fin88_%d.sav" % OS.get_process_id()
 			modales.fin_demo(e8)
 			await sc.delai(1.6)
-			_mesurer(etape, modales.courant)
+			await controler_onglets(etape, modales)
 		"intro_christine":
 			sc.partir_de_la_rue(etape)
 			jeu.set("_ignorer_modales", true)
@@ -1876,18 +1881,14 @@ func _chapitres(etape: String, jeu: Node) -> void:
 				Partie.chemin_records = chemin
 				modales.fin_demo(e)
 			await sc.delai(1.6)
-			_mesurer(etape, modales.courant)
 			if etape == "passage_1989":
+				_mesurer(etape, modales.courant)
 				print("UI passage titre=%s valeurs=%s promesse=%s" % [modales.etat_passage().infos.get("titre", ""), str(modales.etat_passage().infos.get("valeurs", [])), modales.etat_passage().infos.get("promesse", "")])
 			elif etape.begins_with("fin_1993"):
 				print("UI fin_1993 plaques=%s records=%s" % [str(modales.etat_fin().infos_fin.get("plaques", 0)), str(modales.etat_fin().infos_fin.get("records", []))])
-				if not Ecran.compact():
-					# M5 : au PC rien ne défile et la légende de la courbe reste dans la feuille
-					var feuille: Rect2 = modales.courant.get_global_rect()
-					var cb := modales.courant.find_child("CourbeFin", true, false) as Control
-					var lg := modales.courant.find_child("LegendeCourbe", true, false) as Control
-					print("UI fin_1993_mep defile=%s feuille=%d ecran=%d courbe_h=%d legende_dedans=%s" % ["oui" if modales.courant.find_child("DefilementCorps", true, false) != null else "non",
-						int(feuille.size.y), int(modales.get_viewport_rect().size.y), int(cb.size.y), "oui" if feuille.encloses(lg.get_global_rect()) else "non"])
+				await controler_onglets(etape, modales)
+			else:
+				_mesurer(etape, modales.courant)
 		_:
 			sc.partir_de_la_rue(etape)
 			await _aller_loin(Dates.lire("1992-08"))
@@ -1949,26 +1950,82 @@ func _fin_n_titres(etape: String, jeu: Node) -> void:
 	var vue_r: Rect2 = modales.get_viewport_rect()
 	var vue := vue_r.size
 	var rp := p.get_global_rect()
-	var tous := true
-	for nom in ["Patrimoine", "BlocFoyer"]:
-		var c := p.find_child(nom, true, false) as Control
-		tous = tous and c != null and (Ecran.compact() or vue_r.grow(1.0).encloses(c.get_global_rect()))   # téléphone : dans la zone qui défile
+	var val := p.find_child("Patrimoine", true, false) as Control
 	var boutons_dans := true
 	for c: Button in p.find_children("*", "Button", true, false):
 		if c.text in ["QUITTER", "REJOUER AUTREMENT"]:
 			boutons_dans = boutons_dans and vue_r.grow(1.0).encloses(c.get_global_rect())
-	var defile := p.find_child("Defilant", true, false) as ScrollContainer
-	# PC : rien ne défile (Modales.centrer ajoute « DefilementCorps » quand la feuille est trop haute) ; manque = hauteur qui dépasse
-	var corps := p.find_child("DefilementCorps", true, false) as ScrollContainer
-	var manque := 0
-	if corps != null:
-		manque = maxi(0, roundi((corps.get_child(0) as Control).get_combined_minimum_size().y - corps.size.y))
-	print("UI fin_n_defilement defile=%s manque_px=%d incoherences=%d" % ["oui" if corps != null else "non", manque, 1 if (corps != null and not Ecran.compact()) else 0])
-	print("UI fin_n titres=%d chapitres=%s panneau=%dx%d ecran=%dx%d dans_ecran=%s boutons_visibles=%s patrimoine_et_foyer_dans=%s defile_tel=%s" % [int(e.fin == "fin") * (b.get("titres", []) as Array).size(),
+	print("UI fin_n titres=%d chapitres=%s panneau=%dx%d ecran=%dx%d dans_ecran=%s boutons_visibles=%s patrimoine_dans=%s" % [int(e.fin == "fin") * (b.get("titres", []) as Array).size(),
 		",".join(PackedStringArray((b.get("titres", []) as Array).map(func(t: Dictionary) -> String: return str(t.get("chapitre", ""))))), roundi(rp.size.x), roundi(rp.size.y), roundi(vue.x), roundi(vue.y),
-		"oui" if vue_r.grow(1.0).encloses(rp) else "non", "oui" if boutons_dans else "non", "oui" if tous else "non", "oui" if defile != null and Ecran.compact() else "non"])
-	_mesurer(etape, p)
+		"oui" if vue_r.grow(1.0).encloses(rp) else "non", "oui" if boutons_dans else "non", "oui" if val != null and vue_r.grow(1.0).encloses(val.get_global_rect()) else "non"])
+	await controler_onglets(etape, modales)
 	Donnees.fermer_pour_test()
+
+
+## Lot 14 : contrôle chaque onglet de l'écran de fin (dans l'écran, sans chevauchement, onglet 1 sans défilement à tous les formats,
+## aucun défilement au PC), puis laisse affiché l'onglet demandé par l'étape (_onglet_final) pour l'image.
+func controler_onglets(etape: String, modales: Modales) -> void:
+	var mf := modales.etat_fin()
+	var o: Control = mf.onglets
+	if o == null:
+		print("UI onglet etape=%s incoherences=1 (aucun onglet)" % etape)
+		return
+	var ids: Array = o.ids
+	var vue := modales.get_viewport_rect()
+	var compact := Ecran.compact()
+	for id: String in ids:
+		o.montrer(id)
+		await sc.delai(1.8 if id == "rue_foyer" else 0.5)
+		var p: Control = modales.courant
+		var page: Control = o.page(id)
+		var contenu: Control = page.get_child(0) as Control if page is ScrollContainer else page
+		var besoin := contenu.get_combined_minimum_size().y
+		var place: float = (o.zone as Control).size.y
+		var depasse := maxi(0, roundi(besoin - place))
+		var dans := vue.grow(1.0).encloses(p.get_global_rect())
+		var boutons := true
+		for c: Button in p.find_children("*", "Button", true, false):
+			if c.is_visible_in_tree() and c.get_parent().name != "BarreOnglets":
+				boutons = boutons and vue.grow(1.0).encloses(c.get_global_rect())
+		var chev := _chevauchements_feuille(p)
+		# Onglet 1 : jamais de défilement ; les autres : aucun au PC (au téléphone, défilement permis)
+		var faute := not dans or ((id == "essentiel" or not compact) and depasse > 0) or p.find_child("DefilementCorps", true, false) != null
+		print("UI onglet etape=%s id=%s onglets=%d dans_ecran=%s boutons_visibles=%s defile_px=%d chevauchements=%d incoherences=%d" % [etape, id, ids.size(),
+			"oui" if dans else "non", "oui" if boutons else "non", depasse, chev.size(), 1 if faute else 0])
+		for x: String in chev.slice(0, 5):
+			print("UI onglet chevauche %s" % x)
+		_mesurer(etape + "_" + id, p)
+	var final: String = str(ids[clampi(_onglet_final - 1, 0, ids.size() - 1)])
+	o.montrer(final)
+	await sc.delai(1.8 if final == "rue_foyer" else 0.6)
+
+
+## Paires de libellés, boutons, images et graphiques visibles qui se recouvrent de plus de 2 px (hors ancêtre / descendant).
+func _chevauchements_feuille(p: Control) -> Array:
+	var vus: Array = []
+	for n: Node in p.find_children("*", "Control", true, false):
+		var c := n as Control
+		if not (c is Label or c is Button or c is TextureRect or c is Barres or c is Courbe) or not c.is_visible_in_tree():
+			continue
+		var r := c.get_global_rect()
+		var parent := c.get_parent()
+		while parent != null and parent != p:
+			if parent is ScrollContainer:
+				r = r.intersection((parent as Control).get_global_rect())
+			parent = parent.get_parent()
+		if r.size.x > 1.0 and r.size.y > 1.0:
+			vus.append([c, r])
+	var out: Array = []
+	for i in vus.size():
+		for j in range(i + 1, vus.size()):
+			var a := vus[i][0] as Control
+			var b := vus[j][0] as Control
+			if a.is_ancestor_of(b) or b.is_ancestor_of(a):
+				continue
+			var inter := (vus[i][1] as Rect2).intersection(vus[j][1])
+			if inter.size.x > 2.0 and inter.size.y > 2.0:
+				out.append("%s / %s" % [_nom(a), _nom(b)])
+	return out
 
 
 ## Lot 13 (vie, §9.9) : le courrier du décès d'un parent (picto « deuil ») avec la note de transmission du banquier. Cherche le vrai
@@ -2288,7 +2345,7 @@ func _parcours_chapitre(jeu: Node) -> void:
 	modales.fin_demo(e)
 	await sc.delai(1.8)
 	await _photo(id, "bilan", e)
-	_mesurer("chapitre_bilan", modales.courant)
+	await controler_onglets("chapitre_bilan", modales)
 	print("UI chapitre total=%d id=%s graine=%d" % [_n_photo, id, graine])
 
 

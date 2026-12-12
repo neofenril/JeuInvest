@@ -523,6 +523,75 @@ func _boutons_texte(racine: Node, texte: String) -> Array:
 	return out
 
 
+## Lot 14 (CA-I2) : l'écran de fin ouvert a les onglets attendus, chacun s'ouvre (clic et touches), le patrimoine est sur le premier,
+## et aucun bloc de l'ancien écran n'a disparu (union des onglets, par nom de nœud).
+func _verifier_onglets(md: Modales, nom: String, e: EtatPartie, attendus: Array) -> void:
+	var mf := md.etat_fin()
+	var o: Control = mf.onglets
+	var f: Dictionary = mf.infos_fin
+	_verifier("%s : onglets %s, ouverture sur l'essentiel, infos_fin garde ses clés + onglets / onglet" % [nom, str(attendus)],
+		o != null and o.ids == attendus and f.get("onglets", []) == attendus and str(f.get("onglet", "")) == "essentiel" and o.courant == "essentiel"
+		and ["titre", "pourquoi", "record", "plaques", "projets", "humeur", "collection", "pct"].all(func(k: String) -> bool: return f.has(k)), "%s / %s" % [str(o.ids if o != null else []), str(f)])
+	if o == null:
+		return
+	var p: Control = md.courant
+	_verifier("%s : le patrimoine est sur l'onglet 1, les boutons REJOUER et QUITTER hors des onglets" % nom,
+		o.page("essentiel").find_child("Patrimoine", true, false) != null and p.find_child("Patrimoine", true, false) != null
+		and _boutons_texte(p, "REJOUER AUTREMENT").size() == 1 and _boutons_texte(p, "QUITTER").size() == 1)
+	# Clic sur chaque onglet : lui seul est visible
+	var vus_clic := []
+	for id: String in o.ids:
+		(o.bouton(id) as Button).pressed.emit()
+		await _images(2)
+		var seuls: bool = (o.ids as Array).all(func(k: String) -> bool: return (o.page(k) as Control).visible == (k == id))
+		if seuls and o.courant == id and str(mf.infos_fin.get("onglet", "")) == id:
+			vus_clic.append(id)
+	_verifier("%s : chaque onglet s'ouvre au clic, seul visible, marqué courant" % nom, vus_clic == o.ids, str(vus_clic))
+	# Touches : 1 à 4 et ← →
+	var n: int = o.ids.size()
+	await _touche(KEY_1)
+	var t1: bool = o.courant == o.ids[0]
+	await _touche(KEY_LEFT)
+	var t2: bool = o.courant == o.ids[0]
+	await _touche(KEY_RIGHT)
+	var t3: bool = o.courant == o.ids[mini(1, n - 1)]
+	await _touche((KEY_1 + n - 1) as Key)
+	var t4: bool = o.courant == o.ids[n - 1]
+	await _touche(KEY_RIGHT)
+	var t5: bool = o.courant == o.ids[n - 1]
+	await _touche(KEY_LEFT)
+	var t6: bool = o.courant == o.ids[maxi(0, n - 2)]
+	_verifier("%s : touches 1 à %d et flèches (bornées aux extrémités)" % [nom, n], t1 and t2 and t3 and t4 and t5 and t6, str([t1, t2, t3, t4, t5, t6]))
+	# Rien ne dépasse l'écran ; l'onglet 1 tient sans défiler
+	var vue := md.get_viewport_rect().grow(1.0)
+	var debord := []
+	for id: String in o.ids:
+		o.montrer(id)
+		await _images(3)
+		var page: Control = o.page(id)
+		var contenu: Control = page.get_child(0) as Control if page is ScrollContainer else page
+		if not vue.encloses(p.get_global_rect()) or ((id == "essentiel" or not Ecran.compact()) and contenu.get_combined_minimum_size().y > (o.zone as Control).size.y + 1.0):
+			debord.append("%s %d > %d" % [id, int(contenu.get_combined_minimum_size().y), int((o.zone as Control).size.y)])
+	_verifier("%s : panneau dans l'écran à chaque onglet, onglet 1 sans défilement" % nom, debord.is_empty(), str(debord))
+	o.montrer("essentiel")
+	# Aucune information perdue
+	var noms := ["TitreFin", "Patrimoine", "ComparaisonTata", "BarresTata", "PhraseSynthese", "BlocCourbe", "CourbeFin", "FraisPayes", "ArgentMisDeCote", "ProduitsDecouverts", "BoutonsFin"]
+	if attendus.has("titres"):
+		noms.append_array(["PlaquesTitres", "NomTitre", "PourquoiTitre"])
+	if mf.barres_fin != null:
+		noms.append_array(["BlocRueFin", "TexteRang", "TexteReplique"])
+	if e.cartes_actives():
+		noms.append_array(["BlocFoyer", "VisageSylvie", "HumeurFin"])
+	if int((str(mf.infos_fin.get("projets", "0/0"))).get_slice("/", 1)) > 0:
+		noms.append_array(["ProjetsRealises", "ListeProjets"])
+	if str(mf.infos_fin.get("record", "aucun")) != "aucun":
+		noms.append("LigneRecord")
+	if e.frais_payes() <= 0.005:
+		noms.append("ExempleVingtAns")
+	var perdus := noms.filter(func(x: String) -> bool: return p.find_child(x, true, false) == null)
+	_verifier("%s : tous les blocs de l'écran de fin sont là (%d noms)" % [nom, noms.size()], perdus.is_empty(), str(perdus))
+
+
 func _test_chapitre_2() -> void:
 	var racine_avant := Donnees.racine_chapitres
 	Donnees.racine_chapitres = "res://tests/donnees/chapitres"
@@ -602,6 +671,7 @@ func _test_chapitre_2() -> void:
 		and _tous_textes(md.courant).any(func(t: String) -> bool: return t.contains("RECORD DE CHAPITRE") and t.contains("1984-1988"))
 		and _tous_textes(md.courant).any(func(t: String) -> bool: return t.contains("RECORD DE PARTIE") and t.contains("1984-1993")) and _tous_textes(md.courant).any(func(t: String) -> bool: return t.contains("DIX ANS")),
 		str(fin.infos_fin.get("records", [])))
+	await _verifier_onglets(md, "Bilan 1984 -> 1993", e, ["essentiel", "titres", "rue_foyer", "comptes"])
 	md.fermer("quitter")
 	await get_tree().create_timer(0.4).timeout
 	Partie.chemin_records = avant_records
@@ -949,6 +1019,13 @@ func _test_demo_complete(actif: bool, cartes := false) -> void:
 			rue_bilan.size() == 4 and lus_f == att_f and rep_ok and int(mfin.infos_rue.get("rang", 0)) == e.rang_rue() and mfin.infos_rue.has("projets") and bool(mfin.infos_rue.get("visage", false)), "%s / %s" % [str(lus_f), str(att_f)])
 	else:
 		_verifier("%s : rue éteinte : écran de fin inchangé (2 barres, aucune pastille de rang)" % nom, rue_bilan.is_empty() and mfin.barres_fin == null and modales.courant.find_child("PastilleRang", true, false) == null)
+	var attendus_o: Array = ["essentiel"]
+	if not t_bilan.is_empty():
+		attendus_o.append("titres")
+	if cartes or not (bilan.get("objectif", {}) as Dictionary).is_empty() or (modales.courant.find_child("BlocFoyer", true, false) != null):
+		attendus_o.append("rue_foyer")
+	attendus_o.append("comptes")
+	await _verifier_onglets(modales, nom, e, attendus_o)
 	_fermer("rejouer")
 	_verifier("%s : écran de fin affiché, bilan calculé (%d rubriques)" % [nom, bilan.size()], fin_ok and not bilan.is_empty())
 	# Nettoyage : le test suivant repart d'une interface neuve
