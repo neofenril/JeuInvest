@@ -273,3 +273,10 @@ Réponses aux 6 questions du lot 11 (même jour) : 1 bulle internet (pas le 11 s
 ## 2026-12-09 (feu vert)
 
 > Une fois les deux périodes en cours terminées, tu pourras lancer les périodes suivantes sans mon feu vert. Commit bien les étapes et s'il y a des plantages on remontera dans l'historique git.
+
+
+## 2026-12-12 : essai de la version 0.9
+
+> 1) présenter les actions individuelles AVANT la SICAV. Car la SICAV est en quelque sorte un regroupement de ces actions.
+> 2) J'ai placé de l'or en 1980 et quand j'arrive à la seconde période, l'or disparait de la site des produits
+> 3) Ecran de récap trop d'infos, prévoir plusieurs onglets
