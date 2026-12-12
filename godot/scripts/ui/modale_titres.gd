@@ -1,4 +1,4 @@
-﻿class_name ModaleTitres
+class_name ModaleTitres
 extends RefCounted
 ## Morceau de Modales : la collection des titres d'époque (lot 07-I, docs/29 §3). Fenêtre de lecture : une grille 3 × 3,
 ## les titres obtenus avec leur nombre et leur première date, les autres en « ??? » sans aucun indice sur la condition.
@@ -67,6 +67,9 @@ func ouvrir(records: Dictionary, tous: Array, par_chapitre: Array = []) -> void:
 		rangee.name = "Onglets"
 		rangee.add_theme_constant_override("separation", 10)
 		var groupe := ButtonGroup.new()
+		# Les onglets rétrécissent pour tenir dans la fenêtre (6 chapitres au téléphone) ; au PC, 240 px comme avant
+		var dispo := interieur if compact else vue.x - 40.0 - 72.0
+		var larg_onglet := clampf(floorf((dispo - 10.0 * (par_chapitre.size() - 1)) / par_chapitre.size()), 120.0, 240.0)
 		for c: Dictionary in par_chapitre:
 			var b := Button.new()
 			b.name = "Onglet_%s" % str(c["id"])
@@ -75,7 +78,9 @@ func ouvrir(records: Dictionary, tous: Array, par_chapitre: Array = []) -> void:
 			b.button_group = groupe
 			b.theme_type_variation = "BoutonBascule"
 			b.focus_mode = Control.FOCUS_NONE
-			b.custom_minimum_size = Vector2(240, 72 if compact else 81)
+			if larg_onglet < 220.0:
+				b.add_theme_font_size_override("font_size", 24)   # onglets étroits : le texte tient sans élargir la rangée
+			b.custom_minimum_size = Vector2(larg_onglet, 72 if compact else 81)
 			b.set_pressed_no_signal(onglets.is_empty())
 			onglets.append(b)
 			rangee.add_child(b)
