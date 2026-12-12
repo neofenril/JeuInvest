@@ -367,3 +367,9 @@ Tirées des ratés du lot 10 (erreur de script vue seulement au 2e passage, list
 - Harnais `test_recette_finale` : scripts réutilisables dans `scratchpad\testeur_13f\` (`lance_partie2.ps1 -Ch -Graine -Tag [-Instants 2008-08 -Panneau livret]`, `lance_un.ps1 -Etape -Nom -Taille -Tel -Racine`). Pour lire le texte et photographier les cartes du banquier : dans la copie, ajouter `"banquier"` à la liste de `RECETTE textes` et un `_photo("banq_"+id)`. Texte du carnet à une date = `-Instants`.
 - Vérifier un md5 recalé par un développeur : les patrimoines de `test_fragments` doivent rester identiques (seul le md5 de `vers_dict` bouge quand l'historique stocke de nouveaux textes).
 - Zones fragiles : tickets automatiques des cartes `R_*` (livret « aucun › » peu parlant), libellé « PAR RAPPORT AU SICAV », records des départs non consultables au téléphone (palmarès résumé), barre haute 1280 (replis désormais actifs avant 1989).
+
+## Lot 14 interface : écran de fin à onglets (2026-12-12, cb7a2bf : OK, 4 mineures)
+- Références : `tests.ps1 -Filtre interface` 235 OK ; `-Filtre ecran` 120 OK ; `recette_fin_titres` 25, `recette_rue_ui` 14.
+- Photographier tous les onglets : dans une copie, ajouter à `controler_onglets` (`scenarios/interface.gd`) un `save_png` après `_mesurer` (tag par variable d'environnement) ; `TESTEUR_DEPART=1989` sur `fin_5_titres` donne 4 titres. Lancer par `capture_interface.ps1 -Etape x -Nom y -Format pc|tel1|tel2` (~19 s).
+- `integrale` et `fin` s'arrêtent à la carte de passage de 1989 (le filtre de sortie masque aussi la ligne « Intégrale » : script lu en ANSI) : ne pas compter dessus pour la fin de partie.
+- Zones fragiles : arrondi en euros de l'écart contre les barres VOUS / TATA ; contenu sous la ligne de flottaison des onglets au téléphone.
