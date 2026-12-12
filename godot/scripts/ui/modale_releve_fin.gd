@@ -533,7 +533,8 @@ func _page_comptes(e: EtatPartie, a: int, duree: String, compact: bool, largeur:
 	mis.name = "ArgentMisDeCote"
 	chiffres.add_child(mis)
 	var utilises: Array = e.stats.get("utilises", [])
-	var lprod := Style.label("Produits découverts %d/%d · utilisés %d/%d" % [Banquier.nb_decouverts(e), Banquier.ordre_carnet().size(), utilises.size(), Banquier.ordre_carnet().size()], taille, Style.ui(), Style.TEXTE)
+	var au_carnet := Banquier.carnet(e).size()   # lot 14 : tout produit détenu ou présenté reste au carnet, quel que soit le chapitre
+	var lprod := Style.label("Produits découverts %d/%d · utilisés %d/%d" % [Banquier.nb_decouverts(e), au_carnet, utilises.size(), au_carnet], taille, Style.ui(), Style.TEXTE)
 	lprod.name = "ProduitsDecouverts"
 	chiffres.add_child(lprod)
 	var exemple: Label = null

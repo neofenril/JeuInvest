@@ -18,7 +18,8 @@ const ETAPES := ["planche_cadres", "cibles", "hud", "polices_jeu", "etiquettes_b
 	"courrier_licenciement", "courrier_augmentation",
 	# Lot 14 : onglets de l'écran de fin (l'image montre l'onglet nommé, tous les onglets sont contrôlés)
 	"fin_onglet_1", "fin_onglet_2", "fin_onglet_3", "fin_onglet_4", "fin_titre_onglet_2", "fin_titre_onglet_3", "fin_titre_onglet_4",
-	"fin_1993_onglet_2", "fin_rue_onglet_3", "fin_sans_rue_onglet_3", "fin_sans_titre_onglet_3"]
+	"fin_1993_onglet_2", "fin_rue_onglet_3", "fin_sans_rue_onglet_3", "fin_sans_titre_onglet_3",
+	"carnet_or_passage"]
 const RACINE_ESSAI := "res://tests/donnees/chapitres"   # jeu d'essai à deux chapitres ouverts (en attendant les données de 1989)
 const MOIS_COURRIER := "1986-01"   # départ des étapes du bouton COURRIER (prochain arrêt : novembre 1986, D07)
 const ACCENTS := "ÉÈÊÀÇÔŒÙÎ àéèêçôœùî « » ‹ › · − ×"   # « → » : absent des polices, plus jamais affiché (F1-L)
@@ -77,6 +78,8 @@ func jouer(etape: String) -> void:
 			await _fin_n_titres(etape, jeu)
 		"deces":
 			await _deces(jeu)
+		"carnet_or_passage":
+			await _carnet_or_passage(etape, jeu)
 		"fin_1988", "intro_christine", "titre_palmares_v2", "golfe_un_an_apres", "passage_1989", "vitrine_golfe", "fiche_scpi", "vente_differee", "fiche_pea", "pep_en_savoir_plus", "choix_depart", "fin_1993", "fin_1993_long", "collection_chapitres":
 			await _chapitres(etape, jeu)
 		"courrier_licenciement", "courrier_augmentation":
@@ -2026,6 +2029,51 @@ func _chevauchements_feuille(p: Control) -> Array:
 			if inter.size.x > 2.0 and inter.size.y > 2.0:
 				out.append("%s / %s" % [_nom(a), _nom(b)])
 	return out
+
+
+## Lot 14 (CA-I5) : départ 1977, or acheté en 1980, passage en 1984 : carnet avec la tuile de l'or « détenu » et sa fiche (VENDRE actif).
+func _carnet_or_passage(etape: String, jeu: Node) -> void:
+	var modales: Modales = jeu.modales
+	sc.partir_de_la_rue(etape)
+	jeu.set("_ignorer_modales", true)
+	Donnees.regler_chapitre("1977")
+	var cfg := Donnees.config_chapitre("1977", 5)
+	cfg["banquier"] = true
+	Partie.nouvelle_partie(cfg)
+	Partie.changer_vitesse(0)
+	jeu.set("_ignorer_modales", false)
+	await sc.delai(0.6)   # le volet de la date de la nouvelle partie finit de basculer avant qu'on saute à 1984
+	var e := Partie.etat
+	_jouer_jusqu_a(e, Dates.ab(1980, 3))
+	if not Banquier.produits_vus(e).has("or"):
+		Banquier.produits_vus(e).append("or")
+	e.joueur.cc += Produits.f(20000.0)
+	var achat := e.acheter(e.joueur, "or", Produits.f(10000.0))
+	_jouer_jusqu_a(e, Dates.ab(1984, 1))
+	Donnees.regler_chapitre(e.chapitre)
+	modales.donnees_demo = Donnees.infos_chapitre()
+	jeu.hud.maj(e, false)
+	Partie.bloquee = true
+	modales.ouvrir_banque(e, "or", -2.0)
+	await sc.delai(3.0)
+	var tuile: CarteProduit = modales.banque._cartes.get("or")
+	var vendre := modales.banque.zone_droite().find_child("BoutonVendre", true, false) as Button
+	var ok := bool(achat.get("ok", false)) and tuile != null and tuile.is_visible_in_tree() and tuile.etat == "detenu" and vendre != null and not vendre.disabled
+	print("UI carnet_or date=%s chapitre=%s tuile=%s vendre_actif=%s incoherences=%d" % [Dates.texte(e.ab_courant()), e.chapitre, str(tuile.etat) if tuile != null else "absente",
+		"oui" if vendre != null and not vendre.disabled else "non", 0 if ok else 1])
+	_mesurer(etape, modales.courant)
+
+
+func _jouer_jusqu_a(e: EtatPartie, ab: int) -> void:
+	var garde := 0
+	while e.fin == "" and e.ab_courant() < ab and garde < 500:
+		garde += 1
+		StrategieTest.jouer_mois(e, false)
+		while not e.modale.is_empty():
+			e.resolution_auto()
+		e.avancer()
+	while not e.modale.is_empty():
+		e.resolution_auto()
 
 
 ## Lot 13 (vie, §9.9) : le courrier du décès d'un parent (picto « deuil ») avec la note de transmission du banquier. Cherche le vrai

@@ -240,6 +240,10 @@ foreach ($e in @("fin_titre_onglet_2", "fin_titre_onglet_3", "fin_titre_onglet_4
         $plan.Add(@($e, ("l14_" + $e + "_" + $t[0]), $t[1], $t[2]))
     }
 }
+# Lot 14 : l'or acheté en 1980 reste au carnet après le passage en 1984
+foreach ($t in @(@("1080", "1920x1080", ""), @("tel169", "1280x720", "169"))) {
+    $plan.Add(@("carnet_or_passage", ("l14_carnet_or_passage_" + $t[0]), $t[1], $t[2]))
+}
 $echecs = 0
 $script:sorties_bloquees = 0
 $i = 0

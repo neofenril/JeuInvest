@@ -43,6 +43,7 @@ func _ready() -> void:
 	await _test_dix_ans()
 	await _test_lot11()
 	await _test_chapitre_2()
+	await _test_carnet_or_passage()
 	await _test_enveloppes()
 	_test_lot12_i()
 	_test_depart_grille()
@@ -574,6 +575,10 @@ func _verifier_onglets(md: Modales, nom: String, e: EtatPartie, attendus: Array)
 			debord.append("%s %d > %d" % [id, int(contenu.get_combined_minimum_size().y), int((o.zone as Control).size.y)])
 	_verifier("%s : panneau dans l'écran à chaque onglet, onglet 1 sans défilement" % nom, debord.is_empty(), str(debord))
 	o.montrer("essentiel")
+	var lprod := p.find_child("ProduitsDecouverts", true, false) as Label
+	var au_carnet := Banquier.carnet(e).size()
+	_verifier("%s : « Produits découverts » sur %d, les produits du carnet à la date" % [nom, au_carnet],
+		lprod != null and lprod.text.begins_with("Produits découverts %d/%d" % [Banquier.nb_decouverts(e), au_carnet]), lprod.text if lprod != null else "?")
 	# Aucune information perdue
 	var noms := ["TitreFin", "Patrimoine", "ComparaisonTata", "BarresTata", "PhraseSynthese", "BlocCourbe", "CourbeFin", "FraisPayes", "ArgentMisDeCote", "ProduitsDecouverts", "BoutonsFin"]
 	if attendus.has("titres"):
@@ -590,6 +595,50 @@ func _verifier_onglets(md: Modales, nom: String, e: EtatPartie, attendus: Array)
 		noms.append("ExempleVingtAns")
 	var perdus := noms.filter(func(x: String) -> bool: return p.find_child(x, true, false) == null)
 	_verifier("%s : tous les blocs de l'écran de fin sont là (%d noms)" % [nom, noms.size()], perdus.is_empty(), str(perdus))
+
+
+## Lot 14 (CA-I5, retour 2 du joueur) : départ 1977, or acheté en 1980, passage en 1984 : la tuile de l'or reste au carnet, « détenu », VENDRE actif.
+func _test_carnet_or_passage() -> void:
+	Donnees.regler_chapitre("1977")
+	var cfg := Donnees.config_chapitre("1977", GRAINE)
+	cfg["banquier"] = true
+	var e := EtatPartie.new()
+	e.demarrer(cfg)
+	_jouer_jusqu_a(e, Dates.ab(1980, 3))
+	if not Banquier.produits_vus(e).has("or"):
+		Banquier.produits_vus(e).append("or")
+	e.joueur.cc += Produits.f(20000.0)
+	var achat := e.acheter(e.joueur, "or", Produits.f(10000.0))
+	_jouer_jusqu_a(e, Dates.ab(1984, 1))
+	Donnees.regler_chapitre(e.chapitre)
+	var env := _monter_modales()
+	var md: Modales = env[1]
+	md.ouvrir_banque(e, "or", -2.0)
+	await _images(10)
+	var tuile: CarteProduit = md.banque._cartes.get("or")
+	var vendre := md.banque.zone_droite().find_child("BoutonVendre", true, false) as Button
+	_verifier("Or 1977 > 1984 : acheté en 1980, la tuile reste au carnet du chapitre 1984, « détenu »",
+		bool(achat.get("ok", false)) and e.chapitre == "1984" and tuile != null and tuile.is_visible_in_tree() and tuile.etat == "detenu", "%s %s" % [e.chapitre, str(md.banque._cartes.keys())])
+	_verifier("Or 1977 > 1984 : la fiche de l'or a son bouton VENDRE actif", vendre != null and not vendre.disabled)
+	md.banque.fermer_demande.emit()
+	await get_tree().create_timer(0.5).timeout
+	(env[0] as Node).queue_free()
+	await _images(2)
+	Juice.hud = null
+	Donnees.regler_chapitre("1984")
+
+
+## Partie jouée sans ordre ni carte à l'écran jusqu'au mois ab.
+func _jouer_jusqu_a(e: EtatPartie, ab: int) -> void:
+	var garde := 0
+	while e.fin == "" and e.ab_courant() < ab and garde < 500:
+		garde += 1
+		StrategieTest.jouer_mois(e, false)
+		while not e.modale.is_empty():
+			e.resolution_auto()
+		e.avancer()
+	while not e.modale.is_empty():
+		e.resolution_auto()
 
 
 func _test_chapitre_2() -> void:
