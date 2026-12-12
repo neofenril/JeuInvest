@@ -229,6 +229,21 @@ foreach ($e in @("fin_5_titres", "fin_6_titres")) {
 foreach ($t in @(@("1080", "1920x1080", ""), @("tel", "1440x648", "1"), @("tel169", "1280x720", "169"))) {
     $plan.Add(@("deces", ("l13_deces_" + $t[0]), $t[1], $t[2]))
 }
+# Lot 14 : les onglets de l'écran de fin (6 titres sur 5 formats ; 1 titre et cas particuliers sur les 3 formats de test)
+foreach ($e in @("fin_onglet_1", "fin_onglet_2", "fin_onglet_3", "fin_onglet_4")) {
+    foreach ($t in @(@("1080", "1920x1080", ""), @("1009", "1920x1009", ""), @("1152", "1152x648", ""), @("tel", "1440x648", "1"), @("tel169", "1280x720", "169"))) {
+        $plan.Add(@($e, ("l14_" + $e + "_" + $t[0]), $t[1], $t[2]))
+    }
+}
+foreach ($e in @("fin_titre_onglet_2", "fin_titre_onglet_3", "fin_titre_onglet_4", "fin_1993_onglet_2", "fin_rue_onglet_3", "fin_sans_rue_onglet_3", "fin_sans_titre_onglet_3")) {
+    foreach ($t in @(@("1080", "1920x1080", ""), @("tel", "1440x648", "1"), @("tel169", "1280x720", "169"))) {
+        $plan.Add(@($e, ("l14_" + $e + "_" + $t[0]), $t[1], $t[2]))
+    }
+}
+# Lot 14 : l'or acheté en 1980 reste au carnet après le passage en 1984
+foreach ($t in @(@("1080", "1920x1080", ""), @("tel169", "1280x720", "169"))) {
+    $plan.Add(@("carnet_or_passage", ("l14_carnet_or_passage_" + $t[0]), $t[1], $t[2]))
+}
 $echecs = 0
 $script:sorties_bloquees = 0
 $i = 0

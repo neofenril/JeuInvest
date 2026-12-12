@@ -198,14 +198,19 @@ func _fin(etape: String, jeu: Node) -> void:
 	modales.fin_demo(e)
 	await sc.attendre_que(func() -> bool: return modales.genre_courant == "fin" and modales.courant != null, 6.0)
 	await sc.delai(2.5)
+	# Lot 14 : le bloc complet est sur l'onglet « La rue et le foyer » ; la ligne du verdict sur l'onglet « L'essentiel »
+	var court := modales.courant.find_child("VerdictObjectif", true, false) as Control
+	print("UI objectif essentiel verdict_court=%s incoherences=%d" % ["oui" if court != null and court.is_visible_in_tree() else "non", 0 if court != null and court.is_visible_in_tree() else 1])
+	mf.onglets.montrer("rue_foyer")
+	await sc.delai(1.8)
 	var inf: Dictionary = mf.infos_objectif
 	var vp := Rect2(Vector2.ZERO, sc.get_viewport().get_visible_rect().size).grow(1.0)
 	var bloc := modales.courant.find_child("BlocObjectif", true, false) as Control
 	var dans := bloc != null and vp.encloses(bloc.get_global_rect())
-	var defile := modales.courant.find_child("Defilant", true, false) as Control
-	print("UI objectif fin verdict=%s mot=« %s » mois=« %s » serre=%s compact=%s dans_ecran=%s incoherences=%d" % [str(inf.get("verdict", "")), str(inf.get("mot", "")), str(inf.get("mois", "")), str(inf.get("serre", false)),
-		str(inf.get("compact", false)), "oui" if dans else ("defile" if (bloc != null and defile != null and Ecran.compact()) else "non"), 0 if (bloc != null and (dans or (defile != null and Ecran.compact()))) else 1])
-	_mesurer(etape, modales.courant)
+	var defile := mf.onglets.page("rue_foyer") as ScrollContainer
+	print("UI objectif fin verdict=%s mot=« %s » mois=« %s » compact=%s dans_ecran=%s incoherences=%d" % [str(inf.get("verdict", "")), str(inf.get("mot", "")), str(inf.get("mois", "")),
+		str(inf.get("compact", false)), "oui" if dans else ("defile" if (bloc != null and defile != null) else "non"), 0 if (bloc != null and (dans or defile != null)) else 1])
+	await _mesure.call("controler_onglets", etape, modales)
 
 
 ## Parcours complet comme un joueur : nouvelle partie avec pop-up de début, COMMENCER, écran de choix (3, Entrée), talon.
