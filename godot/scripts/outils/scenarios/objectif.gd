@@ -204,7 +204,7 @@ func _fin(etape: String, jeu: Node) -> void:
 	var dans := bloc != null and vp.encloses(bloc.get_global_rect())
 	var defile := modales.courant.find_child("Defilant", true, false) as Control
 	print("UI objectif fin verdict=%s mot=« %s » mois=« %s » serre=%s compact=%s dans_ecran=%s incoherences=%d" % [str(inf.get("verdict", "")), str(inf.get("mot", "")), str(inf.get("mois", "")), str(inf.get("serre", false)),
-		str(inf.get("compact", false)), "oui" if dans else "non", 0 if (bloc != null and (dans or (defile != null and Ecran.compact()))) else 1])
+		str(inf.get("compact", false)), "oui" if dans else ("defile" if (bloc != null and defile != null and Ecran.compact()) else "non"), 0 if (bloc != null and (dans or (defile != null and Ecran.compact()))) else 1])
 	_mesurer(etape, modales.courant)
 
 

@@ -426,7 +426,11 @@ func _afficher_fiche(pid: String) -> void:
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tete.add_child(nom)
 	var id_pres := Banquier.presentation_de(pid)
-	var p := int(e.banque["presentes"].get(id_pres, e.m))
+	var p := int(e.banque["presentes"].get(id_pres, -1))
+	if p < 0:
+		p = mois_presentation(e, pid)
+	if p < 0:
+		p = e.m
 	# Lot 12 : « Relire » seulement si la présentation existe dans les données (un titre présenté en 1984 n'est plus dans la banque de 1994)
 	if (Banquier.donnees()["presentations"] as Dictionary).has(id_pres) or id_pres.begins_with("R_"):
 		var relire_b := Button.new()

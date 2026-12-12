@@ -60,7 +60,7 @@ func ouvrir(c: Dictionary, depart: Vector2, e: EtatPartie, lecture_choix := "", 
 	# Lot 13 (vie, §9.9) : note du banquier sous le courrier du décès (le moteur la pose dans le contenu ; absente avant la fusion de vie)
 	var note := str(c.get("note_transmission", ""))
 	if note != "":
-		v.add_child(_bloc_note(note, p.custom_minimum_size.x - 66.0 - 28.0, compact))
+		v.add_child(_bloc_note(note, p.custom_minimum_size.x - 66.0 - 28.0, compact, a))
 	var info := _situation(c, e, a, lecture, lecture_choix, naissance, bonne, montant, revenu)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(info)
@@ -97,7 +97,7 @@ func ouvrir(c: Dictionary, depart: Vector2, e: EtatPartie, lecture_choix := "", 
 
 
 ## Note du banquier (transmission) : encadré à filet gauche sous le texte du courrier, signé du nom du banquier du chapitre.
-func _bloc_note(note: String, largeur: float, compact: bool) -> Control:
+func _bloc_note(note: String, largeur: float, compact: bool, ab := -1) -> Control:
 	var cadre := PanelContainer.new()
 	cadre.name = "NoteTransmission"
 	var sb := StyleBoxFlat.new()
@@ -112,7 +112,7 @@ func _bloc_note(note: String, largeur: float, compact: bool) -> Control:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
 	cadre.add_child(col)
-	var t := Style.label("NOTE DE %s" % Noms.banquier().to_upper(), 20, Style.capitales(), PalettePixel.couleur("pierre_ombre"))
+	var t := Style.label("NOTE DE %s" % Noms.banquier(ab).to_upper(), 20, Style.capitales(), PalettePixel.couleur("pierre_ombre"))
 	col.add_child(t)
 	var l := Style.label(note, 22 if compact else 24, Style.ui(), Style.ENCRE)
 	l.name = "TexteNote"
