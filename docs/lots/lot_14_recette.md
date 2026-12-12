@@ -58,3 +58,15 @@ Cas du joueur avec une vraie sauvegarde 0.9 (départ 1977, or acheté en 1980, s
 ### Non vérifié
 
 Vrai téléphone ; ressenti en mouvement ; séries de captures (réservées à la recette finale sur `main`) ; export 0.9.1 ; parties jouées à la main au PC (§5 étape 4) ; carnets de 1994 à 2004 à l'écran (contrôlés par les tests, pas relus en image).
+
+## Partie logique, passage 2, recette courte (2026-12-12)
+
+Branche `lot/14-logique`, commit testé `9055f0b` (correctifs m1 et m4, lot_14.md §10).
+
+### Verdict : **OK** pour le push
+
+- **Périmètre** (depuis 37a9f3a) : 2 fichiers, `godot/tests/niveaux.txt` (1 ligne) et `docs/lots/reference_1984.md` (2 lignes ajoutées). Aucun code, aucune donnée, aucun test modifié.
+- **m1 corrigée** : `tests.ps1 -Filtre test_chapitre_2004`, sans `-Delai` (défaut 120 s) : 39 OK, 0 KO, 0 erreur de script, « TOUT EST PROPRE » en 676 s. Le délai de 1 400 s est donc bien lu dans `niveaux.txt`.
+- **m4 corrigée** : le journal note `pref_g19` rang 3 vers 2, titre `fourmi` inchangé, conforme à la comparaison des références du passage 1.
+- m2 et m3 : hors de ce commit (arbitrées en lot_14.md §10).
+- Non rejoué : la série complète (à lancer sur `main` après la fusion).
