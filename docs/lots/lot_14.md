@@ -160,5 +160,33 @@ Charge estimée : dev-logique ≈ 3-4 j (dont re-gel ≈ 1,5 j), dev-interface �
 - Q-J2 Les 4 onglets (L'ESSENTIEL, VOS TITRES, LA RUE ET LE FOYER, VOS COMPTES) vous conviennent-ils ?
 - Information : en 1984, la SICAV est désormais présentée quelques mois après les actions (au lieu d'avant) ; l'or reste au carnet à chaque passage de chapitre, et il est maintenant au carnet dès 1984 pour les départs 1984 et 1989 (il en manquait aussi).
 
+## 9. Arbitrage (2026-12-12) : échéance de D05 au re-gel n° 3
+
+Point d'arrêt de dev-logique (commit 3, arbre de travail à 29, non commité). Mesures sur la population de référence (34 parties) et P-REF (200 graines) :
+
+| échéance D05 | abandons | cartes | bon_pere /200 |
+|---|---|---|---|
+| 25 | 63 | 7,41 | 21 |
+| 27 | 65 | 7,35 | 21 |
+| 29 | 65 | 7,35 | 21 |
+| **31** | **45** | **7,94** | **15** |
+| 32 | 47 | 7,88 | 13 |
+| 33 | 46 | 7,91 | 12 |
+| 35 | 58 | 7,56 | 12 |
+
+**Décision : option 1. On garde l'échéance 31 (celle du plan) et le plancher de « bon père » passe de 8 % à 7 % (≥ 14/200) dans CA-R2.**
+- Raisons : les cartes par partie (≥ 7,85) et les abandons (≤ 48) mesurent le rythme, c'est-à-dire le premier objectif du jeu (« on s'ennuie un peu ») ; 29 les casse nettement (7,35 / 65), car la SICAV tombe sur le créneau de la carte S5. À 31, tous les autres garde-fous tiennent. La baisse de « bon père » (21 → 15) a une cause mécanique et voulue : la SICAV, désormais présentée après les actions, est détenue moins longtemps. C'est la conséquence directe de la demande du joueur, pas une dérive. À 7,5 %, le titre reste fréquent, loin au-dessus du plancher général de 3 %.
+- Option 2 refusée : ces deux seuils ont été arbitrés le 2026-12-11 sur décision écrite et ne bougent pas pour un réglage.
+- Option 3 refusée pour ce lot : un levier hors plan (D06, fenêtre S5) relancerait toute la calibration de 1984 (naissance, or, PEL) pour un seul titre.
+- Correction de mon plan : le garde-fou « titres 3-25 % » du §4.1 L3.6 oubliait la bande propre de « bon père » (8-25 %, lot 08b). Elle devient **7-25 %**, et seulement elle.
+- Marge faible (15 pour un plancher à 14) : si un changement ultérieur fait passer « bon père » sous 14/200, c'est un point d'arrêt, pas un nouvel assouplissement.
+
+**Consigne pour dev-logique (`lot/14-logique`, commit 3)** :
+1. `data/chapitres/1984/banque.json` > `declencheurs` > `D05` : `echeance` **31** (remplace 29 dans l'arbre de travail) ; mettre à jour `_echeance` ou le commentaire en citant ce §9.
+2. `tests/test_titres_mesures.gd` l. 137, CA-R2 : `bp >= 16` devient **`bp >= 14`**, libellé « bon_pere entre 7 % et 25 % (14 à 50 sur 200) », commentaire « lot 14 §9 : SICAV après les actions ». Plafond (50) et CA-R3 inchangés. Si un test de `tests/recette/` porte le même plancher (16/200 ou 8 %), même changement, valeur seulement, listé au journal.
+3. Relancer **tous** les garde-fous de L3.6 à 31 (PEL ≤ 07/1984 à 100 %, seuils de l'or, 1999, CA-L6, R-MIROIR, cours md5) et imprimer les valeurs.
+4. Commit dédié du re-gel n° 3 ; dans `reference_1984.md`, recopier le tableau ci-dessus, la décision et la nouvelle valeur de CA-R2.
+5. Ensuite, commit 4 (version 0.9.1) et remise au testeur comme prévu.
+
 ## 8. Validation (chef de projet)
 - CA-L1 à L8 et CA-I1 à I6 cochés avec preuve dans `lot_14_recette.md` ; journal du re-gel n° 3 relu ; captures des onglets relues (PC et téléphones) ; recette complète avant export verte ; `CLAUDE.md` mis à jour par le coordinateur (version 0.9.1).
