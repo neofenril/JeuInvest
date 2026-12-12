@@ -80,19 +80,19 @@ func jouer(etape: String) -> void:
 			# Lot 03 (I6, CA-I6) : fiche d'Elf avant tout dividende (avril 1986 : le joueur actif a déjà touché
 			# celui de mai 1986 en avril 1987), puis en juin 1987 (Elf achetée au plus tard en avril 1987)
 			sc.aller_a(Dates.lire("1986-04" if etape == "fiche_dividendes_avant" else "1987-04"), true)
-			if not e.joueur.lignes.has("elf"):
-				e.acheter(e.joueur, "elf", minf(Produits.f(3000.0), e.joueur.cc * 0.8))
+			if not e.joueur.lignes.has("actions"):
+				e.acheter(e.joueur, "actions", minf(Produits.f(3000.0), e.joueur.cc * 0.8))
 			if etape == "fiche_dividendes":
 				sc.aller_a(Dates.lire("1987-06"), true)
 			hud.maj(e, false)
-			jeu.ouvrir_banque("elf", -2.0)
+			jeu.ouvrir_banque("actions", -2.0)
 			await sc.delai(1.5)
 			var ld: Label = modales.courant.find_child("Dividendes", true, false) as Label if is_instance_valid(modales.courant) else null
-			var logique: String = str(load("res://scripts/logique/banquier.gd").call("texte_fiche_dividende", e, "elf")) if PanneauBanque.banquier_a("texte_fiche_dividende") else ("Dividendes reçus : " + Format.entier(e.dividendes_recus("elf"), e.ab_courant())) if e.dividendes_recus("elf") > 0.0 \
-				else "Dividende versé chaque année en " + Dates.MOIS[e.mois_dividende("elf") - 1]
+			var logique: String = str(load("res://scripts/logique/banquier.gd").call("texte_fiche_dividende", e, "actions")) if PanneauBanque.banquier_a("texte_fiche_dividende") else ("Dividendes reçus : " + Format.entier(e.dividendes_recus("actions"), e.ab_courant())) if e.dividendes_recus("actions") > 0.0 \
+				else "Dividende versé chaque année en " + Dates.MOIS[e.mois_dividende("actions") - 1]
 			var lu := ld.text if ld != null else "(absente)"
 			print("UI fiche dividendes=%s = logique=%s%s" % [lu, logique, "" if lu == logique else " incoherences=1"])
-			print("Fiche Elf : %s, %s actions" % [Dates.texte(e.ab_courant()), Format.nombre(e.joueur.qte("elf"), 0)])
+			print("Fiche Elf : %s, %s actions" % [Dates.texte(e.ab_courant()), Format.nombre(e.joueur.qte("actions"), 0)])
 			var mesure: RefCounted = load("res://scripts/outils/scenarios/interface.gd").new()
 			mesure.set("sc", sc)
 			mesure.call("_mesurer", etape, modales.courant)
