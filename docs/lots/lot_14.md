@@ -199,5 +199,15 @@ Point d'arrêt de dev-logique (commit 3, arbre de travail à 29, non commité). 
 
 Circuit : 1 commit sur `lot/14-logique` (ces 2 fichiers seulement) → recette courte du testeur (périmètre, `test_chapitre_2004` via `tests.ps1` avec le délai lu dans `niveaux.txt`, journal relu) → push → fusion `--no-ff` dans `main`, `tests.ps1 -Recette -Delai 700` sur `main` → push. Puis dev-interface (§5 étape 3). Observation du testeur sur le texte D05 (horizon « 8 à 10 ans » disparu) : transmise au banquier, non bloquante.
 
+## 11. Arbitrage (2026-12-12) : recette interface OK (cc0f238), 4 mineures
+
+**Fusion de `lot/14-interface` : validée après correctifs m1, m2, m3** (un commit de dev-interface sur `lot/14-interface`, fichier `godot/scripts/ui/modale_releve_fin.gd`, plus `onglets_fin.gd` / `test_interface.gd` si besoin ; rien d'autre).
+- **m1 : corriger.** Règle du plan « aucune information perdue » : remettre l'intitulé « VOUS ET TATA LIVRET (TOUT AU LIVRET A) » au-dessus des 2 barres de L'ESSENTIEL dans tous les cas, rue éteinte comprise. Test : présence du libellé, partie sans rue.
+- **m2 : corriger, à l'affichage seulement.** Dans un jeu qui apprend à compter, l'écart écrit doit égaler la différence des deux montants affichés : écart = arrondi(VOUS) − arrondi(TATA), calculé dans `modale_releve_fin.gd` (ne pas toucher `Bilan` ni la logique). Test : cas 64 019 / 79 693 → 15 674 (ou égalité générale sur la partie de test).
+- **m3 : corriger.** Espace insécable (ou chaîne sans coupure) entre « % » et « / an » dans l'exemple à 20 ans ; vérifier les autres « %/an » de l'écran. Capture `fin_onglet_4` PC 1920 × 1080 relue.
+- **m4 : pas de correction.** Défilement permis par le plan (§4.2) ; question ajoutée aux notes de la 0.9.1 (Q-J3 : « au téléphone, voyez-vous que les onglets TITRES et RUE · FOYER défilent ? »). Si le joueur dit non, mini-lot (indice visuel de suite).
+
+Circuit : commit → recette courte du testeur (tests `interface` + `ecran`, étapes `fin_onglet_1` à 4 et `fin_sans_rue`, aux 3 formats) → push → fusion `--no-ff` → recette complète sur `main` (§5 étape 4) → exports 0.9.1.
+
 ## 8. Validation (chef de projet)
 - CA-L1 à L8 et CA-I1 à I6 cochés avec preuve dans `lot_14_recette.md` ; journal du re-gel n° 3 relu ; captures des onglets relues (PC et téléphones) ; recette complète avant export verte ; `CLAUDE.md` mis à jour par le coordinateur (version 0.9.1).
