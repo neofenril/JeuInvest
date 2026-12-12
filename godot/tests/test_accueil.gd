@@ -58,9 +58,9 @@ func _regles() -> void:
 	verifier("regles.json > accueil : fenêtre 20 mois, écart 2, ordre pédagogique et cases sans pause", int(p.get("fenetre", 0)) == 20 and int(p.get("ecart_min", 0)) == 2 and (p.get("ordre", []) as Array).size() >= 8
 		and (p.get("sans_pause", []) as Array).has("sicav_monetaire") and (p.get("sans_pause", []) as Array).has("courtage_en_ligne"), str(p))
 	var ordre: Array = p.get("ordre", [])
-	verifier("Ordre par défaut : livret avant pel, emprunt, av, sicav, actions, pea, scpi", ordre.find("livret") < ordre.find("pel") and ordre.find("pel") < ordre.find("emprunt")
-		and ordre.find("emprunt") < ordre.find("av") and ordre.find("av") < ordre.find("sicav") and ordre.find("sicav") < ordre.find("actions")
-		and ordre.find("actions") < ordre.find("pea") and ordre.find("pea") < ordre.find("scpi"))
+	verifier("Ordre par défaut : livret avant pel, emprunt, av, actions, sicav, pea, scpi (lot 14 : les actions avant la SICAV)", ordre.find("livret") < ordre.find("pel") and ordre.find("pel") < ordre.find("emprunt")
+		and ordre.find("emprunt") < ordre.find("av") and ordre.find("av") < ordre.find("actions") and ordre.find("actions") < ordre.find("sicav")
+		and ordre.find("sicav") < ordre.find("pea") and ordre.find("pea") < ordre.find("scpi"))
 	verifier("Présentation du monde de l'or et des actions (≤ 60 mots)", _mots("or") > 0 and _mots("or") <= 60 and _mots("actions") > 0 and _mots("actions") <= 60, "%d / %d" % [_mots("or"), _mots("actions")])
 
 

@@ -144,3 +144,11 @@ Simulation, calculs financiers, données, état de partie, sauvegarde, tests aut
 - **F3** : tout le §9.2 de lot_13.md était déjà dans les données et le moteur (impôts 2005/2008, `frais_en_ligne` 2008, récessions 1981/1983/2008, accroche « Ma rue », etc.) : rien à ajouter.
 - **F4** : `config/version` 0.9, `export_presets.cfg` 0.9.0.0 / code 12 (le numéro n'est affiché nulle part dans l'interface).
 - Sauvegarde 0.8 : écrite avec un worktree de 552c6ff (départs 1984, 1989, 1994, 1999 en cours de partie) puis relue et jouée jusqu'au bout par lot/13-f (fin 12/2003, la config sauvegardée fixe la fin) : 0 jeton, 0 erreur.
+
+### Lot 14 (2026-12-12, `lot/14-logique`)
+- Carnet : `Banquier.carnet(e)` (ordre du chapitre + tout produit détenu ou présenté absent) ; `Banquier.possede` (PEA, parts de SCPI, lignes de PEA) ; `Banquier.detenu` reste faux pour `pea` / `scpi` (le panneau de la banque en dépend). Règle de contrat C-CARNET (`test_contrat_chapitres`).
+- La suite de 1984 se lit en produits vus (`presente`), plus en ids D0x.
+- Garde-fou du journal : « abandons <= 48 » = les abandons de fenêtre (45) ; le total avec les 5 abandons de projet est 50.
+- Pour tester l'interface d'un défaut de logique « rouge sur main » : test en SCENE qui appelle `PanneauBanque.ordre_courant()` (le même test tourne avant et après).
+- Re-gel n° 3 (actions avant SICAV) : D05 échéance 31 (lot_14.md §9). Entre 25 et 30 la SICAV tombe sur la carte S5 (abandons 45 -> 65, cartes 7,94 -> 7,35) ; 32+ fait baisser `bon_pere` (plancher CA-R2 14/200, mesuré 15 : marge d'une partie). Toute échéance de présentation 1984 se mesure sur cartes, abandons ET titres avant d'être proposée.
+- Le jeu d'essai `tests/donnees/chapitres/1984` doit suivre les clés de `declencheurs` des vraies données (sinon SCRIPT ERROR dans `test_catalogue_ids`).

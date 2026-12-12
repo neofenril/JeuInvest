@@ -371,3 +371,79 @@ Plafonds restant à 100 % non tenus : voir la décision de l'arbitrage 2 (point 
 - **Accueil 1984, seconde cause mesurée (hors plan)** : 4 parties sur 200 (g7, g8, g108, g144) ont l'or au mois 10 sans naissance au mois 9 : un coup dur tiré ("voiture" au mois 8) occupe la pause du mois 8 (R-CADENCE, le coup dur passe avant la file). Le test admet cette cause, nommée et comptée, en plus de la naissance au mois 9 ; toute autre cause reste un KO. Ces 4 graines sont à signaler au chef de projet : le plan annonçait une cause unique.
 - Mesures finales : `test_projets` CA-L6 : 33 parties sous 8 cartes (seuil 34), 8 à 6 cartes (seuil 10), 0 à 5 ou moins, moyenne 8,07 ; `test_espacement_vie` : 0 paire sur 400 parties, 20 exceptions nommées ; cours 1978-2003 : md5 d'ensemble des 13 séries `bee84d50de21f60dc1df7bdadf324533` (P1 et P0), inchangé.
 - **Ordre pédagogique 1984 assoupli de 100 % à 90 %** (arbitrage 2) : 18 inversions sur 200 parties (D04 assurance-vie avant D03 emprunt), les mêmes 18 parties que « or après D03 » (naissance au mois 9). La seconde cause de l'or tardif (g7, g8, g108, g144 : voiture au mois 8) est admise dans `test_accueil`, nommée et comptée.
+
+## Lot 14, re-gel n° 3 (les actions avant la SICAV)
+
+Changements : `regles.json > accueil > ordre` (`actions` avant `sicav`), suite de 1984 D06 (emprunt vu ; taux fixe depuis 6 mois ou mois 25) puis D05 (actions vues et assurance-vie vue ou aucune naissance ; actions détenues depuis 3 mois ou mois 31), textes D05 / D06 / présentations du monde, carnet des 6 chapitres. Aucune donnée de marché touchée.
+
+Garde-fous sur les 34 parties (base = commit 2, identique à main) : cartes 7,94 -> 7,94 (>= 7,85) ; abandons 50 -> 50 (45 de fenêtre + 5 de projet) ; pauses 25,09 -> 25,00 (24 à 26) ; 20 patrimoines changent (-1 402 à +1 772 €), 4 titres changent.
+
+**Décision (lot_14.md §9, 2026-12-12) :** D05 reste à l'échéance 31 ; CA-R2 `bon_pere` devient 7 % à 25 % (14 à 50 sur 200 ; mesuré 15, contre 24 avant le lot). Plafond et CA-R3 inchangés. Aucun test de `tests/recette/` ne porte ce plancher. Si `bon_pere` passe sous 14, c'est un point d'arrêt.
+
+Références de test recalées (valeurs seulement, graine 7 actif) : `test_foyer` REF_PATRIMOINE_F 153 634,15 -> 154 150,58 F et REF_FRAIS_F 374,62 -> 401,30 F ; mêmes valeurs dans `test_projets` CA-L7 et `recette/test_recette_rue`. `test_reference_1984` : 34 parties refigées.
+
+| partie | D05 SICAV (mois) | D06 actions (mois) | pauses | delta patrimoine (€) | titre |
+|---|---|---|---|---|---|
+| integrale_g7_actif | 22 -> 25 | 25 -> 22 | 14 -> 14 | +78,72 | apprenti |
+| integrale_g7_passif | 25 -> 31 | 31 -> 25 | 12 -> 12 | 0 | neveu_matelas |
+| tout_allume_g7_actif_alterner | 24 -> 31 | 31 -> 24 | 27 -> 27 | +71,74 | apprenti |
+| tout_allume_g7_passif_depenser | 25 -> 31 | 31 -> 25 | 26 -> 26 | 0 | escargots |
+| tout_peugeot_g7 | 25 -> 31 | 31 -> 25 | 27 -> 27 | 0 | apprenti |
+| profil_bon_pere_g7 | 25 -> 31 | 31 -> 25 | 28 -> 28 | +176,79 | marin -> bon_pere |
+| profil_golden_boy_g7 | 25 -> 31 | 31 -> 25 | 27 -> 27 | +251,63 | golden_boy |
+| profil_escargots_g7 | 25 -> 31 | 31 -> 25 | 27 -> 27 | 0 | escargots |
+| profil_fourmi_g7 | 25 -> 31 | 31 -> 25 | 27 -> 27 | 0 | fourmi |
+| profil_cigale_g7 | 25 -> 31 | 31 -> 25 | 27 -> 27 | 0 | cigale |
+| profil_marin_g7 | 25 -> 31 | 31 -> 25 | 27 -> 27 | +192,67 | marin |
+| profil_neveu_matelas_g7 | 25 -> 31 | 31 -> 25 | 26 -> 26 | 0 | neveu_matelas |
+| profil_ecureuil_g7 | 25 -> 31 | 31 -> 25 | 27 -> 27 | 0 | ecureuil |
+| profil_apprenti_g7 | 25 -> 31 | 31 -> 25 | 27 -> 27 | +71,99 | apprenti |
+| pref_g01 | 25 -> 29 | 31 -> 25 | 24 -> 25 | +1458,90 | fourmi |
+| pref_g02 | 25 -> 31 | 31 -> 25 | 26 -> 26 | +1409,69 | apprenti |
+| pref_g03 | 25 -> 29 | 33 -> 25 | 26 -> 26 | +1771,66 | apprenti -> bon_pere |
+| pref_g04 | 25 -> 31 | 29 -> 25 | 25 -> 24 | -1401,91 | bon_pere -> marin |
+| pref_g05 | 25 -> 31 | 29 -> 25 | 28 -> 27 | -736,11 | marin -> apprenti |
+| pref_g06 | 25 -> 31 | 30 -> 25 | 24 -> 24 | -633,01 | golden_boy |
+| pref_g07 | 25 -> 31 | 31 -> 25 | 28 -> 28 | 0 | ecureuil |
+| pref_g08 | 25 -> 31 | 31 -> 25 | 26 -> 26 | +58,62 | apprenti |
+| pref_g09 | 25 -> 31 | 31 -> 25 | 26 -> 26 | -168,51 | fourmi |
+| pref_g10 | 25 -> 31 | 29 -> 25 | 24 -> 24 | -359,29 | neveu_matelas |
+| pref_g11 | 25 -> 33 | 33 -> 25 | 26 -> 26 | 0 | fourmi |
+| pref_g12 | 25 -> 31 | 29 -> 25 | 24 -> 23 | -190,89 | apprenti |
+| pref_g13 | 25 -> 31 | 31 -> 25 | 25 -> 25 | -475,35 | fourmi |
+| pref_g14 | 25 -> 31 | 31 -> 25 | 25 -> 25 | 0 | ecureuil |
+| pref_g15 | 25 -> 31 | 31 -> 25 | 25 -> 25 | 0 | escargots |
+| pref_g16 | 25 -> 31 | 31 -> 25 | 23 -> 23 | +1,87 | neveu_matelas |
+| pref_g17 | 25 -> 31 | 31 -> 25 | 25 -> 25 | 0 | neveu_matelas |
+| pref_g18 | 25 -> 31 | 31 -> 25 | 24 -> 24 | 0 | ecureuil |
+| pref_g19 | 25 -> 29 | 31 -> 25 | 24 -> 24 | +1070,61 | fourmi |
+| pref_g20 | 25 -> 31 | 35 -> 25 | 26 -> 25 | -796,86 | apprenti |
+
+Attentes d'ordre mises à jour (commit 3) : `test_demo` (D06 avant D05, actions <= mois 25, SICAV <= mois 31), `test_accueil` (ordre par défaut), `test_catalogue` (`sicav.presentation` exceptée de CA-M3), jeu d'essai `tests/donnees/chapitres/1984/banque.json` (déclencheurs ; D06 `produits: [actions]` comme les données réelles), nouveau `test_ordre_actions` (lourd ; 1 200 parties : actions avant la SICAV 200/200 sur les 6 départs).
+
+### Mesures de l'arbitrage (34 parties de référence, P-REF 200 graines)
+
+Base avant le lot : abandons de fenêtre 45, pauses 25,09, cartes 7,94, `bon_pere` 24/200.
+
+| échéance D05 | abandons de fenêtre (<= 48) | pauses (24-26) | cartes (>= 7,85) | bon_pere /200 |
+|---|---|---|---|---|
+| 25 | 63 | 24,50 | 7,41 | 21 |
+| 27 | 65 | 24,47 | 7,35 | 21 |
+| 29 | 65 | 24,47 | 7,35 | 21 |
+| **31 (retenu)** | **45** | **25,00** | **7,94** | **15** |
+| 32 | 47 | 25,00 | 7,88 | 13 |
+| 33 | 46 | 25,03 | 7,91 | 12 |
+| 35 | 58 | 24,68 | 7,56 | 12 |
+
+À une échéance de 25 à 30, la SICAV tombe sur le créneau de la carte S5 (abandons de S5 : 3 -> 21 à 29).
+
+### Garde-fous à l'échéance 31 (retenue), tous tenus
+
+- Cartes 7,94 (>= 7,85) ; abandons de fenêtre 45 (<= 48), abandons de projet 5 comptés à part ; pauses 25,00 (24-26).
+- PEL (D02) au plus tard en juillet 1984 : 100 % (34 parties, 200 graines, 120 parties de cadence).
+- Or 1984 : mois 8 ou avant 178/200 (>= 85 %), mois 11 au plus ; après D02 100 %, avant D03 100 %. 1999 : 189/200 au mois 20 (>= 93 %), max 23 ; or mois 8 ou avant 197/200.
+- CA-L6 : 33 parties sous 8 cartes (<= 34), 8 à 6 (<= 10), aucune à 5 ou moins, moyenne 8,09 (>= 7,5).
+- R-MIROIR (CA-J2) : vert, inchangé. Titres : de 13 à 50 sur 200, `bon_pere` 15 (>= 14).
+- Actions avant la SICAV : 200/200 sur les départs 1977, 1984, 1989, 1994, 1999, 2004.
+- Valeurs graine 7 (foyer, projets, recette rue) : 154 150,58 F / 401,30 F / 14 interruptions.
+- Cours : md5 `bee84d50de21f60dc1df7bdadf324533` (P1 et P0).

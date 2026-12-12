@@ -326,16 +326,17 @@ static func verifier(e: EtatPartie) -> void:
 		var d4: Dictionary = dd["D04"]
 		if e.m >= mn + int(d4["apres_naissance_mois"]):
 			_proposer(e, "D04", mn + int(d4["echeance_apres_naissance"]))
+	# Lot 14 : les actions d'abord (D06), puis la SICAV (D05), qui les regroupe
 	if presente(e, "emprunt"):
-		var d5: Dictionary = dd["D05"]
-		if anciennete_taux_fixe(e) >= int(d5["taux_fixe_depuis_mois"]) or rel >= int(d5["echeance"]):
-			_proposer(e, "D05", e.m_depart + int(d5["echeance"]))
-	# Les actions en dernier (12 §2.2) : après la SICAV et après l'assurance-vie si un enfant est né
-	if presente(e, "sicav") and (presente(e, "av") or not naissance_prevue(e)):
 		var d6: Dictionary = dd["D06"]
-		var sicav_age := e.m - int(w.lignes["sicav"].get("depuis", e.m)) if w.lignes.has("sicav") else -1
-		if sicav_age >= int(d6["sicav_depuis_mois"]) or rel >= int(d6["echeance"]):
+		if anciennete_taux_fixe(e) >= int(d6["taux_fixe_depuis_mois"]) or rel >= int(d6["echeance"]):
 			_proposer(e, "D06", e.m_depart + int(d6["echeance"]))
+	# La SICAV après les actions, et après l'assurance-vie si un enfant est né
+	if presente(e, "actions") and (presente(e, "av") or not naissance_prevue(e)):
+		var d5: Dictionary = dd["D05"]
+		var actions_age := e.m - int(w.lignes["actions"].get("depuis", e.m)) if w.lignes.has("actions") else -1
+		if actions_age >= int(d5["actions_depuis_mois"]) or rel >= int(d5["echeance"]):
+			_proposer(e, "D05", e.m_depart + int(d5["echeance"]))
 	# Dates historiques
 	for id in donnees()["presentations"]:
 		var h: String = donnees()["presentations"][id].get("historique", "")
@@ -569,10 +570,10 @@ static func dates_connues(e: EtatPartie) -> Dictionary:
 	var mn := int(b.get("naissance_m", -1))
 	if not dd.is_empty() and mn >= 0 and not _vu(e, "D04"):
 		out["D04"] = mn + int(dd["D04"]["echeance_apres_naissance"])
-	if not dd.is_empty() and presente(e, "emprunt") and not presente(e, "sicav"):
-		out["D05"] = e.m_depart + int(dd["D05"]["echeance"])
-	if not dd.is_empty() and presente(e, "sicav") and (presente(e, "av") or not naissance_prevue(e)) and not presente(e, "actions"):
+	if not dd.is_empty() and presente(e, "emprunt") and not presente(e, "actions"):
 		out["D06"] = e.m_depart + int(dd["D06"]["echeance"])
+	if not dd.is_empty() and presente(e, "actions") and (presente(e, "av") or not naissance_prevue(e)) and not presente(e, "sicav"):
+		out["D05"] = e.m_depart + int(dd["D05"]["echeance"])
 	for id in donnees()["presentations"]:
 		var h: String = donnees()["presentations"][id].get("historique", "")
 		if h != "" and not _vu(e, id):

@@ -7,7 +7,7 @@
   "conjointe": "Sylvie",
 
   "_ordre_carnet": "Les 9 lignes du carnet (grille 3 × 3, 13 §2.2), or compris (lot 14 : il manquait depuis le lot 12). Un produit détenu ou présenté absent de cette liste reste au carnet (Banquier.carnet).",
-  "ordre_carnet": ["livret", "pel", "or", "emprunt", "av", "sicav", "sicav_monetaire", "scpi", "actions"],
+  "ordre_carnet": ["livret", "pel", "or", "emprunt", "av", "actions", "sicav", "sicav_monetaire", "scpi"],
 
   "_familles": "Couleur de famille (cartes du carnet, tuiles, répartition).",
   "familles": {
@@ -40,12 +40,12 @@
       "ligne_enfant": "Pour {enfants} : pas d'écart sous 275 000 F.",
       "ligne_jumeaux": "Pour vos jumeaux : pas d'écart sous 275 000 F chacun.",
       "plus": "Le capital est garanti par l'assureur et les intérêts crédités chaque 31 décembre sont acquis. C'est un placement fait pour durer : un retrait n'est imposé que sur ses gains, à 45 % avant 2 ans, 25 % de 2 à 4 ans, 15 % de 4 à 6 ans, puis 0 %. Pour un enfant, l'écart vient au-delà de 275 000 F : 675 000 F transmis par succession, c'est 68 750 F de droits ; 0 F si 400 000 F passent par l'assurance-vie." },
-    "D05": { "produits": ["sicav"], "titre": "SICAV ACTIONS", "bouton": "OUVRIR", "compare": ["emprunt", "pel", "livret"], "risque": true,
-      "texte": "Votre {produit_fixe} vous rapporte {taux_fixe} %, garanti. La SICAV actions, elle, ne garantit rien : avec {m}, vous possédez un morceau de dizaines d'entreprises françaises. Une année peut faire +50 % comme −30 % (1974). Comptez {frais_m} de droits d'entrée et 1,5 % de frais par an, pour de l'argent qui peut attendre 8 à 10 ans.",
+    "D05": { "produits": ["sicav"], "titre": "SICAV ACTIONS", "bouton": "OUVRIR", "compare": ["actions", "emprunt", "pel", "livret"], "risque": true,
+      "texte": "Les actions, vous les connaissez : une seule entreprise peut chuter seule. La SICAV actions en regroupe des dizaines : avec {m}, vous possédez un petit morceau de chacune, choisies par un gérant. Le risque est réparti, pas supprimé : − 30 % en 1974. Comptez {frais_m} de droits d'entrée et 1,5 % de frais par an.",
       "ticket": ["{m}", "{frais_m} de droits d'entrée, puis 1,5 % par an"],
       "plus": "Personne, moi compris, ne sait ce que fera la Bourse l'an prochain. Un mot sur les frais : sur 10 000 F et 20 ans, avec 7 % de hausse par an (une hypothèse, pas une promesse), 0,5 % de frais par an laissent 35 236 F ; 2,5 % n'en laissent que 24 117 F. Un frais annuel se prend chaque année sur tout le capital, gains compris." },
-    "D06": { "produits": ["actions"], "titre": "ACTIONS INDIVIDUELLES", "bouton": "ACHETER", "compare": ["sicav"], "risque": true,
-      "texte": "Après la SICAV, les actions en direct : Peugeot, L'Oréal, Michelin… Vous choisissez votre entreprise, sans frais de gestion annuels, et touchez ses dividendes. Mais une entreprise peut chuter seule, alors que la SICAV en mélange des dizaines. Chaque ordre coûte 1,3 %, au moins 50 F : sur {m}, {courtage_m}.",
+    "D06": { "produits": ["actions"], "titre": "ACTIONS INDIVIDUELLES", "bouton": "ACHETER", "compare": ["emprunt", "pel", "livret"], "risque": true,
+      "texte": "Votre {produit_fixe} vous rapporte {taux_fixe} %, garanti. Une action, elle, ne garantit rien : c'est un morceau d'une seule entreprise, Peugeot, L'Oréal, Michelin… Vous touchez ses dividendes, mais son cours peut chuter seul. Chaque ordre coûte 1,3 %, au moins 50 F : sur {m}, {courtage_m}.",
       "ticket": ["Un ordre de {m}", "{courtage_m} de courtage ({pct_courtage})"],
       "plus": "Chaque ordre passe par l'agent de change. Avec le minimum de 50 F, un petit ordre coûte cher : pour 1 000 F, 50 F à l'achat et 50 F à la revente, l'action doit monter d'environ 10,5 % avant de vous rapporter un franc. Un ordre de 10 000 F ne coûte que 130 F. Mieux vaut des ordres moins nombreux et plus gros. Et une entreprise peut réduire ou supprimer son dividende une mauvaise année : Peugeot n'en a pas versé de 1984 à 1986." }
   },
@@ -58,8 +58,8 @@
     "D02": { "coussin_livret_mois": 3, "echeance": 6, "_echeance": "Juillet 1984 (« au plus tard mois 8 » de 12 §2.2) : en août, le PEL nouvellement ouvert tombe à 7 % quand le Livret A est encore à 7,5 % (11 §1.7.1)." },
     "D03": { "produits_detenus": 2, "cc_mois_salaire": 2, "echeance": 13 },
     "D04": { "apres_naissance_mois": 1, "echeance_apres_naissance": 3 },
-    "D05": { "taux_fixe_depuis_mois": 6, "echeance": 25 },
-    "D06": { "sicav_depuis_mois": 3, "echeance": 31 }
+    "D05": { "actions_depuis_mois": 3, "echeance": 31, "_echeance": "Lot 14 : la SICAV vient après les actions (retour du joueur : elle les regroupe) : actions détenues depuis 3 mois, sinon au mois 31 (arbitrage lot_14.md §9 : une échéance plus courte fait tomber la SICAV sur la carte S5) ; attend l'assurance-vie si une naissance est prévue." },
+    "D06": { "taux_fixe_depuis_mois": 6, "echeance": 25, "_echeance": "Lot 14 : les actions prennent la place de la SICAV : emprunt d'État vu, puis taux fixe détenu depuis 6 mois, sinon au mois 25." }
   },
 
   "_cadence": "Réglages de la cadence des interruptions : déplacés dans rythme.json > cadence (lot 02, R-CADENCE de docs/15 §0.1).",

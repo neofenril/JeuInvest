@@ -189,11 +189,11 @@ func _tests_progression() -> void:
 			ordre.append(md["id"])
 	print("    Joueur passif : ", ordre, " aux mois ", dates)
 	verifier("Partie complète de 60 mois sans erreur (joueur passif)", e.fin == "fin" and e.ab_courant() == Dates.ab(1988, 12))
-	verifier("Ordre d'introduction : Livret A, PEL, emprunt d'État, assurance-vie, SICAV, actions, héritage (+ l'or, présenté par la file d'accueil en pause ; la SCPI, par notification sans pause : lots 12 et 13 ; Saint-Gobain est une manchette du kiosque)",
-		ordre.filter(func(x: Variant) -> bool: return not str(x) in ["R_or", "R_scpi"]) == ["D01", "D02", "D03", "D04", "D05", "D06", "D08"] and ordre.has("R_or") and not ordre.has("R_scpi"), str(ordre))
+	verifier("Ordre d'introduction : Livret A, PEL, emprunt d'État, assurance-vie, actions, SICAV, héritage (+ l'or, présenté par la file d'accueil en pause ; la SCPI, par notification sans pause : lots 12 et 13 ; Saint-Gobain est une manchette du kiosque)",
+		ordre.filter(func(x: Variant) -> bool: return not str(x) in ["R_or", "R_scpi"]) == ["D01", "D02", "D03", "D04", "D06", "D05", "D08"] and ordre.has("R_or") and not ordre.has("R_scpi"), str(ordre))
 	var mn := _mois_naissance(e)   # lot 13 vie : la naissance est tirée dans 1984-10 -> 1985-12 (plus de date fixe)
-	verifier("Dates limites tenues : PEL ≤ juillet 1984, emprunt ≤ févr. 1985, SICAV ≤ févr. 1986, actions ≤ août 1986",
-		dates.get("D02", 99) <= 6 and dates.get("D03", 99) <= 13 and dates.get("D05", 99) <= 25 and dates.get("D06", 99) <= 31)
+	verifier("Dates limites tenues : PEL ≤ juillet 1984, emprunt ≤ févr. 1985, actions ≤ févr. 1986, SICAV ≤ août 1986",
+		dates.get("D02", 99) <= 6 and dates.get("D03", 99) <= 13 and dates.get("D06", 99) <= 25 and dates.get("D05", 99) <= 31)
 	verifier("Assurance-vie présentée dans les 3 mois qui suivent la naissance (R6)", dates.get("D04", 0) > mn and dates.get("D04", 99) <= mn + 3, "naissance %d, D04 %d" % [mn, dates.get("D04", -1)])
 	verifier("Les 6 familles vues avant le krach d'octobre 1987", dates.get("D06", 99) < mois_de("1987-10", e) and dates.get("D05", 99) < mois_de("1987-10", e))
 	verifier("Aucun produit achetable avant sa présentation (R2)", not p["achetable_avant"])
@@ -209,7 +209,7 @@ func _tests_progression() -> void:
 	print("    Joueur actif : ", ordre_a, " aux mois ", dates_a)
 	verifier("Partie complète de 60 mois sans erreur (joueur actif, tous les produits ouverts)", ea.fin == "fin" and not ea.joueur.pel.is_empty() and not ea.joueur.av.is_empty() and not ea.joueur.emprunts.is_empty())
 	verifier("R4 : deux comportements différents, présentations à des dates (ou dans un ordre) différentes", dates_a != dates or ordre_a != ordre)
-	verifier("Actions toujours en dernier, Livret A toujours en premier", ordre_a[0] == "D01" and ordre_a.find("D06") > ordre_a.find("D05") and ordre_a.find("D06") > ordre_a.find("D04"))
+	verifier("Actions avant la SICAV, SICAV après l'assurance-vie, Livret A toujours en premier", ordre_a[0] == "D01" and ordre_a.find("D05") > ordre_a.find("D06") and ordre_a.find("D05") > ordre_a.find("D04"))
 	var avant := true
 	for md in a["modales"]:
 		if md["kind"] == "banquier" and md["id"] == "D04" and int(md["m"]) - ea.m_depart <= mn:
