@@ -11,7 +11,7 @@
     "cc": "8c96a8", "livret": "4ea8de", "pel": "8f8cf2", "emprunt": "d9b44a", "av": "c48bd6", "sicav": "5cc8a0", "action": "ff8a65"
   },
 
-  "libelles": { "journal_heritage": "Héritage de l'oncle Raymond (assurance-vie)", "titre_heritage": "Oncle Raymond : l'assurance-vie", "presente": "M. Lefranc présente : ", "pas_presente": "M. Lefranc ne vous a pas encore présenté ce produit." },
+  "libelles": { "journal_heritage": "Héritage de l'oncle Raymond (assurance-vie)", "titre_heritage": "Oncle Raymond : l'assurance-vie", "presente": "{banquier} présente : ", "pas_presente": "{banquier} ne vous a pas encore présenté ce produit." },
   "_produits": "Les fiches et paramètres datés de tous les produits sont dans le catalogue du monde data/produits.json (SICAV monétaire, SCPI, PEA, PEP, BNP compris).",
 
   "_presentations": "Présentations du chapitre 1989-1993 au format 10a : { id, produit | produits, quand (mois relatif au début du chapitre : 0 = janvier 1989), echeance, mode, titre, bouton, compare, texte, ticket, plus }. Un produit déjà vu (R-UNE-FOIS) n'est jamais représenté : Gérard, venu de 1984, ne voit que la SICAV monétaire (05/1989), la SCPI (02-04/1990) et la BNP (10/1993) ; Christine, partie de 1989, voit en plus les produits de base par rattrapage (livret, PEL, assurance-vie, emprunt, SICAV) puis les actions (01/1990). PEA : 07/1992, limite 09/1992 (naissance réelle 16/07/1992, A). Texte ≤ 30 mots, aucun conseil, aucune variable hors celles de Banquier.variables. Le PEP n'a pas de fiche jouable : c'est un message daté (messages > datees).",

@@ -71,8 +71,11 @@ func _ready() -> void:
 			inconnus += 1
 	for t: Node in modales.courant.find_children("Tuile_*", "PanelContainer", true, false):
 		tuiles += 1
-	var oc := (rec_c["collection"] as Dictionary).size()
-	verifier("collection : 9 tuiles, %d obtenus -> %d ???" % [oc, 9 - oc], tuiles == 9 and inconnus == 9 - oc, "tuiles=%d inconnus=%d" % [tuiles, inconnus])
+	# lot 13-F : six chapitres ouverts, la fenêtre s'ouvre sur l'onglet du PREMIER chapitre (1977), dont la collection est celle de ce chapitre ;
+	# la partie jouée ici est de 1984 : on compte donc les titres obtenus dans l'onglet affiché.
+	var premier := str(Donnees.chapitres()[0]["id"])
+	var oc := (((rec_c.get("chapitres", {}) as Dictionary).get(premier, {}) as Dictionary).get("collection", {}) as Dictionary).size()
+	verifier("collection (onglet « %s ») : 9 tuiles, %d obtenus -> %d ???" % [premier, oc, 9 - oc],tuiles == 9 and inconnus == 9 - oc, "tuiles=%d inconnus=%d" % [tuiles, inconnus])
 	await _photo("collection")
 	modales.fermer("fermer")
 	await _images(5)

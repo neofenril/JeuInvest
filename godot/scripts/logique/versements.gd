@@ -99,7 +99,7 @@ static func programmer(e: EtatPartie, pid: String, montant: float) -> Dictionary
 	if not reglable(pid):
 		return {"ok": false, "msg": texte_non_eligible(pid)}
 	if not Banquier.presente(e, pid):
-		return {"ok": false, "msg": Banquier.libelle("pas_presente", "Ce produit ne vous a pas encore été présenté.")}
+		return {"ok": false, "msg": Banquier.libelle("pas_presente", "Ce produit ne vous a pas encore été présenté.", e.ab_courant())}
 	if montant < minimum(pid, e) - EPS:
 		return {"ok": false, "msg": "Au moins %s par mois." % Format.montant(minimum(pid, e), a)}
 	var v := _vars(e, pid, montant)

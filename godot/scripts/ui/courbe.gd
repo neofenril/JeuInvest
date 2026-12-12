@@ -45,7 +45,7 @@ func regler(v: Array, m: Array, ab0: int, anime_s: float, reference: Array = [])
 		haut = maxf(haut, float(x))
 	for x in reference:
 		haut = maxf(haut, float(x))
-	var cible := _arrondi_haut(haut * 1.08)
+	var cible := _arrondi_haut(haut * 1.08, Format.devise(ab_dernier))
 	if anime_s > 0.0 and v.size() > avant and not Juice.animations_reduites:
 		progression = 0.0
 		var t := create_tween().set_parallel(true)
@@ -57,13 +57,14 @@ func regler(v: Array, m: Array, ab0: int, anime_s: float, reference: Array = [])
 
 
 ## Arrondi « rond » vers le haut (1, 2, 2,5, 5 × 10^n), en francs pour les graduations.
-static func _arrondi_haut(eur: float) -> float:
-	var f := maxf(1.0, eur * Format.TAUX_EURO)
+static func _arrondi_haut(eur: float, dev := "F") -> float:
+	var taux := Format.TAUX_EURO if dev == "F" else 1.0
+	var f := maxf(1.0, eur * taux)
 	var p := pow(10.0, floor(log(f) / log(10.0)))
 	for k in [1.0, 2.0, 2.5, 4.0, 5.0, 8.0, 10.0]:
 		if k * p >= f:
-			return k * p / Format.TAUX_EURO
-	return 10.0 * p / Format.TAUX_EURO
+			return k * p / taux
+	return 10.0 * p / taux
 
 
 func _process(delta: float) -> void:
@@ -86,7 +87,7 @@ func _draw() -> void:
 		draw_line(Vector2(zone.position.x, y), Vector2(zone.end.x, y), Color(Style.TEXTE, 0.06 if i > 0 else 0.15), 1.0)
 		# Courbe basse : deux étiquettes à moins de 24 px se superposeraient, seule celle du haut est écrite (M5)
 		if i > 0 and (i == n_grad or (not compacte and zone.size.y / float(n_grad) >= 24.0)):
-			etiquettes.append([Vector2(zone.position.x + 4, y - 6), Format.montant(v, ab_premier)])
+			etiquettes.append([Vector2(zone.position.x + 4, y - 6), Format.montant(v, ab_dernier)])
 	var n := valeurs.size()
 	var total := maxi(maxi(n - 1, total_mois), 1)
 	# Coupures de chapitre : ligne pointillée verticale, sans texte (docs/40 §1.1.4)

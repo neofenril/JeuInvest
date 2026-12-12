@@ -193,6 +193,11 @@ func _palmares_chapitres(records: Dictionary, par_chapitre: Array) -> void:
 			var r: Dictionary = rp[fin]
 			lignes.append("Départ %s, partie jusqu'en %s : %s face à Tata Livret%s" % [str(c["annees"]).left(4), str(fin), ModaleReleveFin.pct_texte(float(r.get("ecart_pct", 0.0))),
 				(" · %s de la rue" % BlocRue.rang_texte(int(r["rang"]))) if int(r.get("rang", 0)) > 0 else ""])
+	# Téléphone (648 px) : 3 lignes au plus, le reste est résumé (7 lignes de records faisaient sortir le titre de l'écran)
+	if Ecran.compact() and lignes.size() > 3:
+		var reste := lignes.size() - 2
+		lignes = lignes.slice(0, 2)
+		lignes.append("… et %d autres résultats" % reste)
 	rangee_palmares.visible = obtenus > 0 or not lignes.is_empty()
 	l_palmares.get_parent().visible = not lignes.is_empty()
 	l_palmares.text = "\n".join(PackedStringArray(lignes))

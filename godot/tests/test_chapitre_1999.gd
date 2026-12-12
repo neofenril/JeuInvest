@@ -20,7 +20,7 @@ const JETONS_MOTEUR := ["prix_a", "prix_b", "indemnite", "montant", "pct", "dure
 	"decote", "salaire", "depart", "date", "taux_av", "taux_livret", "interets_cc", "cc", "inflation", "plafond", "taux_pel", "v", "fv_pel",
 	"taux_emprunt", "coupon", "coupon_net", "annee10", "enfants", "produit_fixe", "taux_fixe", "detail", "noms", "n", "e_pct", "frais_v", "frais_an",
 	"total", "debut", "recu", "base", "ancien", "nouveau", "depuis", "interets", "frais_annee", "frais_total", "dividendes", "annees", "cout", "titre",
-	"pct_a", "pct_brut", "pct_conge", "poste", "formation", "mise", "m_action", "m_sicav", "frais_m", "nb_sg", "m_sg", "taux_pel_detail", "m_emprunt", "annee_d04", "v12"]
+	"pct_a", "pct_brut", "pct_conge", "poste", "formation", "mise", "m_action", "m_sicav", "frais_m", "nb_sg", "m_sg", "taux_pel_detail", "m_emprunt", "banquier", "annee_d04", "v12"]
 ## Prix de 2002-2003 (en F) et le montant rond en euros qu'ils doivent donner (docs/51 §5.7).
 const EUROS_RONDS := {"A05.a": [7216.0, 1100.0], "A05.b": [4920.0, 750.0], "A08.a": [32798.0, 5000.0], "A08.b": [2624.0, 400.0], "A09.a": [3280.0, 500.0],
 	"A11.a": [2624.0, 400.0], "A13.a": [2361.0, 360.0], "P2A": [19679.0, 3000.0], "P2B": [52477.0, 8000.0], "P2C": [196787.0, 30000.0]}
@@ -31,7 +31,7 @@ var _nb_ecarts := 0
 
 
 func _initialize() -> void:
-	Donnees.ouvrir_pour_test(["1994", "1999"])
+	Donnees.restreindre_pour_test(["1984", "1989", "1994", "1999"])   # lot 13-F : 2004 est ouvert dans le jeu ; ce test s'arrête fin 2003
 	Donnees.regler_chapitre("1999")
 	_donnees()
 	_gabarits()

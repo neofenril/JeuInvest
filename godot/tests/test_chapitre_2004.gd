@@ -22,7 +22,7 @@ const JETONS_MOTEUR := ["prix_a", "prix_b", "indemnite", "montant", "pct", "dure
 	"decote", "salaire", "depart", "date", "taux_av", "taux_livret", "interets_cc", "cc", "inflation", "plafond", "taux_pel", "v", "fv_pel",
 	"taux_emprunt", "coupon", "coupon_net", "annee10", "enfants", "produit_fixe", "taux_fixe", "detail", "noms", "n", "e_pct", "frais_v", "frais_an",
 	"total", "debut", "recu", "base", "ancien", "nouveau", "depuis", "interets", "frais_annee", "frais_total", "dividendes", "annees", "cout", "titre",
-	"pct_a", "pct_brut", "pct_conge", "poste", "formation", "mise", "m_action", "m_sicav", "frais_m", "nb_sg", "m_sg", "taux_pel_detail", "m_emprunt", "annee_d04", "v12"]
+	"pct_a", "pct_brut", "pct_conge", "poste", "formation", "mise", "m_action", "m_sicav", "frais_m", "nb_sg", "m_sg", "taux_pel_detail", "m_emprunt", "banquier", "annee_d04", "v12"]
 ## Prix en francs des cartes et projets (euros ronds × 6,55957) : l'écran affiche des euros ; le montant en euros doit être un multiple de 10 à 0,1 près.
 const ID_ETOILES := ["UP04", "UP06", "UP08", "UP10", "UP11"]
 
@@ -156,8 +156,8 @@ func _donnees() -> void:
 	for c: Dictionary in Donnees.chapitres(true):
 		if str(c["id"]) == "2004":
 			c04 = c
-	verifier("Index : chapitre 2004 (2004-01 -> 2008-12), fermé pour le joueur (chapitre.json > ouvert faux), ouvert par le test",
-		not c04.is_empty() and c04["debut"] == DEBUT and c04["fin"] == FIN and not bool(_brut("chapitre")["ouvert"]))
+	verifier("Index : chapitre 2004 (2004-01 -> 2008-12), ouvert pour le joueur depuis le lot 13-F (chapitre.json > ouvert vrai)",
+		not c04.is_empty() and c04["debut"] == DEBUT and c04["fin"] == FIN and bool(_brut("chapitre")["ouvert"]))
 	var e0: Array = inf["config"]["enfants_initiaux"]
 	verifier("Chapitre : version_contenu 1 ; passage ; Christine 49 ans, mariée, Patrick (25 ans ensemble), Aurélie 23 ans (a_charge faux) et Julien 20 ans ; banquier MME MOREL (portrait morel) ; journal à 1,20 € ; moments de §4.1",
 		int(inf["version_contenu"]) == 1 and inf["passage"] is Dictionary and str(inf["config"]["profil"]) == "christine" and int(inf["config"]["age"]) == 49

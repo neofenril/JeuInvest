@@ -435,9 +435,11 @@ func _test_dix_ans() -> void:
 	_verifier("Années écrites (docs/40 §1.1.3) : toutes à 70 px par an et plus, les paires sous 70 px, 1 sur 5 sous 35 px ; débuts de chapitre toujours",
 		Frise.annee_ecrite(1985, 185.0, false) and not Frise.annee_ecrite(1985, 60.0, false) and Frise.annee_ecrite(1986, 60.0, false)
 		and not Frise.annee_ecrite(1986, 30.0, false) and Frise.annee_ecrite(1990, 30.0, false) and Frise.annee_ecrite(1989, 30.0, true))
+	Donnees.restreindre_pour_test(["1984", "1989", "1994", "1999"])   # lot 13-F : 1977 (krach de 1981) est ouvert dans le jeu ; Noms.mois_krach() lit le premier chapitre ouvert
 	_verifier("Noms : banquier lu dans chapitre.json (« M. Lefranc », « M. LEFRANC »), krach 1987-10, chapitre de départ 1984",
 		Noms.banquier() == "M. Lefranc" and Noms.banquier_brut() == "M. LEFRANC" and Noms.annee_krach() == 1987 and Noms.texte_mois_krach() == "octobre 1987" and Noms.annee_depart_chapitre() == 1984,
 		"%s %s %d" % [Noms.banquier(), Noms.texte_mois_krach(), Noms.annee_depart_chapitre()])
+	Donnees.fermer_pour_test()
 	var scene: Node = load("res://scenes/principal.tscn").instantiate()
 	add_child(scene)
 	await _images(5)

@@ -11,7 +11,7 @@
     "cc": "8c96a8", "livret": "4ea8de", "pel": "8f8cf2", "emprunt": "d9b44a", "av": "c48bd6", "sicav": "5cc8a0", "action": "ff8a65"
   },
 
-  "libelles": { "journal_heritage": "Héritage de l'oncle Raymond (assurance-vie)", "titre_heritage": "Oncle Raymond : l'assurance-vie", "presente": "M. Lefranc présente : ", "pas_presente": "M. Lefranc ne vous a pas encore présenté ce produit." },
+  "libelles": { "journal_heritage": "Héritage de l'oncle Raymond (assurance-vie)", "titre_heritage": "Oncle Raymond : l'assurance-vie", "presente": "{banquier} présente : ", "pas_presente": "{banquier} ne vous a pas encore présenté ce produit." },
   "_produits": "Les fiches et paramètres datés de tous les produits sont dans le catalogue du monde data/produits.json.",
 
   "_presentations": "Présentations du chapitre 1994-1998 au format 10a : { id, produit | produits, quand (mois relatif au début du chapitre : 0 = janvier 1994), echeance, mode, titre, bouton, compare, texte, ticket, plus }. Un produit déjà vu (R-UNE-FOIS) n'est jamais représenté : Gérard, venu de 1989, a déjà vu la SCPI et le PEA et ne voit que les actions individuelles (NB1, produit neuf) puis le courtage en ligne (NB5, 11/1998) ; Christine, partie de 1994, voit en plus les produits de base par rattrapage puis NB1 (06/1994), NB2 (03/1995), NB3 (06/1995). Texte ≤ 30 mots, aucun conseil, aucune variable hors celles de Banquier.variables. France Télécom n'est plus un produit du joueur : message daté de contexte (messages > datees, 12/1997).",

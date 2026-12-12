@@ -10,7 +10,7 @@ var _ko := 0
 
 
 func _initialize() -> void:
-	Donnees.ouvrir_pour_test(["1994", "1999"])
+	Donnees.restreindre_pour_test(["1984", "1989", "1994", "1999"])   # lot 13-F : 1977 et 2004 sont ouverts dans le jeu ; ce test mesure 1984-2003
 	_noms_et_fin()
 	_or()
 	_actions()

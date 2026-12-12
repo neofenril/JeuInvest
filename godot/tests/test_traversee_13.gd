@@ -17,7 +17,10 @@ var _graines := Donnees.echelle(20, 2)
 
 
 func _initialize() -> void:
-	var md5_defaut := _empreintes_p1()   # état par défaut : 1977 et 2004 fermés
+	# Depuis le lot 13-F, 1977 et 2004 sont ouverts dans le jeu : la référence se prend avec eux FERMÉS (restreindre_pour_test), la preuve CA-S1 les rouvre ensuite.
+	Donnees.restreindre_pour_test(["1984", "1989", "1994", "1999"])
+	var md5_defaut := _empreintes_p1()
+	Donnees.fermer_pour_test()
 	Donnees.ouvrir_pour_test(["1977", "2004"])
 	_chapitres()
 	_marche(md5_defaut)

@@ -59,9 +59,10 @@ func _empreintes() -> Dictionary:
 
 func _identite() -> void:
 	print("--- preuve d'identité (1984-01 à 2003-12, fins de mois) ---")
-	Donnees.fermer_pour_test()
+	Donnees.restreindre_pour_test(["1984", "1989", "1994", "1999"])   # lot 13-F : 1977 et 2004 sont ouverts dans le jeu ; on les referme pour la référence
 	var f := _empreintes()
 	verifier("Empreintes md5 de %d séries (1984-2003) identiques à main, chapitres 1977 et 2004 fermés" % EMPREINTES.size(), f == EMPREINTES, str(f))
+	Donnees.fermer_pour_test()
 	Donnees.ouvrir_pour_test(["1977", "2004"])
 	var o := _empreintes()
 	verifier("Empreintes md5 identiques à main avec les chapitres 1977 et 2004 ouverts (série « actions » ancrée à 439,5 F en 12/2008 comprise)", o == EMPREINTES, str(o))
