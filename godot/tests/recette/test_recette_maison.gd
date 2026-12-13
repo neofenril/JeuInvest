@@ -258,6 +258,9 @@ func _partie(actif: bool, graine: int, pol_projets: String, pol_echeance: String
 	verifier("%s : Mon foyer (projet en cours) == projet_en_cours() : %d ouvertures" % [nom, foyers], foyer_ecarts.is_empty() and foyers >= 1, str(foyer_ecarts))
 	verifier("%s : Echap sans effet hors confirmation, = RETOUR dans la confirmation" % nom, echap_ecarts.is_empty(), str(echap_ecarts))
 	verifier("%s : compte jamais sous 0 apres une carte ou un projet" % nom, cc_negatif.is_empty(), str(cc_negatif))
+	# lot 14 : l'écran de fin vient de s'ouvrir ; libérer la scène pendant sa mise en place laissait des coroutines en
+	# attente (« resources still in use at exit »). On le laisse finir avant de la libérer.
+	await get_tree().create_timer(4.0).timeout
 	scene.queue_free()
 	await _images(5)
 

@@ -131,3 +131,60 @@ Branche `lot/14-interface`, commit testé `0f9c6a6` (mineures m1, m2, m3, arbitr
 - **Onglet 1 en 1280 × 720** : il tient sans défiler, avec **6 px de marge** dans le cas le plus chargé (départs 1977 et 1984 : record de partie, objectif, phrase sur 2 lignes). Marge des autres cas mesurés : 25 px et plus. Toute ligne ajoutée à cet onglet le ferait déborder.
 - Observation : l'écran de fin calcule l'écart sur les montants arrondis ; la pastille « VS LIVRET A » du HUD, assombrie derrière, garde l'écart exact et peut différer de 1 F ou 1 €.
 - Non vérifié : vrai téléphone, série complète, export.
+
+## Recette complète avant export (lot_14.md §5 étape 4), 2026-12-13
+
+`main`, commit testé `71cd920` (lot 14 logique + interface). Un seul Godot à la fois.
+
+### Verdict : **OK** pour l'export 0.9.1
+
+Aucune anomalie bloquante ni majeure introduite par le lot. Deux mineures touchent au retour « l'or disparaît » (m1, m2) : à arbitrer par le chef de projet, avant ou après l'export.
+
+### Tests automatiques
+`tests.ps1 -Recette -Delai 700` : 82 étapes, 6 690 s, **2 777 OK, 0 KO**, 1 échec : `test_recette_maison` (12 OK, mais « 5 resources still in use at exit » à la sortie, reproduit 3 fois sur 3 ; propre sur `c6f44eb`, avant la branche interface). Cause : mon test libérait la scène pendant la mise en place de l'écran de fin (avec 4 s d'attente, plus de fuite). **Test du testeur corrigé, rejoué sur `main` : 12 OK, 0 erreur de script, TOUT EST PROPRE.** La série entière n'a pas été rejouée après ce correctif d'un seul test. Sauvegarde et records du joueur inchangés.
+
+### Séries de captures
+- `capture_interface.ps1 -Serie` : 414 lancements, 6 091 s, 2 échecs :
+  - `px2_cibles_1009` (3 px, connu et accepté) ;
+  - `l5_etiquette_projet_1080` : plantage de Godot (code -1073741819) avant toute sortie ; rejoué 6 fois, 6 OK.
+- `capture_ville.ps1 -Serie` : tout est vert.
+- Images relues (montages) : onglets de fin aux 5 formats, variantes `fin_*`, carnets (dont `carnet_or_passage`, 13 et 1995). Lisibles, rien de coupé hors défilement permis. Les images de la ville n'ont pas été relues (rue non touchée par le lot).
+
+### Parties jouées jusqu'au bout (vraie scène principale, ordres par le vrai formulaire ; copie isolée de `71cd920`)
+| Partie | Format | Résultat |
+|---|---|---|
+| Départ 1977, graine 9, or acheté en 03/1980, fin 2008 | PC | 25 OK, 0 KO. À 01/1984, 1989, 1994, 1999 et 2004 : tuile OR « détenu », VENDRE actif, vente de 10 % faite ; vente totale en 08/2008, la tuile reste. |
+| Même partie | tél. 1280 × 720 | Mêmes ventes aux 5 passages ; en 1994 la tuile OR est hors du premier écran (m2). |
+| Départ 1977, graine 5 | tél. | Or vendu par un coup dur en 1980 (m1) ; la tuile reste au carnet à chaque passage. |
+| Départ 1984, graine 7 | PC | 12 OK. Actions présentées en 02/1986, SICAV en 08/1986. |
+| Départ 1999, graine 5 | PC | 12 OK. Actions 02/2000, SICAV 04/2000. |
+
+Départ 1977 : actions 02/1978, SICAV 04 ou 06/1978. Aucun `SCRIPT ERROR` ni gabarit résiduel à l'écran dans ces parties. Les 4 onglets s'ouvrent aux touches en fin de partie réelle ; montants identiques d'un onglet à l'autre.
+
+Carnet de 1989 au téléphone 1280 × 720 (graines 11 et 37, 06/1990, 08/1993, 10/1997) : 10 tuiles vues en 08/1993, la grille défile, toutes les tuiles sont accessibles, la fenêtre reste dans l'écran.
+
+### Autres contrôles
+- Sauvegardes 0.9 (écrites par le code de 0.9) relues : D05 ouverte, D05 vue, or acheté en 1980 (visible, achetable, vendu).
+- Paquet exporté (`--export-pack`, lancé par `--main-pack`) : `titre`, `reprise`, `raccourcis` à code 0 sans erreur.
+
+### Retours du joueur
+- [x] « Actions avant la SICAV » : `test_ordre_actions` vert et parties ci-dessus.
+- [x] « L'or disparaît à la seconde période » : reste au carnet et vendable à chaque passage (réserves m1, m2).
+- [x] « Récap trop chargé » : 4 onglets.
+
+### Anomalies (toutes mineures)
+
+**m1. « Vendre un placement » vend l'or alors que le bouton annonce « Livret A d'abord, puis la SICAV » (préexistant, identique sur `af80190`).** Reproduire : départ 1977, acheter de l'or, Livret A vide ou insuffisant, courrier de dépense (graine 5 : voiture en 04/1980), choisir « Vendre un placement ». Attendu : ce que dit le bouton, ou au moins savoir ce qui est vendu. Constaté : la première ligne détenue est vendue, or compris, sans entrée d'historique propre à la vente (sonde : 1,11 once avant, 0,09 après, pour 1 741 F demandés). Le joueur peut croire que son or a disparu. Proposition : corriger le libellé (dire ce qui sera vendu) ou l'ordre de vente.
+
+**m2. Téléphone, carnet de 1994-1998 : l'or détenu est sous la ligne de flottaison.** `1994/banque.json > ordre_carnet` place `or` après `pea` (10e tuile), alors qu'il est 3e en 1984, 1989, 1999 et 2004. Au 1280 × 720, à l'ouverture, on ne voit que les 9 premières tuiles et une barre de défilement fine (capture : fiche « L'or » ouverte, tuile absente de la grille). Ordre antérieur au lot 14. Proposition : `or` après `pel` en 1994 aussi.
+
+**m3. (testeur, corrigée)** `test_recette_maison`, voir ci-dessus.
+
+**m4. Plantage isolé de Godot** au lancement d'une capture (1 sur 414, non reproduit).
+
+**m5. Scénario de capture périmé** : `carnet_1995` (`scenarios/lot12.gd`, `ORDRE_FABRIQUE`) montre encore la SICAV avant les actions. Le jeu réel est correct.
+
+Connues et acceptées : défilement des onglets TITRES et RUE · FOYER au téléphone, `px2_cibles_1009`. Observation préexistante : la phrase de fin « le krach est passé par là » s'affiche aussi pour une partie passive sans aucun placement.
+
+### Non vérifié
+Vrai téléphone et défilement au doigt ; ressenti en mouvement ; l'exe et l'APK 0.9.1 eux-mêmes (pas encore exportés : à lancer après l'export, Smart App Control pouvant bloquer l'exe neuf) ; départs 1994 et 2004 joués de bout en bout (couverts par les tests) ; cas « D05 en file » de la sauvegarde 0.9 (non produit).

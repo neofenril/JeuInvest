@@ -374,3 +374,11 @@ Tirées des ratés du lot 10 (erreur de script vue seulement au 2e passage, list
 - `integrale` et `fin` s'arrêtent à la carte de passage de 1989 (le filtre de sortie masque aussi la ligne « Intégrale » : script lu en ANSI) : ne pas compter dessus pour la fin de partie.
 - Zones fragiles : arrondi en euros de l'écart contre les barres VOUS / TATA ; contenu sous la ligne de flottaison des onglets au téléphone.
 - Passage 2 (0f9c6a6 : OK) : `interface` 246 OK. Onglet 1 de l'écran de fin à 1280×720 : **6 px de marge** (cas 6 ou 5 titres), à remesurer à chaque ajout (imprimer `place - besoin` dans `controler_onglets` d'une copie).
+
+## 0.9.1, recette complète (2026-12-13, `main` 71cd920 : OK, mineures)
+- Références : `tests.ps1 -Recette -Delai 700` = 82 étapes, **2 777** vérifications, 6 690 s ; `capture_interface -Serie` = **414** lancements, 6 091 s (seul échec hérité `px2_cibles_1009`) ; `capture_ville -Serie` ≈ 20 min. Total avec parties ≈ 5 h 30.
+- **Enchaîner sans attendre** : un script de chaîne en tâche cachée (tests, séries, parties, paquet) + une seule tâche de fond `Wait-Process` qui notifie. `Start-Sleep` long refusé.
+- `--check-only --script` échoue sur tout script qui cite un autoload (faux KO). Un `--script` qui cite `PanneauBanque` échoue (dépend de `Ecran`) : utiliser `Banquier.carnet(e)`.
+- Or / ordre actions-SICAV en vraie partie : copie + crochet `_crochet()` dans la boucle de `test_recette_finale.gd`, ordres par `banque._afficher_ordre("or", "a"|"b")` + `bouton_valider().pressed.emit()`. Onglets de fin : `InputEventKey` 1-4. `TESTEUR_STOP=1` du harnais ne quitte pas (erreur puis délai) : lire la sortie, ne pas s'en alarmer.
+- « resources still in use at exit » après une partie par `principal.tscn` : attendre ≈ 4 s avant `scene.queue_free()` (écran de fin encore en mise en place).
+- Zones fragiles : `_liberer_liquidites` vend n'importe quelle ligne (or compris) sous le libellé « puis la SICAV » ; au téléphone, les tuiles au-delà de la 9e (or en 1994) sont hors du premier écran ; `ORDRE_FABRIQUE` de `scenarios/lot12.gd` périmé.
